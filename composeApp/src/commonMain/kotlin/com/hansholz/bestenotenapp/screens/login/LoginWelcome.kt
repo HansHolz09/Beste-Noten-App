@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -74,6 +75,7 @@ internal fun LoginWelcome(
     val keyboard = LocalSoftwareKeyboardController.current
     val vibrator = rememberEnhancedVibrator()
     var returnElapsed by remember { mutableStateOf<Float?>(null) }
+    var skipSpeed by remember { mutableStateOf<Float?>(null) }
     var returnOrigin by remember { mutableStateOf<Offset?>(null) }
     var motionElapsed by remember { mutableFloatStateOf(0f) }
     var headerCenter by remember { mutableStateOf<Offset?>(null) }
@@ -134,7 +136,8 @@ internal fun LoginWelcome(
             val previousElapsed = elapsed
             withFrameNanos { now ->
                 val delta = (now - previous) / 1_000_000_000f
-                elapsed += delta
+                val speed = skipSpeed?.let { (it + delta * SKIP_ACCELERATION).coerceAtMost(SKIP_MAX_SPEED) }?.also { skipSpeed = it } ?: 1f
+                elapsed += delta * speed
                 motionElapsed += delta
                 returnElapsed?.let { returning ->
                     val next = returning + delta
@@ -149,7 +152,7 @@ internal fun LoginWelcome(
                 }
                 previous = now
             }
-            if (!completed && returnElapsed == null && elapsed - previousElapsed in 0f..0.15f) {
+            if (!completed && returnElapsed == null && skipSpeed == null && elapsed - previousElapsed in 0f..0.15f) {
                 val flyingLetters =
                     flights.indices.count { index ->
                         val start = 0.12f + flights[index].delay
@@ -180,6 +183,7 @@ internal fun LoginWelcome(
             }
             if (!completed && returnElapsed == null && elapsed >= INTRO_DURATION) {
                 completed = true
+                skipSpeed = null
                 onCompleted()
             }
         }
@@ -323,8 +327,16 @@ internal fun LoginWelcome(
                     .fillMaxSize()
                     .semantics { contentDescription = WELCOME_TEXT }
                     .pointerInput(Unit) {
+                        var taps = 0
                         awaitPointerEventScope {
-                            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { it.consume() }
+                                if (event.type == PointerEventType.Press && returnElapsed == null && skipSpeed == null && ++taps >= 2) {
+                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                    skipSpeed = 1f
+                                }
+                            }
                         }
                     },
             )
@@ -377,3 +389,5 @@ private const val MORPH_START = 3.2f
 private const val DOCK_START = 4.95f
 private const val FORM_REVEAL_START = 5.65f
 private const val RETURN_DURATION = 1.1f
+private const val SKIP_ACCELERATION = 24f
+private const val SKIP_MAX_SPEED = 12f
