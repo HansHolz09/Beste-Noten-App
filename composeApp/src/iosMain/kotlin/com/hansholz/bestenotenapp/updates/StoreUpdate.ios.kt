@@ -8,6 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import platform.UIKit.UIDevice
+import kotlin.time.Clock
 
 private const val APP_STORE_ID = "6816709897"
 
@@ -36,7 +37,7 @@ internal actual object StoreUpdate {
     actual suspend fun checkForUpdate(onDownloaded: () -> Unit): StoreUpdateStatus {
         val client = createHttpClient()
         return try {
-            val response = client.get("https://itunes.apple.com/lookup?id=$APP_STORE_ID&country=de")
+            val response = client.get("https://itunes.apple.com/lookup?id=$APP_STORE_ID&country=de&t=${Clock.System.now().toEpochMilliseconds()}")
             if (!response.status.isSuccess()) return StoreUpdateStatus.None
             val result =
                 lookupJson
