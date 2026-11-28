@@ -856,13 +856,6 @@ object DemoDataGenerator {
         repeat(entriesCount) { index ->
             val id = (year.id * 1000) + index + 1
             val teacher = teacherPool.random()
-            val conductor =
-                Conductor(
-                    id = teacher.id ?: 0,
-                    localId = teacher.localId,
-                    forename = teacher.forename,
-                    name = teacher.name,
-                )
 
             val kindRoll = Random.nextInt(100)
             val startDate = randomSchoolDay()
@@ -933,34 +926,6 @@ object DemoDataGenerator {
                     null
                 }
 
-            val histories =
-                buildList {
-                    add(
-                        History(
-                            id = id * 10,
-                            historyEntryType = "absence",
-                            historyEntryId = id,
-                            body = "Created",
-                            action = "created",
-                            conductorType = "teacher",
-                            conductor = conductor,
-                        ),
-                    )
-                    if (confirmed) {
-                        add(
-                            History(
-                                id = id * 10 + 1,
-                                historyEntryType = "absence_verification",
-                                historyEntryId = id,
-                                body = "Created",
-                                action = "created",
-                                conductorType = "teacher",
-                                conductor = conductor,
-                            ),
-                        )
-                    }
-                }
-
             entries.add(
                 Absence(
                     id = id,
@@ -977,7 +942,6 @@ object DemoDataGenerator {
                             recordedAt = verificationRecordedAt,
                             teacher = teacher,
                         ),
-                    histories = histories,
                 ),
             )
         }
@@ -999,13 +963,6 @@ object DemoDataGenerator {
             }
 
             val teacher = teacherPool.random()
-            val conductor =
-                Conductor(
-                    id = teacher.id ?: 0,
-                    localId = teacher.localId,
-                    forename = teacher.forename,
-                    name = teacher.name,
-                )
             val referenceDate = toSchoolDay(nowDate)
             val fullDayDuration = Random.nextInt(1, 3)
             var fullDayTo = addSchoolDays(referenceDate, fullDayDuration - 1)
@@ -1027,27 +984,6 @@ object DemoDataGenerator {
                             confirmed = true,
                             recordedAt = "$referenceDate 08:00:00",
                             teacher = teacher,
-                        ),
-                    histories =
-                        listOf(
-                            History(
-                                id = ensuredIdBase * 10,
-                                historyEntryType = "absence",
-                                historyEntryId = ensuredIdBase,
-                                body = "Created",
-                                action = "created",
-                                conductorType = "teacher",
-                                conductor = conductor,
-                            ),
-                            History(
-                                id = ensuredIdBase * 10 + 1,
-                                historyEntryType = "absence_verification",
-                                historyEntryId = ensuredIdBase,
-                                body = "Created",
-                                action = "created",
-                                conductorType = "teacher",
-                                conductor = conductor,
-                            ),
                         ),
                 ),
             )
@@ -1104,18 +1040,6 @@ object DemoDataGenerator {
                         type = AbsenceType(id = 2, name = "Schulveranstaltung", default = 0, editableAs = "absence"),
                         teacher = teacher,
                         student = student,
-                        histories =
-                            listOf(
-                                History(
-                                    id = id * 10,
-                                    historyEntryType = "absence",
-                                    historyEntryId = id,
-                                    body = "Created",
-                                    action = "created",
-                                    conductorType = "teacher",
-                                    conductor = conductor,
-                                ),
-                            ),
                     ),
                 )
             }

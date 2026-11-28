@@ -1100,7 +1100,11 @@ class ViewModel(
             }
         }
         return loadBesteSchuleData("absences_${filterYear ?: "all"}") {
-            api.absencesIndex(filterYear = filterYear).data
+            api
+                .absencesIndex(
+                    filterYear = filterYear,
+                    include = listOf("teacher", "verification.teacher"),
+                ).data
         }
     }
 

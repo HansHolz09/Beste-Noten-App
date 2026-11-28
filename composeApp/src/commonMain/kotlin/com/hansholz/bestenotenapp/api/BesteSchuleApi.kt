@@ -230,6 +230,7 @@ class BesteSchuleApi(
         filterInterval: String? = null,
         filterYear: String? = null,
         filterRole: String? = null,
+        include: List<String>? = null,
     ): ListDataWrapper<Absence> =
         client
             .get("$baseUrl/absences") {
@@ -242,6 +243,7 @@ class BesteSchuleApi(
                 parameter("filter[interval]", filterInterval)
                 parameter("filter[year]", filterYear)
                 parameter("filter[role]", filterRole)
+                parameter("include", include?.joinToString(","))
             }.body()
 
     /** Access: Guardian+ Required */
