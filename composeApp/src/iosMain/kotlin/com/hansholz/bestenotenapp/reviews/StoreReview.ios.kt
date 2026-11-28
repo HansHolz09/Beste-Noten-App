@@ -11,20 +11,20 @@ import platform.UIKit.UIWindowScene
 internal actual object StoreReview {
     actual val isSupported = true
 
-    actual fun requestReview(): Boolean {
+    actual fun requestReview(onRequested: () -> Unit) {
         val application = UIApplication.sharedApplication
-        if (application.applicationState != UIApplicationState.UIApplicationStateActive) return false
+        if (application.applicationState != UIApplicationState.UIApplicationStateActive) return
         val window =
             application.connectedScenes
                 .filterIsInstance<UIWindowScene>()
                 .filter { it.activationState == UISceneActivationStateForegroundActive }
                 .flatMap { it.windows.filterIsInstance<UIWindow>() }
-                .firstOrNull { it.isKeyWindow() } ?: return false
-        val root = window.rootViewController ?: return false
-        if (root.presentedViewController != null || root.isBeingDismissed() || root.isBeingPresented()) return false
-        val scene = window.windowScene ?: return false
+                .firstOrNull { it.isKeyWindow() } ?: return
+        val root = window.rootViewController ?: return
+        if (root.presentedViewController != null || root.isBeingDismissed() || root.isBeingPresented()) return
+        val scene = window.windowScene ?: return
         SKStoreReviewController.requestReviewInScene(scene)
-        return true
+        onRequested()
     }
 
     actual fun openReviewPage() {

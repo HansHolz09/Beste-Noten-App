@@ -53,7 +53,7 @@ fun AppNavigationDrawer(
     LaunchedEffect(currentRoute?.destination?.route) {
         reviewManager?.cancelPending()
         val route = currentRoute?.destination?.route
-        if (previousReviewRoute == Fragment.Settings.route && route == Fragment.Home.route) {
+        if (previousReviewRoute != null && route == Fragment.Home.route) {
             reviewManager?.completedAction()
         }
         previousReviewRoute = route

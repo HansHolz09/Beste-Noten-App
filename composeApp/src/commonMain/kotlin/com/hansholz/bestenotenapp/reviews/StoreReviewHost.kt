@@ -66,7 +66,7 @@ internal fun StoreReviewHost(
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         if (event.changes.any { it.pressed || it.previousPressed || it.scrollDelta != androidx.compose.ui.geometry.Offset.Zero }) {
-                            manager.cancelPending()
+                            manager.userInteracted()
                         }
                     }
                 }
@@ -86,12 +86,9 @@ internal fun ReviewAfterDismiss(
     var wasVisible by remember { mutableStateOf(false) }
     var wasReady by remember { mutableStateOf(false) }
     LaunchedEffect(visible, ready) {
-        if (visible || wasVisible || !ready) manager?.cancelPending()
+        if (visible || (wasReady && !ready)) manager?.cancelPending()
         if (wasVisible && !visible && wasReady && ready) manager?.completedAction()
         wasVisible = visible
         wasReady = ready
-    }
-    DisposableEffect(manager) {
-        onDispose { manager?.cancelPending() }
     }
 }

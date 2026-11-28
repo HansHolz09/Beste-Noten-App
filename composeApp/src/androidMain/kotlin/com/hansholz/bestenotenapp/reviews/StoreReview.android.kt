@@ -21,14 +21,15 @@ object StoreReviewActivity {
 internal actual object StoreReview {
     actual val isSupported get() = isStoreDistribution()
 
-    actual fun requestReview(): Boolean {
-        val activity = StoreReviewActivity.activityRef.get() ?: return false
-        if (!isSupported || activity.isFinishing || activity.isDestroyed) return false
+    actual fun requestReview(onRequested: () -> Unit) {
+        val activity = StoreReviewActivity.activityRef.get() ?: return
+        if (!isSupported || activity.isFinishing || activity.isDestroyed) return
         val manager = ReviewManagerFactory.create(activity)
         manager.requestReviewFlow().addOnCompleteListener { request ->
-            if (request.isSuccessful && !activity.isFinishing && !activity.isDestroyed) manager.launchReviewFlow(activity, request.result)
+            if (request.isSuccessful && !activity.isFinishing && !activity.isDestroyed) {
+                manager.launchReviewFlow(activity, request.result).addOnSuccessListener { onRequested() }
+            }
         }
-        return true
     }
 
     actual fun openReviewPage() {
