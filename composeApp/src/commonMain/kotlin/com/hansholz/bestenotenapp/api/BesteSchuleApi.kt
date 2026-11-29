@@ -2344,7 +2344,7 @@ class BesteSchuleApi(
             }.body()
 
     /** Access: Any role */
-    suspend fun usersShow(id: String? = null): DataWrapper<User> = client.get("$baseUrl/users/$id").body()
+    suspend fun usersShow(id: Int? = null): DataWrapper<User> = client.get("$baseUrl/users/$id").body()
 
     /** Access: Any role */
     suspend fun usersUpdate(
@@ -2363,7 +2363,7 @@ class BesteSchuleApi(
     }
 
     /** Access: Any role */
-    suspend fun userMe(): DataWrapper<User> = client.get("$baseUrl/me").body()
+    suspend fun user(): DataWrapper<User> = client.get("$baseUrl/user").body()
 
     /** Access: Any role */
     suspend fun userUpdateMe(requestBody: UpdateUserRequest? = null): DataWrapper<User> =

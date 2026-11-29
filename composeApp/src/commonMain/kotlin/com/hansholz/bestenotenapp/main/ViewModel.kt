@@ -69,8 +69,10 @@ import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.readString
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.head
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -317,7 +319,7 @@ class ViewModel(
                 while (isUsingOfflineCache.value && !authToken.value.isNullOrEmpty()) {
                     delay(5.seconds)
                     try {
-                        user.value = api.userMe().data
+                        user.value = fetchUser()
                         user.value?.let { runCatching { writeBesteSchuleCache("user", it) } }
                         couldReachBesteSchule()
                         if (homeworkSyncSettings.googleSyncEnabled) {
@@ -328,7 +330,7 @@ class ViewModel(
                         throw e
                     } catch (e: Exception) {
                         if (!e.isConnectionFailure()) {
-                            couldNotReachBesteSchule()
+                            besteSchuleRequestFailed(e)
                             return@launch
                         }
                     }
@@ -347,6 +349,38 @@ class ViewModel(
                 type = ToastType.Error,
             ),
         )
+    }
+
+    private var hasShownBesteSchuleError = false
+
+    private fun besteSchuleRequestFailed(e: Exception) {
+        couldReachBesteSchule()
+        if (hasShownBesteSchuleError) return
+        hasShownBesteSchuleError = true
+        val unauthorized = e is ClientRequestException && e.response.status == HttpStatusCode.Unauthorized
+        toaster.show(
+            Toast(
+                message = if (unauthorized) "Anmeldung abgelaufen, bitte erneut anmelden" else "Einige Daten konnten nicht von beste.schule geladen werden",
+                type = ToastType.Error,
+            ),
+        )
+    }
+
+    private suspend fun fetchUser(): User {
+        var me: User? = null
+        val userId =
+            user.value?.id ?: readBesteSchuleCache<User>("user")?.id ?: api
+                .user()
+                .data
+                .also { me = it }
+                .id
+        return try {
+            api.usersShow(userId).data
+        } catch (e: ClientRequestException) {
+            if (e.response.status == HttpStatusCode.Unauthorized) throw e
+            e.printStackTrace()
+            me ?: api.user().data
+        }
     }
 
     private suspend inline fun <reified T> readBesteSchuleCache(key: String): T? {
@@ -399,8 +433,8 @@ class ViewModel(
                     null
                 }
             } else {
-                couldNotReachBesteSchule()
-                null
+                besteSchuleRequestFailed(e)
+                readBesteSchuleCache<T>(key)
             }
         }
     }
@@ -517,7 +551,7 @@ class ViewModel(
                             GradeNotifications.onLogin()
                         }
                     }
-                    this@ViewModel.user.value = loadBesteSchuleData("user") { api.usersShow(studentId.value).data }
+                    this@ViewModel.user.value = loadBesteSchuleData("user") { fetchUser() }
 
                     loadCurrentLevel()
                     val isSecondaryStage =
@@ -735,14 +769,7 @@ class ViewModel(
             return user.value
         }
         if (!authToken.value.isNullOrEmpty()) {
-            user.value =
-                loadBesteSchuleData("user") {
-                    if (studentId.value != null) {
-                        api.usersShow(studentId.value).data
-                    } else {
-                        api.userMe().data
-                    }
-                }
+            user.value = loadBesteSchuleData("user") { fetchUser() }
             loadCurrentLevel()
         }
         return user.value
@@ -1219,6 +1246,7 @@ class ViewModel(
         demoTotalLessonStudentCount = null
         demoTotalLessonStudentBySlot = emptyList()
         isBesteSchuleNotReachable.value = false
+        hasShownBesteSchuleError = false
         isUsingOfflineCache.value = false
         isBesteSchuleDown.value = false
     }

@@ -1,8 +1,10 @@
 package com.hansholz.bestenotenapp.api
 
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.IOException
 
@@ -36,6 +38,7 @@ val BesteSchulePlugin =
 
         onResponse { response ->
             if (response.status.value in 500..599) throw BesteSchuleUnavailableException(response.status)
+            if (response.status.value in 400..499) throw ClientRequestException(response, response.bodyAsText())
         }
     }
 

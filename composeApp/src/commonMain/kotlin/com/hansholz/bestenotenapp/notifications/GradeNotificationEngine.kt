@@ -119,7 +119,7 @@ internal object GradeNotificationEngine {
                 val newIds = knownIds?.let { currentIds - it - loadGradeIds(KEY_SEEN_GRADE_IDS).orEmpty() }.orEmpty()
 
                 if (newIds.isNotEmpty()) {
-                    val showGreetings = get<Boolean?>("showGreetings", null) ?: (api.usersShow(studentId).data.role == "student")
+                    val showGreetings = get<Boolean?>("showGreetings", null) ?: (api.user().data.role == "student")
                     val showGrades = get("gradeNotificationsShowGrades", false)
                     val newGrades =
                         collections
