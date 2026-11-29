@@ -28,7 +28,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 - Digital homework planner with customizable entry types and colors, movable entries and optional Google Calendar synchronization including when returning to the app
 - Overview of current subjects and teachers with their abbreviations
 - Integrated beste.schule website for all other features, signed in automatically and optionally adapted to the app design, with direct links on the home page
-- Annual information on half-year periods and absence statistics, including a heatmap of attendance by lesson
+- Annual information on half-year periods, holidays and remaining school days, as well as absence statistics including a heatmap of attendance by lesson
 - Dialogs for viewing lesson times as well as account and school data
 - Direct support for changing the school year
 - Import/export of app settings, homework entry types and grade weightings as well as grades with the option to view them later without a beste.schule account

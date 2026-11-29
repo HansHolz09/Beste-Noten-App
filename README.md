@@ -28,7 +28,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 - Digitales Hausaufgabenheft mit anpassbaren Eintragsarten und Farben, verschiebbaren Einträgen sowie optionaler Google-Kalender-Synchronisierung, auch beim Zurückkehren in die App
 - Übersicht aktueller Fächer und Lehrer mit ihren Abkürzungen
 - Integrierte beste.schule-Webseite für alle weiteren Funktionen, direkt angemeldet und optional an das App-Design angepasst, mit Direktlinks auf der Startseite
-- Jahresinformationen zu den Halbjahres-Zeiträumen und Abwesenheits-Statistiken inklusive Heatmap zur Anwesenheit nach Stunden
+- Jahresinformationen zu Halbjahres-Zeiträumen, Ferien und verbleibenden Schultagen sowie Abwesenheits-Statistiken inklusive Heatmap zur Anwesenheit nach Stunden
 - Dialoge zum Einsehen der Unterrichtszeiten sowie Account- und Schuldaten
 - Direkte Unterstützung zum Wechsel des Schuljahres
 - Import/Export von App-Einstellungen, Hausaufgaben-Eintragstypen und Noten-Gewichtungen sowie der Noten mit Möglichkeit zur späteren Ansicht ohne beste.schule-Account
