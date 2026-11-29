@@ -50,8 +50,8 @@ webkit = "1.18.0"
 
 # App configurations
 appName = "Beste-Noten-App"
-appVersion = "4.0.4"
-appVersionCode = "14"
+appVersion = "4.1.0"
+appVersionCode = "15"
 android-compileSdk = "37"
 android-compileSdkMinor = "2"
 android-minSdk = "24"
