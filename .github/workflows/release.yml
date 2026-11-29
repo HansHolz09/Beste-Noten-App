@@ -11,6 +11,7 @@ permissions:
 jobs:
   update-libraries:
     uses: ./.github/workflows/updateLibraries.yml
+    secrets: inherit
 
   build:
     needs: update-libraries
