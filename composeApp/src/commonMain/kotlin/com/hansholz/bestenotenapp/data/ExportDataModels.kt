@@ -43,6 +43,7 @@ data class AppSettings(
     val showYearProgress: Boolean = true,
     val showUsageHints: Boolean = true,
     val showGradeHistory: Boolean = false,
+    val showReadMarking: Boolean = true,
     val gradeAverageEnabled: Boolean = true,
     val gradeAverageUseWeighting: Boolean = false,
     val showAllSubjects: Boolean = false,

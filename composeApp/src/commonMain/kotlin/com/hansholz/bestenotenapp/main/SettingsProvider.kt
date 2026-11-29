@@ -21,6 +21,7 @@ internal val LocalMergeSchoolDayLessons = compositionLocalOf { mutableStateOf(fa
 internal val LocalShowYearProgress = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowUsageHints = compositionLocalOf { mutableStateOf(true) }
 internal val LocalShowGradeHistory = compositionLocalOf { mutableStateOf(false) }
+internal val LocalShowReadMarking = compositionLocalOf { mutableStateOf(true) }
 internal val LocalGradeAverageEnabled = compositionLocalOf { mutableStateOf(true) }
 internal val LocalGradeAverageUseWeighting = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowAllSubjects = compositionLocalOf { mutableStateOf(false) }
@@ -66,6 +67,7 @@ fun SettingsProvider(
     val showYearProgress = remember { mutableStateOf(get("showYearProgress", true)) }
     val showUsageHints = remember { mutableStateOf(get("showUsageHints", true)) }
     val showGradeHistoryState = remember { mutableStateOf(get("showGradeHistory", false)) }
+    val showReadMarkingState = remember { mutableStateOf(get("showReadMarking", true)) }
     val gradeAverageEnabledState = remember { mutableStateOf(get("gradeAverageEnabled", true)) }
     val gradeAverageUseWeightingState = remember { mutableStateOf(get("gradeAverageUseWeighting", false)) }
     val showAllSubjectsState = remember { mutableStateOf(get("showAllSubjects", false)) }
@@ -99,6 +101,7 @@ fun SettingsProvider(
         LocalShowYearProgress provides showYearProgress,
         LocalShowUsageHints provides showUsageHints,
         LocalShowGradeHistory provides showGradeHistoryState,
+        LocalShowReadMarking provides showReadMarkingState,
         LocalGradeAverageEnabled provides gradeAverageEnabledState,
         LocalGradeAverageUseWeighting provides gradeAverageUseWeightingState,
         LocalShowAllSubjects provides showAllSubjectsState,

@@ -48,6 +48,7 @@ import com.composables.icons.materialsymbols.rounded.Dark_mode
 import com.composables.icons.materialsymbols.rounded.Delete_sweep
 import com.composables.icons.materialsymbols.rounded.Density_small
 import com.composables.icons.materialsymbols.rounded.Disabled_visible
+import com.composables.icons.materialsymbols.rounded.Done_all
 import com.composables.icons.materialsymbols.rounded.Fiber_new
 import com.composables.icons.materialsymbols.rounded.File_export
 import com.composables.icons.materialsymbols.rounded.Filter_alt
@@ -126,6 +127,7 @@ import com.hansholz.bestenotenapp.main.LocalShowGreetings
 import com.hansholz.bestenotenapp.main.LocalShowNewestGrades
 import com.hansholz.bestenotenapp.main.LocalShowNotes
 import com.hansholz.bestenotenapp.main.LocalShowOnlyRelevantData
+import com.hansholz.bestenotenapp.main.LocalShowReadMarking
 import com.hansholz.bestenotenapp.main.LocalShowTeachersWithFirstname
 import com.hansholz.bestenotenapp.main.LocalShowUsageHints
 import com.hansholz.bestenotenapp.main.LocalShowWebsiteShortcuts
@@ -204,6 +206,7 @@ fun Settings(
     var showYearProgress by LocalShowYearProgress.current
     var showUsageHints by LocalShowUsageHints.current
     var showGradeHistory by LocalShowGradeHistory.current
+    var showReadMarking by LocalShowReadMarking.current
     var gradeAverageEnabled by LocalGradeAverageEnabled.current
     var gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
     var showAllSubjects by LocalShowAllSubjects.current
@@ -540,7 +543,7 @@ fun Settings(
                     showGreetings = it
                     put("showGreetings", it)
                 },
-                text = "Persönliche Begrüßung anzeigen",
+                text = "Schüler persönlich begrüßen",
                 icon = MaterialSymbols.Rounded.Waving_hand,
                 position = PreferencePosition.Top,
             )
@@ -701,6 +704,18 @@ fun Settings(
                 icon = MaterialSymbols.Rounded.History,
                 position = if (viewModel.isDemoAccount.value) PreferencePosition.Bottom else PreferencePosition.Middle,
             )
+            if (viewModel.user.value?.role == "guardian") {
+                settingsToggleItem(
+                    checked = showReadMarking,
+                    onCheckedChange = {
+                        showReadMarking = it
+                        put("showReadMarking", it)
+                    },
+                    text = "Gelesen-Markierung anzeigen",
+                    icon = MaterialSymbols.Rounded.Done_all,
+                    position = PreferencePosition.Middle,
+                )
+            }
             if (!viewModel.isDemoAccount.value) {
                 settingsToggleItem(
                     checked = showCollectionsWithoutGrades,
@@ -1000,6 +1015,7 @@ fun Settings(
                                 showYearProgress = appSettings.showYearProgress
                                 showUsageHints = appSettings.showUsageHints
                                 showGradeHistory = appSettings.showGradeHistory
+                                showReadMarking = appSettings.showReadMarking
                                 gradeAverageEnabled = appSettings.gradeAverageEnabled
                                 gradeAverageUseWeighting = appSettings.gradeAverageUseWeighting
                                 showAllSubjects = appSettings.showAllSubjects
@@ -1035,6 +1051,7 @@ fun Settings(
                                 put("showYearProgress", appSettings.showYearProgress)
                                 put("showUsageHints", appSettings.showUsageHints)
                                 put("showGradeHistory", appSettings.showGradeHistory)
+                                put("showReadMarking", appSettings.showReadMarking)
                                 put("gradeAverageEnabled", appSettings.gradeAverageEnabled)
                                 put("gradeAverageUseWeighting", appSettings.gradeAverageUseWeighting)
                                 put("showAllSubjects", appSettings.showAllSubjects)

@@ -77,6 +77,7 @@ class SettingsViewModel : ViewModel() {
                             showYearProgress = get("showYearProgress", true),
                             showUsageHints = get("showUsageHints", true),
                             showGradeHistory = get("showGradeHistory", false),
+                            showReadMarking = get("showReadMarking", true),
                             gradeAverageEnabled = get("gradeAverageEnabled", true),
                             gradeAverageUseWeighting = get("gradeAverageUseWeighting", false),
                             showAllSubjects = get("showAllSubjects", false),

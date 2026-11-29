@@ -99,6 +99,7 @@ import com.composables.icons.materialsymbols.rounded.Face_3
 import com.composables.icons.materialsymbols.rounded.Face_4
 import com.composables.icons.materialsymbols.rounded.Face_5
 import com.composables.icons.materialsymbols.rounded.Face_6
+import com.composables.icons.materialsymbols.rounded.Format_list_bulleted
 import com.composables.icons.materialsymbols.rounded.Format_list_numbered
 import com.composables.icons.materialsymbols.rounded.Globe
 import com.composables.icons.materialsymbols.rounded.Health_cross
@@ -1209,7 +1210,7 @@ fun Home(
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Hourglass),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Schedule),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Calendar_clock),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Calendar_clock),
+                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_numbered),
                                                         )
                                                     },
                                                 alpha = backgroundAlpha.value,
@@ -1263,7 +1264,7 @@ fun Home(
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Account_circle),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Info),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Alternate_email),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_numbered),
+                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_bulleted),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Location_on),
                                                             ScatterItem.IconItem(MaterialSymbols.Rounded.Apartment),
                                                         )

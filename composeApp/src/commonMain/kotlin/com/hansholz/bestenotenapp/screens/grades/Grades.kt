@@ -118,6 +118,7 @@ import com.composables.icons.materialsymbols.rounded.Calendar_month
 import com.composables.icons.materialsymbols.rounded.Check
 import com.composables.icons.materialsymbols.rounded.Close
 import com.composables.icons.materialsymbols.rounded.Disabled_visible
+import com.composables.icons.materialsymbols.rounded.Done_all
 import com.composables.icons.materialsymbols.rounded.History
 import com.composables.icons.materialsymbols.rounded.Menu
 import com.composables.icons.materialsymbols.rounded.Playlist_remove
@@ -159,6 +160,7 @@ import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalScrollZoomAnimationEnabled
 import com.hansholz.bestenotenapp.main.LocalShowCollectionsWithoutGrades
 import com.hansholz.bestenotenapp.main.LocalShowGradeHistory
+import com.hansholz.bestenotenapp.main.LocalShowReadMarking
 import com.hansholz.bestenotenapp.main.LocalShowTeachersWithFirstname
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.ViewModel
@@ -213,6 +215,7 @@ fun Grades(
         var gradeAverageEnabled by LocalGradeAverageEnabled.current
         var gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
         var showGradeHistory by LocalShowGradeHistory.current
+        var showReadMarking by LocalShowReadMarking.current
         var showCollectionsWithoutGrades by LocalShowCollectionsWithoutGrades.current
         var showTeachersWithFirstname by LocalShowTeachersWithFirstname.current
 
@@ -390,7 +393,7 @@ fun Grades(
                                                         }
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                                             val grade = it.grades?.getOrNull(0)
-                                                            val notRead = grade?.read == false && viewModel.user.value?.role == "guardian"
+                                                            val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
                                                             ListItem(
                                                                 modifier = Modifier.weight(1f),
                                                                 supportingContent = {
@@ -709,7 +712,7 @@ fun Grades(
                                                             }
                                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                                 val grade = it.grades?.getOrNull(0)
-                                                                val notRead = grade?.read == false && viewModel.user.value?.role == "guardian"
+                                                                val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
                                                                 ListItem(
                                                                     supportingContent = {
                                                                         Column {
@@ -1413,6 +1416,21 @@ fun Grades(
                                                         controlVisible = settingsControlsVisible,
                                                         nativeControlFadeIn = true,
                                                     )
+                                                    if (viewModel.user.value?.role == "guardian") {
+                                                        settingsToggleItem(
+                                                            checked = showReadMarking,
+                                                            onCheckedChange = {
+                                                                showReadMarking = it
+                                                                put("showReadMarking", it)
+                                                            },
+                                                            text = "Gelesen-Markierung anzeigen",
+                                                            icon = MaterialSymbols.Rounded.Done_all,
+                                                            textModifier = Modifier.skipToLookaheadSize(),
+                                                            position = PreferencePosition.Middle,
+                                                            controlVisible = settingsControlsVisible,
+                                                            nativeControlFadeIn = true,
+                                                        )
+                                                    }
                                                     settingsToggleItem(
                                                         checked = showTeachersWithFirstname,
                                                         onCheckedChange = {
