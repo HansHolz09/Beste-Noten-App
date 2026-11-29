@@ -82,7 +82,11 @@ class GradesViewModel(
 
     init {
         viewModelScope.launch {
-            isLoading = true
+            if (viewModel.gradeCollections.isEmpty()) {
+                isLoading = true
+                viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
+                isLoading = false
+            }
             if (viewModel.years.isEmpty()) {
                 viewModel.getYears()?.let { viewModel.years.addAll(it) }
             }
@@ -94,14 +98,10 @@ class GradesViewModel(
                             ?.yearId
                 } ?: viewModel.years.lastOrNull()
             )?.let { currentYear ->
-                if (viewModel.gradeCollections.isEmpty()) {
-                    viewModel.getCollections(listOf(currentYear))?.let { viewModel.gradeCollections.addAll(it) }
-                }
                 selectedYears.clear()
                 selectedYears.add(currentYear)
                 selectedSecondaryStage = viewModel.levelsByYear[currentYear.id]?.secondaryStage()
             }
-            isLoading = false
         }
     }
 }

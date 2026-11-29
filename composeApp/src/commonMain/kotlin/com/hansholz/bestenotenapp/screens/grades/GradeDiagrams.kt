@@ -125,7 +125,7 @@ fun GradeDiagrams(
                 viewModel.gradeCollections
                     .asSequence()
                     .distinctBy { it.id }
-                    .filter { it.interval?.yearId in selectedYearIds }
+                    .filter { selectedYearIds.isEmpty() || it.interval?.yearId in selectedYearIds }
                     .filter {
                         val value = parseGradeValue(it.grades?.firstOrNull()?.value)
                         value != null && viewModel.levelFor(it)?.gradeScale()?.contains(value) != false

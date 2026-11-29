@@ -309,7 +309,7 @@ fun Grades(
                             .gradeCollections
                             .asSequence()
                             .distinctBy { it.id }
-                            .filter { it.interval?.yearId in selectedYearIds }
+                            .filter { selectedYearIds.isEmpty() || it.interval?.yearId in selectedYearIds }
                             .filter { showCollectionsWithoutGrades || !it.grades.isNullOrEmpty() }
                             .filter {
                                 query.isEmpty() ||

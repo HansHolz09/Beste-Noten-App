@@ -27,9 +27,14 @@ class HomeViewModel(
     fun refreshGrades(viewModel: AppViewModel) {
         viewModelScope.launch {
             isGradesLoading = true
-            viewModel.getCollections()?.let {
-                viewModel.startGradeCollections.clear()
-                viewModel.startGradeCollections.addAll(it)
+            viewModel.getCollections()?.let { collections ->
+                viewModel.gradeCollections.removeAll {
+                    it.interval?.yearId ==
+                        viewModel.user.value
+                            ?.year
+                            ?.id
+                }
+                viewModel.gradeCollections.addAll(collections)
             }
             isGradesLoading = false
         }
@@ -59,8 +64,8 @@ class HomeViewModel(
             viewModelScope.launch {
                 if (get("showNewestGrades", true)) {
                     isGradesLoading = true
-                    if (viewModel.startGradeCollections.isEmpty()) {
-                        viewModel.getCollections()?.let { viewModel.startGradeCollections.addAll(it) }
+                    if (viewModel.gradeCollections.isEmpty()) {
+                        viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
                     }
                     isGradesLoading = false
                 }

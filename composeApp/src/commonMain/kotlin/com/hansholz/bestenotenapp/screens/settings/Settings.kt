@@ -551,8 +551,8 @@ fun Settings(
                     put("showNewestGrades", it)
 
                     scope.launch {
-                        if (it && viewModel.startGradeCollections.isEmpty()) {
-                            viewModel.getCollections()?.let { viewModel.startGradeCollections.addAll(it) }
+                        if (it && viewModel.gradeCollections.isEmpty()) {
+                            viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
                         }
                     }
                 },

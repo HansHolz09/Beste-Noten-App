@@ -169,7 +169,6 @@ class ViewModel(
     val teachersAndSubjects = mutableStateListOf<Pair<Teacher?, List<Subject?>>>()
     val subjects = mutableStateListOf<Subject>()
 
-    val startGradeCollections = mutableStateListOf<GradeCollection>()
     val gradeCollections = mutableStateListOf<GradeCollection>()
     val gradesBeingMarkedAsRead = mutableStateListOf<Int>()
     val allGradeCollectionsLoaded = mutableStateOf(false)
@@ -1022,18 +1021,16 @@ class ViewModel(
             val response = api.gradeMarkRead(grade.id.toString())
             if (response.status.isSuccess()) {
                 if (studentId.value != currentStudentId) return
-                listOf(gradeCollections, startGradeCollections).forEach { collections ->
-                    collections.indices.forEach { index ->
-                        val collection = collections[index]
-                        if (collection.grades?.any { it.id == grade.id } == true) {
-                            collections[index] =
-                                collection.copy(
-                                    grades =
-                                        collection.grades.map {
-                                            if (it.id == grade.id) it.copy(read = true) else it
-                                        },
-                                )
-                        }
+                gradeCollections.indices.forEach { index ->
+                    val collection = gradeCollections[index]
+                    if (collection.grades?.any { it.id == grade.id } == true) {
+                        gradeCollections[index] =
+                            collection.copy(
+                                grades =
+                                    collection.grades.map {
+                                        if (it.id == grade.id) it.copy(read = true) else it
+                                    },
+                            )
                     }
                 }
             } else {
@@ -1249,7 +1246,6 @@ class ViewModel(
         foregroundHomeworkSyncJob = null
         user.value = null
         subjects.clear()
-        startGradeCollections.clear()
         gradeCollections.clear()
         allGradeCollectionsLoaded.value = false
         years.clear()

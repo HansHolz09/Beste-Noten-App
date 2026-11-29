@@ -277,7 +277,7 @@ fun Home(
         val newestGrades by remember(newestGradesCount) {
             derivedStateOf {
                 viewModel
-                    .startGradeCollections
+                    .gradeCollections
                     .asSequence()
                     .filter { !it.grades.isNullOrEmpty() }
                     .distinctBy { it.id }
