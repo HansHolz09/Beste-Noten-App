@@ -30,14 +30,17 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewModelScope
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -52,12 +55,17 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.utils.formateDate
+import com.hansholz.bestenotenapp.utils.holidays
+import com.hansholz.bestenotenapp.utils.isSchoolDay
+import com.hansholz.bestenotenapp.utils.isWeekend
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.roundToDecimals
 import com.hansholz.bestenotenapp.utils.tryRemember
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
@@ -72,6 +80,7 @@ fun StatsDialog(
             homeViewModel.isStatsDialogShown &&
             (
                 viewModel.intervals.isEmpty() ||
+                    viewModel.noSchoolDates.value == null ||
                     viewModel.dayStudentCount.value == null ||
                     viewModel.lessonStudentBySlot.isEmpty()
             )
@@ -82,6 +91,9 @@ fun StatsDialog(
             }
             if (viewModel.years.isEmpty()) {
                 viewModel.getYears()?.let { viewModel.years.addAll(it) }
+            }
+            if (viewModel.noSchoolDates.value == null) {
+                viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it }
             }
             if (viewModel.dayStudentCount.value == null) {
                 viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it }
@@ -131,6 +143,7 @@ fun StatsDialog(
                                 viewModel.years.clear()
                                 viewModel.years.addAll(it)
                             }
+                            viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it }
                             viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it }
                             viewModel.getLessonStudentCount()?.let { viewModel.lessonStudentCount.value = it }
                             viewModel.getLessonStudentBySlot()?.let {
@@ -207,6 +220,13 @@ fun StatsDialog(
                 tryRemember(lessonData) {
                     lessonData?.notPresentCount!! - lessonData.notPresentWithAbsenceCount!!
                 }
+            val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val year = viewModel.user.value?.year
+            val noSchoolDates =
+                viewModel.noSchoolDates.value
+                    .orEmpty()
+                    .filter { year != null && it.toString() in year.from..year.to }
+            val yearHolidays = remember(noSchoolDates) { holidays(noSchoolDates) }
             EnhancedAnimatedContent(homeViewModel.isStatsDialogLoading) { isLoading ->
                 if (isLoading) {
                     ContainedLoadingIndicator(Modifier.padding(100.dp))
@@ -217,45 +237,97 @@ fun StatsDialog(
                             Text(
                                 text =
                                     buildAnnotatedString {
+                                        val bulletStyle = ParagraphStyle(textIndent = TextIndent(restLine = 0.47.em))
+                                        val arrowStyle = ParagraphStyle(textIndent = TextIndent(restLine = 1.14.em))
                                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                            append("Zeiträume:\n")
+                                            append("Zeiträume:")
                                         }
-                                        append(
-                                            viewModel.intervals.joinToString("\n") { interval ->
-                                                val daysRemaining = parseDateOrNull(interval.to)?.let { Clock.System.todayIn(TimeZone.currentSystemDefault()).daysUntil(it) }
-                                                interval.name.let { if (it.regionMatches(2, "HJ", 0, 2)) "${it.take(2)} ${it.substringAfter('.')}" else it } +
-                                                    " vom ${formateDate(interval.from)} bis ${formateDate(interval.to)}" +
-                                                    (if (interval.to != interval.editableTo) " mit Notenschluss am ${formateDate(interval.editableTo)}" else "") +
-                                                    (if (daysRemaining != null && daysRemaining > 1) "\n➜ noch $daysRemaining Tage" else "")
-                                            },
-                                        )
+                                        viewModel.intervals.forEach { interval ->
+                                            val daysRemaining = parseDateOrNull(interval.to)?.let { today.daysUntil(it) }
+                                            withStyle(ParagraphStyle()) {
+                                                append(
+                                                    interval.name.let { if (it.regionMatches(2, "HJ", 0, 2)) "${it.take(2)} ${it.substringAfter('.')}" else it } +
+                                                        " vom ${formateDate(interval.from)} bis ${formateDate(interval.to)}" +
+                                                        (if (interval.to != interval.editableTo) " mit Notenschluss am ${formateDate(interval.editableTo)}" else ""),
+                                                )
+                                            }
+                                            if (daysRemaining != null && daysRemaining > 1) {
+                                                withStyle(arrowStyle) { append("➜ noch $daysRemaining Tage") }
+                                            }
+                                        }
+                                        if (year != null) {
+                                            yearHolidays.filter { it.name != "Sommerferien" }.takeIf { it.isNotEmpty() }?.let { shownHolidays ->
+                                                withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+                                                    append("\nFerien:")
+                                                }
+                                                shownHolidays.forEach { holidays ->
+                                                    withStyle(bulletStyle) {
+                                                        append(
+                                                            "• ${holidays.name} vom ${formateDate(holidays.from.toString())} bis ${formateDate(holidays.to.toString())}" +
+                                                                if (today < holidays.from) {
+                                                                    today.daysUntil(holidays.from).let { " ➜ in $it ${if (it == 1) "Tag" else "Tagen"}" }
+                                                                } else if (today <= holidays.to) {
+                                                                    (today.daysUntil(holidays.to) + 1).let { " ➜ noch $it ${if (it == 1) "Tag" else "Tage"}" }
+                                                                } else {
+                                                                    ""
+                                                                },
+                                                        )
+                                                    }
+                                                }
+                                                noSchoolDates
+                                                    .filter { date -> !date.isWeekend() && yearHolidays.none { date in it.from..it.to } }
+                                                    .takeIf { it.isNotEmpty() }
+                                                    ?.let {
+                                                        withStyle(ParagraphStyle()) {
+                                                            append(
+                                                                "Weitere freie Tage: ${it.joinToString { date ->
+                                                                    formateDate(date.toString())
+                                                                }}",
+                                                            )
+                                                        }
+                                                    }
+                                                withStyle(arrowStyle) {
+                                                    append(
+                                                        "➜ noch ${
+                                                            generateSequence(today) { it.plus(1, DateTimeUnit.DAY) }
+                                                                .takeWhile { it.toString() <= year.to }
+                                                                .count { isSchoolDay(it, noSchoolDates, listOf(year)) }
+                                                        } Schultage bis zum Ende des Schuljahres",
+                                                    )
+                                                }
+                                            }
+                                        }
                                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                            append("\n\nDaten zum Schuljahr (${viewModel.user.value?.year?.name}):\n")
+                                            append("\nDaten zum Schuljahr (${viewModel.user.value?.year?.name}):")
                                         }
-                                        append(
-                                            "• Schultage: ${currentDayData?.count}\n" +
-                                                "• Abwesende Tage: ${currentDayData?.notPresentCount} (davon ${currentDayData?.notPresentWithAbsenceCount} entschuldigt," +
-                                                " $currentDaysNotPresentWithoutAbsenceCount nicht)\n" +
-                                                "• Unterrichtsstunden: ${currentLessonData?.count}\n" +
-                                                "• Abwesende Stunden: ${currentLessonData?.notPresentCount} (davon ${currentLessonData?.notPresentWithAbsenceCount}" +
-                                                " entschuldigt, $currentLessonsNotPresentWithoutAbsenceCount nicht)\n" +
-                                                "➜ Durchschnittlich ${currentAverage ?: "–"} Stunden/Tag, ${currentPresence ?: "–"}% Anwesenheit",
-                                        )
+                                        listOf(
+                                            "Schultage: ${currentDayData?.count}",
+                                            "Abwesende Tage: ${currentDayData?.notPresentCount} (davon ${currentDayData?.notPresentWithAbsenceCount} entschuldigt," +
+                                                " $currentDaysNotPresentWithoutAbsenceCount nicht)",
+                                            "Unterrichtsstunden: ${currentLessonData?.count}",
+                                            "Abwesende Stunden: ${currentLessonData?.notPresentCount} (davon ${currentLessonData?.notPresentWithAbsenceCount}" +
+                                                " entschuldigt, $currentLessonsNotPresentWithoutAbsenceCount nicht)",
+                                        ).forEach { withStyle(bulletStyle) { append("• $it") } }
+                                        withStyle(arrowStyle) {
+                                            append("➜ Durchschnittlich ${currentAverage ?: "–"} Stunden/Tag, ${currentPresence ?: "–"}% Anwesenheit")
+                                        }
                                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                            append("\n\nGesamtübersicht:\n")
+                                            append("\nGesamtübersicht:")
                                         }
-                                        append(
-                                            "• Schultage: ${dayData?.count}\n" +
-                                                "• Abwesende Tage: ${dayData?.notPresentCount} (davon ${dayData?.notPresentWithAbsenceCount} entschuldigt," +
-                                                " $daysNotPresentWithoutAbsenceCount nicht)\n" +
-                                                "• Unterrichtsstunden: ${lessonData?.count}\n" +
-                                                "• Abwesende Stunden: ${lessonData?.notPresentCount} (davon ${lessonData?.notPresentWithAbsenceCount} entschuldigt," +
-                                                " $lessonsNotPresentWithoutAbsenceCount nicht)\n" +
-                                                "➜ Durchschnittlich ${average ?: "–"} Stunden/Tag, ${presence ?: "–"}% Anwesenheit",
-                                        )
+                                        listOf(
+                                            "Schultage: ${dayData?.count}",
+                                            "Abwesende Tage: ${dayData?.notPresentCount} (davon ${dayData?.notPresentWithAbsenceCount} entschuldigt," +
+                                                " $daysNotPresentWithoutAbsenceCount nicht)",
+                                            "Unterrichtsstunden: ${lessonData?.count}",
+                                            "Abwesende Stunden: ${lessonData?.notPresentCount} (davon ${lessonData?.notPresentWithAbsenceCount} entschuldigt," +
+                                                " $lessonsNotPresentWithoutAbsenceCount nicht)",
+                                        ).forEach { withStyle(bulletStyle) { append("• $it") } }
+                                        withStyle(arrowStyle) {
+                                            append("➜ Durchschnittlich ${average ?: "–"} Stunden/Tag, ${presence ?: "–"}% Anwesenheit")
+                                        }
                                         if (viewModel.currentLessonStudentBySlot.isNotEmpty()) {
                                             withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                                append("\n\nAnwesenheit nach Stunden (${viewModel.user.value?.year?.name}):")
+                                                append("\nAnwesenheit nach Stunden (${viewModel.user.value?.year?.name}):")
                                             }
                                         }
                                     },

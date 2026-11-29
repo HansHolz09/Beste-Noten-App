@@ -24,7 +24,7 @@ internal val LocalNativeDialogBackdrop =
 internal val LocalNativePrimaryTabRow =
     compositionLocalOf<(@Composable (List<String>, Int, (Int) -> Unit, Modifier, AnimatedVisibilityScope?) -> Unit)?> { null }
 internal val LocalNativeDatePicker =
-    compositionLocalOf<(@Composable (Long?, (Long) -> Unit, Modifier) -> Unit)?> { null }
+    compositionLocalOf<(@Composable (Long?, (Long) -> Unit, ((Long) -> Boolean)?, Modifier) -> Unit)?> { null }
 internal val LocalNativeColorPicker =
     compositionLocalOf<(@Composable (Color, Rect, (Color) -> Unit, () -> Unit) -> Unit)?> { null }
 internal val LocalNativeTimePicker =

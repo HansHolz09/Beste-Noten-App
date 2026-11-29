@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
 import com.hansholz.bestenotenapp.components.KeepMotionDurationScale
 import com.hansholz.bestenotenapp.components.NativeAppearanceSelector
+import com.hansholz.bestenotenapp.components.NativeCalendarDatePicker
 import com.hansholz.bestenotenapp.components.NativeColorPicker
 import com.hansholz.bestenotenapp.components.NativeDatePicker
 import com.hansholz.bestenotenapp.components.NativeDialogBackdrop
@@ -85,8 +86,12 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                 LocalNativeColorPicker provides { color, anchorBounds, onColorChanged, onDismiss ->
                     NativeColorPicker(color, anchorBounds, onColorChanged, onDismiss)
                 },
-                LocalNativeDatePicker provides { selected, onSelected, modifier ->
-                    NativeDatePicker(selected, onSelected, modifier)
+                LocalNativeDatePicker provides { selected, onSelected, isSelectableDate, modifier ->
+                    if (isSelectableDate != null) {
+                        NativeCalendarDatePicker(selected, onSelected, isSelectableDate, modifier)
+                    } else {
+                        NativeDatePicker(selected, onSelected, modifier)
+                    }
                 },
                 LocalNativeTimePicker provides { hour, minute, onTimeChanged, modifier ->
                     NativeTimePicker(hour, minute, onTimeChanged, modifier)

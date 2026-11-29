@@ -347,7 +347,7 @@ object DemoDataGenerator {
                 validFrom = "?",
                 validTo = "?",
                 weeks = null,
-                noSchoolDates = null,
+                noSchoolDates = years.flatMap(::generateNoSchoolDatesForYear),
                 lessons =
                     generateJournalWeek(
                         Clock.System
@@ -680,6 +680,19 @@ object DemoDataGenerator {
             nr = monday.weekOfYear,
             days = days,
         )
+    }
+
+    private fun generateNoSchoolDatesForYear(year: Year): List<String> {
+        val startYear = LocalDate.parse(year.from).year
+        return listOf(
+            LocalDate(startYear, 8, 1) to 10,
+            LocalDate(startYear, 10, 12) to 12,
+            LocalDate(startYear, 12, 22) to 12,
+            LocalDate(startYear + 1, 2, 9) to 12,
+            LocalDate(startYear + 1, 4, 1) to 10,
+            LocalDate(startYear + 1, 5, 14) to 2,
+            LocalDate(startYear + 1, 7, 6) to 26,
+        ).flatMap { (from, days) -> (0 until days).map { from.plus(it, DateTimeUnit.DAY).toString() } }
     }
 
     private fun generateIntervalsForYear(year: Year): List<Interval> {

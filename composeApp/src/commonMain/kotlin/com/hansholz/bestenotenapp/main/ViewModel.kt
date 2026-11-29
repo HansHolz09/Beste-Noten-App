@@ -58,6 +58,7 @@ import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
+import com.hansholz.bestenotenapp.utils.isSchoolDay
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseGradeValue
 import com.hansholz.bestenotenapp.utils.secondaryStage
@@ -102,6 +103,7 @@ import org.publicvalue.multiplatform.oidc.types.remote.AccessTokenResponse
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import com.hansholz.bestenotenapp.data.readBesteSchuleCache as readStoredBesteSchuleCache
 import com.hansholz.bestenotenapp.data.writeBesteSchuleCache as writeStoredBesteSchuleCache
 
@@ -173,6 +175,8 @@ class ViewModel(
     val allGradeCollectionsLoaded = mutableStateOf(false)
     val years = mutableStateListOf<Year>()
     val intervals = mutableStateListOf<Interval>()
+    val noSchoolDates = mutableStateOf<List<LocalDate>?>(null)
+    val isNoSchoolDatesLoading = mutableStateOf(false)
     val times = mutableStateListOf<TimeTableTime>()
     val dayStudentCount = mutableStateOf<JournalDayStudentCount?>(null)
     val lessonStudentCount = mutableStateOf<JournalLessonStudentCount?>(null)
@@ -896,6 +900,35 @@ class ViewModel(
         return loadBesteSchuleData("intervals") { api.studentsShow(studentId.value!!, listOf("intervals")).data.intervals }
     }
 
+    fun loadNoSchoolDates() {
+        if (noSchoolDates.value != null) return
+        viewModelScope.launch {
+            isNoSchoolDatesLoading.value = true
+            getNoSchoolDates()?.let { noSchoolDates.value = it }
+            isNoSchoolDatesLoading.value = false
+        }
+    }
+
+    fun isSelectableDate(utcTimeMillis: Long) = isSchoolDay(Instant.fromEpochMilliseconds(utcTimeMillis).toLocalDateTime(TimeZone.UTC).date, noSchoolDates.value.orEmpty(), years)
+
+    suspend fun getNoSchoolDates(): List<LocalDate>? {
+        if (isDemoAccount.value) {
+            delay(250.milliseconds)
+            return currentTimetable.value?.noSchoolDates?.mapNotNull(::parseDateOrNull)
+        }
+        if (years.isEmpty()) {
+            getYears()?.let { years.addAll(it) }
+        }
+        return loadBesteSchuleData("noSchoolDates") {
+            api
+                .timeTablesIndex(filterYear = years.joinToString(",") { it.id.toString() })
+                .data
+                .groupBy { timeTable -> years.find { timeTable.validFrom in it.from..it.to } }
+                .values
+                .flatMap { timeTables -> timeTables.maxBy { it.validFrom }.noSchoolDates.orEmpty() }
+        }?.mapNotNull(::parseDateOrNull)
+    }
+
     suspend fun getTimes(): List<TimeTableTime>? = loadBesteSchuleData("times") { api.timeTableTimesIndex().data }
 
     suspend fun getDayStudentCount(year: Year? = null): JournalDayStudentCount? {
@@ -1230,6 +1263,7 @@ class ViewModel(
         levelsByYear.clear()
         studentGroupsByYear.clear()
         intervals.clear()
+        noSchoolDates.value = null
         dayStudentCount.value = null
         lessonStudentCount.value = null
         lessonStudentBySlot.clear()

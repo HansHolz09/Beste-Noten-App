@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -31,12 +33,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.material3.TimePicker
@@ -511,7 +515,7 @@ fun HomeworkEditorDialog(
                     timePickerState.hour = hour
                     timePickerState.minute = minute
                 },
-                modifier = Modifier.fillMaxWidth().size(height = 216.dp, width = 320.dp),
+                modifier = Modifier.requiredHeight(216.dp).widthIn(max = 400.dp).fillMaxWidth(),
             ) {
                 TimePicker(state = timePickerState)
             }
@@ -549,10 +553,18 @@ private fun HomeworkDatePickerDialog(
     confirmText: String,
     onDismissRequest: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
+    isLoading: Boolean = false,
+    isSelectableDate: ((Long) -> Boolean)? = null,
 ) {
     val datePickerState =
         rememberDatePickerState(
             initialSelectedDateMillis = initialDate.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+            selectableDates =
+                isSelectableDate?.let {
+                    object : SelectableDates {
+                        override fun isSelectableDate(utcTimeMillis: Long) = it(utcTimeMillis)
+                    }
+                } ?: DatePickerDefaults.AllDates,
         )
     EnhancedAlertDialog(
         visible = visible,
@@ -580,7 +592,9 @@ private fun HomeworkDatePickerDialog(
             AdaptiveDatePicker(
                 selectedDateMillis = datePickerState.selectedDateMillis,
                 onSelectedDateChanged = { datePickerState.selectedDateMillis = it },
-                modifier = Modifier.fillMaxWidth().size(height = 350.dp, width = 400.dp),
+                modifier = Modifier.requiredHeight(370.dp).widthIn(max = 400.dp).fillMaxWidth(),
+                isSelectableDate = isSelectableDate,
+                isLoading = isLoading,
             ) {
                 DatePicker(
                     state = datePickerState,
@@ -667,7 +681,10 @@ private fun HomeworkMoveDialog(
                     )
                 }
                 EnhancedOutlinedButton(
-                    onClick = { datePickerVisible = true },
+                    onClick = {
+                        viewModel.loadNoSchoolDates()
+                        datePickerVisible = true
+                    },
                     enabled = !moving,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -770,6 +787,8 @@ private fun HomeworkMoveDialog(
             selectedDate = it
             datePickerVisible = false
         },
+        isLoading = viewModel.isNoSchoolDatesLoading.value,
+        isSelectableDate = viewModel::isSelectableDate,
     )
 }
 

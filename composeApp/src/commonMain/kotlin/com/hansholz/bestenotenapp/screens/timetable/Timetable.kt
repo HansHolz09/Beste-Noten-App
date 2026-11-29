@@ -57,6 +57,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -672,6 +673,7 @@ fun Timetable(
                                     ) {
                                         EnhancedIconButton(
                                             onClick = {
+                                                viewModel.loadNoSchoolDates()
                                                 timetableViewModel.toolbarState = 1
                                                 isBackInProgress = false
                                                 backProgress = 0f
@@ -740,11 +742,17 @@ fun Timetable(
                                                         .plus(1, DateTimeUnit.DAY)
                                                         .atStartOfDayIn(TimeZone.currentSystemDefault())
                                                         .toEpochMilliseconds(),
+                                                selectableDates =
+                                                    object : SelectableDates {
+                                                        override fun isSelectableDate(utcTimeMillis: Long) = viewModel.isSelectableDate(utcTimeMillis)
+                                                    },
                                             )
                                         AdaptiveDatePicker(
                                             selectedDateMillis = datePickerState.selectedDateMillis,
                                             onSelectedDateChanged = { datePickerState.selectedDateMillis = it },
                                             modifier = Modifier.requiredHeight(370.dp).widthIn(max = 400.dp).fillMaxWidth(),
+                                            isSelectableDate = viewModel::isSelectableDate,
+                                            isLoading = viewModel.isNoSchoolDatesLoading.value,
                                         ) {
                                             DatePicker(
                                                 state = datePickerState,

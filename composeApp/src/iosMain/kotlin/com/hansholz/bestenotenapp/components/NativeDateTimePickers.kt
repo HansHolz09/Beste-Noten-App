@@ -1,6 +1,7 @@
 package com.hansholz.bestenotenapp.components
 
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,18 +10,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCAction
+import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarUnitHour
 import platform.Foundation.NSCalendarUnitMinute
 import platform.Foundation.NSDate
+import platform.Foundation.NSDateComponents
 import platform.Foundation.NSLocale
 import platform.Foundation.NSRunLoop
 import platform.Foundation.NSRunLoopCommonModes
@@ -28,6 +37,9 @@ import platform.Foundation.NSSelectorFromString
 import platform.Foundation.NSTimeZone
 import platform.Foundation.timeZoneForSecondsFromGMT
 import platform.QuartzCore.CADisplayLink
+import platform.UIKit.UICalendarSelectionSingleDate
+import platform.UIKit.UICalendarSelectionSingleDateDelegateProtocol
+import platform.UIKit.UICalendarView
 import platform.UIKit.UIColor
 import platform.UIKit.UIControlEventValueChanged
 import platform.UIKit.UIDatePicker
@@ -39,21 +51,24 @@ import platform.UIKit.UIView
 import platform.darwin.NSObject
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 private const val REFERENCE_DATE_UNIX_OFFSET_SECONDS = 978_307_200.0
 private const val APP_BODY_FONT_NAME = "Sniglet-Regular"
 
-private val activeNativeDateTimePickers = mutableMapOf<UIDatePicker, Int>()
+private val activeNativeDateTimePickers = mutableMapOf<UIView, Int>()
 private var nativeDateTimePickerGeneration = 0
 
 @OptIn(ExperimentalForeignApi::class)
 private class AppDatePicker : UIDatePicker {
     private val applyCalendarTypography: Boolean
-    private var typographyDisplayLink: CADisplayLink? = null
+    private val typographyDisplayLink = TypographyDisplayLink(this)
     var fadeInOnAppear = false
 
     constructor(applyCalendarTypography: Boolean) : super(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
         this.applyCalendarTypography = applyCalendarTypography
+        preservesSuperviewLayoutMargins = false
+        insetsLayoutMarginsFromSafeArea = false
     }
 
     override fun layoutSubviews() {
@@ -70,21 +85,52 @@ private class AppDatePicker : UIDatePicker {
                 alpha = 1.0
             }
         }
-        if (!applyCalendarTypography) return
-        if (window != null) startTypographyDisplayLink() else stopTypographyDisplayLink()
+        if (applyCalendarTypography) typographyDisplayLink.update()
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private class AppCalendarView : UICalendarView {
+    private val typographyDisplayLink = TypographyDisplayLink(this)
+
+    constructor() : super(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
+        preservesSuperviewLayoutMargins = false
+        insetsLayoutMarginsFromSafeArea = false
     }
 
-    private fun startTypographyDisplayLink() {
-        if (typographyDisplayLink != null) return
-        val target = DisplayLinkTarget { applyCalendarTypography() }
-        val link = CADisplayLink.displayLinkWithTarget(target, NSSelectorFromString("tick"))
-        link.addToRunLoop(NSRunLoop.mainRunLoop, NSRunLoopCommonModes)
-        typographyDisplayLink = link
+    override fun layoutSubviews() {
+        super.layoutSubviews()
+        tintColor = window?.tintColor ?: superview?.tintColor ?: UIColor.yellowColor
+        applyCalendarTypography()
     }
 
-    private fun stopTypographyDisplayLink() {
-        typographyDisplayLink?.invalidate()
-        typographyDisplayLink = null
+    override fun didMoveToWindow() {
+        super.didMoveToWindow()
+        if (alpha == 0.0 && window != null) {
+            animateWithDuration(0.25) {
+                alpha = 1.0
+            }
+        }
+        typographyDisplayLink.update()
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private class TypographyDisplayLink(
+    private val view: UIView,
+) {
+    private var displayLink: CADisplayLink? = null
+
+    fun update() {
+        if (view.window == null) {
+            displayLink?.invalidate()
+            displayLink = null
+        } else if (displayLink == null) {
+            displayLink =
+                CADisplayLink.displayLinkWithTarget(DisplayLinkTarget { view.applyCalendarTypography() }, NSSelectorFromString("tick")).apply {
+                    addToRunLoop(NSRunLoop.mainRunLoop, NSRunLoopCommonModes)
+                }
+        }
     }
 }
 
@@ -115,13 +161,13 @@ internal fun hideVisibleNativeDateTimePickers() {
     activeNativeDateTimePickers.keys.forEach { it.hidden = true }
 }
 
-private fun <T : UIDatePicker> T.registerAsVisiblePicker(): T =
+private fun <T : UIView> T.registerAsVisiblePicker(): T =
     also {
         activeNativeDateTimePickers[it] = nativeDateTimePickerGeneration
         tintColor = superview?.tintColor ?: UIColor.yellowColor
     }
 
-private fun UIDatePicker.updateNativeAppearance() {
+private fun UIView.updateNativeAppearance() {
     hidden = activeNativeDateTimePickers[this] != nativeDateTimePickerGeneration
     tintColor = window?.tintColor ?: superview?.tintColor ?: UIColor.yellowColor
 }
@@ -135,13 +181,7 @@ internal fun NativeDatePicker(
 ) {
     val target = remember { DatePickerTarget(onSelectedDateChanged) }
     target.onSelectedDateChanged = onSelectedDateChanged
-    var pickerCreated by remember { mutableStateOf(false) }
-    val pickerGeneration = remember { nativeDateTimePickerGeneration }
-    LaunchedEffect(Unit) {
-        delay(120.milliseconds)
-        if (pickerGeneration == nativeDateTimePickerGeneration) pickerCreated = true
-    }
-    if (!pickerCreated) {
+    if (!rememberNativePickerCreated()) {
         Spacer(modifier)
         return
     }
@@ -181,6 +221,68 @@ internal fun NativeDatePicker(
             ),
     )
 }
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+@Composable
+internal fun NativeCalendarDatePicker(
+    selectedDateMillis: Long?,
+    onSelectedDateChanged: (Long) -> Unit,
+    isSelectableDate: (Long) -> Boolean,
+    modifier: Modifier,
+) {
+    val target = remember { CalendarSelectionTarget(onSelectedDateChanged, isSelectableDate) }
+    target.onSelectedDateChanged = onSelectedDateChanged
+    target.isSelectableDate = isSelectableDate
+    if (!rememberNativePickerCreated()) {
+        Spacer(modifier.padding(horizontal = 12.dp))
+        return
+    }
+    UIKitView(
+        factory = {
+            AppCalendarView()
+                .apply {
+                    alpha = 0.0
+                    selectionBehavior = UICalendarSelectionSingleDate(target)
+                }.registerAsVisiblePicker()
+        },
+        update = { calendarView ->
+            calendarView.updateNativeAppearance()
+            val selection = calendarView.selectionBehavior as UICalendarSelectionSingleDate
+            selectedDateMillis?.takeIf { it != selection.selectedDate?.toUtcMillis() }?.let { millis ->
+                val date = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
+                val dateComponents =
+                    NSDateComponents().apply {
+                        year = date.year.toLong()
+                        month = date.month.number.toLong()
+                        day = date.day.toLong()
+                    }
+                selection.setSelectedDate(dateComponents, animated = false)
+                calendarView.setVisibleDateComponents(dateComponents, animated = false)
+            }
+        },
+        modifier = modifier.padding(horizontal = 12.dp),
+        onRelease = { activeNativeDateTimePickers.remove(it) },
+        properties =
+            UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.Cooperative(),
+                isNativeAccessibilityEnabled = true,
+                placedAsOverlay = true,
+            ),
+    )
+}
+
+@Composable
+private fun rememberNativePickerCreated(): Boolean {
+    var pickerCreated by remember { mutableStateOf(false) }
+    val pickerGeneration = remember { nativeDateTimePickerGeneration }
+    LaunchedEffect(Unit) {
+        delay(120.milliseconds)
+        if (pickerGeneration == nativeDateTimePickerGeneration) pickerCreated = true
+    }
+    return pickerCreated
+}
+
+private fun NSDateComponents.toUtcMillis() = LocalDate(year.toInt(), month.toInt(), day.toInt()).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
 @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -234,6 +336,26 @@ private class DatePickerTarget(
         val unixMillis = (unixSeconds * 1000.0).toLong()
         onSelectedDateChanged(unixMillis.floorDiv(86_400_000L) * 86_400_000L)
     }
+}
+
+private class CalendarSelectionTarget(
+    var onSelectedDateChanged: (Long) -> Unit,
+    var isSelectableDate: (Long) -> Boolean,
+) : NSObject(),
+    UICalendarSelectionSingleDateDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun dateSelection(
+        selection: UICalendarSelectionSingleDate,
+        didSelectDate: NSDateComponents?,
+    ) {
+        didSelectDate?.let { onSelectedDateChanged(it.toUtcMillis()) }
+    }
+
+    @ObjCSignatureOverride
+    override fun dateSelection(
+        selection: UICalendarSelectionSingleDate,
+        canSelectDate: NSDateComponents?,
+    ) = canSelectDate?.let { isSelectableDate(it.toUtcMillis()) } ?: false
 }
 
 @OptIn(BetaInteropApi::class)
