@@ -3,6 +3,9 @@ name: Build Compose Multiplatform
 on:
   workflow_call:
     inputs:
+      ref:
+        type: string
+        default: ""
       module_path:
         type: string
         default: composeApp
@@ -78,7 +81,9 @@ jobs:
       GOOGLE_CLIENT_ID_ANDROID: ${{ secrets.GOOGLE_CLIENT_ID_ANDROID }}
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
 
       - name: Prepare Android signing
         shell: bash
@@ -295,6 +300,8 @@ jobs:
       GOOGLE_CLIENT_SECRET_IOS: ${{ secrets.GOOGLE_CLIENT_SECRET_IOS }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -350,6 +357,8 @@ jobs:
       GOOGLE_CLIENT_SECRET_IOS: ${{ secrets.GOOGLE_CLIENT_SECRET_IOS }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -593,6 +602,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v2.5.18
         with:
@@ -709,6 +720,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup JetBrains Runtime (JBRSDK)
         shell: bash
@@ -853,6 +866,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup JetBrains Runtime (JBRSDK)
         shell: bash
@@ -973,6 +988,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v2.5.18
         with:
@@ -1078,6 +1095,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v2.5.18
         with:
@@ -1244,6 +1263,8 @@ jobs:
       QUICK_BUILD: ${{ inputs.quick_build }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v2.5.18
         with:
@@ -1409,6 +1430,8 @@ jobs:
       GOOGLE_CLIENT_SECRET_WEB: ${{ secrets.GOOGLE_CLIENT_SECRET_WEB }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-java@v6
         with:
