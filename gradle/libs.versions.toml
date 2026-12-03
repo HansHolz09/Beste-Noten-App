@@ -19,7 +19,7 @@ graalvm = "25.0.5.1"
 haze = "2.2.0"
 #noinspection NewerVersionAvailable
 koalaplotCore = "0.9.1"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksafe = "3.3.2"
 ksoup = "0.2.6"
 skiko = "0.156.1"
