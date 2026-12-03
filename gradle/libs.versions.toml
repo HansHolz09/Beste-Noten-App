@@ -16,7 +16,7 @@ emoji = "2.5.0"
 filekit = "0.17.1"
 fragment = "1.9.1"
 graalvm = "25.0.5.1"
-haze = "2.1.0"
+haze = "2.2.0"
 #noinspection NewerVersionAvailable
 koalaplotCore = "0.9.1"
 kotlin = "2.4.21"
