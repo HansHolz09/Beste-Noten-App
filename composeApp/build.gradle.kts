@@ -6,7 +6,6 @@ import dev.nucleusframework.desktop.application.dsl.GraalvmDistribution
 import dev.nucleusframework.desktop.application.dsl.NativeImageMarch
 import dev.nucleusframework.desktop.application.dsl.NativeImageOptimization
 import dev.nucleusframework.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -85,7 +84,6 @@ kotlin {
     jvm("desktop")
     jvmToolchain(25)
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser {
             commonWebpackConfig {
@@ -154,13 +152,12 @@ kotlin {
             implementation(libs.skiko.skottie)
         }
         desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
             implementation(libs.nucleus.core.runtime)
             implementation(libs.nucleus.system.color)
             implementation(libs.nucleus.aot.runtime)
             implementation(libs.nucleus.graalvm.runtime)
-            implementation(libs.nucleus.decorated.window.tao)
-            implementation(libs.nucleus.composewebview)
+            implementation(libs.nucleus.window.runtime)
+            implementation(libs.nucleus.webview)
             implementation(libs.advanced.menubar)
             implementation(libs.navigation.event)
             implementation(libs.navigation.event.compose)
