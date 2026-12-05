@@ -240,11 +240,11 @@ fun Timetable(
                     val isCurrentPage by remember(pagerState, currentPage) {
                         derivedStateOf { currentPage == pagerState.currentPage }
                     }
-                    var isLoading by retain { mutableStateOf(false) }
                     val weekDate =
                         retain(timetableViewModel.startPageDate, currentPage) {
                             timetableViewModel.startPageDate.plus(currentPage - (Int.MAX_VALUE / 2), DateTimeUnit.WEEK)
                         }
+                    var isLoading by remember(weekDate, showAbsences, showOnlyRelevantData) { mutableStateOf(true) }
                     var week by retain(weekDate) { mutableStateOf<JournalWeek?>(null) }
 
                     suspend fun loadWeek(
@@ -275,7 +275,6 @@ fun Timetable(
                     }
 
                     LaunchedEffect(weekDate, showAbsences, showOnlyRelevantData) {
-                        isLoading = true
                         while (viewModel.years.isEmpty()) {
                             delay(250.milliseconds)
                         }
@@ -305,6 +304,7 @@ fun Timetable(
                             }
                         }
                     }
+                    val hasNoLessons = week?.days.orEmpty().all { it.lessons.isNullOrEmpty() }
                     val pullToRefreshState = rememberPullToRefreshState()
                     PullToRefreshBox(
                         isRefreshing = isRefreshLoading,
@@ -343,7 +343,7 @@ fun Timetable(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     EnhancedAnimatedContent(
-                                        targetState = isLoading || week?.days?.all { it.lessons.isNullOrEmpty() } ?: true,
+                                        targetState = isLoading || hasNoLessons,
                                         animationEnabled = !captureOnly,
                                         transitionSpec = {
                                             if (isCurrentPage) {
@@ -375,7 +375,7 @@ fun Timetable(
                                                         ) {
                                                             ContainedLoadingIndicator()
                                                         }
-                                                    } else {
+                                                    } else if (hasNoLessons) {
                                                         EmptyStateMessage(
                                                             title = "Keine Stunden für diese Woche gefunden",
                                                             icon = MaterialSymbols.Rounded.Event_busy,
