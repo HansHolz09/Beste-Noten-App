@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.ios
 
+import platform.UIKit.UIButton
 import com.hansholz.bestenotenapp.NativeComponentBridge as AppNativeComponentBridge
 
 public class NativeComponentBridge {
@@ -23,6 +24,8 @@ public class NativeComponentBridge {
         onOfflineStatusChanged,
     )
 
+    public fun setDropdownButtonFactory(factory: () -> UIButton): Unit = appBridge.setDropdownButtonFactory(factory)
+
     public fun selectFragment(route: String): Unit = appBridge.selectFragment(route)
 
     public fun navigateBack(): Boolean = appBridge.navigateBack()
@@ -33,7 +36,7 @@ public class NativeComponentBridge {
 
     public fun trackpadBackEnded(complete: Boolean): Unit = appBridge.trackpadBackEnded(complete)
 
-    public fun selectPrimaryTab(index: Int): Unit = appBridge.selectPrimaryTab(index)
+    public fun selectPrimaryTab(index: Int): Boolean = appBridge.selectPrimaryTab(index)
 
     public fun showEasterEgg(type: String): Unit = appBridge.showEasterEgg(type)
 

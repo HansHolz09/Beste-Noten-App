@@ -1,0 +1,261 @@
+package com.hansholz.bestenotenapp.screens.grades.abitur
+
+import androidx.compose.runtime.snapshots.Snapshot
+import com.hansholz.bestenotenapp.main.ViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.floor
+
+fun courseKey(
+    subjectId: Int,
+    slot: Int,
+) = "$subjectId|$slot"
+
+fun abiExamChecks(
+    rules: AbiRuleSet,
+    groups: List<SubjectGroup>,
+): List<Pair<String, Boolean>> {
+    val core = setOf(SubjectGroup.GERMAN, SubjectGroup.MATH, SubjectGroup.LANGUAGE)
+    val coreRequired = rules.examRequirements.count { (_, required) -> required.size == 1 && required.first() in core }
+    val socialGroups = setOfNotNull(SubjectGroup.HISTORY, SubjectGroup.SOCIAL, SubjectGroup.RELIGION.takeIf { rules.religionCoversSocial })
+    return rules.examRequirements.map { (label, required) -> "$label als Prüfungsfach" to groups.any { it in required } } +
+        listOfNotNull(
+            ("Zwei aus Deutsch, Mathematik und Fremdsprache" to (groups.count { it in core } >= 2)).takeIf { coreRequired < 2 },
+            "Sprachlich-literarisch-künstlerisches Aufgabenfeld" to groups.any { it == SubjectGroup.GERMAN || it == SubjectGroup.LANGUAGE || it == SubjectGroup.ARTS },
+            "Gesellschaftswissenschaftliches Aufgabenfeld" to groups.any { it in socialGroups },
+            "Mathematisch-naturwissenschaftliches Aufgabenfeld" to groups.any { it == SubjectGroup.MATH || it == SubjectGroup.SCIENCE || it == SubjectGroup.COMPUTER },
+        )
+}
+
+fun Float.roundPoints(): Int = floor(this + 0.5f + 1e-4f).toInt()
+
+fun abiTenths(total: Int): Int? = if (total < 300) null else maxOf(10, (3060 - 3 * total) / 54)
+
+fun formatTenths(tenths: Int) = "${tenths / 10},${tenths % 10}"
+
+fun abiThreshold(tenths: Int): Int = maxOf(300, (3060 - 54 * (tenths + 1)) / 3 + 1)
+
+fun calculateAbi(
+    rules: AbiRuleSet,
+    subjects: List<AbiSubject>,
+    config: AbiConfig,
+    openValue: Int? = null,
+): AbiResult {
+    val courses =
+        subjects.flatMap { subject ->
+            subject.courses.mapIndexedNotNull { slot, course ->
+                course?.let { Triple(subject, slot, if (openValue != null && it.source == PointSource.ESTIMATED) openValue.toFloat() else it.points) }
+            }
+        }
+    val points = courses.associate { (subject, slot, value) -> courseKey(subject.id, slot) to value }
+    val subjectById = subjects.associateBy { it.id }
+    val lks = subjects.filter { it.isLk }
+    val examSubjectIds =
+        List(rules.examCount) { i ->
+            if (i < rules.lkCount) {
+                lks.getOrNull(i)?.id
+            } else {
+                config.examSubjects[i]?.takeIf { id ->
+                    val subject = subjectById[id] ?: return@takeIf false
+                    !(config.bell && i == 4) && !subject.isLk && (rules.sportExam || subject.group != SubjectGroup.SPORT) &&
+                        (i != 2 || rules.p3Groups?.contains(subject.group) != false)
+                }
+            }
+        }.let { ids -> ids.mapIndexed { i, id -> id?.takeIf { ids.indexOf(it) == i } } }
+    val activeExams = if (rules.fifthOptional && examSubjectIds.getOrNull(4) == null && !config.bell) 4 else rules.examCount
+    val mandatory = courses.filter { it.first.id in examSubjectIds }.map { courseKey(it.first.id, it.second) }.toSet()
+
+    fun evaluate(doubled: Set<Int>): Pair<Set<String>, Int> {
+        val weights = courses.associate { (subject, slot) -> courseKey(subject.id, slot) to if (subject.id in doubled && slot < rules.lkDoubledSlots) 2 else 1 }
+
+        fun score(keys: Set<String>): Float =
+            keys.sumOf { (points.getValue(it) * weights.getValue(it)).toDouble() }.toFloat() * 40 / keys.sumOf { weights.getValue(it) }.coerceAtLeast(1)
+
+        val selected = mandatory.toMutableSet()
+        val available = courses.filter { courseKey(it.first.id, it.second) !in config.excluded }
+        rules.requirements.forEach { requirement ->
+            available
+                .filter { it.first.group in requirement.groups }
+                .groupBy { it.first.id }
+                .values
+                .map { subjectCourses -> subjectCourses.sortedByDescending { it.third }.take(requirement.courses) }
+                .sortedByDescending { best -> best.sumOf { it.third.toDouble() } + if (best.any { courseKey(it.first.id, it.second) in mandatory }) 1000 else 0 }
+                .take(requirement.subjects)
+                .flatten()
+                .forEach { selected += courseKey(it.first.id, it.second) }
+        }
+        if (rules.oneFromEachSubject) {
+            available
+                .groupBy { it.first.id }
+                .filterKeys { id -> selected.none { it.startsWith("$id|") } }
+                .values
+                .forEach { subjectCourses -> subjectCourses.maxBy { it.third }.let { selected += courseKey(it.first.id, it.second) } }
+        }
+        selected += config.included.filter { it in points }
+        available
+            .map { courseKey(it.first.id, it.second) }
+            .filter { it !in selected }
+            .sortedByDescending { points.getValue(it) }
+            .forEach { key ->
+                if (selected.size < rules.minCourses || (selected.size < rules.courses && score(selected + key) > score(selected))) selected += key
+            }
+        return selected to score(selected).roundPoints()
+    }
+
+    val bestLks =
+        lks
+            .sortedByDescending { lk -> lk.courses.sumOf { it?.points?.toDouble() ?: 0.0 } }
+            .take(rules.doubledLks)
+            .map { it.id }
+            .toSet()
+    val doubled =
+        if (rules.lkDoubleOptional && evaluate(emptySet()).second > evaluate(bestLks).second) emptySet() else bestLks
+    val (included, blockI) = evaluate(doubled)
+
+    val factor = 300 / (activeExams * 15)
+    val includedPoints = included.map { points.getValue(it) }
+    val exams =
+        List(activeExams) { i ->
+            val subjectId = examSubjectIds[i]
+            val subject = subjectId?.let(subjectById::get)
+            val isBell = config.bell && i == 4
+            val isWritten = isBell || i < rules.writtenExams
+            val part = subject?.takeIf { isWritten && !isBell }?.let { rules.examPart(it, i < rules.lkCount) }
+            val enteredWritten = if (isBell) config.bellWritten else subjectId?.let(config.examPoints::get)
+            val enteredSecond = if (isBell) config.bellColloquium else subjectId?.let(config.extraPoints::get)?.takeIf { isWritten }
+            val enteredPart = subjectId?.let(config.partPoints::get)
+            val estimate =
+                openValue?.toFloat()
+                    ?: (
+                        subject
+                            ?.courses
+                            ?.filterNotNull()
+                            ?.map { it.points }
+                            ?.takeIf { it.isNotEmpty() } ?: includedPoints
+                    ).takeIf { it.isNotEmpty() }
+                        ?.average()
+                        ?.toFloat()
+                        ?.roundPoints()
+                        ?.toFloat()
+                    ?: 0f
+            val written = enteredWritten?.toFloat() ?: estimate.takeIf { (isBell && enteredSecond != null) || (part != null && enteredPart != null) }
+            val second = enteredSecond?.toFloat() ?: estimate.takeIf { isBell && enteredWritten != null }
+            val examPoints =
+                written?.let { points ->
+                    part?.let { (_, weight) ->
+                        val partPoints = enteredPart?.toFloat() ?: openValue?.toFloat() ?: points
+                        (points * (1 - weight) + partPoints * weight).roundPoints().toFloat()
+                    } ?: points
+                }
+            val value =
+                when {
+                    examPoints == null -> estimate
+                    second == null -> examPoints
+                    isBell && !rules.bellWrittenDouble -> (2f * second + examPoints) / 3f
+                    else -> (2f * examPoints + second) / 3f
+                }
+            AbiExam(
+                label = if (isBell) "BeLL" else "P${i + 1}",
+                subjectId = if (isBell) null else subjectId,
+                points = value,
+                result = (value * factor).roundPoints(),
+                estimated = enteredWritten == null || (isBell && enteredSecond == null) || (part != null && enteredPart == null),
+                written = isWritten,
+                part = part,
+            )
+        }
+    val blockII = exams.sumOf { it.result }
+    val examChecks = abiExamChecks(rules, examSubjectIds.mapNotNull { id -> id?.let(subjectById::get)?.group })
+
+    val warnings =
+        buildList {
+            if (lks.size < rules.lkCount) add("Bitte ${rules.lkCount} Leistungskurse festlegen.")
+            if ((rules.lkCount until activeExams).any { examSubjectIds[it] == null && !(config.bell && it == 4) }) add("Noch nicht alle Prüfungsfächer gewählt.")
+            if (included.size > rules.courses) add("Mehr als ${rules.courses} Kurse eingebracht.")
+            if (included.size < rules.minCourses) add("Weniger als ${rules.minCourses} Kurse vorhanden.")
+            val under = included.filter { points.getValue(it).roundPoints() < 5 }
+            val underCount = if (rules.underWeighted) under.sumOf { if (it.substringBefore("|").toInt() in doubled) 2 else 1 } else under.size
+            val maxUnder = rules.maxUnder(included.size)
+            if (underCount > maxUnder) add("Mehr als $maxUnder Kurse unter 5 Punkten eingebracht.")
+            rules.maxUnderLk?.let { max ->
+                if (under.count { subjectById[it.substringBefore("|").toInt()]?.isLk == true } > max) add("Mehr als $max Leistungskurse unter 5 Punkten eingebracht.")
+            }
+            if ((if (rules.zeroInAnyCourse) points.keys else included).any { points.getValue(it).roundPoints() == 0 }) add("Ein Kurs mit 0 Punkten verhindert die Zulassung.")
+            if (blockI < 200) add("Block I: mindestens 200 Punkte nötig.")
+            rules.requirements.forEach { requirement ->
+                val fulfilled =
+                    included
+                        .mapNotNull { subjectById[it.substringBefore("|").toInt()] }
+                        .filter { it.group in requirement.groups }
+                        .groupingBy { it.id }
+                        .eachCount()
+                        .count { it.value >= requirement.courses } >= requirement.subjects
+                if (!fulfilled && courses.any { it.first.group in requirement.groups }) add("Pflichtkurse fehlen: ${requirement.courses} Kurse ${requirement.label}.")
+            }
+            if (blockII < 100) add("Block II: mindestens 100 Punkte nötig.")
+            val goodExams = exams.filter { it.points.roundPoints() >= 5 }
+            if (goodExams.size < rules.minGoodExams) add("Mindestens ${rules.minGoodExams} Prüfungen mit 5 Punkten nötig.")
+            if (goodExams.count { exam -> exam.subjectId?.let(subjectById::get)?.isLk == true } < rules.goodExamsLk) {
+                add("Mindestens ${rules.goodExamsLk} Leistungskursprüfung(en) mit 5 Punkten nötig.")
+            }
+            if (exams.any { !it.estimated && it.points.roundPoints() == 0 }) add("Eine Prüfung mit 0 Punkten führt zum Nichtbestehen.")
+            (rules.lkCount until rules.examCount).forEach { i ->
+                val subject = config.examSubjects[i]?.let(subjectById::get)
+                if (subject != null && examSubjectIds[i] == null && !(config.bell && i == 4)) add("${subject.name} ist als P${i + 1} nicht zulässig.")
+            }
+            if (rules.oneFromEachSubject) {
+                subjects
+                    .filter { subject -> subject.courses.any { it != null } && included.none { it.substringBefore("|").toInt() == subject.id } }
+                    .forEach { add("Aus ${it.name} muss mindestens ein Kurs eingebracht werden.") }
+            }
+            if ((0 until activeExams).none { examSubjectIds[it] == null && !(config.bell && it == 4) } && examChecks.any { !it.second }) {
+                add("Die Prüfungsfächer erfüllen nicht alle Vorgaben.")
+            }
+        }
+
+    return AbiResult(
+        included = included,
+        mandatory = mandatory,
+        doubled = doubled,
+        blockI = blockI,
+        blockII = blockII,
+        exams = exams,
+        examChecks = examChecks,
+        warnings = warnings,
+    )
+}
+
+data class AbiEvaluation(
+    val rules: AbiRuleSet,
+    val subjects: List<AbiSubject>,
+    val result: AbiResult,
+    val targets: List<Pair<Int, Int?>>,
+)
+
+suspend fun evaluateAbi(
+    viewModel: ViewModel,
+    config: AbiConfig,
+    useWeighting: Boolean,
+    withTargets: Boolean = true,
+): AbiEvaluation =
+    withContext(Dispatchers.Default) {
+        val snapshot = Snapshot.takeSnapshot()
+        try {
+            snapshot.enter {
+                val rules = currentAbiRuleSet(viewModel, config)
+                val subjects = buildAbiSubjects(viewModel, rules, config, useWeighting)
+                val result = calculateAbi(rules, subjects, config)
+                val hasOpenValues = result.exams.any { it.estimated } || subjects.any { subject -> subject.courses.any { it?.source == PointSource.ESTIMATED } }
+                val targets =
+                    if (withTargets && hasOpenValues) {
+                        val totals = (0..15).map { calculateAbi(rules, subjects, config, it).total }
+                        listOf(10, 15, 20, 25, 30).map { tenths -> tenths to (0..15).firstOrNull { totals[it] >= abiThreshold(tenths) } }
+                    } else {
+                        emptyList()
+                    }
+                AbiEvaluation(rules, subjects, result, targets)
+            }
+        } finally {
+            snapshot.dispose()
+        }
+    }

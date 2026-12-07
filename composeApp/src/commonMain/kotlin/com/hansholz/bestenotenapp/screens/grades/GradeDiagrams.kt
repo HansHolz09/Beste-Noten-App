@@ -60,6 +60,7 @@ import com.hansholz.bestenotenapp.utils.gradeScale
 import com.hansholz.bestenotenapp.utils.normalizeGrade
 import com.hansholz.bestenotenapp.utils.parseGradeValue
 import com.hansholz.bestenotenapp.utils.secondaryStage
+import com.hansholz.bestenotenapp.utils.shortSubjectName
 import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -114,18 +115,16 @@ fun GradeDiagrams(
         val secondLazyListState = rememberLazyListState()
         val lazyListState = if (gradesViewModel.analyzeYears) secondLazyListState else firstLazyListState
 
-        val selectedYearIds by remember {
-            derivedStateOf { gradesViewModel.selectedYears.mapTo(mutableSetOf()) { it.id } }
-        }
         val deselectedSubjects by remember {
             derivedStateOf { gradesViewModel.deselectedSubjects.toSet() }
         }
         val filteredGrades by remember {
             derivedStateOf {
+                val halfYearsByYear = halfYearsByYear(viewModel)
                 viewModel.gradeCollections
                     .asSequence()
                     .distinctBy { it.id }
-                    .filter { selectedYearIds.isEmpty() || it.interval?.yearId in selectedYearIds }
+                    .filter { gradesViewModel.isSelected(it, halfYearsByYear) }
                     .filter {
                         val value = parseGradeValue(it.grades?.firstOrNull()?.value)
                         value != null && viewModel.levelFor(it)?.gradeScale()?.contains(value) != false
@@ -155,9 +154,9 @@ fun GradeDiagrams(
             derivedStateOf {
                 (if (gradesViewModel.analyzeYears) allFilteredGrades else filteredGrades)
                     .asSequence()
-                    .map { it.subject?.name ?: "" }
+                    .map { (it.subject?.name ?: "") to (it.subject?.let(::shortSubjectName) ?: "") }
                     .distinct()
-                    .sorted()
+                    .sortedBy { it.first }
                     .toList()
             }
         }
@@ -712,17 +711,17 @@ fun GradeDiagrams(
                     modifier = Modifier.padding(horizontal = 15.dp).padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    subjectFilterOptions.forEach { subject ->
+                    subjectFilterOptions.forEach { (subject, label) ->
                         EnhancedFilterChip(
                             selected = !gradesViewModel.deselectedSubjects.contains(subject),
                             onClick = {
                                 if (gradesViewModel.deselectedSubjects.contains(subject)) {
                                     gradesViewModel.deselectedSubjects.remove(subject)
-                                } else if (subjectFilterOptions.count { it !in gradesViewModel.deselectedSubjects } > 1) {
+                                } else if (subjectFilterOptions.count { it.first !in gradesViewModel.deselectedSubjects } > 1) {
                                     gradesViewModel.deselectedSubjects.add(subject)
                                 }
                             },
-                            label = { Text(subject) },
+                            label = { Text(label) },
                         )
                     }
                 }

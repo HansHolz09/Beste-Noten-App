@@ -15,6 +15,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -46,6 +48,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -153,6 +156,7 @@ import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.icons.MathAvg
 import com.hansholz.bestenotenapp.components.rememberLazyListScrollSpeedState
 import com.hansholz.bestenotenapp.components.settingsToggleItem
+import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
@@ -167,13 +171,17 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.main.isApplePlatform
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiturPage
+import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.filterHistory
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.isScrollingUp
 import com.hansholz.bestenotenapp.utils.secondaryStage
+import com.hansholz.bestenotenapp.utils.shortSubjectName
 import com.hansholz.bestenotenapp.utils.translateHistoryBody
 import com.nomanr.animate.compose.presets.zoomingextrances.ZoomIn
 import dev.chrisbanes.haze.hazeSource
@@ -191,6 +199,7 @@ fun Grades(
     animatedVisibilityScope: AnimatedVisibilityScope,
     isOpened: Boolean = false,
     navigateBack: () -> Unit = {},
+    onNavigateToAbiturSettings: () -> Unit = {},
 ) = kSafeProviderCompose(viewModel.kSafe) {
     with(sharedTransitionScope) {
         val gradesViewModel = viewModel { GradesViewModel(viewModel) }
@@ -218,6 +227,9 @@ fun Grades(
         var showReadMarking by LocalShowReadMarking.current
         var showCollectionsWithoutGrades by LocalShowCollectionsWithoutGrades.current
         var showTeachersWithFirstname by LocalShowTeachersWithFirstname.current
+        val abiturEnabled by LocalAbiturEnabled.current
+        val showAbitur =
+            abiturEnabled && !isOpened && hasSecondaryTwo(viewModel)
 
         val gradeAverageCalculator = remember { GradeAverageCalculator() }
         val subjectWeightings = remember { mutableStateMapOf<String, GradeAverageCalculator.SubjectWeightingConfig>() }
@@ -235,7 +247,7 @@ fun Grades(
             modifier =
                 Modifier.enhancedSharedBounds(
                     sharedTransitionScope = sharedTransitionScope,
-                    sharedContentState = rememberSharedContentState(key = "grades-card"),
+                    sharedContentState = rememberSharedContentState(key = viewModel.gradesSharedKey.value),
                     animatedVisibilityScope = animatedVisibilityScope,
                 ),
             title = "Noten",
@@ -244,7 +256,7 @@ fun Grades(
                 Modifier
                     .enhancedSharedElement(
                         sharedTransitionScope = sharedTransitionScope,
-                        sharedContentState = rememberSharedContentState(key = "grades-title"),
+                        sharedContentState = rememberSharedContentState(key = if (viewModel.gradesSharedKey.value == "grades-card") "grades-title" else "abitur-title"),
                         animatedVisibilityScope = animatedVisibilityScope,
                     ).skipToLookaheadSize(),
             navigationIcon = {
@@ -294,10 +306,17 @@ fun Grades(
                         bottom = innerPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding,
                     )
 
-                val pagerState = rememberEnhancedPagerState(2)
+                val pagerState = rememberEnhancedPagerState(if (showAbitur) 3 else 2, if (showAbitur && viewModel.openAbiturTab.value) 2 else 0)
+                LaunchedEffect(showAbitur, viewModel.openAbiturTab.value) {
+                    if (showAbitur && viewModel.openAbiturTab.value) {
+                        pagerState.scrollToPage(2)
+                        viewModel.openAbiturTab.value = false
+                    }
+                }
                 val contentBlurRadius = animateDpAsState(if (gradesViewModel.contentBlurred) 10.dp else 0.dp)
                 val firstLazyListState = rememberLazyListState()
                 val secondLazyListState = rememberLazyListState()
+                val abiturScrollState = rememberScrollState()
                 val currentLazyListState =
                     when (pagerState.currentPage) {
                         0 -> firstLazyListState
@@ -306,13 +325,13 @@ fun Grades(
                     }
                 val filteredGradeItems by remember {
                     derivedStateOf {
-                        val selectedYearIds = gradesViewModel.selectedYears.mapTo(mutableSetOf()) { it.id }
+                        val halfYearsByYear = halfYearsByYear(viewModel)
                         val query = gradesViewModel.searchQuery.text.trim()
                         viewModel
                             .gradeCollections
                             .asSequence()
                             .distinctBy { it.id }
-                            .filter { selectedYearIds.isEmpty() || it.interval?.yearId in selectedYearIds }
+                            .filter { gradesViewModel.isSelected(it, halfYearsByYear) }
                             .filter { showCollectionsWithoutGrades || !it.grades.isNullOrEmpty() }
                             .filter {
                                 query.isEmpty() ||
@@ -346,6 +365,25 @@ fun Grades(
                         beyondViewportPageCount = 1,
                         userScrollEnabled = gradesViewModel.userScrollEnabled,
                     ) { currentPage ->
+                        if (currentPage == 2) {
+                            AbiturPage(
+                                viewModel = viewModel,
+                                subjectWeightings = subjectWeightings,
+                                scrollState = abiturScrollState,
+                                contentPadding =
+                                    PaddingValues(
+                                        start = innerPadding.calculateStartPadding(layoutDirection),
+                                        top = effectiveTopPadding + 6.dp,
+                                        end = innerPadding.calculateEndPadding(layoutDirection),
+                                        bottom = innerPadding.calculateBottomPadding(),
+                                    ),
+                                userScrollEnabled = gradesViewModel.userScrollEnabled,
+                                active = pagerState.settledPage == 2 && !pagerState.isScrollInProgress,
+                                controlsVisible = animatedVisibilityScope.transition.targetState == EnterExitState.Visible,
+                                onOpenSettings = onNavigateToAbiturSettings,
+                            )
+                            return@HorizontalPager
+                        }
                         EnhancedAnimatedContent(gradesViewModel.isLoading || filteredGradeItems.isEmpty()) { targetState ->
                             Box(Modifier.fillMaxSize()) {
                                 if (targetState) {
@@ -457,7 +495,7 @@ fun Grades(
                                                                 },
                                                                 colors = ListItemDefaults.colors(Color.Transparent),
                                                             ) {
-                                                                Text("${it.subject?.name}: ${it.name}")
+                                                                Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
                                                             }
                                                             EnhancedAnimatedVisibility(notRead) {
                                                                 val isLoading = grade?.id in viewModel.gradesBeingMarkedAsRead
@@ -567,6 +605,7 @@ fun Grades(
                                                                 }
                                                             }
                                                             val subjectKey = remember(title, subjectItems) { gradeAverageCalculator.subjectWeightingKey(title, subjectItems) }
+                                                            val subjectTitle = subjectItems.firstNotNullOfOrNull { it.subject }?.let(::shortSubjectName) ?: "Kein Fach"
                                                             val storedSubjectWeighting = subjectWeightings[subjectKey]
                                                             val subjectLevel = subjectItems.firstNotNullOfOrNull { viewModel.levelFor(it) }
                                                             val averageText =
@@ -586,6 +625,10 @@ fun Grades(
                                                                                 subjectKey = subjectKey,
                                                                                 typeNames = typeNames,
                                                                                 useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                                                                                school =
+                                                                                    viewModel.user.value
+                                                                                        ?.school
+                                                                                        .takeIf { subjectLevel?.secondaryStage() == SecondaryStage.TWO },
                                                                             )
                                                                         gradeAverageCalculator.formatAverageLabel(
                                                                             gradeAverageCalculator.calculateSubjectAverage(
@@ -632,7 +675,7 @@ fun Grades(
                                                                                             vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                                                                                             weightingDialogState =
                                                                                                 SubjectWeightingDialogState(
-                                                                                                    subjectTitle = title ?: "Kein Fach",
+                                                                                                    subjectTitle = subjectTitle,
                                                                                                     subjectKey = subjectKey,
                                                                                                     subjectCollections = subjectItems,
                                                                                                 )
@@ -677,7 +720,7 @@ fun Grades(
                                                                         verticalAlignment = Alignment.CenterVertically,
                                                                     ) {
                                                                         Text(
-                                                                            text = title ?: "Kein Fach",
+                                                                            text = subjectTitle,
                                                                             modifier = Modifier.weight(1f),
                                                                             style = typography.titleMedium,
                                                                             maxLines = 1,
@@ -817,11 +860,16 @@ fun Grades(
                     }
                 }
                 topAppBarBackground(effectiveTopPadding)
+                val tabLabels = listOfNotNull("Nach Datum", "Nach Fächern", "Abitur".takeIf { showAbitur })
+                val selectTab: (Int) -> Unit = { page ->
+                    if (gradesViewModel.userScrollEnabled) scope.launch { pagerState.animateScrollToPage(page) }
+                }
                 AdaptivePrimaryTabRow(
                     animatedVisibilityScope = animatedVisibilityScope,
-                    labels = listOf("Nach Datum", "Nach Fächern"),
-                    selectedTabIndex = pagerState.currentPage,
-                    onTabSelected = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
+                    labels = tabLabels,
+                    selectedTabIndex = pagerState.currentPage.coerceAtMost(tabLabels.lastIndex),
+                    onTabSelected = selectTab,
+                    enabled = gradesViewModel.userScrollEnabled,
                     modifier =
                         if (usesNativePrimaryTabs) {
                             Modifier.onGloballyPositioned {
@@ -840,384 +888,359 @@ fun Grades(
                         HorizontalDivider(thickness = if (pagerState.currentPage == 0) 2.dp else 1.dp)
                     },
                 ) {
-                    Tab(
-                        selected = pagerState.currentPage == 0,
-                        onClick = {
-                            scope.launch {
-                                pagerState.animateScrollToPage(0)
-                            }
-                        },
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                        text = {
-                            Text(
-                                text = "Nach Datum",
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                    )
-                    Tab(
-                        selected = pagerState.currentPage == 1,
-                        onClick = {
-                            scope.launch {
-                                pagerState.animateScrollToPage(1)
-                            }
-                        },
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                        text = {
-                            Text(
-                                text = "Nach Fächern",
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                    )
+                    tabLabels.forEachIndexed { index, label ->
+                        Tab(
+                            selected = pagerState.currentPage == index,
+                            onClick = { selectTab(index) },
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)),
+                            text = {
+                                Text(
+                                    text = label,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                        )
+                    }
                 }
 
-                SharedTransitionLayout(
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .offset(y = -(toolbarContentPadding.calculateBottomPadding() + 12.dp))
-                            .padding(verticalPadding)
-                            .consumeWindowInsets(toolbarContentPadding)
-                            .imePadding(),
+                EnhancedAnimatedVisibility(
+                    visible = pagerState.currentPage != 2,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = slideInVertically { it } + fadeIn(),
+                    exit = slideOutVertically { it } + fadeOut(),
                 ) {
-                    val sharedContentState = rememberSharedContentState(key = "toolbar-card")
-                    val ime = WindowInsets.ime
+                    SharedTransitionLayout(
+                        modifier =
+                            Modifier
+                                .offset(y = -(toolbarContentPadding.calculateBottomPadding() + 12.dp))
+                                .padding(verticalPadding)
+                                .consumeWindowInsets(toolbarContentPadding)
+                                .imePadding(),
+                    ) {
+                        val sharedContentState = rememberSharedContentState(key = "toolbar-card")
+                        val ime = WindowInsets.ime
 
-                    var backProgress by remember { mutableFloatStateOf(0f) }
-                    var isBackInProgress by remember { mutableStateOf(false) }
-                    @Suppress("DEPRECATION")
-                    PredictiveBackHandler(enabled = gradesViewModel.toolbarState != 0 && !gradesViewModel.isLoading) { progressFlow ->
-                        try {
-                            isBackInProgress = true
+                        var backProgress by remember { mutableFloatStateOf(0f) }
+                        var isBackInProgress by remember { mutableStateOf(false) }
+                        @Suppress("DEPRECATION")
+                        PredictiveBackHandler(enabled = gradesViewModel.toolbarState != 0 && !gradesViewModel.isLoading) { progressFlow ->
+                            try {
+                                isBackInProgress = true
 
-                            progressFlow.collect { event ->
-                                backProgress = event.progress
-                            }
+                                progressFlow.collect { event ->
+                                    backProgress = event.progress
+                                }
 
-                            scope.launch {
-                                gradesViewModel.searchQuery.clearText()
-                                gradesViewModel.toolbarState = 0
-                                gradesViewModel.contentBlurred = false
-                                gradesViewModel.toolbarExpansionLocked = true
-                                delay(250.milliseconds)
-                                if (gradesViewModel.toolbarState == 0) gradesViewModel.userScrollEnabled = true
+                                scope.launch {
+                                    gradesViewModel.searchQuery.clearText()
+                                    gradesViewModel.toolbarState = 0
+                                    gradesViewModel.contentBlurred = false
+                                    gradesViewModel.toolbarExpansionLocked = true
+                                    delay(250.milliseconds)
+                                    if (gradesViewModel.toolbarState == 0) gradesViewModel.userScrollEnabled = true
+                                    isBackInProgress = false
+                                    backProgress = 0f
+                                    delay(750.milliseconds)
+                                    gradesViewModel.toolbarExpansionLocked = false
+                                }
+                            } catch (_: CancellationException) {
                                 isBackInProgress = false
                                 backProgress = 0f
-                                delay(750.milliseconds)
-                                gradesViewModel.toolbarExpansionLocked = false
                             }
-                        } catch (_: CancellationException) {
-                            isBackInProgress = false
-                            backProgress = 0f
                         }
-                    }
-                    val backHandlingModifier =
-                        if (isBackInProgress) {
-                            Modifier.graphicsLayer {
-                                scaleX = 1f - (backProgress * 0.2f)
-                                scaleY = 1f - (backProgress * 0.2f)
-                            }
-                        } else {
-                            Modifier
-                        }
-
-                    val isScreenExiting by remember {
-                        derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
-                    }
-                    LaunchedEffect(isScreenExiting) {
-                        if (isScreenExiting && gradesViewModel.toolbarState != 0) {
-                            gradesViewModel.toolbarState = 0
-                            gradesViewModel.searchQuery.clearText()
-                            gradesViewModel.contentBlurred = false
-                            gradesViewModel.userScrollEnabled = true
-                            isBackInProgress = false
-                            backProgress = 0f
-                        }
-                    }
-
-                    val toolbarTransition = updateTransition(gradesViewModel.toolbarState, label = "grades toolbar")
-                    toolbarTransition.AnimatedContent(
-                        modifier =
-                            Modifier.padding(top = gradesViewModel.topPadding + 24.dp + innerPadding.calculateBottomPadding()).onGloballyPositioned {
-                                gradesViewModel.toolbarPadding =
-                                    with(density) {
-                                        (if (getPlatform() == Platform.IOS) 0.dp else ime.getBottom(density).toDp()) + it.size.height.toDp() + 12.dp
-                                    }
-                            },
-                        contentAlignment = Alignment.BottomCenter,
-                        transitionSpec = {
-                            if (isScreenExiting) {
-                                EnterTransition.None togetherWith ExitTransition.None
+                        val backHandlingModifier =
+                            if (isBackInProgress) {
+                                Modifier.graphicsLayer {
+                                    scaleX = 1f - (backProgress * 0.2f)
+                                    scaleY = 1f - (backProgress * 0.2f)
+                                }
                             } else {
-                                fadeIn(animationSpec = tween(250)) togetherWith
-                                    fadeOut(animationSpec = tween(250)) using
-                                    SizeTransform(
-                                        clip = false,
-                                        sizeAnimationSpec = { _, _ -> spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow) },
-                                    )
+                                Modifier
                             }
-                        },
-                    ) { targetState ->
-                        when (targetState) {
-                            0 -> {
-                                Box(
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    HorizontalFloatingToolbar(
-                                        expanded = !(animationsEnabled && !gradesViewModel.toolbarExpansionLocked) || currentLazyListState.isScrollingUp(),
-                                        modifier =
-                                            Modifier
-                                                .enhancedSharedBounds(
-                                                    sharedTransitionScope = sharedTransitionScope,
-                                                    sharedContentState = sharedContentState,
-                                                    animatedVisibilityScope = this@AnimatedContent,
-                                                    boundsTransform = { _, _ ->
-                                                        spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-                                                    },
-                                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                    renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).clip(FloatingToolbarDefaults.ContainerShape)
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
-                                        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(Color.Transparent),
-                                        leadingContent = {
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    gradesViewModel.toolbarState = 1
-                                                    isBackInProgress = false
-                                                    backProgress = 0f
-                                                },
-                                                enabled = !gradesViewModel.isLoading,
-                                                isExpressive = false,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Search,
-                                                    contentDescription = "Suchen",
-                                                    tint = hazeContentColor,
-                                                )
-                                            }
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    gradesViewModel.toolbarState = 2
-                                                    isBackInProgress = false
-                                                    backProgress = 0f
-                                                    gradesViewModel.userScrollEnabled = false
-                                                    gradesViewModel.contentBlurred = true
-                                                },
-                                                enabled = viewModel.years.isNotEmpty() && !gradesViewModel.isLoading,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Calendar_month,
-                                                    contentDescription = "Jahre auswählen",
-                                                    tint = hazeContentColor,
-                                                )
-                                            }
-                                        },
-                                        trailingContent = {
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    if (isOpened) {
-                                                        scope.launch {
-                                                            gradesViewModel.isLoading = true
-                                                            viewModel.clearOpenedGrades()
-                                                            viewModel.openGradesFromJson {
-                                                                if (viewModel.years.isNotEmpty()) {
-                                                                    gradesViewModel.selectedYears.clear()
-                                                                    gradesViewModel.selectedYears.add(viewModel.years.last())
-                                                                    gradesViewModel.selectedSecondaryStage =
-                                                                        viewModel.levelsByYear[viewModel.years.last().id]?.secondaryStage()
-                                                                }
-                                                            }
-                                                            if (viewModel.gradeCollections.isEmpty()) navigateBack()
-                                                            gradesViewModel.isLoading = false
-                                                        }
-                                                    } else {
-                                                        gradesViewModel.refreshGrades(viewModel)
-                                                    }
-                                                },
-                                                enabled = viewModel.years.isNotEmpty() && !gradesViewModel.isLoading,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Refresh,
-                                                    contentDescription = "Noten aktualisieren",
-                                                    tint = hazeContentColor,
-                                                )
-                                            }
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    gradesViewModel.toolbarState = 3
-                                                    isBackInProgress = false
-                                                    backProgress = 0f
-                                                    gradesViewModel.userScrollEnabled = false
-                                                    gradesViewModel.contentBlurred = true
-                                                },
-                                                enabled = !gradesViewModel.isLoading,
-                                                isExpressive = false,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Settings,
-                                                    contentDescription = "Einstellungen",
-                                                    tint = hazeContentColor,
-                                                )
-                                            }
-                                        },
-                                        collapsedShadowElevation = 0.dp,
-                                        expandedShadowElevation = 0.dp,
+
+                        val isScreenExiting by remember {
+                            derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
+                        }
+                        LaunchedEffect(isScreenExiting) {
+                            if (isScreenExiting && gradesViewModel.toolbarState != 0) {
+                                gradesViewModel.toolbarState = 0
+                                gradesViewModel.searchQuery.clearText()
+                                gradesViewModel.contentBlurred = false
+                                gradesViewModel.userScrollEnabled = true
+                                isBackInProgress = false
+                                backProgress = 0f
+                            }
+                        }
+
+                        val toolbarTransition = updateTransition(gradesViewModel.toolbarState, label = "grades toolbar")
+                        toolbarTransition.AnimatedContent(
+                            modifier =
+                                Modifier.padding(top = gradesViewModel.topPadding + 24.dp + innerPadding.calculateBottomPadding()).onGloballyPositioned {
+                                    gradesViewModel.toolbarPadding =
+                                        with(density) {
+                                            (if (getPlatform() == Platform.IOS) 0.dp else ime.getBottom(density).toDp()) + it.size.height.toDp() + 12.dp
+                                        }
+                                },
+                            contentAlignment = Alignment.BottomCenter,
+                            transitionSpec = {
+                                if (isScreenExiting) {
+                                    EnterTransition.None togetherWith ExitTransition.None
+                                } else {
+                                    fadeIn(animationSpec = tween(250)) togetherWith
+                                        fadeOut(animationSpec = tween(250)) using
+                                        SizeTransform(
+                                            clip = false,
+                                            sizeAnimationSpec = { _, _ -> spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow) },
+                                        )
+                                }
+                            },
+                        ) { targetState ->
+                            when (targetState) {
+                                0 -> {
+                                    Box(
+                                        contentAlignment = Alignment.BottomCenter,
                                     ) {
-                                        EnhancedIconButton(
-                                            onClick = {
-                                                gradesViewModel.toolbarState = 4
-                                                isBackInProgress = false
-                                                backProgress = 0f
-                                                gradesViewModel.userScrollEnabled = false
-                                                gradesViewModel.contentBlurred = true
+                                        HorizontalFloatingToolbar(
+                                            expanded = !(animationsEnabled && !gradesViewModel.toolbarExpansionLocked) || currentLazyListState.isScrollingUp(),
+                                            modifier =
+                                                Modifier
+                                                    .enhancedSharedBounds(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = sharedContentState,
+                                                        animatedVisibilityScope = this@AnimatedContent,
+                                                        boundsTransform = { _, _ ->
+                                                            spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
+                                                        },
+                                                        resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                                        renderInOverlayDuringTransition = !isScreenExiting,
+                                                    ).clip(FloatingToolbarDefaults.ContainerShape)
+                                                    .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
+                                            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(Color.Transparent),
+                                            leadingContent = {
+                                                EnhancedIconButton(
+                                                    onClick = {
+                                                        gradesViewModel.toolbarState = 1
+                                                        isBackInProgress = false
+                                                        backProgress = 0f
+                                                    },
+                                                    enabled = !gradesViewModel.isLoading && pagerState.currentPage != 2,
+                                                    isExpressive = false,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Search,
+                                                        contentDescription = "Suchen",
+                                                        tint = hazeContentColor,
+                                                    )
+                                                }
+                                                EnhancedIconButton(
+                                                    onClick = {
+                                                        gradesViewModel.toolbarState = 2
+                                                        isBackInProgress = false
+                                                        backProgress = 0f
+                                                        gradesViewModel.userScrollEnabled = false
+                                                        gradesViewModel.contentBlurred = true
+                                                    },
+                                                    enabled = viewModel.years.isNotEmpty() && !gradesViewModel.isLoading && pagerState.currentPage != 2,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Calendar_month,
+                                                        contentDescription = "Jahre auswählen",
+                                                        tint = hazeContentColor,
+                                                    )
+                                                }
                                             },
-                                            enabled = !gradesViewModel.isLoading,
-                                            modifier = Modifier.width(64.dp),
-                                            colors =
-                                                IconButtonDefaults.filledIconButtonColors(
-                                                    containerColor = colorScheme.primary.copy(0.5f),
-                                                    disabledContainerColor = Color.Transparent,
-                                                ),
-                                            isExpressive = !animationsEnabled || currentLazyListState.isScrollingUp(),
-                                        ) { enabled ->
-                                            Icon(
-                                                imageVector = MaterialSymbols.Rounded.Bar_chart,
-                                                contentDescription = "Diagramme",
-                                                tint = if (enabled) colorScheme.onPrimary else hazeContentColor,
-                                            )
+                                            trailingContent = {
+                                                EnhancedIconButton(
+                                                    onClick = {
+                                                        if (isOpened) {
+                                                            scope.launch {
+                                                                gradesViewModel.isLoading = true
+                                                                viewModel.clearOpenedGrades()
+                                                                viewModel.openGradesFromJson {
+                                                                    gradesViewModel.selectDefault(viewModel, viewModel.years.lastOrNull())
+                                                                }
+                                                                if (viewModel.gradeCollections.isEmpty()) navigateBack()
+                                                                gradesViewModel.isLoading = false
+                                                            }
+                                                        } else {
+                                                            gradesViewModel.refreshGrades(viewModel)
+                                                        }
+                                                    },
+                                                    enabled = viewModel.years.isNotEmpty() && !gradesViewModel.isLoading,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Refresh,
+                                                        contentDescription = "Noten aktualisieren",
+                                                        tint = hazeContentColor,
+                                                    )
+                                                }
+                                                EnhancedIconButton(
+                                                    onClick = {
+                                                        gradesViewModel.toolbarState = 3
+                                                        isBackInProgress = false
+                                                        backProgress = 0f
+                                                        gradesViewModel.userScrollEnabled = false
+                                                        gradesViewModel.contentBlurred = true
+                                                    },
+                                                    enabled = !gradesViewModel.isLoading,
+                                                    isExpressive = false,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Settings,
+                                                        contentDescription = "Einstellungen",
+                                                        tint = hazeContentColor,
+                                                    )
+                                                }
+                                            },
+                                            collapsedShadowElevation = 0.dp,
+                                            expandedShadowElevation = 0.dp,
+                                        ) {
+                                            EnhancedIconButton(
+                                                onClick = {
+                                                    gradesViewModel.toolbarState = 4
+                                                    isBackInProgress = false
+                                                    backProgress = 0f
+                                                    gradesViewModel.userScrollEnabled = false
+                                                    gradesViewModel.contentBlurred = true
+                                                },
+                                                enabled = !gradesViewModel.isLoading && pagerState.currentPage != 2,
+                                                modifier = Modifier.width(64.dp),
+                                                colors =
+                                                    IconButtonDefaults.filledIconButtonColors(
+                                                        containerColor = colorScheme.primary.copy(0.5f),
+                                                        disabledContainerColor = Color.Transparent,
+                                                    ),
+                                                isExpressive = !animationsEnabled || currentLazyListState.isScrollingUp(),
+                                            ) { enabled ->
+                                                Icon(
+                                                    imageVector = MaterialSymbols.Rounded.Bar_chart,
+                                                    contentDescription = "Diagramme",
+                                                    tint = if (enabled) colorScheme.onPrimary else hazeContentColor,
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
 
-                            1 -> {
-                                Box(
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    Card(
-                                        modifier =
-                                            Modifier
-                                                .enhancedSharedBounds(
-                                                    sharedTransitionScope = sharedTransitionScope,
-                                                    sharedContentState = sharedContentState,
-                                                    animatedVisibilityScope = this@AnimatedContent,
-                                                    boundsTransform = { _, _ ->
-                                                        spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-                                                    },
-                                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                    renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).then(backHandlingModifier)
-                                                .padding(horizontal = 12.dp)
-                                                .sizeIn(maxWidth = 500.dp)
-                                                .clip(RoundedCornerShape(28.dp))
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
-                                        colors = CardDefaults.cardColors(Color.Transparent),
+                                1 -> {
+                                    Box(
+                                        contentAlignment = Alignment.BottomCenter,
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
+                                        Card(
+                                            modifier =
+                                                Modifier
+                                                    .enhancedSharedBounds(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = sharedContentState,
+                                                        animatedVisibilityScope = this@AnimatedContent,
+                                                        boundsTransform = { _, _ ->
+                                                            spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
+                                                        },
+                                                        resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                                        renderInOverlayDuringTransition = !isScreenExiting,
+                                                    ).then(backHandlingModifier)
+                                                    .padding(horizontal = 12.dp)
+                                                    .sizeIn(maxWidth = 500.dp)
+                                                    .clip(RoundedCornerShape(28.dp))
+                                                    .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
+                                            colors = CardDefaults.cardColors(Color.Transparent),
                                         ) {
-                                            val focusRequester = remember { FocusRequester() }
-                                            if (getPlatform() == Platform.IOS) {
-                                                LaunchedEffect(toolbarTransition.currentState, toolbarTransition.isRunning) {
-                                                    if (toolbarTransition.currentState == 1 && !toolbarTransition.isRunning) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                val focusRequester = remember { FocusRequester() }
+                                                if (getPlatform() == Platform.IOS) {
+                                                    LaunchedEffect(toolbarTransition.currentState, toolbarTransition.isRunning) {
+                                                        if (toolbarTransition.currentState == 1 && !toolbarTransition.isRunning) {
+                                                            focusRequester.requestFocus()
+                                                        }
+                                                    }
+                                                } else {
+                                                    LaunchedEffect(Unit) {
+                                                        delay(500.milliseconds)
                                                         focusRequester.requestFocus()
                                                     }
                                                 }
-                                            } else {
-                                                LaunchedEffect(Unit) {
-                                                    delay(500.milliseconds)
-                                                    focusRequester.requestFocus()
+                                                EnhancedIconButton(
+                                                    onClick = {},
+                                                    modifier = Modifier.clearAndSetSemantics {},
+                                                    enabled = false,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Search,
+                                                        contentDescription = null,
+                                                        tint = hazeContentColor,
+                                                    )
                                                 }
-                                            }
-                                            EnhancedIconButton(
-                                                onClick = {},
-                                                modifier = Modifier.clearAndSetSemantics {},
-                                                enabled = false,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Search,
-                                                    contentDescription = null,
-                                                    tint = hazeContentColor,
+                                                EnhancedBasicTextField(
+                                                    state = gradesViewModel.searchQuery,
+                                                    modifier =
+                                                        Modifier
+                                                            .weight(1f)
+                                                            .padding(vertical = 15.dp)
+                                                            .focusRequester(focusRequester),
+                                                    lineLimits = TextFieldLineLimits.SingleLine,
+                                                    textStyle = TextStyle.Default.copy(hazeContentColor, 20.sp),
+                                                    cursorBrush = SolidColor(hazeContentColor),
                                                 )
-                                            }
-                                            EnhancedBasicTextField(
-                                                state = gradesViewModel.searchQuery,
-                                                modifier =
-                                                    Modifier
-                                                        .weight(1f)
-                                                        .padding(vertical = 15.dp)
-                                                        .focusRequester(focusRequester),
-                                                lineLimits = TextFieldLineLimits.SingleLine,
-                                                textStyle = TextStyle.Default.copy(hazeContentColor, 20.sp),
-                                                cursorBrush = SolidColor(hazeContentColor),
-                                            )
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    softwareKeyboardController?.hide()
-                                                    gradesViewModel.searchQuery.clearText()
-                                                    gradesViewModel.closeToolbar()
-                                                },
-                                                isExpressive = false,
-                                            ) {
-                                                Icon(
-                                                    imageVector = MaterialSymbols.Rounded.Close,
-                                                    contentDescription = "Suche schließen",
-                                                    tint = hazeContentColor,
-                                                )
+                                                EnhancedIconButton(
+                                                    onClick = {
+                                                        softwareKeyboardController?.hide()
+                                                        gradesViewModel.searchQuery.clearText()
+                                                        gradesViewModel.closeToolbar()
+                                                    },
+                                                    isExpressive = false,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = MaterialSymbols.Rounded.Close,
+                                                        contentDescription = "Suche schließen",
+                                                        tint = hazeContentColor,
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            2 -> {
-                                Box(
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    Card(
-                                        modifier =
-                                            Modifier
-                                                .enhancedSharedBounds(
-                                                    sharedTransitionScope = sharedTransitionScope,
-                                                    sharedContentState = sharedContentState,
-                                                    animatedVisibilityScope = this@AnimatedContent,
-                                                    boundsTransform = { _, _ ->
-                                                        spring(0.65f, Spring.StiffnessMediumLow)
-                                                    },
-                                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                    renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).then(backHandlingModifier)
-                                                .padding(horizontal = 12.dp)
-                                                .sizeIn(maxWidth = 500.dp)
-                                                .clip(RoundedCornerShape(28.dp))
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
-                                        colors = CardDefaults.cardColors(Color.Transparent),
+                                2 -> {
+                                    Box(
+                                        contentAlignment = Alignment.BottomCenter,
                                     ) {
-                                        LaunchedEffect(Unit) {
-                                            if (!viewModel.allGradeCollectionsLoaded.value) {
-                                                gradesViewModel.isLoading = true
-                                                try {
-                                                    viewModel.getCollections(viewModel.years)?.let {
-                                                        viewModel.gradeCollections.clear()
-                                                        viewModel.gradeCollections.addAll(it)
-                                                        viewModel.allGradeCollectionsLoaded.value = true
+                                        Card(
+                                            modifier =
+                                                Modifier
+                                                    .enhancedSharedBounds(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = sharedContentState,
+                                                        animatedVisibilityScope = this@AnimatedContent,
+                                                        boundsTransform = { _, _ ->
+                                                            spring(0.65f, Spring.StiffnessMediumLow)
+                                                        },
+                                                        resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                                        renderInOverlayDuringTransition = !isScreenExiting,
+                                                    ).then(backHandlingModifier)
+                                                    .padding(horizontal = 12.dp)
+                                                    .sizeIn(maxWidth = 500.dp)
+                                                    .clip(RoundedCornerShape(28.dp))
+                                                    .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
+                                            colors = CardDefaults.cardColors(Color.Transparent),
+                                        ) {
+                                            LaunchedEffect(Unit) {
+                                                if (!viewModel.allGradeCollectionsLoaded.value) {
+                                                    gradesViewModel.isLoading = true
+                                                    try {
+                                                        viewModel.getCollections(viewModel.years)?.let {
+                                                            viewModel.gradeCollections.clear()
+                                                            viewModel.gradeCollections.addAll(it)
+                                                            viewModel.allGradeCollectionsLoaded.value = true
+                                                        }
+                                                    } finally {
+                                                        gradesViewModel.isLoading = false
                                                     }
-                                                } finally {
-                                                    gradesViewModel.isLoading = false
                                                 }
                                             }
-                                        }
-                                        Text(
-                                            text = "Jahre",
-                                            modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
-                                            color = hazeContentColor,
-                                            style = typography.headlineSmall,
-                                        )
-                                        ProvideTextStyle(LocalTextStyle.current.copy(hazeContentColor)) {
                                             val availableStages =
                                                 viewModel.years
                                                     .mapNotNull { viewModel.levelsByYear[it.id]?.secondaryStage() }
@@ -1226,205 +1249,182 @@ fun Grades(
                                                 gradesViewModel.selectedSecondaryStage
                                                     ?.takeIf { it in availableStages }
                                                     ?: availableStages.lastOrNull()
-                                            if (availableStages.size > 1) {
-                                                PrimaryTabRow(
-                                                    selectedTabIndex = availableStages.indexOf(selectedStage),
-                                                    containerColor = Color.Transparent,
-                                                    divider = {},
-                                                ) {
-                                                    availableStages.forEach { stage ->
-                                                        Tab(
-                                                            selected = selectedStage == stage,
-                                                            text = { Text("Sek. ${stage.value}") },
-                                                            onClick = {
-                                                                gradesViewModel.selectedSecondaryStage = stage
-                                                                gradesViewModel.selectedYears.clear()
-                                                                viewModel.years
-                                                                    .lastOrNull { viewModel.levelsByYear[it.id]?.secondaryStage() == stage }
-                                                                    ?.let { gradesViewModel.selectedYears.add(it) }
-                                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                                            },
-                                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            EnhancedAnimatedContent(
-                                                targetState = selectedStage,
-                                                modifier = Modifier.weight(1f, false),
-                                            ) { stage ->
-                                                LazyColumn(
-                                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                ) {
-                                                    items(
-                                                        viewModel.years.filter {
-                                                            viewModel.levelsByYear[it.id]?.secondaryStage() == stage
-                                                        },
-                                                    ) { year ->
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                        ) {
-                                                            EnhancedCheckbox(
-                                                                checked = gradesViewModel.selectedYears.contains(year),
-                                                                onCheckedChange = {
-                                                                    if (gradesViewModel.selectedYears.contains(year)) {
-                                                                        gradesViewModel.selectedYears.remove(year)
-                                                                    } else {
-                                                                        gradesViewModel.selectedYears.add(year)
-                                                                    }
+                                            Text(
+                                                text = if (selectedStage == SecondaryStage.TWO) "Halbjahre" else "Jahre",
+                                                modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
+                                                color = hazeContentColor,
+                                                style = typography.headlineSmall,
+                                            )
+                                            ProvideTextStyle(LocalTextStyle.current.copy(hazeContentColor)) {
+                                                if (availableStages.size > 1) {
+                                                    PrimaryTabRow(
+                                                        selectedTabIndex = availableStages.indexOf(selectedStage),
+                                                        containerColor = Color.Transparent,
+                                                        divider = {},
+                                                    ) {
+                                                        availableStages.forEach { stage ->
+                                                            Tab(
+                                                                selected = selectedStage == stage,
+                                                                text = { Text("Sek. ${stage.value}") },
+                                                                onClick = {
+                                                                    gradesViewModel.selectDefault(
+                                                                        viewModel,
+                                                                        viewModel.years.lastOrNull { viewModel.levelsByYear[it.id]?.secondaryStage() == stage },
+                                                                    )
+                                                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                                                 },
-                                                                enabled = !gradesViewModel.isLoading,
-                                                            )
-                                                            Text(
-                                                                text = "${year.name} (${formateDate(year.from)} - ${formateDate(year.to)})",
-                                                                style = typography.bodyLarge,
+                                                                modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                                                             )
                                                         }
                                                     }
                                                 }
+                                                EnhancedAnimatedContent(
+                                                    targetState = selectedStage,
+                                                    modifier = Modifier.weight(1f, false),
+                                                ) { stage ->
+                                                    LazyColumn(
+                                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                                    ) {
+                                                        if (stage == SecondaryStage.TWO) {
+                                                            val halfYearsByYear = halfYearsByYear(viewModel)
+                                                            items(halfYearsByYear.values.flatten()) { halfYear ->
+                                                                Row(
+                                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                ) {
+                                                                    EnhancedCheckbox(
+                                                                        checked = gradesViewModel.selectedHalfYears.any { it.id == halfYear.id },
+                                                                        onCheckedChange = { gradesViewModel.toggleHalfYear(viewModel, halfYear) },
+                                                                        enabled = !gradesViewModel.isLoading,
+                                                                    )
+                                                                    Text(
+                                                                        text = "${halfYear.name} (${formateDate(halfYear.from)} - ${formateDate(halfYear.to)})",
+                                                                        style = typography.bodyLarge,
+                                                                    )
+                                                                }
+                                                            }
+                                                        } else {
+                                                            items(
+                                                                viewModel.years.filter {
+                                                                    viewModel.levelsByYear[it.id]?.secondaryStage() == stage
+                                                                },
+                                                            ) { year ->
+                                                                Row(
+                                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                ) {
+                                                                    EnhancedCheckbox(
+                                                                        checked = gradesViewModel.selectedYears.contains(year),
+                                                                        onCheckedChange = {
+                                                                            if (gradesViewModel.selectedYears.contains(year)) {
+                                                                                gradesViewModel.selectedYears.remove(year)
+                                                                            } else {
+                                                                                gradesViewModel.selectedYears.add(year)
+                                                                            }
+                                                                        },
+                                                                        enabled = !gradesViewModel.isLoading,
+                                                                    )
+                                                                    Text(
+                                                                        text = "${year.name} (${formateDate(year.from)} - ${formateDate(year.to)})",
+                                                                        style = typography.bodyLarge,
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
-                                        }
-                                        EnhancedButton(
-                                            onClick = {
-                                                gradesViewModel.closeToolbar()
-                                            },
-                                            enabled = !gradesViewModel.isLoading,
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.End),
-                                        ) {
-                                            EnhancedAnimatedContent(gradesViewModel.isLoading) {
-                                                if (it) {
-                                                    CircularWavyProgressIndicator()
-                                                } else {
-                                                    Text("Schließen")
+                                            EnhancedButton(
+                                                onClick = {
+                                                    gradesViewModel.closeToolbar()
+                                                },
+                                                enabled = !gradesViewModel.isLoading,
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.End),
+                                            ) {
+                                                EnhancedAnimatedContent(gradesViewModel.isLoading) {
+                                                    if (it) {
+                                                        CircularWavyProgressIndicator()
+                                                    } else {
+                                                        Text("Schließen")
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            3 -> {
-                                var settingsControlsReady by remember { mutableStateOf(!nativeComponentsEnabled) }
-                                LaunchedEffect(Unit) {
-                                    delay(60.milliseconds)
-                                    settingsControlsReady = true
-                                }
-                                val settingsControlsVisible = targetState == gradesViewModel.toolbarState && settingsControlsReady
-                                Box(
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    Card(
-                                        modifier =
-                                            Modifier
-                                                .enhancedSharedBounds(
-                                                    sharedTransitionScope = sharedTransitionScope,
-                                                    sharedContentState = sharedContentState,
-                                                    animatedVisibilityScope = this@AnimatedContent,
-                                                    boundsTransform = { _, _ ->
-                                                        spring(0.65f, Spring.StiffnessMediumLow)
-                                                    },
-                                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                    renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).then(backHandlingModifier)
-                                                .padding(horizontal = 12.dp)
-                                                .sizeIn(maxWidth = 500.dp)
-                                                .clip(RoundedCornerShape(28.dp))
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
-                                        colors = CardDefaults.cardColors(Color.Transparent),
+                                3 -> {
+                                    var settingsControlsReady by remember { mutableStateOf(!nativeComponentsEnabled) }
+                                    LaunchedEffect(Unit) {
+                                        delay(60.milliseconds)
+                                        settingsControlsReady = true
+                                    }
+                                    val settingsControlsVisible = targetState == gradesViewModel.toolbarState && settingsControlsReady
+                                    Box(
+                                        contentAlignment = Alignment.BottomCenter,
                                     ) {
-                                        Text(
-                                            text = "Einstellungen",
-                                            modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
-                                            color = hazeContentColor,
-                                            style = typography.headlineSmall,
-                                        )
-                                        ProvideTextStyle(LocalTextStyle.current.copy(hazeContentColor)) {
-                                            LazyColumn(
-                                                modifier = Modifier.weight(1f, false),
-                                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                                            ) {
-                                                if (!isOpened) {
-                                                    settingsToggleItem(
-                                                        checked = gradeAverageEnabled,
-                                                        onCheckedChange = {
-                                                            gradeAverageEnabled = it
-                                                            put("gradeAverageEnabled", it)
-                                                            if (!it) {
-                                                                weightingDialogVisible = false
-                                                            }
+                                        Card(
+                                            modifier =
+                                                Modifier
+                                                    .enhancedSharedBounds(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = sharedContentState,
+                                                        animatedVisibilityScope = this@AnimatedContent,
+                                                        boundsTransform = { _, _ ->
+                                                            spring(0.65f, Spring.StiffnessMediumLow)
                                                         },
-                                                        text = "Durchschnittsberechnung aktiv",
-                                                        icon = MathAvg,
-                                                        textModifier = Modifier.skipToLookaheadSize(),
-                                                        position = PreferencePosition.Top,
-                                                        controlVisible = settingsControlsVisible,
-                                                        nativeControlFadeIn = true,
-                                                    )
-                                                    settingsToggleItem(
-                                                        checked = gradeAverageUseWeighting,
-                                                        onCheckedChange = {
-                                                            if (gradeAverageUseWeighting != it) {
-                                                                gradeAverageUseWeighting = it
-                                                                put("gradeAverageUseWeighting", it)
-                                                                gradeAverageCalculator.convertStoredSubjectWeightingsMode(
-                                                                    kSafe = kSafe,
-                                                                    useWeightingInsteadOfPercent = it,
-                                                                )
-                                                                subjectWeightings.clear()
-                                                            }
-                                                        },
-                                                        text = "Mit Gewichtungen statt Prozenten rechnen",
-                                                        icon = MaterialSymbols.Rounded.Balance,
-                                                        textModifier = Modifier.skipToLookaheadSize(),
-                                                        position = PreferencePosition.Middle,
-                                                        controlVisible = settingsControlsVisible,
-                                                        nativeControlFadeIn = true,
-                                                    )
-                                                }
-                                                settingsToggleItem(
-                                                    checked = showGradeHistory,
-                                                    onCheckedChange = {
-                                                        showGradeHistory = it
-                                                        put("showGradeHistory", it)
-                                                    },
-                                                    text = "Noten-Historien anzeigen",
-                                                    icon = MaterialSymbols.Rounded.History,
-                                                    textModifier = Modifier.skipToLookaheadSize(),
-                                                    position =
-                                                        if (viewModel.isDemoAccount.value) {
-                                                            PreferencePosition.Bottom
-                                                        } else if (isOpened) {
-                                                            PreferencePosition.Single
-                                                        } else {
-                                                            PreferencePosition.Middle
-                                                        },
-                                                    controlVisible = settingsControlsVisible,
-                                                    nativeControlFadeIn = true,
-                                                )
-                                                if (!viewModel.isDemoAccount.value && !isOpened) {
-                                                    settingsToggleItem(
-                                                        checked = showCollectionsWithoutGrades,
-                                                        onCheckedChange = {
-                                                            showCollectionsWithoutGrades = it
-                                                            put("showCollectionsWithoutGrades", it)
-                                                        },
-                                                        text = "Leistungen ohne Noten anzeigen",
-                                                        icon = MaterialSymbols.Rounded.Disabled_visible,
-                                                        textModifier = Modifier.skipToLookaheadSize(),
-                                                        position = PreferencePosition.Middle,
-                                                        controlVisible = settingsControlsVisible,
-                                                        nativeControlFadeIn = true,
-                                                    )
-                                                    if (viewModel.user.value?.role == "guardian") {
+                                                        resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                                        renderInOverlayDuringTransition = !isScreenExiting,
+                                                    ).then(backHandlingModifier)
+                                                    .padding(horizontal = 12.dp)
+                                                    .sizeIn(maxWidth = 500.dp)
+                                                    .clip(RoundedCornerShape(28.dp))
+                                                    .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
+                                            colors = CardDefaults.cardColors(Color.Transparent),
+                                        ) {
+                                            Text(
+                                                text = "Einstellungen",
+                                                modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
+                                                color = hazeContentColor,
+                                                style = typography.headlineSmall,
+                                            )
+                                            ProvideTextStyle(LocalTextStyle.current.copy(hazeContentColor)) {
+                                                LazyColumn(
+                                                    modifier = Modifier.weight(1f, false),
+                                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                                ) {
+                                                    if (!isOpened) {
                                                         settingsToggleItem(
-                                                            checked = showReadMarking,
+                                                            checked = gradeAverageEnabled,
                                                             onCheckedChange = {
-                                                                showReadMarking = it
-                                                                put("showReadMarking", it)
+                                                                gradeAverageEnabled = it
+                                                                put("gradeAverageEnabled", it)
+                                                                if (!it) {
+                                                                    weightingDialogVisible = false
+                                                                }
                                                             },
-                                                            text = "Gelesen-Markierung anzeigen",
-                                                            icon = MaterialSymbols.Rounded.Done_all,
+                                                            text = "Durchschnittsberechnung aktiv",
+                                                            icon = MathAvg,
+                                                            textModifier = Modifier.skipToLookaheadSize(),
+                                                            position = PreferencePosition.Top,
+                                                            controlVisible = settingsControlsVisible,
+                                                            nativeControlFadeIn = true,
+                                                        )
+                                                        settingsToggleItem(
+                                                            checked = gradeAverageUseWeighting,
+                                                            onCheckedChange = {
+                                                                if (gradeAverageUseWeighting != it) {
+                                                                    gradeAverageUseWeighting = it
+                                                                    put("gradeAverageUseWeighting", it)
+                                                                    gradeAverageCalculator.convertStoredSubjectWeightingsMode(
+                                                                        kSafe = kSafe,
+                                                                        useWeightingInsteadOfPercent = it,
+                                                                    )
+                                                                    subjectWeightings.clear()
+                                                                }
+                                                            },
+                                                            text = "Mit Gewichtungen statt Prozenten rechnen",
+                                                            icon = MaterialSymbols.Rounded.Balance,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Middle,
                                                             controlVisible = settingsControlsVisible,
@@ -1432,57 +1432,107 @@ fun Grades(
                                                         )
                                                     }
                                                     settingsToggleItem(
-                                                        checked = showTeachersWithFirstname,
+                                                        checked = showGradeHistory,
                                                         onCheckedChange = {
-                                                            showTeachersWithFirstname = it
-                                                            put("showTeachersWithFirstname", it)
+                                                            showGradeHistory = it
+                                                            put("showGradeHistory", it)
                                                         },
-                                                        text = "Lehrer mit Vornamen anzeigen",
-                                                        icon = MaterialSymbols.Rounded.Title,
+                                                        text = "Noten-Historien anzeigen",
+                                                        icon = MaterialSymbols.Rounded.History,
                                                         textModifier = Modifier.skipToLookaheadSize(),
-                                                        position = PreferencePosition.Bottom,
+                                                        position =
+                                                            if (viewModel.isDemoAccount.value) {
+                                                                PreferencePosition.Bottom
+                                                            } else if (isOpened) {
+                                                                PreferencePosition.Single
+                                                            } else {
+                                                                PreferencePosition.Middle
+                                                            },
                                                         controlVisible = settingsControlsVisible,
                                                         nativeControlFadeIn = true,
                                                     )
+                                                    if (!viewModel.isDemoAccount.value && !isOpened) {
+                                                        settingsToggleItem(
+                                                            checked = showCollectionsWithoutGrades,
+                                                            onCheckedChange = {
+                                                                showCollectionsWithoutGrades = it
+                                                                put("showCollectionsWithoutGrades", it)
+                                                            },
+                                                            text = "Leistungen ohne Noten anzeigen",
+                                                            icon = MaterialSymbols.Rounded.Disabled_visible,
+                                                            textModifier = Modifier.skipToLookaheadSize(),
+                                                            position = PreferencePosition.Middle,
+                                                            controlVisible = settingsControlsVisible,
+                                                            nativeControlFadeIn = true,
+                                                        )
+                                                        if (viewModel.user.value?.role == "guardian") {
+                                                            settingsToggleItem(
+                                                                checked = showReadMarking,
+                                                                onCheckedChange = {
+                                                                    showReadMarking = it
+                                                                    put("showReadMarking", it)
+                                                                },
+                                                                text = "Gelesen-Markierung anzeigen",
+                                                                icon = MaterialSymbols.Rounded.Done_all,
+                                                                textModifier = Modifier.skipToLookaheadSize(),
+                                                                position = PreferencePosition.Middle,
+                                                                controlVisible = settingsControlsVisible,
+                                                                nativeControlFadeIn = true,
+                                                            )
+                                                        }
+                                                        settingsToggleItem(
+                                                            checked = showTeachersWithFirstname,
+                                                            onCheckedChange = {
+                                                                showTeachersWithFirstname = it
+                                                                put("showTeachersWithFirstname", it)
+                                                            },
+                                                            text = "Lehrer mit Vornamen anzeigen",
+                                                            icon = MaterialSymbols.Rounded.Title,
+                                                            textModifier = Modifier.skipToLookaheadSize(),
+                                                            position = PreferencePosition.Bottom,
+                                                            controlVisible = settingsControlsVisible,
+                                                            nativeControlFadeIn = true,
+                                                        )
+                                                    }
                                                 }
                                             }
-                                        }
-                                        EnhancedButton(
-                                            onClick = {
-                                                gradesViewModel.closeToolbar()
-                                            },
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.End),
-                                        ) {
-                                            Text("Schließen")
+                                            EnhancedButton(
+                                                onClick = {
+                                                    gradesViewModel.closeToolbar()
+                                                },
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.End),
+                                            ) {
+                                                Text("Schließen")
+                                            }
                                         }
                                     }
                                 }
-                            }
 
-                            4 -> {
-                                Box(
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    Card(
-                                        modifier =
-                                            Modifier
-                                                .enhancedSharedBounds(
-                                                    sharedTransitionScope = sharedTransitionScope,
-                                                    sharedContentState = sharedContentState,
-                                                    animatedVisibilityScope = this@AnimatedContent,
-                                                    boundsTransform = { _, _ ->
-                                                        spring(0.65f, Spring.StiffnessMediumLow)
-                                                    },
-                                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                    renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).then(backHandlingModifier)
-                                                .padding(horizontal = 12.dp)
-                                                .sizeIn(maxWidth = 600.dp)
-                                                .clip(RoundedCornerShape(28.dp))
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.surfaceContainerHighest),
-                                        colors = CardDefaults.cardColors(Color.Transparent),
+                                4 -> {
+                                    Box(
+                                        contentAlignment = Alignment.BottomCenter,
                                     ) {
-                                        GradeDiagrams(viewModel, gradesViewModel)
+                                        Card(
+                                            modifier =
+                                                Modifier
+                                                    .enhancedSharedBounds(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = sharedContentState,
+                                                        animatedVisibilityScope = this@AnimatedContent,
+                                                        boundsTransform = { _, _ ->
+                                                            spring(0.65f, Spring.StiffnessMediumLow)
+                                                        },
+                                                        resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                                        renderInOverlayDuringTransition = !isScreenExiting,
+                                                    ).then(backHandlingModifier)
+                                                    .padding(horizontal = 12.dp)
+                                                    .sizeIn(maxWidth = 600.dp)
+                                                    .clip(RoundedCornerShape(28.dp))
+                                                    .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.surfaceContainerHighest),
+                                            colors = CardDefaults.cardColors(Color.Transparent),
+                                        ) {
+                                            GradeDiagrams(viewModel, gradesViewModel)
+                                        }
                                     }
                                 }
                             }
@@ -1494,19 +1544,25 @@ fun Grades(
 
         weightingDialogState?.let { dialogState ->
             val dialogTypeNames = gradeAverageCalculator.subjectTypeNames(dialogState.subjectCollections)
+            val dialogLevel = dialogState.subjectCollections.firstNotNullOfOrNull { viewModel.levelFor(it) }
+            val dialogSchool =
+                viewModel.user.value
+                    ?.school
+                    .takeIf { dialogLevel?.secondaryStage() == SecondaryStage.TWO }
             val currentWeighting =
                 subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
                     kSafe = kSafe,
                     subjectKey = dialogState.subjectKey,
                     typeNames = dialogTypeNames,
                     useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                    school = dialogSchool,
                 )
 
             GradeWeightingDialog(
                 visible = weightingDialogVisible && gradeAverageEnabled,
                 subjectTitle = dialogState.subjectTitle,
                 collections = dialogState.subjectCollections,
-                level = dialogState.subjectCollections.firstNotNullOfOrNull { viewModel.levelFor(it) },
+                level = dialogLevel,
                 weighting = currentWeighting,
                 useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                 onDismissRequest = {
@@ -1523,6 +1579,7 @@ fun Grades(
                             subjectKey = dialogState.subjectKey,
                             typeNames = dialogTypeNames,
                             useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                            school = dialogSchool,
                         )
                     val updatedWeighting = latestWeighting.withCategoryWeight(categoryId, weight)
                     subjectWeightings[dialogState.subjectKey] = updatedWeighting
@@ -1539,6 +1596,7 @@ fun Grades(
                             subjectKey = dialogState.subjectKey,
                             typeNames = dialogTypeNames,
                             useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                            school = dialogSchool,
                         )
                     val updatedWeighting = latestWeighting.withTypeCategory(typeName, categoryId)
                     subjectWeightings[dialogState.subjectKey] = updatedWeighting
@@ -1549,7 +1607,7 @@ fun Grades(
                     )
                 },
                 onResetToDefault = {
-                    subjectWeightings[dialogState.subjectKey] = gradeAverageCalculator.defaultSubjectWeightingConfig(gradeAverageUseWeighting)
+                    subjectWeightings[dialogState.subjectKey] = gradeAverageCalculator.defaultSubjectWeightingConfig(gradeAverageUseWeighting, dialogSchool)
                     gradeAverageCalculator.clearSubjectWeighting(
                         kSafe = kSafe,
                         subjectKey = dialogState.subjectKey,

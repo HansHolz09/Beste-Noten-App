@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -41,33 +42,35 @@ internal fun NativeSlider(
 ) {
     val target = remember { SliderTarget(onSelected) }
     target.onSelected = onSelected
-    UIKitView(
-        factory = {
-            PencilAwareSlider()
-                .apply {
-                    minimumValue = 0f
-                    maximumValue = maxIndex.toFloat()
-                    if (NSProcessInfo.processInfo.operatingSystemVersion.useContents { majorVersion >= 26 }) {
-                        trackConfiguration = UISliderTrackConfiguration.configurationWithNumberOfTicks((maxIndex + 1).toLong())
+    key(maxIndex) {
+        UIKitView(
+            factory = {
+                PencilAwareSlider()
+                    .apply {
+                        minimumValue = 0f
+                        maximumValue = maxIndex.toFloat()
+                        if (NSProcessInfo.processInfo.operatingSystemVersion.useContents { majorVersion >= 26 }) {
+                            trackConfiguration = UISliderTrackConfiguration.configurationWithNumberOfTicks((maxIndex + 1).toLong())
+                        }
+                        addTarget(target, NSSelectorFromString("valueChanged:"), UIControlEventValueChanged)
                     }
-                    addTarget(target, NSSelectorFromString("valueChanged:"), UIControlEventValueChanged)
-                }
-        },
-        modifier = modifier.fillMaxWidth().height(44.dp),
-        update = {
-            if (it.value.roundToInt() != selectedIndex) it.setValue(selectedIndex.toFloat(), animated = false)
-            it.currentIndex = selectedIndex
-            it.enabled = enabled
-            it.setAccessibilityLabel(accessibilityLabel)
-            it.setAccessibilityValue(accessibilityValue)
-        },
-        properties =
-            UIKitInteropProperties(
-                interactionMode = UIKitInteropInteractionMode.NonCooperative,
-                isNativeAccessibilityEnabled = true,
-                placedAsOverlay = true,
-            ),
-    )
+            },
+            modifier = modifier.fillMaxWidth().height(44.dp),
+            update = {
+                if (it.value.roundToInt() != selectedIndex) it.setValue(selectedIndex.toFloat(), animated = false)
+                it.currentIndex = selectedIndex
+                it.enabled = enabled
+                it.setAccessibilityLabel(accessibilityLabel)
+                it.setAccessibilityValue(accessibilityValue)
+            },
+            properties =
+                UIKitInteropProperties(
+                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    isNativeAccessibilityEnabled = true,
+                    placedAsOverlay = true,
+                ),
+        )
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)
@@ -75,6 +78,16 @@ private class PencilAwareSlider : UISlider(frame = CGRectMake(0.0, 0.0, 0.0, 0.0
     private var pencilTouch: UITouch? = null
     private val feedback = NativeAlignmentHaptics(this)
     var currentIndex = 0
+
+    override fun didMoveToSuperview() {
+        super.didMoveToSuperview()
+        clipInteropWrapper()
+    }
+
+    override fun layoutSubviews() {
+        super.layoutSubviews()
+        clipInteropWrapper()
+    }
 
     override fun touchesBegan(
         touches: Set<*>,

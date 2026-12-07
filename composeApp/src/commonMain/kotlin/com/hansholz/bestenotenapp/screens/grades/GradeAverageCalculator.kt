@@ -2,6 +2,7 @@ package com.hansholz.bestenotenapp.screens.grades
 
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.api.models.Level
+import com.hansholz.bestenotenapp.api.models.School
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.gradeScale
@@ -23,12 +24,14 @@ class GradeAverageCalculator {
         val examWeight: Int = DEFAULT_WEIGHT,
         val otherWeight: Int = DEFAULT_WEIGHT,
         val typeCategoryOverrides: Map<String, Int> = emptyMap(),
+        val examShareByCount: Boolean = false,
     )
 
     data class SubjectWeightingConfig(
         val examWeight: Int = DEFAULT_WEIGHT,
         val otherWeight: Int = DEFAULT_WEIGHT,
         val typeCategoryOverrides: Map<String, Int> = emptyMap(),
+        val examShareByCount: Boolean = false,
     ) {
         fun weightFor(categoryId: Int): Int =
             when (categoryId) {
@@ -43,8 +46,8 @@ class GradeAverageCalculator {
             weight: Int,
         ): SubjectWeightingConfig =
             when (categoryId) {
-                CATEGORY_EXAM -> copy(examWeight = weight.coerceIn(0, MAX_WEIGHT))
-                else -> copy(otherWeight = weight.coerceIn(0, MAX_WEIGHT))
+                CATEGORY_EXAM -> copy(examWeight = weight.coerceIn(0, MAX_WEIGHT), examShareByCount = false)
+                else -> copy(otherWeight = weight.coerceIn(0, MAX_WEIGHT), examShareByCount = false)
             }
 
         fun withTypeCategory(
@@ -56,15 +59,18 @@ class GradeAverageCalculator {
         }
     }
 
-    fun defaultSubjectWeightingConfig(useWeightingInsteadOfPercent: Boolean): SubjectWeightingConfig =
-        if (useWeightingInsteadOfPercent) {
-            SubjectWeightingConfig(
-                examWeight = 1,
-                otherWeight = 1,
-            )
-        } else {
-            SubjectWeightingConfig()
+    fun defaultSubjectWeightingConfig(
+        useWeightingInsteadOfPercent: Boolean,
+        school: School? = null,
+    ): SubjectWeightingConfig {
+        val default = if (useWeightingInsteadOfPercent) SubjectWeightingConfig(examWeight = 1, otherWeight = 1) else SubjectWeightingConfig()
+        return when (school?.state) {
+            "Berlin", "Hessen" -> default.copy(examShareByCount = true)
+            "Sachsen" -> default.copy(examShareByCount = school.type.orEmpty().contains("beruf", ignoreCase = true))
+            "Brandenburg" -> if (useWeightingInsteadOfPercent) default.copy(otherWeight = 2) else SubjectWeightingConfig(33, 67)
+            else -> default
         }
+    }
 
     data class SubjectAverageResult(
         val average: Float?,
@@ -117,9 +123,22 @@ class GradeAverageCalculator {
 
         var weightedSum = 0f
         var weightsSum = 0
+        val examsPerHalfYear =
+            collections
+                .filter { weighting.categoryFor(it.type) == CATEGORY_EXAM && parseGradeValue(it.grades?.getOrNull(0)?.value) != null }
+                .groupingBy { it.intervalId }
+                .eachCount()
+                .values
+                .average()
         activeCategories.forEach { category ->
-            weightedSum += category.weight * (category.sum / category.count.toFloat())
-            weightsSum += category.weight
+            val weight =
+                when {
+                    !weighting.examShareByCount -> category.weight
+                    category === aggregations[CATEGORY_EXAM] -> 1
+                    else -> if (examsPerHalfYear >= 1.5) 1 else 2
+                }
+            weightedSum += weight * (category.sum / category.count.toFloat())
+            weightsSum += weight
         }
 
         val ignoreWeightingValidation = activeCategories.size <= 1
@@ -134,7 +153,7 @@ class GradeAverageCalculator {
         }
 
         val average = weightedSum / weightsSum
-        val hasInvalidWeighting = !useWeightingInsteadOfPercent && !ignoreWeightingValidation && weightsSum != 100
+        val hasInvalidWeighting = !useWeightingInsteadOfPercent && !ignoreWeightingValidation && !weighting.examShareByCount && weightsSum != 100
         val hasError = average.isNaN() || hasInvalidWeighting
 
         return SubjectAverageResult(
@@ -185,9 +204,10 @@ class GradeAverageCalculator {
         subjectKey: String,
         typeNames: Collection<String>,
         useWeightingInsteadOfPercent: Boolean,
+        school: School? = null,
     ): SubjectWeightingConfig {
         val stored = loadStore(kSafe).subjects[subjectKey]
-        val defaultWeighting = defaultSubjectWeightingConfig(useWeightingInsteadOfPercent)
+        val defaultWeighting = defaultSubjectWeightingConfig(useWeightingInsteadOfPercent, school)
         val examWeight = (stored?.examWeight ?: defaultWeighting.examWeight).coerceIn(0, MAX_WEIGHT)
         val otherWeight = (stored?.otherWeight ?: defaultWeighting.otherWeight).coerceIn(0, MAX_WEIGHT)
 
@@ -204,6 +224,7 @@ class GradeAverageCalculator {
             examWeight = examWeight,
             otherWeight = otherWeight,
             typeCategoryOverrides = overrides,
+            examShareByCount = stored?.examShareByCount ?: defaultWeighting.examShareByCount,
         )
     }
 
@@ -310,6 +331,7 @@ class GradeAverageCalculator {
             otherWeight = otherWeight.coerceIn(0, MAX_WEIGHT),
             typeCategoryOverrides =
                 typeCategoryOverrides.filterValues { it == CATEGORY_EXAM || it == CATEGORY_OTHER },
+            examShareByCount = examShareByCount,
         )
 
     private fun SubjectWeightingConfig.normalize(): SubjectWeightingConfig =

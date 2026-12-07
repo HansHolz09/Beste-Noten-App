@@ -1,0 +1,392 @@
+package com.hansholz.bestenotenapp.screens.grades.abitur
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composables.icons.materialsymbols.MaterialSymbols
+import com.composables.icons.materialsymbols.rounded.Edit_calendar
+import com.composables.icons.materialsymbols.rounded.Gavel
+import com.composables.icons.materialsymbols.rounded.School
+import com.composables.icons.materialsymbols.rounded.Settings
+import com.dokar.sonner.Toast
+import com.dokar.sonner.ToastType
+import com.hansholz.bestenotenapp.components.EmptyStateMessage
+import com.hansholz.bestenotenapp.components.MasonryItem
+import com.hansholz.bestenotenapp.components.MasonryLanePolicy
+import com.hansholz.bestenotenapp.components.StableAdaptiveMasonry
+import com.hansholz.bestenotenapp.components.StableMasonryState
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
+import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
+import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
+import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun AbiturPage(
+    viewModel: ViewModel,
+    subjectWeightings: Map<String, GradeAverageCalculator.SubjectWeightingConfig>,
+    scrollState: ScrollState,
+    contentPadding: PaddingValues,
+    userScrollEnabled: Boolean,
+    active: Boolean,
+    controlsVisible: Boolean,
+    onOpenSettings: () -> Unit,
+) = kSafeProviderCompose(viewModel.kSafe) {
+    val abiturViewModel = viewModel { AbiturViewModel() }
+    val vibrator = rememberEnhancedVibrator()
+    var abiConfig by LocalAbiConfig.current
+    val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+    val animationsEnabled by LocalAnimationsEnabled.current
+    val masonryState = remember { StableMasonryState() }
+
+    val update: (AbiConfig) -> Unit = {
+        abiConfig = it
+        if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", it)
+    }
+
+    LaunchedEffect(active) {
+        if (active && abiturViewModel.isLoading) abiturViewModel.loadData(viewModel, abiConfig)
+    }
+    LaunchedEffect(abiturViewModel.isLoading, abiConfig, gradeAverageUseWeighting) {
+        if (abiturViewModel.isLoading) return@LaunchedEffect
+        snapshotFlow { Triple(viewModel.gradeCollections.toList(), viewModel.currentTimetable.value, subjectWeightings.toMap()) }.collectLatest {
+            abiturViewModel.evaluation = evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting)
+        }
+    }
+
+    val evaluation = abiturViewModel.evaluation
+    EnhancedAnimatedContent(
+        targetState =
+            when {
+                evaluation == null -> 0
+                evaluation.subjects.isEmpty() -> 1
+                else -> 2
+            },
+    ) { state ->
+        when (state) {
+            0 -> {
+                Box(Modifier.padding(contentPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    ContainedLoadingIndicator()
+                }
+            }
+
+            1 -> {
+                EmptyStateMessage(
+                    title = "Keine Kurse vorhanden",
+                    icon = MaterialSymbols.Rounded.School,
+                    modifier = Modifier.padding(contentPadding),
+                )
+            }
+
+            else -> {
+                val (rules, subjects, result, targets) = evaluation ?: return@EnhancedAnimatedContent
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState, userScrollEnabled)
+                            .padding(contentPadding)
+                            .padding(horizontal = 6.dp),
+                ) {
+                    EnhancedAnimatedVisibility(!abiConfig.introSeen) {
+                        AbiIntroCard(onDismiss = { update(abiConfig.copy(introSeen = true)) })
+                    }
+                    LookaheadScope {
+                        val masonryLookaheadScope = this
+                        StableAdaptiveMasonry(
+                            minColumnWidth = 380.dp,
+                            state = masonryState,
+                            lanePolicy = MasonryLanePolicy.StableBalanced,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            MasonryItem("summary", masonryLookaheadScope, animationsEnabled && active) {
+                                AbiSummaryCard(
+                                    rules = rules,
+                                    result = result,
+                                    onInfo = {
+                                        abiturViewModel.infoIndex = 0
+                                        abiturViewModel.showInfoDialog = true
+                                    },
+                                )
+                            }
+                            if (result.warnings.isNotEmpty()) {
+                                MasonryItem("warnings", masonryLookaheadScope, animationsEnabled && active) {
+                                    AbiWarningsCard(result.warnings)
+                                }
+                            }
+                            MasonryItem("courses", masonryLookaheadScope, animationsEnabled && active) {
+                                AbiCoursesCard(
+                                    rules = rules,
+                                    subjects = subjects,
+                                    result = result,
+                                    onCourseClick = { key ->
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        when {
+                                            key in result.mandatory -> {
+                                                viewModel.toaster.show(Toast(message = "Kurse von Prüfungsfächern müssen eingebracht werden", type = ToastType.Info))
+                                            }
+
+                                            key in abiConfig.included -> {
+                                                update(abiConfig.copy(included = abiConfig.included - key))
+                                            }
+
+                                            key in abiConfig.excluded -> {
+                                                update(abiConfig.copy(excluded = abiConfig.excluded - key))
+                                            }
+
+                                            key in result.included -> {
+                                                update(abiConfig.copy(excluded = abiConfig.excluded + key))
+                                            }
+
+                                            else -> {
+                                                update(abiConfig.copy(included = abiConfig.included + key))
+                                            }
+                                        }
+                                    },
+                                    onPlan = { key ->
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        abiturViewModel.planKey = key
+                                        abiturViewModel.showPlanDialog = true
+                                    },
+                                    onInfo = {
+                                        abiturViewModel.infoIndex = 1
+                                        abiturViewModel.showInfoDialog = true
+                                    },
+                                )
+                            }
+                            MasonryItem("exams", masonryLookaheadScope, animationsEnabled && active) {
+                                AbiExamsCard(
+                                    rules = rules,
+                                    subjects = subjects,
+                                    result = result,
+                                    config = abiConfig,
+                                    onSubjectClick = { index ->
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        abiturViewModel.examIndex = index
+                                        if (index < rules.lkCount) {
+                                            abiturViewModel.suggestedLeistungskurse = abiConfig.leistungskurse.orEmpty()
+                                            abiturViewModel.showLeistungskursDialog = true
+                                        } else {
+                                            abiturViewModel.showExamSubjectDialog = true
+                                        }
+                                    },
+                                    onPointsClick = { index, part ->
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        abiturViewModel.examIndex = index
+                                        abiturViewModel.examPart = part
+                                        abiturViewModel.showExamPointsDialog = true
+                                    },
+                                    onBellChange = { update(abiConfig.copy(bell = it, examSubjects = if (it) abiConfig.examSubjects - 4 else abiConfig.examSubjects)) },
+                                    controlsVisible = controlsVisible,
+                                    onInfo = {
+                                        abiturViewModel.infoIndex = 2
+                                        abiturViewModel.showInfoDialog = true
+                                    },
+                                )
+                            }
+                            if (targets.isNotEmpty()) {
+                                MasonryItem("targets", masonryLookaheadScope, animationsEnabled && active) {
+                                    AbiTargetsCard(targets, onInfo = {
+                                        abiturViewModel.infoIndex = 3
+                                        abiturViewModel.showInfoDialog = true
+                                    })
+                                }
+                            }
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                        EnhancedOutlinedButton(onClick = onOpenSettings) {
+                            Icon(MaterialSymbols.Rounded.Settings, null, Modifier.padding(end = 8.dp).size(18.dp))
+                            Text("Abitur-Einstellungen")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    evaluation?.let { AbiturDialogs(abiturViewModel, it, abiConfig, update) }
+}
+
+@Composable
+private fun AbiturDialogs(
+    abiturViewModel: AbiturViewModel,
+    evaluation: AbiEvaluation,
+    config: AbiConfig,
+    update: (AbiConfig) -> Unit,
+) {
+    val (rules, subjects, result) = evaluation
+    val planKey = abiturViewModel.planKey
+    val examIndex = abiturViewModel.examIndex
+
+    AbiPointsDialog(
+        visible = abiturViewModel.showPlanDialog,
+        title = "${subjects.find { it.id == planKey.substringBefore("|").toInt() }?.name.orEmpty()} · Q${planKey.substringAfter("|").toInt() + 1}",
+        icon = MaterialSymbols.Rounded.Edit_calendar,
+        value = config.planned[planKey],
+        onSelect = {
+            update(config.copy(planned = if (it == null) config.planned - planKey else config.planned + (planKey to it)))
+            abiturViewModel.showPlanDialog = false
+        },
+        onDismissRequest = { abiturViewModel.showPlanDialog = false },
+        text = "Geplante Punkte ersetzen den berechneten oder geschätzten Wert dieses Halbjahres.",
+    )
+
+    val isBell = config.bell && examIndex == 4 && abiturViewModel.examPart < 2
+    val examPart = abiturViewModel.examPart
+    val exam = result.exams.getOrNull(examIndex)
+    AbiPointsDialog(
+        visible = abiturViewModel.showExamPointsDialog,
+        title =
+            when {
+                isBell -> listOf("Arbeit", "Kolloquium")[examPart]
+                examPart == 2 -> exam?.part?.first.orEmpty()
+                examPart == 1 -> "Zusatzprüfung"
+                exam?.part != null -> "Schriftlich"
+                else -> "Prüfung"
+            } + " ${exam?.label.orEmpty()}",
+        icon = MaterialSymbols.Rounded.Gavel,
+        value =
+            when {
+                isBell -> if (examPart == 0) config.bellWritten else config.bellColloquium
+                examPart == 0 -> exam?.subjectId?.let(config.examPoints::get)
+                examPart == 1 -> exam?.subjectId?.let(config.extraPoints::get)
+                else -> exam?.subjectId?.let(config.partPoints::get)
+            },
+        onSelect = { points ->
+            val id = exam?.subjectId
+            update(
+                when {
+                    isBell && examPart == 0 -> config.copy(bellWritten = points)
+                    isBell -> config.copy(bellColloquium = points)
+                    id == null -> config
+                    examPart == 0 -> config.copy(examPoints = if (points == null) config.examPoints - id else config.examPoints + (id to points))
+                    examPart == 1 -> config.copy(extraPoints = if (points == null) config.extraPoints - id else config.extraPoints + (id to points))
+                    else -> config.copy(partPoints = if (points == null) config.partPoints - id else config.partPoints + (id to points))
+                },
+            )
+            abiturViewModel.showExamPointsDialog = false
+        },
+        onDismissRequest = { abiturViewModel.showExamPointsDialog = false },
+        text =
+            when {
+                isBell -> {
+                    null
+                }
+
+                examPart == 1 -> {
+                    "Die freiwillige mündliche Zusatzprüfung zählt einfach, das bisherige Prüfungsergebnis doppelt."
+                }
+
+                exam?.part != null -> {
+                    val (part, weight) = exam.part
+                    "Schriftlicher Teil (${100 - (weight * 100).roundToInt()} %) und $part (${(weight * 100).roundToInt()} %) ergeben zusammen das Prüfungsergebnis."
+                }
+
+                else -> {
+                    null
+                }
+            },
+    )
+
+    val otherExamSubjects =
+        (rules.lkCount until rules.examCount)
+            .filter { it != examIndex && !(config.bell && it == 4) }
+            .mapNotNull { index -> config.examSubjects[index]?.let { index to it } }
+            .toMap()
+    val groupsWithout = (subjects.filter { it.isLk } + otherExamSubjects.values.mapNotNull { id -> subjects.find { it.id == id } }).map { it.group }
+    val openChecks = abiExamChecks(rules, groupsWithout).filter { !it.second }.map { it.first }
+    val examOptions =
+        subjects
+            .filter { !it.isLk }
+            .map { subject ->
+                val usedAt = otherExamSubjects.entries.find { it.value == subject.id }?.key
+                val allowedAsP3 = examIndex != 2 || rules.p3Groups?.contains(subject.group) != false
+                val allowed = rules.sportExam || subject.group != SubjectGroup.SPORT
+                val fulfills = abiExamChecks(rules, groupsWithout + subject.group).filter { it.second && it.first in openChecks }.map { it.first }
+                subject to
+                    AbiListOption(
+                        title = subject.name,
+                        subtitle =
+                            when {
+                                usedAt != null -> "Bereits als P${usedAt + 1} gewählt"
+                                !allowed -> "Kein Prüfungsfach"
+                                !allowedAsP3 -> "Als P3 nicht zulässig"
+                                fulfills.isNotEmpty() -> "${subject.group.label} · erfüllt: ${fulfills.joinToString()}"
+                                else -> subject.group.label
+                            },
+                        enabled = usedAt == null && allowed && allowedAsP3,
+                    )
+            }.sortedBy { !it.second.enabled }
+    AbiListDialog(
+        visible = abiturViewModel.showExamSubjectDialog,
+        title = "Prüfungsfach P${examIndex + 1}",
+        icon = MaterialSymbols.Rounded.Gavel,
+        options = examOptions.map { it.second },
+        selected = setOf(examOptions.indexOfFirst { it.first.id == config.examSubjects[examIndex] }),
+        onSelect = {
+            update(config.copy(examSubjects = config.examSubjects + (examIndex to examOptions[it].first.id)))
+            abiturViewModel.showExamSubjectDialog = false
+        },
+        onDismissRequest = { abiturViewModel.showExamSubjectDialog = false },
+        text = if (openChecks.isNotEmpty()) "Noch offen: ${openChecks.joinToString()}" else null,
+        dismissText = if (config.examSubjects[examIndex] != null) "Entfernen" else null,
+        onDismissClick = {
+            update(config.copy(examSubjects = config.examSubjects - examIndex))
+            abiturViewModel.showExamSubjectDialog = false
+        },
+    )
+
+    AbiLeistungskursDialog(
+        visible = abiturViewModel.showLeistungskursDialog,
+        subjects = subjects,
+        lkCount = rules.lkCount,
+        initialSelection = abiturViewModel.suggestedLeistungskurse,
+        required = !config.setupDone,
+        onConfirm = {
+            update(config.copy(leistungskurse = it, setupDone = true))
+            abiturViewModel.showLeistungskursDialog = false
+        },
+        onDismissRequest = { abiturViewModel.showLeistungskursDialog = false },
+    )
+
+    val infoIndex = abiturViewModel.infoIndex
+    AbiInfoDialog(
+        visible = abiturViewModel.showInfoDialog,
+        title = abiInfoTitles[infoIndex],
+        sections = abiInfoSections(infoIndex, rules, result.exams),
+        onDismissRequest = { abiturViewModel.showInfoDialog = false },
+        header = if (infoIndex == 1) ({ AbiLegend() }) else null,
+    )
+}

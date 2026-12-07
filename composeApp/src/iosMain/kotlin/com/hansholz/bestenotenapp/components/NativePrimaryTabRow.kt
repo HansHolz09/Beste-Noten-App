@@ -21,6 +21,7 @@ internal fun NativePrimaryTabRow(
     labels: List<String>,
     selectedTabIndex: Int,
     onTabSelected: (Int) -> Unit,
+    enabled: Boolean,
     modifier: Modifier,
     animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
@@ -35,7 +36,7 @@ internal fun NativePrimaryTabRow(
     val exiting = transition?.targetState == EnterExitState.PostExit
 
     SideEffect {
-        bridge.showPrimaryTabs(owner, labels, selectedTabIndex, onTabSelected, replaceOwner = !exiting)
+        bridge.showPrimaryTabs(owner, labels, selectedTabIndex, onTabSelected, enabled, replaceOwner = !exiting)
     }
     LaunchedEffect(transition, visibility, owner) {
         if (transition == null || visibility == null) return@LaunchedEffect

@@ -44,14 +44,7 @@ fun GradeValueBox(
     val value = parseGradeValue(gradeValue)
     val scale = level?.gradeScale() ?: value?.let { if (it > 6f) GradeScale(15, 0) else GradeScale(1, 6) }
     val quality = value?.takeIf { scale?.contains(it) == true }?.let { scale!!.quality(it) }
-    val color =
-        quality?.let {
-            if (it < 0.5f) {
-                lerp(Color(0xFFF44336), Color(0xFFFFEB3B), it * 2f)
-            } else {
-                lerp(Color(0xFFFFEB3B), Color(0xFF4CAF50), (it - 0.5f) * 2f)
-            }
-        } ?: colorScheme.errorContainer
+    val color = quality?.let(::gradeQualityColor) ?: colorScheme.errorContainer
     val shapes = listOf(SoftBurst, Pill, Ghostish, Slanted, Gem, Cookie6Sided)
     val shape =
         quality
@@ -76,3 +69,10 @@ fun GradeValueBox(
         )
     }
 }
+
+fun gradeQualityColor(quality: Float): Color =
+    if (quality < 0.5f) {
+        lerp(Color(0xFFF44336), Color(0xFFFFEB3B), quality * 2f)
+    } else {
+        lerp(Color(0xFFFFEB3B), Color(0xFF4CAF50), (quality - 0.5f) * 2f)
+    }

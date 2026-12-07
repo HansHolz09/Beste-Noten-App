@@ -54,7 +54,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 private const val REFERENCE_DATE_UNIX_OFFSET_SECONDS = 978_307_200.0
-private const val APP_BODY_FONT_NAME = "Sniglet-Regular"
+internal const val APP_BODY_FONT_NAME = "Sniglet-Regular"
 
 private val activeNativeDateTimePickers = mutableMapOf<UIView, Int>()
 private var nativeDateTimePickerGeneration = 0

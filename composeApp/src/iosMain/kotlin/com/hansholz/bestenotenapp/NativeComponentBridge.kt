@@ -6,6 +6,7 @@ import androidx.navigation.NavController
 import com.hansholz.bestenotenapp.components.TrackpadBackController
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.showNativeSwitches
+import platform.UIKit.UIButton
 import platform.UIKit.UIView
 
 class NativeComponentBridge {
@@ -20,6 +21,7 @@ class NativeComponentBridge {
     internal val contentTopInsetState = mutableStateOf(0.0)
     internal var easterEggOverlayView: UIView? = null
     internal var trackpadBack: TrackpadBackController? = null
+    internal var dropdownButtonFactory: (() -> UIButton)? = null
 
     private var navController: NavController? = null
     private var rootDestinationChanged: ((String) -> Unit)? = null
@@ -31,6 +33,7 @@ class NativeComponentBridge {
     private var offlineStatusChanged: ((Boolean) -> Unit)? = null
     private var primaryTabsOwner: String? = null
     private var primaryTabSelected: ((Int) -> Unit)? = null
+    private var primaryTabsEnabled = true
 
     fun setCallbacks(
         onRootDestinationChanged: (String) -> Unit,
@@ -48,6 +51,10 @@ class NativeComponentBridge {
         primaryTabsChanged = onPrimaryTabsChanged
         primaryTabsVisibilityChanged = onPrimaryTabsVisibilityChanged
         offlineStatusChanged = onOfflineStatusChanged
+    }
+
+    fun setDropdownButtonFactory(factory: () -> UIButton) {
+        dropdownButtonFactory = factory
     }
 
     fun selectFragment(route: String) {
@@ -93,8 +100,10 @@ class NativeComponentBridge {
         if (systemIsDarkState.value != isDark) systemIsDarkState.value = isDark
     }
 
-    fun selectPrimaryTab(index: Int) {
+    fun selectPrimaryTab(index: Int): Boolean {
+        if (!primaryTabsEnabled) return false
         primaryTabSelected?.invoke(index)
+        return true
     }
 
     internal fun showPrimaryTabs(
@@ -102,11 +111,13 @@ class NativeComponentBridge {
         labels: List<String>,
         selectedIndex: Int,
         onSelected: (Int) -> Unit,
+        enabled: Boolean,
         replaceOwner: Boolean = true,
     ) {
         if (!replaceOwner && primaryTabsOwner != null && primaryTabsOwner != owner) return
         primaryTabsOwner = owner
         primaryTabSelected = onSelected
+        primaryTabsEnabled = enabled
         primaryTabsChanged?.invoke(labels.joinToString("\u001F"), selectedIndex, true)
     }
 

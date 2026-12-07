@@ -41,6 +41,7 @@ import com.hansholz.bestenotenapp.api.models.User
 import com.hansholz.bestenotenapp.api.models.Year
 import com.hansholz.bestenotenapp.api.oidcClient
 import com.hansholz.bestenotenapp.data.DemoDataGenerator
+import com.hansholz.bestenotenapp.data.DemoOptions
 import com.hansholz.bestenotenapp.data.ExportData
 import com.hansholz.bestenotenapp.data.besteSchuleCacheSize
 import com.hansholz.bestenotenapp.data.clearBesteSchuleCache
@@ -172,6 +173,9 @@ class ViewModel(
     val gradeCollections = mutableStateListOf<GradeCollection>()
     val gradesBeingMarkedAsRead = mutableStateListOf<Int>()
     val allGradeCollectionsLoaded = mutableStateOf(false)
+    val openAbiturTab = mutableStateOf(false)
+    val gradesSharedKey = mutableStateOf("grades-card")
+    val scrollToAbiturSettings = mutableStateOf(false)
     val years = mutableStateListOf<Year>()
     val intervals = mutableStateListOf<Interval>()
     val noSchoolDates = mutableStateOf<List<LocalDate>?>(null)
@@ -599,6 +603,7 @@ class ViewModel(
         }
 
     fun loginDemo(
+        options: DemoOptions,
         isLoading: (Boolean) -> Unit,
         applySettings: (timetableBlockViewEnabled: Boolean) -> Unit,
         onNavigateHome: () -> Unit,
@@ -607,7 +612,7 @@ class ViewModel(
         try {
             GradeNotifications.onLogout()
             onCleared()
-            val data = DemoDataGenerator.generateInitialData()
+            val data = DemoDataGenerator.generateInitialData(options)
             years.addAll(data.years)
             subjects.addAll(data.subjects)
             gradeCollections.addAll(data.gradeCollections)
@@ -624,6 +629,7 @@ class ViewModel(
             demoTotalLessonStudentBySlot = data.totalLessonStudentBySlot
             level.value = data.level
             levelsByYear.putAll(data.levelsByYear)
+            studentGroupsByYear.putAll(data.groupsByYear)
             user.value = data.user
             studentId.value = data.student.id.toString()
             isDemoAccount.value = true
@@ -806,7 +812,7 @@ class ViewModel(
                 loadBesteSchuleData<List<Group>>(
                     "student_groups_${missingYearIds.joinToString("-")}",
                 ) {
-                    api.groupsIndex(filterYear = missingYearIds.joinToString(",")).data
+                    api.groupsIndex(filterStudent = studentId.value, filterYear = missingYearIds.joinToString(",")).data
                 } ?: return
             val groupsByYear = groups.groupBy(Group::yearId)
             missingYearIds.forEach { yearId ->
@@ -818,7 +824,7 @@ class ViewModel(
     }
 
     private suspend fun loadLevels(years: List<Year>) {
-        if (years.isEmpty()) return
+        if (years.all { it.id in levelsByYear }) return
         val yearIds = years.map { it.id }.sorted()
         val groups =
             loadBesteSchuleData("meta_groups_${yearIds.joinToString("-")}") {
@@ -1165,7 +1171,7 @@ class ViewModel(
         }
     }
 
-    private suspend fun getCurrentTimetable(): TimeTable? {
+    suspend fun getCurrentTimetable(): TimeTable? {
         currentTimetable.value?.let { return it }
         currentTimetable.value =
             loadBesteSchuleData("timetable") {

@@ -87,7 +87,10 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedTextButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedTextField
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrate
+import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.onSecondaryClick
+import com.hansholz.bestenotenapp.data.DemoOptions
 import com.hansholz.bestenotenapp.main.ExactPlatform
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
 import com.hansholz.bestenotenapp.main.LocalRequireBiometricAuthentification
@@ -135,6 +138,19 @@ fun Login(
     val identifier = rememberTextFieldState()
     val password = rememberTextFieldState()
     var passwordVisible by remember { mutableStateOf(false) }
+    var demoOptions by remember { mutableStateOf(DemoOptions.random(true)) }
+    var demoOptionsVisible by remember { mutableStateOf(false) }
+
+    val startDemo: (DemoOptions) -> Unit = { options ->
+        scope.launch {
+            viewModel.loginDemo(
+                options = options,
+                isLoading = { loginViewModel.isLoading = it },
+                applySettings = { timetableBlockViewEnabled = it },
+                onNavigateHome = onNavigateHome,
+            )
+        }
+    }
     val code = rememberTextFieldState()
     val passwordFocus = remember { FocusRequester() }
     val codeFocus = remember { FocusRequester() }
@@ -344,16 +360,13 @@ fun Login(
                                                     Text("Noten aus JSON öffnen")
                                                 }
                                                 EnhancedButton(
-                                                    onClick = {
-                                                        scope.launch {
-                                                            viewModel.loginDemo(
-                                                                isLoading = { loginViewModel.isLoading = it },
-                                                                applySettings = { timetableBlockViewEnabled = it },
-                                                                onNavigateHome = onNavigateHome,
-                                                            )
-                                                        }
-                                                    },
-                                                    modifier = Modifier.fillMaxWidth(),
+                                                    onClick = { startDemo(DemoOptions.random(false)) },
+                                                    modifier =
+                                                        Modifier.fillMaxWidth().onSecondaryClick {
+                                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                                            demoOptions = DemoOptions.random(true)
+                                                            demoOptionsVisible = true
+                                                        },
                                                 ) {
                                                     Text("Demo-Account nutzen")
                                                 }
@@ -650,4 +663,14 @@ fun Login(
     }
 
     ChooseStudentDialog(loginViewModel)
+    DemoOptionsDialog(
+        visible = demoOptionsVisible,
+        options = demoOptions,
+        onOptionsChange = { demoOptions = it },
+        onConfirm = {
+            demoOptionsVisible = false
+            startDemo(demoOptions)
+        },
+        onDismissRequest = { demoOptionsVisible = false },
+    )
 }

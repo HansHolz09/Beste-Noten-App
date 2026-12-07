@@ -18,6 +18,7 @@ import com.hansholz.bestenotenapp.components.NativeCalendarDatePicker
 import com.hansholz.bestenotenapp.components.NativeColorPicker
 import com.hansholz.bestenotenapp.components.NativeDatePicker
 import com.hansholz.bestenotenapp.components.NativeDialogBackdrop
+import com.hansholz.bestenotenapp.components.NativeDropdownMenu
 import com.hansholz.bestenotenapp.components.NativePrimaryTabRow
 import com.hansholz.bestenotenapp.components.NativeSlider
 import com.hansholz.bestenotenapp.components.NativeSwitch
@@ -25,6 +26,7 @@ import com.hansholz.bestenotenapp.components.NativeTimePicker
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedNativeTextInputProvider
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.hideVisibleNativeDateTimePickers
+import com.hansholz.bestenotenapp.components.nativeDropdownIcon
 import com.hansholz.bestenotenapp.components.rememberNativeAlignmentHaptic
 import com.hansholz.bestenotenapp.components.rememberTrackpadBackController
 import com.hansholz.bestenotenapp.components.trackpadBackContent
@@ -40,6 +42,8 @@ import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativeContentTopPadding
 import com.hansholz.bestenotenapp.main.LocalNativeDatePicker
 import com.hansholz.bestenotenapp.main.LocalNativeDialogBackdrop
+import com.hansholz.bestenotenapp.main.LocalNativeDropdownIcon
+import com.hansholz.bestenotenapp.main.LocalNativeDropdownMenu
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalNativeSlider
 import com.hansholz.bestenotenapp.main.LocalNativeSwitch
@@ -99,18 +103,25 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                 LocalHideNativeDateTimePickers provides { hideVisibleNativeDateTimePickers() },
                 LocalNativePrimaryTabRow provides
                     nativeBridge?.let { bridge ->
-                        { labels, selected, onSelected, modifier, visibilityScope ->
-                            NativePrimaryTabRow(bridge, labels, selected, onSelected, modifier, visibilityScope)
+                        { labels, selected, onSelected, enabled, modifier, visibilityScope ->
+                            NativePrimaryTabRow(bridge, labels, selected, onSelected, enabled, modifier, visibilityScope)
                         }
                     },
                 LocalGlobalEasterEgg provides { type -> nativeBridge?.showEasterEgg(type) },
                 LocalHideNativeInterop provides { hideNativeSwitches() },
-                LocalNativeSwitch provides { checked, onCheckedChange, enabled, modifier, fadeIn, accessibilityLabel ->
-                    NativeSwitch(checked, onCheckedChange, enabled, modifier, fadeIn, accessibilityLabel)
+                LocalNativeSwitch provides { checked, onCheckedChange, enabled, modifier, fadeIn, visible, accessibilityLabel ->
+                    NativeSwitch(checked, onCheckedChange, enabled, modifier, fadeIn, visible, accessibilityLabel)
                 },
                 LocalNativeAppearanceSelector provides { selected, onSelected, modifier ->
                     NativeAppearanceSelector(selected, onSelected, modifier)
                 },
+                LocalNativeDropdownMenu provides
+                    nativeBridge?.dropdownButtonFactory?.let { createButton ->
+                        { expanded, onDismissRequest, onClosed, options, selectedIndex, onSelect, modifier ->
+                            NativeDropdownMenu(createButton, expanded, onDismissRequest, onClosed, options, selectedIndex, onSelect, modifier)
+                        }
+                    },
+                LocalNativeDropdownIcon provides remember { nativeDropdownIcon() },
                 LocalNativeSlider provides { selected, onSelected, enabled, modifier, maxIndex, accessibilityLabel, accessibilityValue ->
                     NativeSlider(selected, onSelected, enabled, modifier, maxIndex, accessibilityLabel, accessibilityValue)
                 },

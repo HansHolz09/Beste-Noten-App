@@ -84,6 +84,7 @@ fun AppNavigationDrawer(
                     animateLogo = viewModel.compactDrawerState.value.isOpen,
                     showWebsite = showWebsite,
                     onDestinationSelected = { screen ->
+                        if (screen == Fragment.Grades) viewModel.gradesSharedKey.value = "grades-card"
                         scope.launch {
                             navController.navigate(screen.route)
                             if (isCompactWindow) viewModel.closeOrOpenDrawer(isCompactWindow)

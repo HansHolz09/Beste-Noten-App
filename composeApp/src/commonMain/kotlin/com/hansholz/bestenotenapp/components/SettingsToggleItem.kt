@@ -4,23 +4,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Close
 import com.composables.icons.materialsymbols.rounded.Done
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedSwitch
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
-import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
-import com.hansholz.bestenotenapp.main.LocalNativeSwitch
 
 fun LazyListScope.settingsToggleItem(
     checked: Boolean,
@@ -43,8 +37,6 @@ fun LazyListScope.settingsToggleItem(
 ) {
     item {
         val vibrator = rememberEnhancedVibrator()
-        val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
-        val nativeSwitch = LocalNativeSwitch.current
         PreferenceItem(
             modifier = modifier.padding(horizontal = 16.dp),
             textModifier = textModifier,
@@ -65,43 +57,19 @@ fun LazyListScope.settingsToggleItem(
             position = position,
             bottomContent = bottomContent,
         ) {
-            val change: (Boolean) -> Unit = {
-                onCheckedChange(it)
-                if (hapticsEnabled) {
-                    vibrator.enhancedVibrateN(
-                        if (it) EnhancedVibrations.TOGGLE_ON else EnhancedVibrations.TOGGLE_OFF,
-                    )
-                }
-            }
-            if (!controlVisible) {
-                Spacer(Modifier.size(width = 64.dp, height = 44.dp))
-            } else if (nativeComponentsEnabled && nativeSwitch != null) {
-                nativeSwitch(checked, change, enabled, Modifier, nativeControlFadeIn, text)
-            } else {
-                Switch(
+            if (controlVisible) {
+                EnhancedSwitch(
                     checked = checked,
-                    onCheckedChange = change,
-                    modifier = Modifier.semantics { contentDescription = text },
-                    thumbContent =
-                        if (checked) {
-                            {
-                                Icon(
-                                    imageVector = checkedIcon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                                )
-                            }
-                        } else {
-                            {
-                                Icon(
-                                    imageVector = uncheckedIcon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                                )
-                            }
-                        },
+                    onCheckedChange = onCheckedChange,
+                    contentDescription = text,
                     enabled = enabled,
+                    checkedIcon = checkedIcon,
+                    uncheckedIcon = uncheckedIcon,
+                    hapticsEnabled = hapticsEnabled,
+                    nativeFadeIn = nativeControlFadeIn,
                 )
+            } else {
+                Spacer(Modifier.size(width = 64.dp, height = 44.dp))
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.hansholz.bestenotenapp.screens.settings
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,13 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Slider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,16 +24,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import bestenotenapp.composeApp.BuildConfig
@@ -44,6 +44,8 @@ import com.composables.icons.materialsymbols.rounded.Balance
 import com.composables.icons.materialsymbols.rounded.Blur_on
 import com.composables.icons.materialsymbols.rounded.Brightness_4
 import com.composables.icons.materialsymbols.rounded.Brightness_auto
+import com.composables.icons.materialsymbols.rounded.Calculate
+import com.composables.icons.materialsymbols.rounded.Category
 import com.composables.icons.materialsymbols.rounded.Dark_mode
 import com.composables.icons.materialsymbols.rounded.Delete_sweep
 import com.composables.icons.materialsymbols.rounded.Density_small
@@ -54,6 +56,7 @@ import com.composables.icons.materialsymbols.rounded.File_export
 import com.composables.icons.materialsymbols.rounded.Filter_alt
 import com.composables.icons.materialsymbols.rounded.Fit_page_height
 import com.composables.icons.materialsymbols.rounded.Format_list_bulleted
+import com.composables.icons.materialsymbols.rounded.Gavel
 import com.composables.icons.materialsymbols.rounded.History
 import com.composables.icons.materialsymbols.rounded.How_to_reg
 import com.composables.icons.materialsymbols.rounded.Info
@@ -68,6 +71,8 @@ import com.composables.icons.materialsymbols.rounded.Notifications
 import com.composables.icons.materialsymbols.rounded.Palette
 import com.composables.icons.materialsymbols.rounded.Percent
 import com.composables.icons.materialsymbols.rounded.Privacy_tip
+import com.composables.icons.materialsymbols.rounded.Restart_alt
+import com.composables.icons.materialsymbols.rounded.School
 import com.composables.icons.materialsymbols.rounded.Settings_backup_restore
 import com.composables.icons.materialsymbols.rounded.Star
 import com.composables.icons.materialsymbols.rounded.Sync
@@ -80,12 +85,14 @@ import com.composables.icons.materialsymbols.rounded.Visibility
 import com.composables.icons.materialsymbols.rounded.Wallpaper
 import com.composables.icons.materialsymbols.rounded.Waving_hand
 import com.composables.icons.materialsymbols.rounded.Wifi
+import com.composables.icons.materialsymbols.rounded.Workspace_premium
 import com.hansholz.bestenotenapp.components.InfoDialog
 import com.hansholz.bestenotenapp.components.PreferenceCategory
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedSlider
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrate
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
@@ -95,6 +102,8 @@ import com.hansholz.bestenotenapp.components.icons.MathAvg
 import com.hansholz.bestenotenapp.components.settingsToggleItem
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.main.ExactPlatform
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
+import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
 import com.hansholz.bestenotenapp.main.LocalGlobalEasterEgg
@@ -111,13 +120,12 @@ import com.hansholz.bestenotenapp.main.LocalHomeworkGoogleSyncEnabled
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypeColors
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypes
 import com.hansholz.bestenotenapp.main.LocalMergeSchoolDayLessons
-import com.hansholz.bestenotenapp.main.LocalNativeAlignmentHaptic
 import com.hansholz.bestenotenapp.main.LocalNativeAppearanceSelector
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
-import com.hansholz.bestenotenapp.main.LocalNativeSlider
 import com.hansholz.bestenotenapp.main.LocalNewestGradesCount
 import com.hansholz.bestenotenapp.main.LocalRequireBiometricAuthentification
 import com.hansholz.bestenotenapp.main.LocalScrollZoomAnimationEnabled
+import com.hansholz.bestenotenapp.main.LocalShowAbiturCard
 import com.hansholz.bestenotenapp.main.LocalShowAbsences
 import com.hansholz.bestenotenapp.main.LocalShowAllSubjects
 import com.hansholz.bestenotenapp.main.LocalShowCollectionsWithoutGrades
@@ -143,6 +151,10 @@ import com.hansholz.bestenotenapp.notifications.GradeNotifications
 import com.hansholz.bestenotenapp.reviews.LocalStoreReviewManager
 import com.hansholz.bestenotenapp.reviews.StoreReview
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
+import com.hansholz.bestenotenapp.screens.grades.abitur.abiSubjectNames
+import com.hansholz.bestenotenapp.screens.grades.abitur.currentAbiRuleSet
+import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
+import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
@@ -160,8 +172,9 @@ import com.hansholz.bestenotenapp.utils.secondaryStage
 import dev.chrisbanes.haze.blur.HazeBlurDefaults
 import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun Settings(
@@ -177,8 +190,6 @@ fun Settings(
     val globalEasterEgg = LocalGlobalEasterEgg.current
     val hideNativeInterop = LocalHideNativeInterop.current
     val nativeAppearanceSelector = LocalNativeAppearanceSelector.current
-    val nativeSlider = LocalNativeSlider.current
-    val nativeAlignmentHaptic = LocalNativeAlignmentHaptic.current
     val isCompactWindow =
         !currentWindowAdaptiveInfoV2()
             .windowSizeClass
@@ -211,6 +222,9 @@ fun Settings(
     var gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
     var showAllSubjects by LocalShowAllSubjects.current
     var showCollectionsWithoutGrades by LocalShowCollectionsWithoutGrades.current
+    var abiturEnabled by LocalAbiturEnabled.current
+    var showAbiturCard by LocalShowAbiturCard.current
+    var abiConfig by LocalAbiConfig.current
     var showAbsences by LocalShowAbsences.current
     var showNotes by LocalShowNotes.current
     var timetableBlockViewEnabled by LocalTimetableBlockViewEnabled.current
@@ -264,7 +278,34 @@ fun Settings(
         sideMenuExpanded = viewModel.mediumExpandedDrawerState.value.isOpen,
         hazeState = viewModel.hazeBackgroundState,
     ) { innerPadding, topAppBarBackground ->
+        val listState = rememberLazyListState()
+        LaunchedEffect(Unit) {
+            if (!viewModel.scrollToAbiturSettings.value) return@LaunchedEffect
+            viewModel.scrollToAbiturSettings.value = false
+            delay(300.milliseconds)
+            listState.scroll {
+                val maxVelocity = listState.layoutInfo.viewportSize.height * 5f
+                var velocity = 0f
+                var frameTime = withFrameNanos { it }
+                while (listState.canScrollForward) {
+                    val target = listState.layoutInfo.visibleItemsInfo.find { it.key == "abitur-settings" }
+                    if (target != null) {
+                        var previous = 0f
+                        animate(0f, target.offset.toFloat(), velocity, spring(stiffness = Spring.StiffnessLow)) { value, _ ->
+                            previous += scrollBy(value - previous)
+                        }
+                        break
+                    }
+                    val now = withFrameNanos { it }
+                    val seconds = (now - frameTime) / 1_000_000_000f
+                    frameTime = now
+                    velocity = (velocity + maxVelocity * 4 * seconds).coerceAtMost(maxVelocity)
+                    scrollBy(velocity * seconds)
+                }
+            }
+        }
         LazyColumn(
+            state = listState,
             modifier = Modifier.hazeSource(viewModel.hazeBackgroundState),
             contentPadding = innerPadding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -478,19 +519,6 @@ fun Settings(
                 )
                 item {
                     val intervalOptions = listOf(15L, 30L, 60L, 120L, 360L, 720L, 1440L)
-                    val selectedIndex = intervalOptions.indexOf(notificationIntervalMinutes).coerceAtLeast(0)
-                    val onIntervalSelected: (Int) -> Unit = { index ->
-                        val interval = intervalOptions[index]
-                        if (interval != notificationIntervalMinutes) {
-                            notificationIntervalMinutes = interval
-                            vibrator.enhancedVibrate(EnhancedVibrations.TICK)
-                            if (getPlatform() == Platform.DESKTOP) nativeAlignmentHaptic?.invoke(Offset.Zero)
-                            if (!viewModel.isDemoAccount.value) {
-                                put("gradeNotificationsIntervalMinutes", interval)
-                                GradeNotifications.onSettingsUpdated()
-                            }
-                        }
-                    }
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         title = "Überprüfungsintervall",
@@ -505,31 +533,21 @@ fun Settings(
                         enabled = notificationsEnabled,
                         position = PreferencePosition.Bottom,
                         bottomContent = {
-                            val sliderModifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp)
-                            if (nativeComponentsEnabled && nativeSlider != null) {
-                                nativeSlider(
-                                    selectedIndex,
-                                    onIntervalSelected,
-                                    notificationsEnabled,
-                                    sliderModifier,
-                                    intervalOptions.lastIndex,
-                                    "Überprüfungsintervall",
-                                    formateInterval(notificationIntervalMinutes),
-                                )
-                            } else {
-                                Slider(
-                                    state =
-                                        rememberSliderState(steps = intervalOptions.size - 2, trackRange = 0f..intervalOptions.lastIndex.toFloat())
-                                            .apply { value = selectedIndex.toFloat() },
-                                    onValueChange = { onIntervalSelected(it.roundToInt()) },
-                                    modifier =
-                                        sliderModifier.semantics {
-                                            contentDescription = "Überprüfungsintervall"
-                                            stateDescription = formateInterval(notificationIntervalMinutes)
-                                        },
-                                    enabled = notificationsEnabled,
-                                )
-                            }
+                            EnhancedSlider(
+                                value = intervalOptions.indexOf(notificationIntervalMinutes).coerceAtLeast(0),
+                                onValueChange = { index ->
+                                    notificationIntervalMinutes = intervalOptions[index]
+                                    if (!viewModel.isDemoAccount.value) {
+                                        put("gradeNotificationsIntervalMinutes", notificationIntervalMinutes)
+                                        GradeNotifications.onSettingsUpdated()
+                                    }
+                                },
+                                valueRange = intervalOptions.indices,
+                                contentDescription = "Überprüfungsintervall",
+                                stateDescription = formateInterval(notificationIntervalMinutes),
+                                modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
+                                enabled = notificationsEnabled,
+                            )
                         },
                     )
                 }
@@ -564,40 +582,37 @@ fun Settings(
                 position = PreferencePosition.Middle,
                 subtitle = "Anzahl: $newestGradesCount",
                 bottomContent = {
-                    val onCountSelected: (Int) -> Unit = { index ->
-                        val count = (index + 1).coerceIn(1, 10)
-                        if (showNewestGrades && count != newestGradesCount) {
-                            newestGradesCount = count
-                            vibrator.enhancedVibrate(EnhancedVibrations.TICK)
-                            if (getPlatform() == Platform.DESKTOP) nativeAlignmentHaptic?.invoke(Offset.Zero)
-                            put("newestGradesCount", count)
-                        }
-                    }
-                    val sliderModifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp)
-                    if (nativeComponentsEnabled && nativeSlider != null) {
-                        nativeSlider(
-                            newestGradesCount - 1,
-                            onCountSelected,
-                            showNewestGrades,
-                            sliderModifier,
-                            9,
-                            "Anzahl neuster Noten",
-                            newestGradesCount.toString(),
-                        )
-                    } else {
-                        Slider(
-                            state = rememberSliderState(steps = 8, trackRange = 1f..10f).apply { value = newestGradesCount.toFloat() },
-                            onValueChange = { onCountSelected(it.roundToInt() - 1) },
-                            modifier =
-                                sliderModifier.semantics {
-                                    contentDescription = "Anzahl neuster Noten"
-                                    stateDescription = newestGradesCount.toString()
-                                },
-                            enabled = showNewestGrades,
-                        )
-                    }
+                    EnhancedSlider(
+                        value = newestGradesCount,
+                        onValueChange = {
+                            newestGradesCount = it
+                            put("newestGradesCount", it)
+                        },
+                        valueRange = 1..10,
+                        contentDescription = "Anzahl neuster Noten",
+                        stateDescription = newestGradesCount.toString(),
+                        modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
+                        enabled = showNewestGrades,
+                    )
                 },
             )
+            if (hasSecondaryTwo(viewModel)) {
+                settingsToggleItem(
+                    checked = showAbiturCard,
+                    onCheckedChange = {
+                        showAbiturCard = it
+                        put("showAbiturCard", it)
+
+                        viewModel.viewModelScope.launch {
+                            if (it) loadAbiData(viewModel)
+                        }
+                    },
+                    text = "Abitur-Prognose anzeigen",
+                    icon = MaterialSymbols.Rounded.School,
+                    enabled = abiturEnabled,
+                    position = PreferencePosition.Middle,
+                )
+            }
             settingsToggleItem(
                 checked = showCurrentLesson,
                 onCheckedChange = {
@@ -727,6 +742,88 @@ fun Settings(
                     icon = MaterialSymbols.Rounded.Disabled_visible,
                     position = PreferencePosition.Bottom,
                 )
+            }
+            if (hasSecondaryTwo(viewModel)) {
+                item(key = "abitur-settings") {
+                    PreferenceCategory("Abitur", Modifier.padding(horizontal = 15.dp))
+                }
+                settingsToggleItem(
+                    checked = abiturEnabled,
+                    onCheckedChange = {
+                        abiturEnabled = it
+                        put("abiturEnabled", it)
+                        if (it && showAbiturCard) viewModel.viewModelScope.launch { loadAbiData(viewModel) }
+                    },
+                    text = "Abiturrechner anzeigen",
+                    icon = MaterialSymbols.Rounded.School,
+                    position = PreferencePosition.Top,
+                )
+                item {
+                    PreferenceItem(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        title = "Regelwerk",
+                        subtitle = currentAbiRuleSet(viewModel, abiConfig).name + if (abiConfig.ruleSetId == null) " (automatisch)" else "",
+                        icon = MaterialSymbols.Rounded.Gavel,
+                        enabled = abiturEnabled,
+                        onClick = {
+                            settingsViewModel.showAbiRuleSetDialog = true
+                            vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                        },
+                        position = PreferencePosition.Middle,
+                    )
+                }
+                item {
+                    PreferenceItem(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        title = "Leistungskurse",
+                        subtitle = abiSubjectNames(viewModel, abiConfig.leistungskurse.orEmpty()).joinToString().ifEmpty { "Nicht festgelegt" },
+                        icon = MaterialSymbols.Rounded.Workspace_premium,
+                        enabled = abiturEnabled,
+                        onClick = {
+                            settingsViewModel.showAbiLeistungskursDialog = true
+                            vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                        },
+                        position = PreferencePosition.Middle,
+                    )
+                }
+                settingsToggleItem(
+                    checked = abiConfig.roundHalfYears,
+                    onCheckedChange = {
+                        abiConfig = abiConfig.copy(roundHalfYears = it)
+                        if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", abiConfig)
+                    },
+                    text = "Halbjahrespunkte runden",
+                    icon = MaterialSymbols.Rounded.Calculate,
+                    enabled = abiturEnabled,
+                    position = PreferencePosition.Middle,
+                )
+                item {
+                    PreferenceItem(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        title = "Fächer zuordnen",
+                        subtitle = "Fachgruppen für die Belegungsregeln",
+                        icon = MaterialSymbols.Rounded.Category,
+                        enabled = abiturEnabled,
+                        onClick = {
+                            settingsViewModel.showAbiSubjectGroupDialog = true
+                            vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                        },
+                        position = PreferencePosition.Middle,
+                    )
+                }
+                item {
+                    PreferenceItem(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        title = "Abiturrechner zurücksetzen",
+                        icon = MaterialSymbols.Rounded.Restart_alt,
+                        enabled = abiturEnabled,
+                        onClick = {
+                            settingsViewModel.showAbiResetDialog = true
+                            vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                        },
+                        position = PreferencePosition.Bottom,
+                    )
+                }
             }
             item {
                 PreferenceCategory("Stundenplan", Modifier.padding(horizontal = 15.dp))
@@ -998,6 +1095,10 @@ fun Settings(
                                     put("homeworkTypes", homeworkTypes.map(HomeworkType::value))
                                     put("homeworkTypeColors", homeworkTypeColors)
                                 },
+                                applyAbiConfig = {
+                                    abiConfig = it
+                                    if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", it)
+                                },
                             ) { appSettings ->
                                 useSystemIsDark = appSettings.useSystemIsDark
                                 isDark = appSettings.isDark
@@ -1020,6 +1121,8 @@ fun Settings(
                                 gradeAverageUseWeighting = appSettings.gradeAverageUseWeighting
                                 showAllSubjects = appSettings.showAllSubjects
                                 showCollectionsWithoutGrades = appSettings.showCollectionsWithoutGrades
+                                abiturEnabled = appSettings.abiturEnabled
+                                showAbiturCard = appSettings.showAbiturCard
                                 showAbsences = appSettings.showAbsences
                                 showNotes = appSettings.showNotes
                                 timetableBlockViewEnabled = appSettings.timetableBlockViewEnabled ?: true
@@ -1056,6 +1159,8 @@ fun Settings(
                                 put("gradeAverageUseWeighting", appSettings.gradeAverageUseWeighting)
                                 put("showAllSubjects", appSettings.showAllSubjects)
                                 put("showCollectionsWithoutGrades", appSettings.showCollectionsWithoutGrades)
+                                put("abiturEnabled", appSettings.abiturEnabled)
+                                put("showAbiturCard", appSettings.showAbiturCard)
                                 put("showAbsences", appSettings.showAbsences)
                                 put("showNotes", appSettings.showNotes)
                                 put("timetableBlockViewEnabled", appSettings.timetableBlockViewEnabled)
@@ -1187,6 +1292,7 @@ fun Settings(
     }
 
     ExportConfigDialog(settingsViewModel, viewModel)
+    AbiturSettingsDialogs(settingsViewModel, viewModel)
     LibrariesDialog(settingsViewModel)
     if (globalEasterEgg == null) ConfettiEasterEgg(settingsViewModel)
     InfoDialog(

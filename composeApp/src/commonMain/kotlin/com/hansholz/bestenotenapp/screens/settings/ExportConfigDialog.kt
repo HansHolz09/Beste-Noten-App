@@ -45,7 +45,9 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.utils.formateDate
 import kotlinx.coroutines.launch
 
@@ -60,6 +62,9 @@ fun ExportConfigDialog(
     var appSettings by retain { mutableStateOf(true) }
     var gradeWeights by retain { mutableStateOf(true) }
     var homeworkTypes by retain { mutableStateOf(true) }
+    val showAbiConfig = hasSecondaryTwo(viewModel)
+    var abiConfig by retain { mutableStateOf(showAbiConfig) }
+    val currentAbiConfig by LocalAbiConfig.current
     val gradeYears = retain { mutableStateListOf<Year>() }
 
     var yearsLoading by remember { mutableStateOf(false) }
@@ -87,13 +92,14 @@ fun ExportConfigDialog(
                             appSettings = appSettings,
                             gradeWeights = gradeWeights,
                             homeworkTypes = homeworkTypes,
+                            abiConfig = currentAbiConfig.takeIf { abiConfig && showAbiConfig },
                             gradeYears = gradeYears.sortedBy { it.id },
                         )
                         settingsViewModel.isExporting = false
                         settingsViewModel.showExportConfigDialog = false
                     }
                 },
-                enabled = appSettings || gradeWeights || homeworkTypes || gradeYears.isNotEmpty(),
+                enabled = appSettings || gradeWeights || homeworkTypes || (abiConfig && showAbiConfig) || gradeYears.isNotEmpty(),
             ) {
                 Text("Speichern")
             }
@@ -154,7 +160,7 @@ fun ExportConfigDialog(
                         item {
                             PreferenceItem(
                                 title = "Typen für eigene Einträge",
-                                position = PreferencePosition.Bottom,
+                                position = if (showAbiConfig) PreferencePosition.Middle else PreferencePosition.Bottom,
                                 onClick = {
                                     homeworkTypes = !homeworkTypes
                                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
@@ -164,6 +170,22 @@ fun ExportConfigDialog(
                                 },
                                 backgroundColor = colorScheme.surfaceContainerLow,
                             )
+                        }
+                        if (showAbiConfig) {
+                            item {
+                                PreferenceItem(
+                                    title = "Abiturrechner",
+                                    position = PreferencePosition.Bottom,
+                                    onClick = {
+                                        abiConfig = !abiConfig
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                    },
+                                    trailingContent = {
+                                        EnhancedCheckbox(checked = abiConfig, onCheckedChange = { abiConfig = it }, modifier = Modifier.size(24.dp))
+                                    },
+                                    backgroundColor = colorScheme.surfaceContainerLow,
+                                )
+                            }
                         }
                         item {
                             Text(

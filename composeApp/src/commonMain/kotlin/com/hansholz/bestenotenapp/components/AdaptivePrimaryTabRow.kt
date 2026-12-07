@@ -14,6 +14,7 @@ fun AdaptivePrimaryTabRow(
     selectedTabIndex: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     containerColor: Color = Color.Transparent,
     divider: @Composable () -> Unit,
@@ -22,7 +23,7 @@ fun AdaptivePrimaryTabRow(
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
     val nativeTabRow = LocalNativePrimaryTabRow.current
     if (nativeComponentsEnabled && nativeTabRow != null) {
-        nativeTabRow(labels, selectedTabIndex, onTabSelected, modifier, animatedVisibilityScope)
+        nativeTabRow(labels, selectedTabIndex, onTabSelected, enabled, modifier, animatedVisibilityScope)
     } else {
         PrimaryTabRow(
             selectedTabIndex = selectedTabIndex,

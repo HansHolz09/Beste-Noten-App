@@ -13,6 +13,7 @@ import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
@@ -42,6 +43,10 @@ class SettingsViewModel : ViewModel() {
     private val gradeAverageCalculator = GradeAverageCalculator()
 
     var showExportConfigDialog by mutableStateOf(false)
+    var showAbiRuleSetDialog by mutableStateOf(false)
+    var showAbiLeistungskursDialog by mutableStateOf(false)
+    var showAbiSubjectGroupDialog by mutableStateOf(false)
+    var showAbiResetDialog by mutableStateOf(false)
     var showLicenseDialog by mutableStateOf(false)
     var showConfetti by mutableStateOf(false)
 
@@ -54,6 +59,7 @@ class SettingsViewModel : ViewModel() {
         appSettings: Boolean,
         gradeWeights: Boolean,
         homeworkTypes: Boolean,
+        abiConfig: AbiConfig?,
         gradeYears: List<Year>?,
     ) = withContext(Dispatchers.IO) {
         try {
@@ -82,6 +88,8 @@ class SettingsViewModel : ViewModel() {
                             gradeAverageUseWeighting = get("gradeAverageUseWeighting", false),
                             showAllSubjects = get("showAllSubjects", false),
                             showCollectionsWithoutGrades = get("showCollectionsWithoutGrades", false),
+                            abiturEnabled = get("abiturEnabled", true),
+                            showAbiturCard = get("showAbiturCard", false),
                             showAbsences = get("showAbsences", true),
                             showNotes = get("showNotes", true),
                             timetableBlockViewEnabled = get("timetableBlockViewEnabled", false),
@@ -135,12 +143,15 @@ class SettingsViewModel : ViewModel() {
                         containsGradeWeights = gradeWeights,
                         containsHomeworkTypes = homeworkTypes,
                         containsGradeYears = gradeYears != null,
+                        containsAbiConfig = abiConfig != null,
                         appSettings = appSettingsData,
                         gradeWeights = gradeWeightsData,
                         gradeYears = gradeYearsData,
                         gradeLevels = gradeLevelsData,
                         homeworkTypes = if (homeworkTypes) get("homeworkTypes", HomeworkType.defaults.map(HomeworkType::value)).map(::HomeworkType) else null,
-                        homeworkTypeColors = if (homeworkTypes) get("homeworkTypeColors", emptyMap<String, Int>()) else null,
+                        homeworkTypeColors = if (homeworkTypes) get("homeworkTypeColors", emptyMap()) else null,
+                        abiConfig = abiConfig,
+                        abiConfigStudentId = viewModel.studentId.value.takeIf { abiConfig != null },
                     )
                 FileKit.saveOrDownloadBytes(
                     bytes = json.encodeToString(exportDate).toByteArray(),
@@ -162,22 +173,33 @@ class SettingsViewModel : ViewModel() {
     suspend fun importJson(
         viewModel: AppViewModel,
         applyHomeworkTypes: (List<HomeworkType>, Map<String, Int>) -> Unit,
+        applyAbiConfig: (AbiConfig) -> Unit,
         applySettings: (AppSettings) -> Unit,
     ) = withContext(Dispatchers.IO) {
         try {
             val file =
                 FileKit.openFilePicker(
                     type = FileKitType.File("json"),
-                    dialogSettings = defaultFileKitDialogSettings("JSON mit Einstellungen, Gewichtungen oder Eintragstypen wählen"),
+                    dialogSettings = defaultFileKitDialogSettings("JSON mit Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten wählen"),
                 )
             file?.let { file ->
                 val data = json.decodeFromString<ExportData>(file.readString())
+                val abiConfig = data.abiConfig?.takeIf { data.containsAbiConfig == true && data.abiConfigStudentId == viewModel.studentId.value }
+                if (data.abiConfig != null && abiConfig == null) {
+                    viewModel.toaster.show(
+                        Toast(
+                            message = "Abiturdaten eines anderen Accounts werden nicht übernommen",
+                            type = ToastType.Info,
+                        ),
+                    )
+                }
                 if (data.containsAppSettings != true && data.containsGradeWeights != true &&
-                    (data.containsHomeworkTypes != true || data.homeworkTypes == null)
+                    (data.containsHomeworkTypes != true || data.homeworkTypes == null) &&
+                    abiConfig == null
                 ) {
                     viewModel.toaster.show(
                         Toast(
-                            message = "JSON-Datei enthält keine Einstellungen, Gewichtungen oder Eintragstypen",
+                            message = "JSON-Datei enthält keine Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten",
                             type = ToastType.Error,
                         ),
                     )
@@ -188,6 +210,7 @@ class SettingsViewModel : ViewModel() {
                 }
                 data.appSettings?.let { applySettings(it) }
                 data.gradeWeights?.let { gradeAverageCalculator.saveStore(viewModel.kSafe, it) }
+                abiConfig?.let(applyAbiConfig)
             }
         } catch (e: Exception) {
             e.printStackTrace()

@@ -28,6 +28,8 @@ data class GradeScale(
 
 fun Level.secondaryStage(): SecondaryStage? =
     when {
+        bestGrade == 15 || worstGrade == 15 -> SecondaryStage.TWO
+        bestGrade == 6 || worstGrade == 6 -> SecondaryStage.ONE
         intervalType.contains("2") -> SecondaryStage.TWO
         intervalType.contains("11") -> SecondaryStage.TWO
         intervalType.contains("II") -> SecondaryStage.TWO

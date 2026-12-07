@@ -108,6 +108,18 @@ internal fun GradeWeightingDialog(
                         textAlign = TextAlign.Center,
                     )
                 }
+                EnhancedAnimatedVisibility(
+                    visible = weighting.examShareByCount,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Text(
+                        text = "Klausuren zählen nach Landesregel automatisch: bei einer Klausur im Halbjahr 1/3, bei zwei 1/2.",
+                        color = colorScheme.onSurfaceVariant,
+                        style = typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Text(
                     text = "Kategorien",
                     modifier = Modifier.padding(top = 8.dp),

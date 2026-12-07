@@ -207,7 +207,7 @@ private suspend fun WKWebView.snapshot(): ImageBitmap? =
     }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun UIImage.toImageBitmap(): ImageBitmap? {
+internal fun UIImage.toImageBitmap(): ImageBitmap? {
     val image = CGImage ?: return null
     val width = CGImageGetWidth(image).toInt()
     val height = CGImageGetHeight(image).toInt()

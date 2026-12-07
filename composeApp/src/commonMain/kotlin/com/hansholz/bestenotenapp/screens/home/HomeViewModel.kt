@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import kotlinx.coroutines.launch
 import com.hansholz.bestenotenapp.main.ViewModel as AppViewModel
@@ -15,6 +16,9 @@ class HomeViewModel(
     var isGradesLoading by mutableStateOf(false)
     var isTimetableLoading by mutableStateOf(false)
     var isStatsLoading by mutableStateOf(false)
+    var isAbiturLoading by mutableStateOf(false)
+
+    var abiturTotal by mutableStateOf<Int?>(null)
 
     var isStatsDialogShown by mutableStateOf(false)
     var isStatsDialogLoading by mutableStateOf(true)
@@ -37,6 +41,7 @@ class HomeViewModel(
                 viewModel.gradeCollections.addAll(collections)
             }
             isGradesLoading = false
+            if (kSafeProvider(viewModel.kSafe) { get("abiturEnabled", true) && get("showAbiturCard", false) }) loadAbiData(viewModel)
         }
     }
 
@@ -61,24 +66,26 @@ class HomeViewModel(
 
     init {
         kSafeProvider(viewModel.kSafe) {
-            viewModelScope.launch {
-                if (get("showNewestGrades", true)) {
-                    isGradesLoading = true
-                    if (viewModel.gradeCollections.isEmpty()) {
-                        viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
+            val gradesJob =
+                viewModelScope.launch {
+                    if (get("showNewestGrades", true)) {
+                        isGradesLoading = true
+                        if (viewModel.gradeCollections.isEmpty()) {
+                            viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
+                        }
+                        isGradesLoading = false
                     }
-                    isGradesLoading = false
                 }
-            }
-            viewModelScope.launch {
-                if (get("showCurrentLesson", true)) {
-                    isTimetableLoading = true
-                    if (viewModel.currentJournalDay.value == null) {
-                        viewModel.getJournalWeek()
+            val timetableJob =
+                viewModelScope.launch {
+                    if (get("showCurrentLesson", true)) {
+                        isTimetableLoading = true
+                        if (viewModel.currentJournalDay.value == null) {
+                            viewModel.getJournalWeek()
+                        }
+                        isTimetableLoading = false
                     }
-                    isTimetableLoading = false
                 }
-            }
             viewModelScope.launch {
                 if (get("showYearProgress", true)) {
                     isStatsLoading = true
@@ -86,6 +93,15 @@ class HomeViewModel(
                         viewModel.getIntervals()?.let { viewModel.intervals.addAll(it) }
                     }
                     isStatsLoading = false
+                }
+            }
+            viewModelScope.launch {
+                if (get("abiturEnabled", true) && get("showAbiturCard", false)) {
+                    isAbiturLoading = true
+                    gradesJob.join()
+                    timetableJob.join()
+                    loadAbiData(viewModel)
+                    isAbiturLoading = false
                 }
             }
         }

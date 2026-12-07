@@ -8,6 +8,7 @@ import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -17,12 +18,15 @@ data class ExportData(
     val containsGradeWeights: Boolean? = null,
     val containsHomeworkTypes: Boolean? = null,
     val containsGradeYears: Boolean? = null,
+    val containsAbiConfig: Boolean? = null,
     val appSettings: AppSettings? = null,
     val gradeWeights: GradeAverageCalculator.GradeWeightingStore? = null,
     val gradeYears: Pair<List<GradeCollection>, List<Year>>? = null,
     val gradeLevels: Map<Int, Level>? = null,
     val homeworkTypes: List<HomeworkType>? = null,
     val homeworkTypeColors: Map<String, Int>? = null,
+    val abiConfig: AbiConfig? = null,
+    val abiConfigStudentId: String? = null,
 )
 
 @Serializable
@@ -48,6 +52,8 @@ data class AppSettings(
     val gradeAverageUseWeighting: Boolean = false,
     val showAllSubjects: Boolean = false,
     val showCollectionsWithoutGrades: Boolean = false,
+    val abiturEnabled: Boolean = true,
+    val showAbiturCard: Boolean = false,
     val showAbsences: Boolean = true,
     val showNotes: Boolean = true,
     val timetableBlockViewEnabled: Boolean? = null,

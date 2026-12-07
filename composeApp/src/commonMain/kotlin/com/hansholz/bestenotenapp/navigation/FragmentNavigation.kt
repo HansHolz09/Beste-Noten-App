@@ -61,6 +61,10 @@ fun FragmentNavigation(
                     viewModel = viewModel,
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = this,
+                    onNavigateToAbiturSettings = {
+                        viewModel.scrollToAbiturSettings.value = true
+                        navController.navigate(Fragment.Settings.route)
+                    },
                 )
             }
 

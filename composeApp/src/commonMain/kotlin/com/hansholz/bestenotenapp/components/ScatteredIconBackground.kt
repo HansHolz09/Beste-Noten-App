@@ -164,14 +164,14 @@ fun Modifier.scatteredIconBackground(
         val key = (itemIndex.toLong() shl 32) xor sizeBucket.toLong()
         return textLayoutCache.getOrPut(key) {
             val bucketedSizePx = sizeBucket * config.sizeBucketPx
-            textMeasurer.measure(
-                text,
-                TextStyle(
-                    color = Color.Black,
-                    fontSize = (bucketedSizePx / density).sp,
-                    fontFamily = fontFamily,
-                ),
-            )
+            val style = TextStyle(color = Color.Black, fontSize = (bucketedSizePx / density).sp, fontFamily = fontFamily)
+            val maxWidthPx = bucketedSizePx * 1.2f
+            val layout = textMeasurer.measure(text, style)
+            if (layout.size.width <= maxWidthPx) {
+                layout
+            } else {
+                textMeasurer.measure(text, style.copy(fontSize = style.fontSize * (maxWidthPx / layout.size.width)))
+            }
         }
     }
 

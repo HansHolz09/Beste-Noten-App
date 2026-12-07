@@ -1,18 +1,19 @@
 import UIKit
 
 final class PrimaryTabsPaletteContentView: UIView {
-    var selectionChanged: (Int) -> Void
+    var selectionChanged: (Int) -> Bool
 
     private let segmentedControl = UISegmentedControl()
     private let tabContainer = UIView()
     private var titles: [String] = []
+    private var selectedIndex = 0
     private let updateLayout: () -> Void
     private var layoutDisplayLink: CADisplayLink?
 
     init(
         font: UIFont,
         updateLayout: @escaping () -> Void,
-        selectionChanged: @escaping (Int) -> Void
+        selectionChanged: @escaping (Int) -> Bool
     ) {
         self.updateLayout = updateLayout
         self.selectionChanged = selectionChanged
@@ -29,6 +30,7 @@ final class PrimaryTabsPaletteContentView: UIView {
 
         segmentedControl.setTitleTextAttributes([.font: font], for: .normal)
         segmentedControl.setTitleTextAttributes([.font: font], for: .selected)
+        segmentedControl.apportionsSegmentWidthsByContent = true
         segmentedControl.addTarget(self, action: #selector(selectTab), for: .valueChanged)
         segmentedControl.translatesAutoresizingMaskIntoConstraints = false
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -117,12 +119,15 @@ final class PrimaryTabsPaletteContentView: UIView {
         }
 
         if titles.indices.contains(selectedIndex) {
+            self.selectedIndex = selectedIndex
             segmentedControl.selectedSegmentIndex = selectedIndex
         }
     }
 
     @objc private func selectTab() {
-        selectionChanged(segmentedControl.selectedSegmentIndex)
+        if !selectionChanged(segmentedControl.selectedSegmentIndex) {
+            segmentedControl.selectedSegmentIndex = selectedIndex
+        }
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {

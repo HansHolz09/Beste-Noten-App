@@ -81,7 +81,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             self?.layoutPrimaryTabs()
         },
         selectionChanged: { [weak self] index in
-            self?.bridge.selectPrimaryTab(index: Int32(index))
+            self?.bridge.selectPrimaryTab(index: Int32(index)) ?? false
         }
     )
     private var primaryTabsVisible = false
@@ -152,6 +152,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     private func configureBridge() {
         bridge = NativeComponentBridge()
         bridge.systemAppearanceChanged(isDark: currentSystemIsDark)
+        bridge.setDropdownButtonFactory { DropdownMenuButton(type: .system) }
         bridge.setCallbacks(
             onRootDestinationChanged: { [weak self] route in
                 DispatchQueue.main.async { self?.setRootDestination(route) }

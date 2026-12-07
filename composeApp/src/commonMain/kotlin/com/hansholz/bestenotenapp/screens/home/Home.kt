@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.screens.home
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
@@ -87,10 +89,12 @@ import com.composables.icons.materialsymbols.rounded.Architecture
 import com.composables.icons.materialsymbols.rounded.Calculate
 import com.composables.icons.materialsymbols.rounded.Calendar_clock
 import com.composables.icons.materialsymbols.rounded.Campaign
+import com.composables.icons.materialsymbols.rounded.Celebration
 import com.composables.icons.materialsymbols.rounded.Clock_loader_80
 import com.composables.icons.materialsymbols.rounded.Date_range
 import com.composables.icons.materialsymbols.rounded.Demography
 import com.composables.icons.materialsymbols.rounded.Electric_bolt
+import com.composables.icons.materialsymbols.rounded.Emoji_events
 import com.composables.icons.materialsymbols.rounded.Event_busy
 import com.composables.icons.materialsymbols.rounded.Experiment
 import com.composables.icons.materialsymbols.rounded.Face
@@ -103,6 +107,7 @@ import com.composables.icons.materialsymbols.rounded.Format_list_bulleted
 import com.composables.icons.materialsymbols.rounded.Format_list_numbered
 import com.composables.icons.materialsymbols.rounded.Globe
 import com.composables.icons.materialsymbols.rounded.Health_cross
+import com.composables.icons.materialsymbols.rounded.History_edu
 import com.composables.icons.materialsymbols.rounded.History_toggle_off
 import com.composables.icons.materialsymbols.rounded.Hourglass
 import com.composables.icons.materialsymbols.rounded.Info
@@ -113,6 +118,7 @@ import com.composables.icons.materialsymbols.rounded.Link
 import com.composables.icons.materialsymbols.rounded.Location_on
 import com.composables.icons.materialsymbols.rounded.Menu
 import com.composables.icons.materialsymbols.rounded.Menu_book
+import com.composables.icons.materialsymbols.rounded.Military_tech
 import com.composables.icons.materialsymbols.rounded.News
 import com.composables.icons.materialsymbols.rounded.Open_in_browser
 import com.composables.icons.materialsymbols.rounded.Public
@@ -123,8 +129,11 @@ import com.composables.icons.materialsymbols.rounded.Sick
 import com.composables.icons.materialsymbols.rounded.Signature
 import com.composables.icons.materialsymbols.rounded.Sports
 import com.composables.icons.materialsymbols.rounded.Sports_and_outdoors
+import com.composables.icons.materialsymbols.rounded.Stars
 import com.composables.icons.materialsymbols.rounded.Sticky_note_2
 import com.composables.icons.materialsymbols.rounded.Timelapse
+import com.composables.icons.materialsymbols.rounded.Trending_up
+import com.composables.icons.materialsymbols.rounded.Workspace_premium
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.components.GradeValueBox
 import com.hansholz.bestenotenapp.components.InsetAwareBringIntoViewSpec
@@ -148,10 +157,14 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scatteredIconBackground
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
+import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
+import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalMergeSchoolDayLessons
 import com.hansholz.bestenotenapp.main.LocalNewestGradesCount
+import com.hansholz.bestenotenapp.main.LocalShowAbiturCard
 import com.hansholz.bestenotenapp.main.LocalShowCurrentLesson
 import com.hansholz.bestenotenapp.main.LocalShowGreetings
 import com.hansholz.bestenotenapp.main.LocalShowNewestGrades
@@ -164,6 +177,10 @@ import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
+import com.hansholz.bestenotenapp.screens.grades.abitur.abiTenths
+import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
+import com.hansholz.bestenotenapp.screens.grades.abitur.formatTenths
+import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.theme.FontFamilies
@@ -178,6 +195,7 @@ import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import com.hansholz.bestenotenapp.utils.rememberCurrentSimpleTime
 import com.hansholz.bestenotenapp.utils.schoolYearProgress
+import com.hansholz.bestenotenapp.utils.shortSubjectName
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import com.pushpal.jetlime.EventPointType
 import com.pushpal.jetlime.EventPosition
@@ -187,6 +205,7 @@ import com.pushpal.jetlime.JetLimeExtendedEvent
 import com.pushpal.jetlime.LocalJetLimeStyle
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -238,6 +257,10 @@ fun Home(
         val showUsageHints by LocalShowUsageHints.current
         val homeworkEnabled by LocalHomeworkEnabled.current
         val showWebsiteShortcuts by LocalShowWebsiteShortcuts.current
+        val abiturEnabled by LocalAbiturEnabled.current
+        val showAbiturCard by LocalShowAbiturCard.current
+        val abiConfig by LocalAbiConfig.current
+        val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
         val homeworkRevision = viewModel.homeworkRevision.intValue
         var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
 
@@ -315,7 +338,7 @@ fun Home(
         ) { innerPadding, topAppBarBackground ->
             val masonryScrollState = rememberScrollState()
             val masonryState = remember { StableMasonryState() }
-            val isLoading = homeViewModel.isGradesLoading || homeViewModel.isTimetableLoading || homeViewModel.isStatsLoading
+            val isLoading = homeViewModel.isGradesLoading || homeViewModel.isTimetableLoading || homeViewModel.isStatsLoading || homeViewModel.isAbiturLoading
             LaunchedEffect(masonryState, isLoading) {
                 if (!isLoading) {
                     snapshotFlow { masonryState.itemHeights }
@@ -498,6 +521,7 @@ fun Home(
                                             scope.launch {
                                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                                 bringIntoView()
+                                                viewModel.gradesSharedKey.value = "grades-card"
                                                 onNavigateToScreen(Fragment.Grades)
                                             }
                                         }.enhancedSharedBounds(
@@ -562,7 +586,7 @@ fun Home(
                                                                 },
                                                                 colors = ListItemDefaults.colors(Color.Transparent),
                                                             ) {
-                                                                Text("${it.subject?.name}: ${it.name}")
+                                                                Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
                                                             }
                                                         }
                                                     }
@@ -577,6 +601,89 @@ fun Home(
                                             )
                                         } else {
                                             Spacer(Modifier.height(10.dp))
+                                        }
+                                    }
+                                }
+                            }
+                            if (showAbiturCard && abiturEnabled && hasSecondaryTwo(viewModel)) {
+                                MasonryItem("abitur-card", masonryLookaheadScope, animationsEnabled) {
+                                    LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeAverageUseWeighting) {
+                                        if (homeViewModel.isAbiturLoading) return@LaunchedEffect
+                                        snapshotFlow { viewModel.gradeCollections.toList() }.collectLatest {
+                                            homeViewModel.abiturTotal =
+                                                evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false).result.total
+                                        }
+                                    }
+                                    val abiTotal = homeViewModel.abiturTotal
+                                    val animatedAbiTotal by animateIntAsState(abiTotal ?: 0)
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp)
+                                            .clip(RoundedCornerShape(24.dp))
+                                            .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                            .scatteredIconBackground(
+                                                items =
+                                                    remember {
+                                                        listOf("1,0", "1,3", "1,7", "2,0", "2,4", "15", "14", "13", "12", "11", "900", "823", "P1", "P4", "LK", "Q2")
+                                                            .map { ScatterItem.TextItem(it) } +
+                                                            listOf(
+                                                                MaterialSymbols.Rounded.Workspace_premium,
+                                                                MaterialSymbols.Rounded.School,
+                                                                MaterialSymbols.Rounded.Emoji_events,
+                                                                MaterialSymbols.Rounded.Celebration,
+                                                                MaterialSymbols.Rounded.History_edu,
+                                                                MaterialSymbols.Rounded.Military_tech,
+                                                                MaterialSymbols.Rounded.Trending_up,
+                                                                MaterialSymbols.Rounded.Stars,
+                                                            ).map { ScatterItem.IconItem(it) }
+                                                    },
+                                                alpha = backgroundAlpha.value,
+                                            ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                            .clickable {
+                                                scope.launch {
+                                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                                    bringIntoView()
+                                                    viewModel.gradesSharedKey.value = "abitur-card"
+                                                    viewModel.openAbiturTab.value = true
+                                                    onNavigateToScreen(Fragment.Grades)
+                                                }
+                                            }.enhancedSharedBounds(
+                                                sharedTransitionScope = sharedTransitionScope,
+                                                sharedContentState = rememberSharedContentState(key = "abitur-card"),
+                                                animatedVisibilityScope = animatedVisibilityScope,
+                                            ),
+                                    ) {
+                                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                                Text(
+                                                    text = "Abitur-Prognose",
+                                                    modifier = Modifier.align(Alignment.Center),
+                                                    fontFamily = FontFamilies.KeaniaOne,
+                                                    style = typography.headlineSmall,
+                                                )
+                                                EnhancedIconButton(
+                                                    onClick = {},
+                                                    modifier = Modifier.clearAndSetSemantics {},
+                                                    enabled = false,
+                                                ) {}
+                                            }
+                                            EnhancedAnimatedContent(abiTotal?.let(::abiTenths), contentAlignment = Alignment.Center) { tenths ->
+                                                Text(
+                                                    text = tenths?.let(::formatTenths) ?: "–",
+                                                    fontFamily = FontFamilies.Sniglet,
+                                                    fontSize = 48.sp,
+                                                    color = colorScheme.primary,
+                                                )
+                                            }
+                                            Text("$animatedAbiTotal von 900 Punkten", Modifier.padding(bottom = 10.dp))
+                                            if (showUsageHints) {
+                                                Text(
+                                                    text = "Tippen, um den Abiturrechner zu öffnen",
+                                                    modifier = Modifier.padding(10.dp),
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            }
                                         }
                                     }
                                 }

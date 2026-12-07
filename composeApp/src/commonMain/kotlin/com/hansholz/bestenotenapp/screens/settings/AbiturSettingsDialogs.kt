@@ -1,0 +1,111 @@
+package com.hansholz.bestenotenapp.screens.settings
+
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
+import com.composables.icons.materialsymbols.MaterialSymbols
+import com.composables.icons.materialsymbols.rounded.Gavel
+import com.composables.icons.materialsymbols.rounded.Restart_alt
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
+import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiEvaluation
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiLeistungskursDialog
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiListDialog
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiListOption
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiSubjectGroupDialog
+import com.hansholz.bestenotenapp.screens.grades.abitur.abiRuleSet
+import com.hansholz.bestenotenapp.screens.grades.abitur.abiRuleSetIds
+import com.hansholz.bestenotenapp.screens.grades.abitur.defaultAbiRuleSetId
+import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
+import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
+import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+
+@Composable
+fun AbiturSettingsDialogs(
+    settingsViewModel: SettingsViewModel,
+    viewModel: ViewModel,
+) = kSafeProviderCompose(viewModel.kSafe) {
+    var abiConfig by LocalAbiConfig.current
+    val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+
+    val update: (AbiConfig) -> Unit = {
+        abiConfig = it
+        if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", it)
+    }
+
+    val subjectsNeeded = settingsViewModel.showAbiLeistungskursDialog || settingsViewModel.showAbiSubjectGroupDialog
+    val evaluation by produceState<AbiEvaluation?>(null, subjectsNeeded, abiConfig) {
+        if (!subjectsNeeded) return@produceState
+        loadAbiData(viewModel)
+        value = evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false)
+    }
+
+    AbiListDialog(
+        visible = settingsViewModel.showAbiRuleSetDialog,
+        title = "Regelwerk",
+        icon = MaterialSymbols.Rounded.Gavel,
+        options =
+            listOf(AbiListOption("Automatisch", abiRuleSet(defaultAbiRuleSetId(viewModel.user.value?.school), 0).name + ", nach Bundesland und Schulart")) +
+                abiRuleSetIds.map { id -> abiRuleSet(id, 0).let { AbiListOption(it.name, if (it.exact) "Vollständig umgesetzt" else "Vereinfachte Regeln") } },
+        selected = setOf(abiConfig.ruleSetId?.let { abiRuleSetIds.indexOf(it) + 1 } ?: 0),
+        onSelect = {
+            update(abiConfig.copy(ruleSetId = abiRuleSetIds.getOrNull(it - 1)))
+            settingsViewModel.showAbiRuleSetDialog = false
+        },
+        onDismissRequest = { settingsViewModel.showAbiRuleSetDialog = false },
+    )
+
+    AbiLeistungskursDialog(
+        visible = settingsViewModel.showAbiLeistungskursDialog && evaluation != null,
+        subjects = evaluation?.subjects.orEmpty(),
+        lkCount = evaluation?.rules?.lkCount ?: 2,
+        initialSelection = abiConfig.leistungskurse.orEmpty(),
+        required = false,
+        onConfirm = {
+            update(abiConfig.copy(leistungskurse = it, setupDone = true))
+            settingsViewModel.showAbiLeistungskursDialog = false
+        },
+        onDismissRequest = { settingsViewModel.showAbiLeistungskursDialog = false },
+    )
+
+    AbiSubjectGroupDialog(
+        visible = settingsViewModel.showAbiSubjectGroupDialog && evaluation != null,
+        subjects = evaluation?.subjects.orEmpty(),
+        overrides = abiConfig.subjectGroups,
+        onAssign = { id, group ->
+            update(abiConfig.copy(subjectGroups = if (group == null) abiConfig.subjectGroups - id else abiConfig.subjectGroups + (id to group)))
+        },
+        onDismissRequest = { settingsViewModel.showAbiSubjectGroupDialog = false },
+    )
+
+    EnhancedAlertDialog(
+        visible = settingsViewModel.showAbiResetDialog,
+        onDismissRequest = { settingsViewModel.showAbiResetDialog = false },
+        icon = { Icon(MaterialSymbols.Rounded.Restart_alt, null) },
+        title = { Text("Abiturrechner zurücksetzen?") },
+        text = { Text("Leistungskurse, Prüfungsfächer, Prüfungsergebnisse, geplante Punkte und alle weiteren Einstellungen des Abiturrechners werden gelöscht.") },
+        dismissButton = {
+            EnhancedOutlinedButton(onClick = { settingsViewModel.showAbiResetDialog = false }) {
+                Text("Abbrechen")
+            }
+        },
+        confirmButton = {
+            EnhancedButton(
+                onClick = {
+                    update(AbiConfig())
+                    settingsViewModel.showAbiResetDialog = false
+                },
+            ) {
+                Text("Zurücksetzen")
+            }
+        },
+    )
+}

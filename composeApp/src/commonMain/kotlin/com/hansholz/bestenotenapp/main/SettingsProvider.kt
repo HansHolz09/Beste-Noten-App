@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.homework.HomeworkType
+import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import dev.chrisbanes.haze.HazeState
 
@@ -26,6 +27,9 @@ internal val LocalGradeAverageEnabled = compositionLocalOf { mutableStateOf(true
 internal val LocalGradeAverageUseWeighting = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowAllSubjects = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowCollectionsWithoutGrades = compositionLocalOf { mutableStateOf(false) }
+internal val LocalAbiturEnabled = compositionLocalOf { mutableStateOf(true) }
+internal val LocalShowAbiturCard = compositionLocalOf { mutableStateOf(false) }
+internal val LocalAbiConfig = compositionLocalOf { mutableStateOf(AbiConfig()) }
 internal val LocalShowAbsences = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowNotes = compositionLocalOf { mutableStateOf(false) }
 internal val LocalTimetableBlockViewEnabled = compositionLocalOf { mutableStateOf(false) }
@@ -72,6 +76,11 @@ fun SettingsProvider(
     val gradeAverageUseWeightingState = remember { mutableStateOf(get("gradeAverageUseWeighting", false)) }
     val showAllSubjectsState = remember { mutableStateOf(get("showAllSubjects", false)) }
     val showCollectionsWithoutGradesState = remember { mutableStateOf(get("showCollectionsWithoutGrades", false)) }
+    val abiturEnabledState = remember { mutableStateOf(get("abiturEnabled", true)) }
+    val showAbiturCardState = remember { mutableStateOf(get("showAbiturCard", false)) }
+    val studentId = viewModel.studentId.value
+    val isDemoAccount = viewModel.isDemoAccount.value
+    val abiConfigState = remember(studentId, isDemoAccount) { mutableStateOf(if (isDemoAccount) AbiConfig() else get("abiConfig_$studentId", AbiConfig())) }
     val showAbsences = remember { mutableStateOf(get("showAbsences", true)) }
     val showNotes = remember { mutableStateOf(get("showNotes", true)) }
     val timetableBlockViewEnabled = remember { mutableStateOf(get("timetableBlockViewEnabled", false)) }
@@ -106,6 +115,9 @@ fun SettingsProvider(
         LocalGradeAverageUseWeighting provides gradeAverageUseWeightingState,
         LocalShowAllSubjects provides showAllSubjectsState,
         LocalShowCollectionsWithoutGrades provides showCollectionsWithoutGradesState,
+        LocalAbiturEnabled provides abiturEnabledState,
+        LocalShowAbiturCard provides showAbiturCardState,
+        LocalAbiConfig provides abiConfigState,
         LocalShowAbsences provides showAbsences,
         LocalShowNotes provides showNotes,
         LocalTimetableBlockViewEnabled provides timetableBlockViewEnabled,

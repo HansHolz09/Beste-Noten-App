@@ -6,6 +6,7 @@ import com.hansholz.bestenotenapp.api.models.AbsenceVerification
 import com.hansholz.bestenotenapp.api.models.Conductor
 import com.hansholz.bestenotenapp.api.models.Grade
 import com.hansholz.bestenotenapp.api.models.GradeCollection
+import com.hansholz.bestenotenapp.api.models.Group
 import com.hansholz.bestenotenapp.api.models.Guardian
 import com.hansholz.bestenotenapp.api.models.History
 import com.hansholz.bestenotenapp.api.models.Interval
@@ -40,8 +41,71 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Clock
+
+data class DemoOptions(
+    val grade: Int,
+    val secondHalf: Boolean,
+    val previousYears: Int,
+    val averagePoints: Int,
+    val variation: Int,
+    val gradeAmount: Int,
+    val state: String,
+    val vocational: Boolean,
+) {
+    companion object {
+        val states =
+            listOf(
+                "Baden-Württemberg",
+                "Bayern",
+                "Berlin",
+                "Brandenburg",
+                "Bremen",
+                "Hamburg",
+                "Hessen",
+                "Mecklenburg-Vorpommern",
+                "Niedersachsen",
+                "Nordrhein-Westfalen",
+                "Rheinland-Pfalz",
+                "Saarland",
+                "Sachsen",
+                "Sachsen-Anhalt",
+                "Schleswig-Holstein",
+                "Thüringen",
+            )
+
+        fun maxPreviousYears(grade: Int) = minOf(5, grade - 4)
+
+        fun random(customizable: Boolean): DemoOptions {
+            val now =
+                Clock.System
+                    .now()
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .date
+            val grade =
+                if (customizable) {
+                    Random.nextInt(5, 14)
+                } else if (Random.nextBoolean()) {
+                    Random.nextInt(11, 13)
+                } else {
+                    Random.nextInt(7, 11)
+                }
+            val maxPrevious = maxPreviousYears(grade)
+            return DemoOptions(
+                grade = grade,
+                secondHalf = if (customizable) Random.nextBoolean() else now.month.number in 2..7,
+                previousYears = if (customizable) Random.nextInt(0, maxPrevious + 1) else Random.nextInt(minOf(2, maxPrevious), maxPrevious + 1),
+                averagePoints = Random.nextInt(4, 13),
+                variation = if (customizable) Random.nextInt(1, 6) else 3,
+                gradeAmount = if (customizable) Random.nextInt(0, 3) else 1,
+                state = if (customizable) states.random() else "Sachsen",
+                vocational = customizable && Random.nextInt(5) == 0,
+            )
+        }
+    }
+}
 
 object DemoDataGenerator {
     data class DemoInitData(
@@ -56,6 +120,7 @@ object DemoDataGenerator {
         val weekPlan: List<List<Subject>>,
         val student: Student,
         val intervalsByYear: Map<Int, List<Interval>>,
+        val groupsByYear: Map<Int, List<Group>>,
         val absencesByYear: Map<Int, List<Absence>>,
         val dayStudentCountsByYear: Map<Int, JournalDayStudentCount>,
         val lessonStudentCountsByYear: Map<Int, JournalLessonStudentCount>,
@@ -185,21 +250,40 @@ object DemoDataGenerator {
                     "Sport" to "SPO",
                     "Informatik" to "INF",
                 ),
+            11 to
+                listOf(
+                    "Deutsch" to "DE",
+                    "Mathematik" to "MA",
+                    "Englisch" to "EN",
+                    "Biologie" to "BIO",
+                    "Chemie" to "CH",
+                    "Physik" to "PH",
+                    "Geschichte" to "GE",
+                    "Geographie" to "GEO",
+                    "Gemeinschaftskunde/Rechtserziehung/Wirtschaft" to "GRW",
+                    "Kunst" to "KU",
+                    "Ethik" to "ETH",
+                    "Sport" to "SPO",
+                ),
         )
 
-    fun generateInitialData(): DemoInitData {
+    fun generateInitialData(options: DemoOptions): DemoInitData {
         val now =
             Clock.System
                 .now()
                 .toLocalDateTime(TimeZone.currentSystemDefault())
                 .date
-        val currentSchoolYearStart = if (now.month.number < 8) now.year - 1 else now.year
-        val isSecondaryTwoUser = Random.nextBoolean()
-        val currentGrade = if (isSecondaryTwoUser) Random.nextInt(11, 13) else Random.nextInt(7, 11)
-        val maxYears = minOf(6, currentGrade - 3)
-        val numYears = Random.nextInt(3, maxYears + 1)
-        val startGrade = currentGrade - numYears + 1
-        val firstSchoolYearStart = currentSchoolYearStart - (numYears - 1)
+        val naturalYearStart = LocalDate(if (now.month.number < 8) now.year - 1 else now.year, 8, 1)
+        val naturalSecondHalf = now >= naturalYearStart.plus(6, DateTimeUnit.MONTH)
+        val currentYearStart =
+            when {
+                options.secondHalf == naturalSecondHalf -> naturalYearStart
+                options.secondHalf -> naturalYearStart.minus(6, DateTimeUnit.MONTH)
+                else -> naturalYearStart.plus(6, DateTimeUnit.MONTH)
+            }
+        val isSecondaryTwoUser = options.grade >= 11
+        val numYears = options.previousYears + 1
+        val startGrade = options.grade - options.previousYears
         val years = mutableListOf<Year>()
         val subjects = mutableListOf<Subject>()
         val gradeCollections = mutableListOf<GradeCollection>()
@@ -208,6 +292,8 @@ object DemoDataGenerator {
         var gradeId = 1
         var subjectId = 1
         val weekPlan = mutableListOf<List<Subject>>()
+        val groupsByYear = mutableMapOf<Int, List<Group>>()
+        val leistungskurse = listOf(listOf("DE", "MA").random(), listOf("EN", "PH", "GE").random())
         val student =
             Student(
                 id = 4321,
@@ -219,20 +305,19 @@ object DemoDataGenerator {
         for (i in 0 until numYears) {
             val grade = startGrade + i
             val isSecondaryTwoYear = grade >= 11
-            val startYear = firstSchoolYearStart + i
-            val from = LocalDate(startYear, 8, 1)
-            val to = LocalDate(startYear + 1, 7, 31)
+            val from = currentYearStart.minus(numYears - 1 - i, DateTimeUnit.YEAR)
+            val to = from.plus(1, DateTimeUnit.YEAR).minus(1, DateTimeUnit.DAY)
             val year =
                 Year(
                     id = i + 1,
                     ids = listOf((i + 1).toString()),
-                    name = "$startYear/${startYear + 1}",
+                    name = "${from.year}/${from.year + 1}",
                     from = from.toString(),
                     to = to.toString(),
                     intervals = null,
                 )
             years.add(year)
-            val gradeSubjects = subjectsByGrade[grade] ?: subjectsByGrade[10]!!
+            val gradeSubjects = subjectsByGrade[minOf(grade, 11)] ?: subjectsByGrade[10]!!
             gradeSubjects.forEach { (name, local) ->
                 if (subjectMap[name] == null) {
                     val firstName = firstNames.random()
@@ -256,33 +341,49 @@ object DemoDataGenerator {
                     subjectId++
                 }
             }
-            val collectionsCount = Random.nextInt(30, 100)
-            repeat(collectionsCount) {
-                val subject = gradeSubjects.random().let { subjectMap[it.first]!! }
-                val teacher = subject.teachers?.first()
-                val daysBetween = from.daysUntil(to)
-                val gradeDate = from.plus(Random.nextInt(daysBetween), DateTimeUnit.DAY)
-                val gradeValue =
-                    if (isSecondaryTwoYear) {
-                        when (Random.nextInt(100)) {
-                            in 0..4 -> Random.nextInt(14, 16)
-                            in 5..19 -> Random.nextInt(11, 14)
-                            in 20..51 -> Random.nextInt(8, 11)
-                            in 52..79 -> Random.nextInt(5, 8)
-                            in 80..94 -> Random.nextInt(2, 5)
-                            else -> Random.nextInt(0, 2)
-                        }.toString()
-                    } else {
-                        when (Random.nextInt(100)) {
-                            in 0..15 -> "1"
-                            in 16..45 -> "2"
-                            in 46..80 -> "3"
-                            in 81..92 -> "4"
-                            in 93..98 -> "5"
-                            else -> "6"
+            val halfYears = generateIntervalsForYear(year)
+            val subjectLevels = gradeSubjects.associate { it.first to (options.averagePoints + Random.nextInt(-2, 3)).coerceIn(0, 15) }
+            val entries =
+                if (isSecondaryTwoYear) {
+                    groupsByYear[year.id] =
+                        listOf(Group(id = year.id * 100, name = "${grade}e - Tutorenkurs", meta = 1, yearId = year.id)) +
+                        gradeSubjects.mapIndexed { index, (name, local) ->
+                            Group(
+                                id = year.id * 100 + index + 1,
+                                name = "$grade${if (local in leistungskurse) local else local.lowercase()}1",
+                                meta = 0,
+                                yearId = year.id,
+                                subjects = listOf(subjectMap.getValue(name)),
+                            )
                         }
+                    gradeSubjects.flatMap { (name, _) ->
+                        halfYears
+                            .map { LocalDate.parse(it.from) to minOf(LocalDate.parse(it.to), now) }
+                            .filter { (start, end) -> start <= end }
+                            .flatMap { (start, end) ->
+                                (
+                                    listOf(
+                                        "Klausur",
+                                    ) + List(listOf(0..1, 2..3, 4..6)[options.gradeAmount].random()) { listOf("Leistungskontrolle", "Mündlich", "Sonstige").random() }
+                                ).map { type ->
+                                    Triple(subjectMap.getValue(name), start.plus(Random.nextInt(start.daysUntil(end) + 1), DateTimeUnit.DAY), type)
+                                }
+                            }
                     }
-                val gradeType = listOf("Klassenarbeit", "Test", "Mündlich", "Sonstige").random()
+                } else {
+                    List(listOf(15..30, 30..100, 100..150)[options.gradeAmount].random()) {
+                        Triple(
+                            gradeSubjects.random().let { subjectMap.getValue(it.first) },
+                            from.plus(Random.nextInt(from.daysUntil(to)), DateTimeUnit.DAY),
+                            listOf("Klassenarbeit", "Test", "Mündlich", "Sonstige").random(),
+                        )
+                    }
+                }
+            entries.forEach { (subject, gradeDate, gradeType) ->
+                val teacher = subject.teachers?.first()
+                val interval = halfYears.first { gradeDate <= LocalDate.parse(it.to) }
+                val points = (subjectLevels.getValue(subject.name!!) + Random.nextInt(-options.variation, options.variation + 1)).coerceIn(0, 15)
+                val gradeValue = if (isSecondaryTwoYear) points.toString() else ((17 - points) / 3f).roundToInt().coerceIn(1, 6).toString()
                 val conductor = Conductor(teacher!!.id!!, teacher.localId, teacher.forename, teacher.name)
                 val gradHistory = mutableListOf(History(0, "grade", 0, "Created", conductorType = "teacher", conductor = conductor))
                 if (Random.nextInt(15) == 0) {
@@ -303,12 +404,12 @@ object DemoDataGenerator {
                         weighting = 0,
                         name = "Name der Leistung",
                         givenAt = gradeDate.toString(),
-                        intervalId = year.id,
+                        intervalId = interval.id,
                         subjectId = subject.id!!,
                         teacherId = teacher.id,
                         subject = subject,
                         teacher = teacher,
-                        interval = Interval(year.id, year.name, "", year.from, year.to, "", null, emptyList(), year.id),
+                        interval = interval,
                         grades =
                             if (Random.nextInt(5) != 0) {
                                 listOf(
@@ -453,12 +554,12 @@ object DemoDataGenerator {
                 customer = true,
                 name = "Demonstrationsschule",
                 email = "schule@beispiel.de",
-                type = "Gymnasium",
+                type = if (options.vocational) "Berufliches Gymnasium" else "Gymnasium",
                 street = "Schulstraße",
                 streetNr = "1",
                 postalCode = "01234",
                 city = "Musterstadt",
-                state = "Sachsen",
+                state = options.state,
                 times = listOf(schoolTimes),
             )
         val user =
@@ -492,6 +593,7 @@ object DemoDataGenerator {
             weekPlan = weekPlan,
             student = student,
             intervalsByYear = intervalsByYear,
+            groupsByYear = groupsByYear,
             absencesByYear = absencesByYear,
             dayStudentCountsByYear = dayStudentCountsByYear,
             lessonStudentCountsByYear = lessonStudentCountsByYear,
@@ -683,22 +785,14 @@ object DemoDataGenerator {
     }
 
     private fun generateNoSchoolDatesForYear(year: Year): List<String> {
-        val startYear = LocalDate.parse(year.from).year
-        return listOf(
-            LocalDate(startYear, 8, 1) to 10,
-            LocalDate(startYear, 10, 12) to 12,
-            LocalDate(startYear, 12, 22) to 12,
-            LocalDate(startYear + 1, 2, 9) to 12,
-            LocalDate(startYear + 1, 4, 1) to 10,
-            LocalDate(startYear + 1, 5, 14) to 2,
-            LocalDate(startYear + 1, 7, 6) to 26,
-        ).flatMap { (from, days) -> (0 until days).map { from.plus(it, DateTimeUnit.DAY).toString() } }
+        val yearStart = LocalDate.parse(year.from)
+        return listOf(0 to 10, 72 to 12, 143 to 12, 192 to 12, 243 to 10, 286 to 2, 339 to 26)
+            .flatMap { (offset, days) -> (0 until days).map { yearStart.plus(offset + it, DateTimeUnit.DAY).toString() } }
     }
 
     private fun generateIntervalsForYear(year: Year): List<Interval> {
-        val yearStart = LocalDate.parse(year.from)
-        val firstHalfEnd = LocalDate(yearStart.year + 1, 1, 31)
-        val secondHalfStart = LocalDate(yearStart.year + 1, 2, 1)
+        val secondHalfStart = LocalDate.parse(year.from).plus(6, DateTimeUnit.MONTH)
+        val firstHalfEnd = secondHalfStart.minus(1, DateTimeUnit.DAY)
 
         val firstId = year.id * 10 + 1
         val secondId = year.id * 10 + 2
@@ -797,7 +891,7 @@ object DemoDataGenerator {
     ): List<JournalLessonStudentBySlot> {
         val totalMissing = attendanceData.notPresentLessonsWithAbsence + attendanceData.notPresentLessonsWithoutAbsence
         return weekPlan.flatMapIndexed { weekday, lessons ->
-            lessons.mapIndexed { lessonIndex, _ ->
+            List(lessons.size) { lessonIndex ->
                 val count = (attendanceData.schoolDays / 5 + Random.nextInt(-2, 3)).coerceAtLeast(1)
                 val notPresentCount =
                     ((count * totalMissing.toFloat() / attendanceData.lessonCount).toInt() + Random.nextInt(0, 2))

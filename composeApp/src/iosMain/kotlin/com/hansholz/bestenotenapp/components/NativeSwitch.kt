@@ -30,16 +30,16 @@ import platform.darwin.NSObject
 import kotlin.time.Duration.Companion.milliseconds
 
 private val activeNativeSwitchContainers = mutableSetOf<UIView>()
-private var nativeIosSwitchesSuppressed = false
+private val suppressedNativeSwitchContainers = mutableSetOf<UIView>()
 
 internal fun hideNativeSwitches() {
-    nativeIosSwitchesSuppressed = true
+    suppressedNativeSwitchContainers += activeNativeSwitchContainers
     activeNativeSwitchContainers.forEach { it.hidden = true }
     hideNativeAppearanceButtons()
 }
 
 internal fun showNativeSwitches() {
-    nativeIosSwitchesSuppressed = false
+    suppressedNativeSwitchContainers.clear()
     activeNativeSwitchContainers.forEach { it.hidden = false }
     showNativeAppearanceButtons()
 }
@@ -52,6 +52,7 @@ internal fun NativeSwitch(
     enabled: Boolean,
     modifier: Modifier,
     fadeIn: Boolean,
+    visible: Boolean,
     accessibilityLabel: String,
 ) {
     val scope = rememberCoroutineScope()
@@ -69,7 +70,6 @@ internal fun NativeSwitch(
         factory = {
             NativeSwitchContainerView(fadeIn)
                 .apply {
-                    hidden = nativeIosSwitchesSuppressed
                     val toggle =
                         UISwitch().apply {
                             translatesAutoresizingMaskIntoConstraints = false
@@ -93,9 +93,9 @@ internal fun NativeSwitch(
                 .size(width = 72.dp, height = 44.dp),
         update = {
             val toggle = it.subviews.firstOrNull() as? UISwitch ?: return@UIKitView
-            it.hidden = nativeIosSwitchesSuppressed
+            it.hidden = it in suppressedNativeSwitchContainers
             it.clipInteropWrapper()
-            it.setContentVisible(fadeVisible.value)
+            it.setContentVisible(fadeVisible.value && visible)
             if (toggle.on != checked) {
                 toggle.setOn(checked, animated = true)
             }
@@ -105,6 +105,7 @@ internal fun NativeSwitch(
         onRelease = {
             target.cancelPendingChange()
             activeNativeSwitchContainers.remove(it)
+            suppressedNativeSwitchContainers.remove(it)
         },
         properties =
             UIKitInteropProperties(
@@ -135,20 +136,16 @@ private class NativeSwitchContainerView(
         if (contentVisible == visible) return
         contentVisible = visible
         val toggle = subviews.firstOrNull() as? UISwitch ?: return
-        if (visible) {
-            animateWithDuration(0.4) {
-                toggle.alpha = 1.0
-            }
-        } else {
-            toggle.alpha = 0.0
+        animateWithDuration(if (visible) 0.4 else 0.2) {
+            toggle.alpha = if (visible) 1.0 else 0.0
         }
     }
+}
 
-    fun clipInteropWrapper() {
-        clipsToBounds = false
-        superview?.clipsToBounds = false
-        superview?.superview?.clipsToBounds = true
-    }
+internal fun UIView.clipInteropWrapper() {
+    clipsToBounds = false
+    superview?.clipsToBounds = false
+    superview?.superview?.clipsToBounds = true
 }
 
 @OptIn(BetaInteropApi::class)
