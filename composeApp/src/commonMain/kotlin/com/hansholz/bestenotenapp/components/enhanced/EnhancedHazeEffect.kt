@@ -7,16 +7,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeSourceSelection
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeBlurStyleScope
@@ -31,6 +35,7 @@ fun Modifier.enhancedHazeEffect(
     color: Color? = null,
     blurRadius: Dp? = null,
     fallbackAlpha: Float = 1f,
+    glassShape: RoundedCornerShape? = null,
     block: (HazeBlurStyleScope.() -> Unit)? = null,
 ): Modifier {
     val backgroundColor = colorScheme.background
@@ -40,25 +45,40 @@ fun Modifier.enhancedHazeEffect(
     val reduceTransparency = systemAccessibility.reduceTransparency
     val increaseContrast = systemAccessibility.increaseContrast
     val useLiquidGlass = LocalNativeComponentsEnabled.current.value
+    val sourceKey = currentHazeSourceKey()
+    val input =
+        remember(hazeState, sourceKey) {
+            hazeState?.let {
+                HazeInput.Sources(
+                    state = it,
+                    selection =
+                        if (sourceKey == null) {
+                            HazeSourceSelection.Behind
+                        } else {
+                            HazeSourceSelection.Behind.where { source -> source.key == null || source.key == sourceKey }
+                        },
+                )
+            }
+        }
     return when {
-        hazeState != null && useLiquidGlass && block == null && (blurEnabled || reduceTransparency) -> {
+        input != null && useLiquidGlass && block == null && (blurEnabled || reduceTransparency) -> {
             this.hazeGlass(
-                input = HazeInput.Sources(hazeState),
+                input = input,
                 style =
                     GlassStyle.regular.then {
                         backgroundColor(backgroundColor)
                         tint(surface.copy(if (reduceTransparency || increaseContrast) 0.85f else 0.5f))
-                        specularIntensity(0f)
-                        whitePoint(0.15f)
-                        shape(RoundedCornerShape(32.dp))
+                        whitePoint(0.045f)
+                        rimHighlight(0.15f, 2.25.dp, 0.15f)
+                        shape(glassShape ?: RoundedCornerShape(28.dp))
                     },
                 performanceMode = HazePerformanceMode.Performance,
             )
         }
 
-        hazeState != null && blurEnabled -> {
+        input != null && blurEnabled -> {
             this.hazeBlur(
-                input = HazeInput.Sources(hazeState),
+                input = input,
                 style =
                     HazeBlurStyle {
                         blurRadius(blurRadius ?: 20.dp)
@@ -99,6 +119,9 @@ fun Modifier.enhancedHazeEffect(
         }
     }
 }
+
+@Composable
+fun currentHazeSourceKey(): Any? = LocalViewModelStoreOwner.current as? NavBackStackEntry
 
 @Composable
 fun enhancedHazeContentColor(onColor: Color): Color {

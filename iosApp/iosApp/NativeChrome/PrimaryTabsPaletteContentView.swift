@@ -9,6 +9,10 @@ final class PrimaryTabsPaletteContentView: UIView {
     private var selectedIndex = 0
     private let updateLayout: () -> Void
     private var layoutDisplayLink: CADisplayLink?
+    private var glassView: UIVisualEffectView?
+    private var darkGlassTint: UIColor?
+    private var lightGlassTint: UIColor?
+    private var reducedTransparencyColors: [Bool: UIColor] = [:]
 
     init(
         font: UIFont,
@@ -36,12 +40,23 @@ final class PrimaryTabsPaletteContentView: UIView {
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         setContentHuggingPriority(.defaultLow, for: .horizontal)
         if #available(iOS 26.0, *) {
-            let effect = UIGlassEffect(style: .clear)
             let ciColor = CIColor(color: UIColor.systemYellow)
-            let darkYellow = UIColor(red: ciColor.red * 0.15, green: ciColor.green * 0.15, blue: ciColor.blue * 0.15, alpha: 0.75)
-            let lightYellow = UIColor(red: 1 - (1 - ciColor.red) * 0.175, green: 1 - (1 - ciColor.green) * 0.175, blue: 1 - (1 - ciColor.blue) * 0.175, alpha: 0.75)
-            effect.tintColor = UIColor { $0.userInterfaceStyle == .dark ? darkYellow : lightYellow }
-            let glassView = UIVisualEffectView(effect: effect)
+            let darkYellow = UIColor(red: ciColor.red * 0.15, green: ciColor.green * 0.15, blue: ciColor.blue * 0.15, alpha: 0.65)
+            let lightYellow = UIColor(red: 1 - (1 - ciColor.red) * 0.175, green: 1 - (1 - ciColor.green) * 0.175, blue: 1 - (1 - ciColor.blue) * 0.175, alpha: 0.65)
+            darkGlassTint = darkYellow
+            lightGlassTint = lightYellow
+            let glassView = UIVisualEffectView()
+            self.glassView = glassView
+            updateGlassTint()
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _: UITraitCollection) in
+                self.updateGlassTint()
+            }
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(updateGlassTint),
+                name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+                object: nil
+            )
             glassView.translatesAutoresizingMaskIntoConstraints = false
             glassView.layer.cornerRadius = 20
             glassView.clipsToBounds = true
@@ -81,6 +96,7 @@ final class PrimaryTabsPaletteContentView: UIView {
         super.didMoveToWindow()
         layoutDisplayLink?.invalidate()
         layoutDisplayLink = nil
+        updateGlassTint()
         if window != nil {
             if traitCollection.userInterfaceIdiom == .pad {
                 let link = CADisplayLink(target: self, selector: #selector(updateTabLayout))
@@ -88,6 +104,27 @@ final class PrimaryTabsPaletteContentView: UIView {
                 layoutDisplayLink = link
             }
             updateLayout()
+        }
+    }
+
+    func setReducedTransparencyColor(_ color: UIColor, isDark: Bool) {
+        reducedTransparencyColors[isDark] = color
+        updateGlassTint()
+    }
+
+    @objc private func updateGlassTint() {
+        guard #available(iOS 26.0, *), let glassView else { return }
+        let isDark = (window?.traitCollection ?? traitCollection).userInterfaceStyle == .dark
+        UIView.performWithoutAnimation {
+            if UIAccessibility.isReduceTransparencyEnabled, let color = reducedTransparencyColors[isDark] {
+                glassView.effect = nil
+                glassView.contentView.backgroundColor = color
+            } else {
+                let effect = UIGlassEffect(style: .clear)
+                effect.tintColor = isDark ? darkGlassTint : lightGlassTint
+                glassView.effect = effect
+                glassView.contentView.backgroundColor = nil
+            }
         }
     }
 

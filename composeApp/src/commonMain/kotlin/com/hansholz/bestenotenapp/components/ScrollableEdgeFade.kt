@@ -76,3 +76,13 @@ private fun Modifier.scrollableEdgeFade(
             )
         }
 }
+
+fun Modifier.hazeSourceTopFade(edgeSize: Dp = 10.dp): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            drawRect(
+                brush = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.White, endY = edgeSize.toPx()),
+                blendMode = BlendMode.DstIn,
+            )
+        }

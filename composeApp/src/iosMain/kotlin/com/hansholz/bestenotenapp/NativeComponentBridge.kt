@@ -2,6 +2,9 @@ package com.hansholz.bestenotenapp
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.navigation.NavController
 import com.hansholz.bestenotenapp.components.TrackpadBackController
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
@@ -34,6 +37,8 @@ class NativeComponentBridge {
     private var primaryTabsOwner: String? = null
     private var primaryTabSelected: ((Int) -> Unit)? = null
     private var primaryTabsEnabled = true
+    private val stickyHeaderColors = mutableMapOf<Boolean, Int>()
+    private var stickyHeaderColorChanged: ((Int, Boolean) -> Unit)? = null
 
     fun setCallbacks(
         onRootDestinationChanged: (String) -> Unit,
@@ -51,6 +56,12 @@ class NativeComponentBridge {
         primaryTabsChanged = onPrimaryTabsChanged
         primaryTabsVisibilityChanged = onPrimaryTabsVisibilityChanged
         offlineStatusChanged = onOfflineStatusChanged
+    }
+
+    /** Receives the ARGB color of the sticky headers with reduced transparency and whether it belongs to the dark theme. */
+    fun setStickyHeaderColorCallback(callback: (Int, Boolean) -> Unit) {
+        stickyHeaderColorChanged = callback
+        stickyHeaderColors.forEach { (isDark, color) -> callback(color, isDark) }
     }
 
     fun setDropdownButtonFactory(factory: () -> UIButton) {
@@ -164,6 +175,17 @@ class NativeComponentBridge {
 
     internal fun updateColorScheme(colorScheme: ColorScheme) {
         themeColorSchemeState.value = colorScheme
+        // Matches the liquid glass of enhancedHazeEffect with reduced transparency
+        val isDark = colorScheme.background.luminance() <= 0.5f
+        val color =
+            colorScheme.surfaceContainerHighest
+                .copy(0.85f)
+                .compositeOver(colorScheme.background)
+                .toArgb()
+        if (stickyHeaderColors[isDark] != color) {
+            stickyHeaderColors[isDark] = color
+            stickyHeaderColorChanged?.invoke(color, isDark)
+        }
     }
 
     internal fun updateAnimationsEnabled(enabled: Boolean) {

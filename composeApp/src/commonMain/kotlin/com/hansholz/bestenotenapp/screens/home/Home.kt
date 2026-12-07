@@ -155,6 +155,7 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedBounds
 import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedElement
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.scatteredIconBackground
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
@@ -376,6 +377,7 @@ fun Home(
                         Modifier
                             .fillMaxWidth()
                             .hazeSource(viewModel.hazeBackgroundState1)
+                            .hazeSourceTopFade()
                             .verticalScroll(masonryScrollState)
                             .padding(masonryContentPadding),
                 ) {

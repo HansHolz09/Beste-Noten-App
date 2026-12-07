@@ -58,11 +58,13 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimated
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.currentHazeSourceKey
 import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedBounds
 import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedElement
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedPagerState
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.rememberLazyListScrollSpeedState
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
@@ -148,7 +150,7 @@ fun SubjectsAndTeachers(
                 )
 
             val pagerState = rememberEnhancedPagerState(2)
-            HorizontalPager(pagerState, Modifier.hazeSource(viewModel.hazeBackgroundState)) {
+            HorizontalPager(pagerState, Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade()) {
                 EnhancedAnimatedContent(subjectsAndTeachersViewModel.isLoading) { targetState ->
                     Box(Modifier.fillMaxSize()) {
                         if (targetState) {

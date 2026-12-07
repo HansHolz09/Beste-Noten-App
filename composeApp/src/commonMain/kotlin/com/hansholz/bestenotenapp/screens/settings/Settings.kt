@@ -94,8 +94,10 @@ import com.hansholz.bestenotenapp.components.TopAppBarScaffold
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedSlider
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.currentHazeSourceKey
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrate
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.icons.Github
 import com.hansholz.bestenotenapp.components.icons.GoogleCalendar
 import com.hansholz.bestenotenapp.components.icons.MathAvg
@@ -306,7 +308,7 @@ fun Settings(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.hazeSource(viewModel.hazeBackgroundState),
+            modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade(),
             contentPadding = innerPadding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {

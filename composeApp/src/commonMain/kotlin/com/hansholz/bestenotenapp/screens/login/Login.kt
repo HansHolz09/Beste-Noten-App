@@ -89,6 +89,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrate
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.onSecondaryClick
 import com.hansholz.bestenotenapp.data.DemoOptions
 import com.hansholz.bestenotenapp.main.ExactPlatform
@@ -250,6 +251,7 @@ fun Login(
                 Modifier
                     .fillMaxSize()
                     .hazeSource(viewModel.hazeBackgroundState3)
+                    .hazeSourceTopFade()
                     .onGloballyPositioned { loginViewportBottom = it.boundsInRoot().bottom },
             contentAlignment = Alignment.Center,
         ) {

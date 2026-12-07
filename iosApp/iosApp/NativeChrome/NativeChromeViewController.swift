@@ -153,6 +153,18 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         bridge = NativeComponentBridge()
         bridge.systemAppearanceChanged(isDark: currentSystemIsDark)
         bridge.setDropdownButtonFactory { DropdownMenuButton(type: .system) }
+        bridge.setStickyHeaderColorCallback { [weak self] argb, isDark in
+            let value = UInt32(bitPattern: argb.int32Value)
+            let color = UIColor(
+                red: CGFloat((value >> 16) & 0xFF) / 255,
+                green: CGFloat((value >> 8) & 0xFF) / 255,
+                blue: CGFloat(value & 0xFF) / 255,
+                alpha: 1
+            )
+            DispatchQueue.main.async {
+                self?.primaryTabsContent.setReducedTransparencyColor(color, isDark: isDark.boolValue)
+            }
+        }
         bridge.setCallbacks(
             onRootDestinationChanged: { [weak self] route in
                 DispatchQueue.main.async { self?.setRootDestination(route) }

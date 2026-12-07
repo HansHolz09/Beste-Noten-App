@@ -120,6 +120,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedContentBlur
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.currentHazeSourceKey
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeContentColor
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
 import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedBounds
@@ -127,6 +128,7 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedElement
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedPagerState
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.rememberCaptureController
 import com.hansholz.bestenotenapp.main.LocalHideNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
@@ -420,7 +422,7 @@ fun Timetable(
 
                 EnhancedContentBlur(
                     blurRadius = contentBlurRadius,
-                    modifier = Modifier.hazeSource(viewModel.hazeBackgroundState),
+                    modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade(),
                 ) {
                     HorizontalPager(
                         state = pagerState,
@@ -527,8 +529,12 @@ fun Timetable(
                                                     },
                                                     resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
                                                     renderInOverlayDuringTransition = !isScreenExiting,
-                                                ).clip(FloatingToolbarDefaults.ContainerShape)
-                                                .enhancedHazeEffect(viewModel.hazeBackgroundState, colorScheme.primaryContainer),
+                                                ).clip(RoundedCornerShape(100))
+                                                .enhancedHazeEffect(
+                                                    hazeState = viewModel.hazeBackgroundState,
+                                                    color = colorScheme.primaryContainer,
+                                                    glassShape = RoundedCornerShape(100),
+                                                ),
                                         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(Color.Transparent),
                                         leadingContent = {
                                             EnhancedIconButton(

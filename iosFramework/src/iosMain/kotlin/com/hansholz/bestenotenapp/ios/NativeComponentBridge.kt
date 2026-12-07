@@ -24,6 +24,8 @@ public class NativeComponentBridge {
         onOfflineStatusChanged,
     )
 
+    public fun setStickyHeaderColorCallback(callback: (Int, Boolean) -> Unit): Unit = appBridge.setStickyHeaderColorCallback(callback)
+
     public fun setDropdownButtonFactory(factory: () -> UIButton): Unit = appBridge.setDropdownButtonFactory(factory)
 
     public fun selectFragment(route: String): Unit = appBridge.selectFragment(route)
