@@ -5,8 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hansholz.bestenotenapp.api.models.SiteStatusResponse
 import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.security.kSafeProvider
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import com.hansholz.bestenotenapp.main.ViewModel as AppViewModel
 
@@ -20,6 +22,9 @@ class HomeViewModel(
 
     var abiturTotal by mutableStateOf<Int?>(null)
 
+    var siteStatus by mutableStateOf<SiteStatusResponse?>(null)
+    var isSiteStatusShown by mutableStateOf(false)
+
     var isStatsDialogShown by mutableStateOf(false)
     var isStatsDialogLoading by mutableStateOf(true)
     var isTimesDialogShown by mutableStateOf(false)
@@ -27,6 +32,13 @@ class HomeViewModel(
     var isAccountSchoolDialogShown by mutableStateOf(false)
     var isYearSelectionDialogShown by mutableStateOf(false)
     var isYearSelectionDialogLoading by mutableStateOf(true)
+
+    private val SiteStatusResponse.dismissKey get() = "$messageText\n$messageUrl"
+
+    fun dismissSiteStatus(viewModel: AppViewModel) {
+        isSiteStatusShown = false
+        siteStatus?.let { kSafeProvider(viewModel.kSafe) { put("dismissedSiteStatus", it.dismissKey) } }
+    }
 
     fun refreshGrades(viewModel: AppViewModel) {
         viewModelScope.launch {
@@ -78,21 +90,31 @@ class HomeViewModel(
                         isTimetableLoading = false
                     }
                 }
-            viewModelScope.launch {
-                if (get("showYearProgress", true)) {
-                    isStatsLoading = true
-                    viewModel.loadIntervals()
-                    isStatsLoading = false
+            val statsJob =
+                viewModelScope.launch {
+                    if (get("showYearProgress", true)) {
+                        isStatsLoading = true
+                        viewModel.loadIntervals()
+                        isStatsLoading = false
+                    }
                 }
-            }
-            viewModelScope.launch {
-                if (get("abiturEnabled", true) && get("showAbiturCard", false)) {
-                    isAbiturLoading = true
-                    gradesJob.join()
-                    timetableJob.join()
-                    loadAbiData(viewModel)
-                    isAbiturLoading = false
+            val abiturJob =
+                viewModelScope.launch {
+                    if (get("abiturEnabled", true) && get("showAbiturCard", false)) {
+                        isAbiturLoading = true
+                        gradesJob.join()
+                        timetableJob.join()
+                        loadAbiData(viewModel)
+                        isAbiturLoading = false
+                    }
                 }
+            viewModelScope.launch {
+                joinAll(gradesJob, timetableJob, statsJob, abiturJob)
+                siteStatus =
+                    viewModel.getSiteStatus()?.takeIf {
+                        !it.messageText.isNullOrBlank() && it.dismissKey != get("dismissedSiteStatus", "")
+                    }
+                isSiteStatusShown = siteStatus != null
             }
         }
     }

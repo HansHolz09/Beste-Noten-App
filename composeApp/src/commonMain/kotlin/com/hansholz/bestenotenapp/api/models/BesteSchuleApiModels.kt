@@ -2019,8 +2019,8 @@ data class GroupSubjectOrderResponse(
 
 @Serializable
 data class SiteStatusResponse(
-    @SerialName("message_text") val messageText: String,
-    @SerialName("message_url") val messageUrl: String,
+    @SerialName("message_text") val messageText: String? = null,
+    @SerialName("message_url") val messageUrl: String? = null,
 )
 
 @Serializable

@@ -32,6 +32,7 @@ import com.hansholz.bestenotenapp.api.models.JournalLessonStudentCount
 import com.hansholz.bestenotenapp.api.models.JournalWeek
 import com.hansholz.bestenotenapp.api.models.Level
 import com.hansholz.bestenotenapp.api.models.SetCurrentYearRequest
+import com.hansholz.bestenotenapp.api.models.SiteStatusResponse
 import com.hansholz.bestenotenapp.api.models.Student
 import com.hansholz.bestenotenapp.api.models.Subject
 import com.hansholz.bestenotenapp.api.models.Teacher
@@ -961,6 +962,17 @@ class ViewModel(
                 .values
                 .flatMap { timeTables -> timeTables.maxBy { it.validFrom }.noSchoolDates.orEmpty() }
         }?.mapNotNull(::parseDateOrNull)
+    }
+
+    suspend fun getSiteStatus(): SiteStatusResponse? {
+        if (isDemoAccount.value) return null
+        return try {
+            api.siteStatusIndex().data
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     suspend fun getTimes(): List<TimeTableTime>? = loadBesteSchuleData("times") { api.timeTableTimesIndex().data }

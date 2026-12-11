@@ -5,8 +5,12 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -68,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -90,6 +95,7 @@ import com.composables.icons.materialsymbols.rounded.Calendar_clock
 import com.composables.icons.materialsymbols.rounded.Campaign
 import com.composables.icons.materialsymbols.rounded.Celebration
 import com.composables.icons.materialsymbols.rounded.Clock_loader_80
+import com.composables.icons.materialsymbols.rounded.Close
 import com.composables.icons.materialsymbols.rounded.Date_range
 import com.composables.icons.materialsymbols.rounded.Demography
 import com.composables.icons.materialsymbols.rounded.Electric_bolt
@@ -347,7 +353,7 @@ fun Home(
                         .debounce(350.milliseconds)
                         .first { it.isNotEmpty() }
                     masonryState.rebalance(
-                        fixedKeys = setOf("greeting-text"),
+                        fixedKeys = setOf("site-status", "greeting-text"),
                         preferredKeys = setOf("grades-card", "timetable-card"),
                     )
                 }
@@ -387,11 +393,65 @@ fun Home(
                         state = masonryState,
                         lanePolicy = MasonryLanePolicy.StableBalanced,
                         modifier = Modifier.fillMaxWidth(),
-                        order = { listOf("switch-to-current-year", "greeting-text") + homeCardOrder + "year-selection" },
+                        order = { listOf("site-status", "switch-to-current-year", "greeting-text") + homeCardOrder + "year-selection" },
                         scrollState = masonryScrollState,
                         scrollPadding = masonryContentPadding,
                         animateItems = animationsEnabled,
                     ) {
+                        MasonryItem("site-status") {
+                            val uriHandler = LocalUriHandler.current
+                            EnhancedAnimatedVisibility(
+                                visible = homeViewModel.isSiteStatusShown,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically(),
+                            ) {
+                                val url = homeViewModel.siteStatus?.messageUrl?.takeIf { it.isNotBlank() }
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp)
+                                            .clip(RoundedCornerShape(24.dp))
+                                            .background(colorScheme.primaryContainer.copy(0.7f))
+                                            .border(BorderStroke(2.dp, colorScheme.primary), RoundedCornerShape(24.dp))
+                                            .clickable(enabled = url != null) {
+                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                                url?.let(uriHandler::openUri)
+                                            }.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = MaterialSymbols.Rounded.Info,
+                                        contentDescription = null,
+                                        tint = colorScheme.onPrimaryContainer,
+                                    )
+                                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                        Text(
+                                            text = homeViewModel.siteStatus?.messageText.orEmpty(),
+                                            color = colorScheme.onPrimaryContainer,
+                                            style = typography.bodyLarge,
+                                        )
+                                        if (url != null) {
+                                            Text(
+                                                text = "Tippen, um mehr zu erfahren",
+                                                color = colorScheme.onPrimaryContainer.copy(0.7f),
+                                                style = typography.labelMedium,
+                                            )
+                                        }
+                                    }
+                                    EnhancedIconButton(
+                                        onClick = { homeViewModel.dismissSiteStatus(viewModel) },
+                                    ) {
+                                        Icon(
+                                            imageVector = MaterialSymbols.Rounded.Close,
+                                            contentDescription = "Meldung ausblenden",
+                                            tint = colorScheme.onPrimaryContainer,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         MasonryItem("switch-to-current-year") {
                             EnhancedAnimatedVisibility(
                                 viewModel.user.value

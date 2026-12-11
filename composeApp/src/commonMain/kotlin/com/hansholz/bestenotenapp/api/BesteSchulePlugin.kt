@@ -42,4 +42,4 @@ val BesteSchulePlugin =
         }
     }
 
-private val STUDENT_FILTER_EXCLUDED_PATHS = setOf("subjects")
+private val STUDENT_FILTER_EXCLUDED_PATHS = setOf("subjects", "status")
