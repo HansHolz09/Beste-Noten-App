@@ -33,14 +33,11 @@ private val loadAbiDataMutex = Mutex()
 
 suspend fun loadAbiData(viewModel: ViewModel) =
     loadAbiDataMutex.withLock {
-        if (viewModel.years.isEmpty()) viewModel.getYears()?.let { viewModel.years.addAll(it) }
+        viewModel.loadYears()
         val years = sekTwoYears(viewModel)
         years.lastOrNull()?.let { viewModel.loadStudentGroups(listOf(it.id)) }
         viewModel.getJournalWeek()
-        if (!viewModel.allGradeCollectionsLoaded.value) {
-            val missingYears = years.filter { year -> viewModel.gradeCollections.none { it.interval?.yearId == year.id } }
-            if (missingYears.isNotEmpty()) viewModel.getCollections(missingYears)?.let { viewModel.gradeCollections.addAll(it) }
-        }
+        if (!viewModel.allGradeCollectionsLoaded.value) viewModel.loadMissingGradeCollections(years)
     }
 
 fun abiYear(

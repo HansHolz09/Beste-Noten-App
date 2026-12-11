@@ -577,9 +577,7 @@ fun Settings(
                     put("showNewestGrades", it)
 
                     scope.launch {
-                        if (it && viewModel.gradeCollections.isEmpty()) {
-                            viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
-                        }
+                        if (it) viewModel.loadGradeCollections()
                     }
                 },
                 text = "Neuste Noten anzeigen",
@@ -653,9 +651,7 @@ fun Settings(
                         put("showYearProgress", it)
 
                         scope.launch {
-                            if (it && viewModel.intervals.isEmpty()) {
-                                viewModel.getIntervals()?.let { viewModel.intervals.addAll(it) }
-                            }
+                            if (it) viewModel.loadIntervals()
                         }
                     },
                     text = "Schuljahres-Fortschritt anzeigen",
@@ -862,12 +858,12 @@ fun Settings(
 
                         scope.launch {
                             if (it && viewModel.absences.isEmpty()) {
-                                val currentYearId =
+                                viewModel.loadAbsences(
                                     viewModel.years
                                         .last()
                                         .id
-                                        .toString()
-                                viewModel.getAbsences(currentYearId)?.let { viewModel.absences.add(currentYearId to it) }
+                                        .toString(),
+                                )
                             }
                         }
                     },

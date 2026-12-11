@@ -77,6 +77,8 @@ import io.ktor.client.request.head
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -187,6 +189,15 @@ class ViewModel(
     val currentDayStudentCount = mutableStateOf<JournalDayStudentCount?>(null)
     val currentLessonStudentCount = mutableStateOf<JournalLessonStudentCount?>(null)
     val currentLessonStudentBySlot = mutableStateListOf<JournalLessonStudentBySlot>()
+
+    private var dataGeneration = 0
+    private val loadYearsMutex = Mutex()
+    private val loadIntervalsMutex = Mutex()
+    private val loadGradeCollectionsMutex = Mutex()
+    private val loadAbsencesMutex = Mutex()
+    private val loadStudentGroupsMutex = Mutex()
+    private val loadCurrentTimetableMutex = Mutex()
+    private val journalWeekRequests = mutableMapOf<String, Deferred<JournalWeek?>>()
 
     val isDemoAccount = mutableStateOf(false)
     private var demoWeekPlan: List<List<Subject>> = emptyList()
@@ -444,6 +455,16 @@ class ViewModel(
                 readBesteSchuleCache<T>(key)
             }
         }
+    }
+
+    private suspend fun <T> Mutex.loadIf(
+        condition: () -> Boolean,
+        load: suspend () -> T?,
+        store: (T) -> Unit,
+    ) = withLock {
+        if (!condition()) return@withLock
+        val generation = dataGeneration
+        load()?.let { if (generation == dataGeneration) store(it) }
     }
 
     suspend fun clearOfflineCache() {
@@ -784,16 +805,20 @@ class ViewModel(
         return user.value
     }
 
-    suspend fun getYears(): List<Year>? {
+    private suspend fun getYears(): List<Year>? {
         if (isDemoAccount.value) {
             return years.toList()
         }
         return loadBesteSchuleData<List<Year>>("years") { api.yearIndex().data }?.also { loadLevels(it) }
     }
 
-    fun levelFor(collection: GradeCollection): Level? = collection.interval?.yearId?.let { levelsByYear[it] } ?: if (collection.interval == null) level.value else null
+    suspend fun loadYears(refresh: Boolean = false) =
+        loadYearsMutex.loadIf({ refresh || years.isEmpty() }, ::getYears) {
+            years.clear()
+            years.addAll(it)
+        }
 
-    private val loadStudentGroupsMutex = Mutex()
+    fun levelFor(collection: GradeCollection): Level? = collection.interval?.yearId?.let { levelsByYear[it] } ?: if (collection.interval == null) level.value else null
 
     suspend fun loadStudentGroups(yearIds: Collection<Int>) {
         if (isDemoAccount.value || yearIds.isEmpty()) return
@@ -897,7 +922,7 @@ class ViewModel(
                 )
         }
 
-    suspend fun getIntervals(): List<Interval>? {
+    private suspend fun getIntervals(): List<Interval>? {
         if (isDemoAccount.value) {
             delay(250.milliseconds)
             return years.lastOrNull()?.let { demoIntervalsByYear[it.id] }.orEmpty()
@@ -905,8 +930,14 @@ class ViewModel(
         return loadBesteSchuleData("intervals") { api.studentsShow(studentId.value!!, listOf("intervals")).data.intervals }
     }
 
+    suspend fun loadIntervals(refresh: Boolean = false) =
+        loadIntervalsMutex.loadIf({ refresh || intervals.isEmpty() }, ::getIntervals) {
+            intervals.clear()
+            intervals.addAll(it)
+        }
+
     fun loadNoSchoolDates() {
-        if (noSchoolDates.value != null) return
+        if (noSchoolDates.value != null || isNoSchoolDatesLoading.value) return
         viewModelScope.launch {
             isNoSchoolDatesLoading.value = true
             getNoSchoolDates()?.let { noSchoolDates.value = it }
@@ -921,9 +952,7 @@ class ViewModel(
             delay(250.milliseconds)
             return currentTimetable.value?.noSchoolDates?.mapNotNull(::parseDateOrNull)
         }
-        if (years.isEmpty()) {
-            getYears()?.let { years.addAll(it) }
-        }
+        loadYears()
         return loadBesteSchuleData("noSchoolDates") {
             api
                 .timeTablesIndex(filterYear = years.joinToString(",") { it.id.toString() })
@@ -1019,6 +1048,33 @@ class ViewModel(
         }
     }
 
+    suspend fun loadGradeCollections() =
+        loadGradeCollectionsMutex.loadIf({ gradeCollections.isEmpty() }, { getCollections() }) {
+            gradeCollections.addAll(it)
+        }
+
+    suspend fun loadMissingGradeCollections(filterYears: List<Year>) {
+        fun missingYears() = filterYears.filter { year -> gradeCollections.none { it.interval?.yearId == year.id } }
+        loadGradeCollectionsMutex.loadIf({ missingYears().isNotEmpty() }, { getCollections(missingYears()) }) {
+            gradeCollections.addAll(it)
+        }
+    }
+
+    suspend fun loadAllGradeCollections() =
+        loadGradeCollectionsMutex.loadIf({ !allGradeCollectionsLoaded.value }, { getCollections(years) }) {
+            gradeCollections.clear()
+            gradeCollections.addAll(it)
+            allGradeCollectionsLoaded.value = true
+        }
+
+    suspend fun reloadGradeCollections(
+        filterYears: List<Year>? = null,
+        replaces: (GradeCollection) -> Boolean = { true },
+    ) = loadGradeCollectionsMutex.loadIf({ true }, { getCollections(filterYears) }) {
+        gradeCollections.removeAll(replaces)
+        gradeCollections.addAll(it)
+    }
+
     suspend fun markGradeAsRead(grade: Grade) {
         if (grade.id in gradesBeingMarkedAsRead) return
         val currentStudentId = studentId.value
@@ -1092,21 +1148,34 @@ class ViewModel(
                     }?.id
                     ?.toString()
             }
-        if (getAbsences && year != null && absences.none { it.first == year }) {
-            getAbsences(year)?.let { absences.add(year to it) }
-        }
+        if (getAbsences && year != null) loadAbsences(year)
         val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
-        val week =
-            cachedWeek ?: loadBesteSchuleData("journalWeek_$nr") {
-                api.journalWeekShow(nr, year, true, "days.lessons").data
-            } ?: return null
-        if (cachedWeek == null) {
-            journalWeeks.removeAll { it.first == nr }
-            journalWeeks.add(nr to week)
-        }
+        val week = cachedWeek ?: loadJournalWeek(nr, year) ?: return null
         if (date == null || nr == currentNr) updateCurrentJournalDay(week)
         return week
     }
+
+    private suspend fun loadJournalWeek(
+        nr: String,
+        year: String?,
+    ): JournalWeek? =
+        journalWeekRequests
+            .getOrPut(nr) {
+                val generation = dataGeneration
+                viewModelScope.async(start = CoroutineStart.LAZY) {
+                    try {
+                        loadBesteSchuleData("journalWeek_$nr") {
+                            api.journalWeekShow(nr, year, true, "days.lessons").data
+                        }?.takeIf { generation == dataGeneration }
+                            ?.also { week ->
+                                journalWeeks.removeAll { it.first == nr }
+                                journalWeeks.add(nr to week)
+                            }
+                    } finally {
+                        if (generation == dataGeneration) journalWeekRequests.remove(nr)
+                    }
+                }
+            }.await()
 
     private fun updateCurrentJournalDay(week: JournalWeek) {
         val today =
@@ -1153,6 +1222,11 @@ class ViewModel(
         return loadBesteSchuleData("subjects") { api.subjectsIndex().data }
     }
 
+    suspend fun loadAbsences(yearId: String) =
+        loadAbsencesMutex.loadIf({ absences.none { it.first == yearId } }, { getAbsences(yearId) }) {
+            absences.add(yearId to it)
+        }
+
     suspend fun getAbsences(filterYear: String? = null): List<Absence>? {
         if (isDemoAccount.value) {
             delay(500.milliseconds)
@@ -1172,13 +1246,13 @@ class ViewModel(
     }
 
     suspend fun getCurrentTimetable(): TimeTable? {
-        currentTimetable.value?.let { return it }
-        currentTimetable.value =
+        loadCurrentTimetableMutex.loadIf({ currentTimetable.value == null }, {
             loadBesteSchuleData("timetable") {
                 api.timeTablesIndex().data.lastOrNull()?.id?.let {
                     api.timeTablesShow(it).data
                 }
             }
+        }) { currentTimetable.value = it }
         return currentTimetable.value
     }
 
@@ -1250,6 +1324,8 @@ class ViewModel(
         super.onCleared()
         foregroundHomeworkSyncJob?.cancel()
         foregroundHomeworkSyncJob = null
+        dataGeneration++
+        journalWeekRequests.clear()
         user.value = null
         subjects.clear()
         gradeCollections.clear()

@@ -230,7 +230,7 @@ fun Timetable(
                 val contentBlurRadius = animateDpAsState(if (timetableViewModel.contentBlurred) 10.dp else 0.dp)
                 var refreshTick by retain { mutableStateOf(0) }
                 val allAbsences by remember(viewModel, showAbsences) {
-                    derivedStateOf { if (showAbsences) viewModel.absences.flatMap { it.second } else emptyList() }
+                    derivedStateOf { if (showAbsences) viewModel.absences.flatMap { it.second }.distinctBy { it.id } else emptyList() }
                 }
 
                 @Composable

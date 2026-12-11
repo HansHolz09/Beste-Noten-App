@@ -58,25 +58,14 @@ class GradesViewModel(
                     delay(1.seconds)
                     return@launch
                 }
-                if (viewModel.years.isEmpty()) {
-                    viewModel.getYears()?.let { viewModel.years.addAll(it) }
-                }
+                viewModel.loadYears()
                 if (viewModel.years.isEmpty()) return@launch
                 val currentYearId =
                     viewModel.user.value
                         ?.config
                         ?.yearId ?: viewModel.years.last().id
                 val loadedYears = viewModel.years.filter { year -> year.id == currentYearId || viewModel.gradeCollections.any { it.interval?.yearId == year.id } }
-                val collections =
-                    if (viewModel.allGradeCollectionsLoaded.value) {
-                        viewModel.getCollections(viewModel.years)
-                    } else {
-                        viewModel.getCollections(loadedYears.takeIf { it.size > 1 })
-                    }
-                collections?.let {
-                    viewModel.gradeCollections.clear()
-                    viewModel.gradeCollections.addAll(it)
-                }
+                viewModel.reloadGradeCollections(if (viewModel.allGradeCollectionsLoaded.value) viewModel.years else loadedYears.takeIf { it.size > 1 })
             } finally {
                 isLoading = false
             }
@@ -144,15 +133,11 @@ class GradesViewModel(
         viewModelScope.launch {
             if (viewModel.gradeCollections.isEmpty()) {
                 isLoading = true
-                viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
+                viewModel.loadGradeCollections()
                 isLoading = false
             }
-            if (viewModel.years.isEmpty()) {
-                viewModel.getYears()?.let { viewModel.years.addAll(it) }
-            }
-            if (viewModel.intervals.isEmpty() && viewModel.studentId.value != null) {
-                viewModel.getIntervals()?.let { viewModel.intervals.addAll(it) }
-            }
+            viewModel.loadYears()
+            if (viewModel.studentId.value != null) viewModel.loadIntervals()
             selectDefault(
                 viewModel,
                 viewModel.years.find {

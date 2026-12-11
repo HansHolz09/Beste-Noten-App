@@ -41,14 +41,9 @@ class TimetableViewModel(
 
     init {
         viewModelScope.launch {
-            if (viewModel.years.isEmpty()) {
-                viewModel.getYears()?.let { viewModel.years.addAll(it) }
-            }
+            viewModel.loadYears()
             if (viewModel.absences.isEmpty() && kSafeProvider(viewModel.kSafe) { get("showAbsences", true) }) {
-                viewModel.years.lastOrNull()?.let { currentYear ->
-                    val currentYearId = currentYear.id.toString()
-                    viewModel.getAbsences(currentYearId)?.let { viewModel.absences.add(currentYearId to it) }
-                }
+                viewModel.years.lastOrNull()?.let { viewModel.loadAbsences(it.id.toString()) }
             }
         }
     }

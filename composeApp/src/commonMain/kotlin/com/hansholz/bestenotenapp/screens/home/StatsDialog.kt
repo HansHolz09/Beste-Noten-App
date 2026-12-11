@@ -61,6 +61,7 @@ import com.hansholz.bestenotenapp.utils.isWeekend
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.roundToDecimals
 import com.hansholz.bestenotenapp.utils.tryRemember
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
@@ -86,32 +87,30 @@ fun StatsDialog(
             )
         ) {
             homeViewModel.isStatsDialogLoading = true
-            if (viewModel.intervals.isEmpty()) {
-                viewModel.getIntervals()?.let { viewModel.intervals.addAll(it) }
-            }
-            if (viewModel.years.isEmpty()) {
-                viewModel.getYears()?.let { viewModel.years.addAll(it) }
-            }
-            if (viewModel.noSchoolDates.value == null) {
-                viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it }
-            }
-            if (viewModel.dayStudentCount.value == null) {
-                viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it }
-            }
-            if (viewModel.lessonStudentCount.value == null) {
-                viewModel.getLessonStudentCount()?.let { viewModel.lessonStudentCount.value = it }
-            }
-            if (viewModel.lessonStudentBySlot.isEmpty()) {
-                viewModel.getLessonStudentBySlot()?.let { viewModel.lessonStudentBySlot.addAll(it) }
-            }
-            if (viewModel.currentDayStudentCount.value == null) {
-                viewModel.getDayStudentCount(viewModel.user.value?.year)?.let { viewModel.currentDayStudentCount.value = it }
-            }
-            if (viewModel.currentLessonStudentCount.value == null) {
-                viewModel.getLessonStudentCount(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentCount.value = it }
-            }
-            if (viewModel.currentLessonStudentBySlot.isEmpty()) {
-                viewModel.getLessonStudentBySlot(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentBySlot.addAll(it) }
+            coroutineScope {
+                launch { viewModel.loadIntervals() }
+                viewModel.loadYears()
+                if (viewModel.noSchoolDates.value == null) {
+                    launch { viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it } }
+                }
+                if (viewModel.dayStudentCount.value == null) {
+                    launch { viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it } }
+                }
+                if (viewModel.lessonStudentCount.value == null) {
+                    launch { viewModel.getLessonStudentCount()?.let { viewModel.lessonStudentCount.value = it } }
+                }
+                if (viewModel.lessonStudentBySlot.isEmpty()) {
+                    launch { viewModel.getLessonStudentBySlot()?.let { viewModel.lessonStudentBySlot.addAll(it) } }
+                }
+                if (viewModel.currentDayStudentCount.value == null) {
+                    launch { viewModel.getDayStudentCount(viewModel.user.value?.year)?.let { viewModel.currentDayStudentCount.value = it } }
+                }
+                if (viewModel.currentLessonStudentCount.value == null) {
+                    launch { viewModel.getLessonStudentCount(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentCount.value = it } }
+                }
+                if (viewModel.currentLessonStudentBySlot.isEmpty()) {
+                    launch { viewModel.getLessonStudentBySlot(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentBySlot.addAll(it) } }
+                }
             }
             homeViewModel.isStatsDialogLoading = false
         }
@@ -135,26 +134,26 @@ fun StatsDialog(
                     onClick = {
                         viewModel.viewModelScope.launch {
                             homeViewModel.isStatsDialogLoading = true
-                            viewModel.getIntervals()?.let {
-                                viewModel.intervals.clear()
-                                viewModel.intervals.addAll(it)
-                            }
-                            viewModel.getYears()?.let {
-                                viewModel.years.clear()
-                                viewModel.years.addAll(it)
-                            }
-                            viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it }
-                            viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it }
-                            viewModel.getLessonStudentCount()?.let { viewModel.lessonStudentCount.value = it }
-                            viewModel.getLessonStudentBySlot()?.let {
-                                viewModel.lessonStudentBySlot.clear()
-                                viewModel.lessonStudentBySlot.addAll(it)
-                            }
-                            viewModel.getDayStudentCount(viewModel.user.value?.year)?.let { viewModel.currentDayStudentCount.value = it }
-                            viewModel.getLessonStudentCount(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentCount.value = it }
-                            viewModel.getLessonStudentBySlot(viewModel.user.value?.year)?.let {
-                                viewModel.currentLessonStudentBySlot.clear()
-                                viewModel.currentLessonStudentBySlot.addAll(it)
+                            coroutineScope {
+                                launch { viewModel.loadIntervals(refresh = true) }
+                                viewModel.loadYears(refresh = true)
+                                launch { viewModel.getNoSchoolDates()?.let { viewModel.noSchoolDates.value = it } }
+                                launch { viewModel.getDayStudentCount()?.let { viewModel.dayStudentCount.value = it } }
+                                launch { viewModel.getLessonStudentCount()?.let { viewModel.lessonStudentCount.value = it } }
+                                launch {
+                                    viewModel.getLessonStudentBySlot()?.let {
+                                        viewModel.lessonStudentBySlot.clear()
+                                        viewModel.lessonStudentBySlot.addAll(it)
+                                    }
+                                }
+                                launch { viewModel.getDayStudentCount(viewModel.user.value?.year)?.let { viewModel.currentDayStudentCount.value = it } }
+                                launch { viewModel.getLessonStudentCount(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentCount.value = it } }
+                                launch {
+                                    viewModel.getLessonStudentBySlot(viewModel.user.value?.year)?.let {
+                                        viewModel.currentLessonStudentBySlot.clear()
+                                        viewModel.currentLessonStudentBySlot.addAll(it)
+                                    }
+                                }
                             }
                             homeViewModel.isStatsDialogLoading = false
                         }

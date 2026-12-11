@@ -645,11 +645,7 @@ fun GradeDiagrams(
                                 if (!viewModel.allGradeCollectionsLoaded.value) {
                                     gradesViewModel.isLoading = true
                                     try {
-                                        viewModel.getCollections(viewModel.years)?.let {
-                                            viewModel.gradeCollections.clear()
-                                            viewModel.gradeCollections.addAll(it)
-                                            viewModel.allGradeCollectionsLoaded.value = true
-                                        }
+                                        viewModel.loadAllGradeCollections()
                                     } finally {
                                         gradesViewModel.isLoading = false
                                     }

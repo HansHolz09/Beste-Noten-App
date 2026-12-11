@@ -73,7 +73,7 @@ fun ExportConfigDialog(
         if (settingsViewModel.showExportConfigDialog) {
             if (viewModel.years.isEmpty()) {
                 yearsLoading = true
-                viewModel.getYears()?.let { viewModel.years.addAll(it) }
+                viewModel.loadYears()
                 yearsLoading = false
             }
         }

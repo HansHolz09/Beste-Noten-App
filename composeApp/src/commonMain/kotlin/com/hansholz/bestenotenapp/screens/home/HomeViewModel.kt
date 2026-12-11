@@ -31,14 +31,11 @@ class HomeViewModel(
     fun refreshGrades(viewModel: AppViewModel) {
         viewModelScope.launch {
             isGradesLoading = true
-            viewModel.getCollections()?.let { collections ->
-                viewModel.gradeCollections.removeAll {
-                    it.interval?.yearId ==
-                        viewModel.user.value
-                            ?.year
-                            ?.id
-                }
-                viewModel.gradeCollections.addAll(collections)
+            viewModel.reloadGradeCollections {
+                it.interval?.yearId ==
+                    viewModel.user.value
+                        ?.year
+                        ?.id
             }
             isGradesLoading = false
             if (kSafeProvider(viewModel.kSafe) { get("abiturEnabled", true) && get("showAbiturCard", false) }) loadAbiData(viewModel)
@@ -56,10 +53,7 @@ class HomeViewModel(
     fun refreshStats(viewModel: AppViewModel) {
         viewModelScope.launch {
             isStatsLoading = true
-            viewModel.getIntervals()?.let {
-                viewModel.intervals.clear()
-                viewModel.intervals.addAll(it)
-            }
+            viewModel.loadIntervals(refresh = true)
             isStatsLoading = false
         }
     }
@@ -70,9 +64,7 @@ class HomeViewModel(
                 viewModelScope.launch {
                     if (get("showNewestGrades", true)) {
                         isGradesLoading = true
-                        if (viewModel.gradeCollections.isEmpty()) {
-                            viewModel.getCollections()?.let { viewModel.gradeCollections.addAll(it) }
-                        }
+                        viewModel.loadGradeCollections()
                         isGradesLoading = false
                     }
                 }
@@ -89,9 +81,7 @@ class HomeViewModel(
             viewModelScope.launch {
                 if (get("showYearProgress", true)) {
                     isStatsLoading = true
-                    if (viewModel.intervals.isEmpty()) {
-                        viewModel.getIntervals()?.let { viewModel.intervals.addAll(it) }
-                    }
+                    viewModel.loadIntervals()
                     isStatsLoading = false
                 }
             }

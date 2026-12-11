@@ -43,7 +43,7 @@ fun YearSelectionDialog(
         if (homeViewModel.isYearSelectionDialogShown) {
             if (viewModel.years.isEmpty()) {
                 homeViewModel.isYearSelectionDialogLoading = true
-                viewModel.getYears()?.let { viewModel.years.addAll(it) }
+                viewModel.loadYears()
             }
             homeViewModel.isYearSelectionDialogLoading = false
         }
