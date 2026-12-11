@@ -36,6 +36,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -122,6 +123,7 @@ import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
+import com.materialkolor.ktx.contrastRatio
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
@@ -217,6 +219,9 @@ fun HomeworkEditorDialog(
     val homeworkTypesState = LocalHomeworkTypes.current
     val homeworkTypes = homeworkTypesState.value
     var type by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.type ?: homeworkTypes.firstOrNull() ?: HomeworkType.HOMEWORK) }
+    val typeColorOf = { option: HomeworkType ->
+        homeworkTypeColorsState.value[option.value] ?: initialEntry?.color?.takeIf { initialEntry.type == option }
+    }
     var typeEditorVisible by remember(visible.value) { mutableStateOf(false) }
     var reminderAt by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.reminderAt) }
     var selectedReminderDate by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.reminderAt?.date) }
@@ -296,14 +301,27 @@ fun HomeworkEditorDialog(
                 ) {
                     val displayedTypes = if (type in homeworkTypes) homeworkTypes else listOf(type) + homeworkTypes
                     displayedTypes.forEach { option ->
+                        val selected = type == option
+                        val typeColor = typeColorOf(option)?.let { Color(it) } ?: colorScheme.error
                         FilterChip(
-                            selected = type == option,
+                            selected = selected,
                             onClick = {
                                 type = option
                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             },
                             label = { Text(option.label) },
                             enabled = !busy,
+                            colors =
+                                FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = typeColor,
+                                    selectedLabelColor = if (typeColor.contrastRatio(Color.White) >= typeColor.contrastRatio(Color.Black)) Color.White else Color.Black,
+                                ),
+                            border =
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = !busy,
+                                    selected = selected,
+                                    borderColor = typeColor,
+                                ),
                         )
                     }
                     EnhancedIconButton(
@@ -389,7 +407,7 @@ fun HomeworkEditorDialog(
                                             ?.toString(),
                                         type,
                                     ).copy(reminderAt = reminderAt)
-                                onSave(entry.copy(color = homeworkTypeColorsState.value[type.value]))
+                                onSave(entry.copy(color = typeColorOf(type)))
                                 visible.value = false
                             } finally {
                                 saving = false
