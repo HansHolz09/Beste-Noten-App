@@ -68,4 +68,5 @@ data class AppSettings(
     val gradeNotificationsWifiOnly: Boolean = false,
     val gradeNotificationsShowGrades: Boolean = false,
     val requireBiometricAuthentification: Boolean = false,
+    val homeCardOrder: List<String> = emptyList(),
 )

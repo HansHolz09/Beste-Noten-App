@@ -66,7 +66,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -162,6 +161,7 @@ import com.hansholz.bestenotenapp.main.LocalAbiConfig
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalHomeCardOrder
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalMergeSchoolDayLessons
 import com.hansholz.bestenotenapp.main.LocalNewestGradesCount
@@ -262,6 +262,7 @@ fun Home(
         val showAbiturCard by LocalShowAbiturCard.current
         val abiConfig by LocalAbiConfig.current
         val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+        val homeCardOrder by LocalHomeCardOrder.current
         val homeworkRevision = viewModel.homeworkRevision.intValue
         var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
 
@@ -381,120 +382,248 @@ fun Home(
                             .verticalScroll(masonryScrollState)
                             .padding(masonryContentPadding),
                 ) {
-                    LookaheadScope {
-                        val masonryLookaheadScope = this
-
-                        StableAdaptiveMasonry(
-                            minColumnWidth = 400.dp,
-                            state = masonryState,
-                            lanePolicy = MasonryLanePolicy.StableBalanced,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            MasonryItem("switch-to-current-year", masonryLookaheadScope, animationsEnabled) {
-                                EnhancedAnimatedVisibility(
-                                    viewModel.user.value
-                                        ?.config
-                                        ?.yearId
-                                        ?.let { true } ?: false,
+                    StableAdaptiveMasonry(
+                        minColumnWidth = 400.dp,
+                        state = masonryState,
+                        lanePolicy = MasonryLanePolicy.StableBalanced,
+                        modifier = Modifier.fillMaxWidth(),
+                        order = { listOf("switch-to-current-year", "greeting-text") + homeCardOrder + "year-selection" },
+                        scrollState = masonryScrollState,
+                        scrollPadding = masonryContentPadding,
+                        animateItems = animationsEnabled,
+                    ) {
+                        MasonryItem("switch-to-current-year") {
+                            EnhancedAnimatedVisibility(
+                                viewModel.user.value
+                                    ?.config
+                                    ?.yearId
+                                    ?.let { true } ?: false,
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp),
-                                        contentAlignment = Alignment.Center,
+                                    EnhancedOutlinedButton(
+                                        onClick = {
+                                            viewModel.viewModelScope.launch {
+                                                if (!viewModel.changeCurrentYear()) return@launch
+                                                homeViewModel.refreshGrades(viewModel)
+                                                homeViewModel.refreshTimetable(viewModel)
+                                                homeViewModel.refreshStats(viewModel)
+                                            }
+                                        },
                                     ) {
-                                        EnhancedOutlinedButton(
-                                            onClick = {
-                                                viewModel.viewModelScope.launch {
-                                                    if (!viewModel.changeCurrentYear()) return@launch
-                                                    homeViewModel.refreshGrades(viewModel)
-                                                    homeViewModel.refreshTimetable(viewModel)
-                                                    homeViewModel.refreshStats(viewModel)
-                                                }
-                                            },
-                                        ) {
-                                            Text("Zum aktuellen Schuljahr wechseln")
-                                        }
+                                        Text("Zum aktuellen Schuljahr wechseln")
                                     }
                                 }
                             }
-                            if (showGreetings) {
-                                MasonryItem("greeting-text", masonryLookaheadScope, animationsEnabled) {
-                                    EnhancedAnimatedContent(viewModel.isBesteSchuleNotReachable.value to viewModel.isBesteSchuleDown.value) { (notReachable, besteSchuleDown) ->
-                                        if (notReachable) {
-                                            Text(
-                                                text =
-                                                    "beste.schule konnte nicht erreicht werden, somit können deine Daten momentan nicht geladen werden." +
-                                                        "\n\nBitte überprüfe deine Internetverbindung und den Status von beste.schule." +
-                                                        "\n\nSollte der Fehler weiterhin auftreten, versuche dich erneut anzumelden.",
-                                                modifier = Modifier.padding(20.dp),
-                                                textAlign = TextAlign.Center,
-                                                style = typography.bodyLarge,
-                                            )
-                                        } else if (besteSchuleDown) {
-                                            Text(
-                                                text =
-                                                    "beste.schule ist gerade nicht erreichbar, z.B. wegen Wartungsarbeiten." +
-                                                        "\n\nBis dahin werden deine zuletzt geladenen Daten im Offline-Modus angezeigt.",
-                                                modifier = Modifier.padding(20.dp),
-                                                textAlign = TextAlign.Center,
-                                                style = typography.bodyLarge,
-                                            )
-                                        } else {
-                                            var greeting by rememberSaveable { mutableStateOf("") }
-                                            LaunchedEffect(viewModel.user.value) {
-                                                val student =
-                                                    viewModel.user.value
-                                                        ?.students
-                                                        ?.find { it.id.toString() == viewModel.studentId.value }
-                                                if (student != null && greeting.isEmpty()) {
-                                                    greeting = getGreeting(student.forename ?: "du")
-                                                }
+                        }
+                        if (showGreetings) {
+                            MasonryItem("greeting-text") {
+                                EnhancedAnimatedContent(viewModel.isBesteSchuleNotReachable.value to viewModel.isBesteSchuleDown.value) { (notReachable, besteSchuleDown) ->
+                                    if (notReachable) {
+                                        Text(
+                                            text =
+                                                "beste.schule konnte nicht erreicht werden, somit können deine Daten momentan nicht geladen werden." +
+                                                    "\n\nBitte überprüfe deine Internetverbindung und den Status von beste.schule." +
+                                                    "\n\nSollte der Fehler weiterhin auftreten, versuche dich erneut anzumelden.",
+                                            modifier = Modifier.padding(20.dp),
+                                            textAlign = TextAlign.Center,
+                                            style = typography.bodyLarge,
+                                        )
+                                    } else if (besteSchuleDown) {
+                                        Text(
+                                            text =
+                                                "beste.schule ist gerade nicht erreichbar, z.B. wegen Wartungsarbeiten." +
+                                                    "\n\nBis dahin werden deine zuletzt geladenen Daten im Offline-Modus angezeigt.",
+                                            modifier = Modifier.padding(20.dp),
+                                            textAlign = TextAlign.Center,
+                                            style = typography.bodyLarge,
+                                        )
+                                    } else {
+                                        var greeting by rememberSaveable { mutableStateOf("") }
+                                        LaunchedEffect(viewModel.user.value) {
+                                            val student =
+                                                viewModel.user.value
+                                                    ?.students
+                                                    ?.find { it.id.toString() == viewModel.studentId.value }
+                                            if (student != null && greeting.isEmpty()) {
+                                                greeting = getGreeting(student.forename ?: "du")
                                             }
-                                            EnhancedAnimatedContent(greeting) {
-                                                val textModifier =
-                                                    Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(20.dp)
-                                                        .clickable(
-                                                            interactionSource = null,
-                                                            indication = null,
-                                                            enabled = !viewModel.isBesteSchuleNotReachable.value,
-                                                        ) {
-                                                            var newGreeting = greeting
-                                                            while (newGreeting == greeting) {
-                                                                newGreeting =
-                                                                    getGreeting(
-                                                                        viewModel.user.value
-                                                                            ?.students
-                                                                            ?.firstOrNull()
-                                                                            ?.forename ?: "du",
-                                                                    )
-                                                            }
-                                                            greeting = newGreeting
-                                                            vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
+                                        }
+                                        EnhancedAnimatedContent(greeting) {
+                                            val textModifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(20.dp)
+                                                    .clickable(
+                                                        interactionSource = null,
+                                                        indication = null,
+                                                        enabled = !viewModel.isBesteSchuleNotReachable.value,
+                                                    ) {
+                                                        var newGreeting = greeting
+                                                        while (newGreeting == greeting) {
+                                                            newGreeting =
+                                                                getGreeting(
+                                                                    viewModel.user.value
+                                                                        ?.students
+                                                                        ?.firstOrNull()
+                                                                        ?.forename ?: "du",
+                                                                )
                                                         }
-                                                if (animationsEnabled) {
-                                                    TextWithNotoAnimatedEmoji(
-                                                        text = it,
-                                                        modifier = textModifier,
-                                                        textAlign = TextAlign.Center,
-                                                        fontFamily = FontFamilies.Schoolbell,
-                                                        style = typography.titleLarge,
-                                                    )
-                                                } else {
-                                                    Text(
-                                                        text = it,
-                                                        modifier = textModifier,
-                                                        textAlign = TextAlign.Center,
-                                                        fontFamily = FontFamilies.Schoolbell,
-                                                        style = typography.titleLarge,
-                                                    )
-                                                }
+                                                        greeting = newGreeting
+                                                        vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
+                                                    }
+                                            if (animationsEnabled) {
+                                                TextWithNotoAnimatedEmoji(
+                                                    text = it,
+                                                    modifier = textModifier,
+                                                    textAlign = TextAlign.Center,
+                                                    fontFamily = FontFamilies.Schoolbell,
+                                                    style = typography.titleLarge,
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = it,
+                                                    modifier = textModifier,
+                                                    textAlign = TextAlign.Center,
+                                                    fontFamily = FontFamilies.Schoolbell,
+                                                    style = typography.titleLarge,
+                                                )
                                             }
                                         }
                                     }
                                 }
                             }
-                            MasonryItem("grades-card", masonryLookaheadScope, animationsEnabled) {
+                        }
+                        HomeCard("grades-card", masonryState, masonryScrollState, masonryContentPadding) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                    .scatteredIconBackground(
+                                        items =
+                                            remember {
+                                                listOf(
+                                                    ScatterItem.TextItem("1+"),
+                                                    ScatterItem.TextItem("1"),
+                                                    ScatterItem.TextItem("1-"),
+                                                    ScatterItem.TextItem("2"),
+                                                    ScatterItem.TextItem("3+"),
+                                                    ScatterItem.TextItem("4-"),
+                                                    ScatterItem.TextItem("5"),
+                                                    ScatterItem.TextItem("6"),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.School),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.School),
+                                                )
+                                            },
+                                        alpha = backgroundAlpha.value,
+                                    ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                    .clickable {
+                                        scope.launch {
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                            bringIntoView()
+                                            viewModel.gradesSharedKey.value = "grades-card"
+                                            onNavigateToScreen(Fragment.Grades)
+                                        }
+                                    }.enhancedSharedBounds(
+                                        sharedTransitionScope = sharedTransitionScope,
+                                        sharedContentState = rememberSharedContentState(key = "grades-card"),
+                                        animatedVisibilityScope = animatedVisibilityScope,
+                                    ),
+                            ) {
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                        Text(
+                                            text = "Noten",
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.Center)
+                                                    .enhancedSharedElement(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = rememberSharedContentState(key = "grades-title"),
+                                                        animatedVisibilityScope = animatedVisibilityScope,
+                                                    ).skipToLookaheadSize(),
+                                            style = typography.headlineSmall,
+                                        )
+                                        EnhancedIconButton(
+                                            onClick = {
+                                                homeViewModel.refreshGrades(viewModel)
+                                            },
+                                            modifier = Modifier.align(Alignment.CenterEnd),
+                                            enabled = !homeViewModel.isGradesLoading && showNewestGrades && masonryState.draggedKey == null,
+                                        ) {
+                                            this@Column.EnhancedAnimatedVisibility(
+                                                visible = !homeViewModel.isGradesLoading && showNewestGrades && masonryState.draggedKey == null,
+                                                enter = scaleIn(),
+                                                exit = scaleOut(),
+                                            ) {
+                                                Icon(
+                                                    imageVector = MaterialSymbols.Rounded.Refresh,
+                                                    contentDescription = "Noten aktualisieren",
+                                                )
+                                            }
+                                        }
+                                    }
+                                    EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            if (showNewestGrades) {
+                                                EnhancedAnimatedContent(homeViewModel.isGradesLoading) { targetState ->
+                                                    if (targetState) {
+                                                        Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
+                                                            ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                                                        }
+                                                    } else {
+                                                        Column {
+                                                            newestGrades.forEach {
+                                                                ListItem(
+                                                                    supportingContent = {
+                                                                        Column {
+                                                                            Text("${it.type} vom ${formateDate(it.givenAt)}")
+                                                                        }
+                                                                    },
+                                                                    leadingContent = {
+                                                                        GradeValueBox(it.grades?.getOrNull(0)?.value, viewModel.levelFor(it))
+                                                                    },
+                                                                    colors = ListItemDefaults.colors(Color.Transparent),
+                                                                ) {
+                                                                    Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (showUsageHints) {
+                                                Text(
+                                                    text = "Tippen, um ${if (showGreetings) "deine" else "die"} Noten ansehen und analysieren zu können",
+                                                    modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            } else {
+                                                Spacer(Modifier.height(10.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (showAbiturCard && abiturEnabled && hasSecondaryTwo(viewModel)) {
+                            HomeCard("abitur-card", masonryState, masonryScrollState, masonryContentPadding) {
+                                LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeAverageUseWeighting) {
+                                    if (homeViewModel.isAbiturLoading) return@LaunchedEffect
+                                    snapshotFlow { viewModel.gradeCollections.toList() }.collectLatest {
+                                        homeViewModel.abiturTotal =
+                                            evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false).result.total
+                                    }
+                                }
+                                val abiTotal = homeViewModel.abiturTotal
+                                val animatedAbiTotal by animateIntAsState(abiTotal ?: 0)
                                 Box(
                                     Modifier
                                         .fillMaxWidth()
@@ -504,18 +633,18 @@ fun Home(
                                         .scatteredIconBackground(
                                             items =
                                                 remember {
-                                                    listOf(
-                                                        ScatterItem.TextItem("1+"),
-                                                        ScatterItem.TextItem("1"),
-                                                        ScatterItem.TextItem("1-"),
-                                                        ScatterItem.TextItem("2"),
-                                                        ScatterItem.TextItem("3+"),
-                                                        ScatterItem.TextItem("4-"),
-                                                        ScatterItem.TextItem("5"),
-                                                        ScatterItem.TextItem("6"),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.School),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.School),
-                                                    )
+                                                    listOf("1,0", "1,3", "1,7", "2,0", "2,4", "15", "14", "13", "12", "11", "900", "823", "P1", "P4", "LK", "Q2")
+                                                        .map { ScatterItem.TextItem(it) } +
+                                                        listOf(
+                                                            MaterialSymbols.Rounded.Workspace_premium,
+                                                            MaterialSymbols.Rounded.School,
+                                                            MaterialSymbols.Rounded.Emoji_events,
+                                                            MaterialSymbols.Rounded.Celebration,
+                                                            MaterialSymbols.Rounded.History_edu,
+                                                            MaterialSymbols.Rounded.Military_tech,
+                                                            MaterialSymbols.Rounded.Trending_up,
+                                                            MaterialSymbols.Rounded.Stars,
+                                                        ).map { ScatterItem.IconItem(it) }
                                                 },
                                             alpha = backgroundAlpha.value,
                                         ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
@@ -523,567 +652,21 @@ fun Home(
                                             scope.launch {
                                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                                 bringIntoView()
-                                                viewModel.gradesSharedKey.value = "grades-card"
+                                                viewModel.gradesSharedKey.value = "abitur-card"
+                                                viewModel.openAbiturTab.value = true
                                                 onNavigateToScreen(Fragment.Grades)
                                             }
                                         }.enhancedSharedBounds(
                                             sharedTransitionScope = sharedTransitionScope,
-                                            sharedContentState = rememberSharedContentState(key = "grades-card"),
+                                            sharedContentState = rememberSharedContentState(key = "abitur-card"),
                                             animatedVisibilityScope = animatedVisibilityScope,
                                         ),
                                 ) {
-                                    Column(
-                                        Modifier
-                                            .fillMaxWidth(),
-                                    ) {
+                                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Noten",
-                                                modifier =
-                                                    Modifier
-                                                        .align(Alignment.Center)
-                                                        .enhancedSharedElement(
-                                                            sharedTransitionScope = sharedTransitionScope,
-                                                            sharedContentState = rememberSharedContentState(key = "grades-title"),
-                                                            animatedVisibilityScope = animatedVisibilityScope,
-                                                        ).skipToLookaheadSize(),
-                                                style = typography.headlineSmall,
-                                            )
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    homeViewModel.refreshGrades(viewModel)
-                                                },
-                                                modifier = Modifier.align(Alignment.CenterEnd),
-                                                enabled = !homeViewModel.isGradesLoading && showNewestGrades,
-                                            ) {
-                                                this@Column.EnhancedAnimatedVisibility(
-                                                    visible = !homeViewModel.isGradesLoading && showNewestGrades,
-                                                    enter = scaleIn(),
-                                                    exit = scaleOut(),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = MaterialSymbols.Rounded.Refresh,
-                                                        contentDescription = "Noten aktualisieren",
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        if (showNewestGrades) {
-                                            EnhancedAnimatedContent(homeViewModel.isGradesLoading) { targetState ->
-                                                if (targetState) {
-                                                    Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
-                                                        ContainedLoadingIndicator(Modifier.align(Alignment.Center))
-                                                    }
-                                                } else {
-                                                    Column {
-                                                        newestGrades.forEach {
-                                                            ListItem(
-                                                                supportingContent = {
-                                                                    Column {
-                                                                        Text("${it.type} vom ${formateDate(it.givenAt)}")
-                                                                    }
-                                                                },
-                                                                leadingContent = {
-                                                                    GradeValueBox(it.grades?.getOrNull(0)?.value, viewModel.levelFor(it))
-                                                                },
-                                                                colors = ListItemDefaults.colors(Color.Transparent),
-                                                            ) {
-                                                                Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        if (showUsageHints) {
-                                            Text(
-                                                text = "Tippen, um ${if (showGreetings) "deine" else "die"} Noten ansehen und analysieren zu können",
-                                                modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                textAlign = TextAlign.Center,
-                                            )
-                                        } else {
-                                            Spacer(Modifier.height(10.dp))
-                                        }
-                                    }
-                                }
-                            }
-                            if (showAbiturCard && abiturEnabled && hasSecondaryTwo(viewModel)) {
-                                MasonryItem("abitur-card", masonryLookaheadScope, animationsEnabled) {
-                                    LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeAverageUseWeighting) {
-                                        if (homeViewModel.isAbiturLoading) return@LaunchedEffect
-                                        snapshotFlow { viewModel.gradeCollections.toList() }.collectLatest {
-                                            homeViewModel.abiturTotal =
-                                                evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false).result.total
-                                        }
-                                    }
-                                    val abiTotal = homeViewModel.abiturTotal
-                                    val animatedAbiTotal by animateIntAsState(abiTotal ?: 0)
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(10.dp)
-                                            .clip(RoundedCornerShape(24.dp))
-                                            .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                            .scatteredIconBackground(
-                                                items =
-                                                    remember {
-                                                        listOf("1,0", "1,3", "1,7", "2,0", "2,4", "15", "14", "13", "12", "11", "900", "823", "P1", "P4", "LK", "Q2")
-                                                            .map { ScatterItem.TextItem(it) } +
-                                                            listOf(
-                                                                MaterialSymbols.Rounded.Workspace_premium,
-                                                                MaterialSymbols.Rounded.School,
-                                                                MaterialSymbols.Rounded.Emoji_events,
-                                                                MaterialSymbols.Rounded.Celebration,
-                                                                MaterialSymbols.Rounded.History_edu,
-                                                                MaterialSymbols.Rounded.Military_tech,
-                                                                MaterialSymbols.Rounded.Trending_up,
-                                                                MaterialSymbols.Rounded.Stars,
-                                                            ).map { ScatterItem.IconItem(it) }
-                                                    },
-                                                alpha = backgroundAlpha.value,
-                                            ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                            .clickable {
-                                                scope.launch {
-                                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                                    bringIntoView()
-                                                    viewModel.gradesSharedKey.value = "abitur-card"
-                                                    viewModel.openAbiturTab.value = true
-                                                    onNavigateToScreen(Fragment.Grades)
-                                                }
-                                            }.enhancedSharedBounds(
-                                                sharedTransitionScope = sharedTransitionScope,
-                                                sharedContentState = rememberSharedContentState(key = "abitur-card"),
-                                                animatedVisibilityScope = animatedVisibilityScope,
-                                            ),
-                                    ) {
-                                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                                Text(
-                                                    text = "Abitur-Prognose",
-                                                    modifier = Modifier.align(Alignment.Center),
-                                                    fontFamily = FontFamilies.KeaniaOne,
-                                                    style = typography.headlineSmall,
-                                                )
-                                                EnhancedIconButton(
-                                                    onClick = {},
-                                                    modifier = Modifier.clearAndSetSemantics {},
-                                                    enabled = false,
-                                                ) {}
-                                            }
-                                            EnhancedAnimatedContent(abiTotal?.let(::abiTenths), contentAlignment = Alignment.Center) { tenths ->
-                                                Text(
-                                                    text = tenths?.let(::formatTenths) ?: "–",
-                                                    fontFamily = FontFamilies.Sniglet,
-                                                    fontSize = 48.sp,
-                                                    color = colorScheme.primary,
-                                                )
-                                            }
-                                            Text("$animatedAbiTotal von 900 Punkten", Modifier.padding(bottom = 10.dp))
-                                            if (showUsageHints) {
-                                                Text(
-                                                    text = "Tippen, um den Abiturrechner zu öffnen",
-                                                    modifier = Modifier.padding(10.dp),
-                                                    textAlign = TextAlign.Center,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            MasonryItem("timetable-card", masonryLookaheadScope, animationsEnabled) {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(10.dp)
-                                        .clip(RoundedCornerShape(24.dp))
-                                        .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                        .scatteredIconBackground(
-                                            items =
-                                                remember {
-                                                    listOf(
-                                                        ScatterItem.TextItem("Ast"),
-                                                        ScatterItem.TextItem("Bio"),
-                                                        ScatterItem.TextItem("Ch"),
-                                                        ScatterItem.TextItem("De"),
-                                                        ScatterItem.TextItem("Eng"),
-                                                        ScatterItem.TextItem("Eth"),
-                                                        ScatterItem.TextItem("Geo"),
-                                                        ScatterItem.TextItem("Ge"),
-                                                        ScatterItem.TextItem("Inf"),
-                                                        ScatterItem.TextItem("Ku"),
-                                                        ScatterItem.TextItem("Ma"),
-                                                        ScatterItem.TextItem("Mu"),
-                                                        ScatterItem.TextItem("Ph"),
-                                                        ScatterItem.TextItem("Spo"),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
-                                                    )
-                                                },
-                                            config = ScatterConfig(cellSize = 85.dp, itemSizeFraction = 0.4f),
-                                            alpha = backgroundAlpha.value,
-                                        ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                        .clickable {
-                                            scope.launch {
-                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                                bringIntoView()
-                                                onNavigateToScreen(Fragment.Timetable)
-                                            }
-                                        }.enhancedSharedBounds(
-                                            sharedTransitionScope = sharedTransitionScope,
-                                            sharedContentState = rememberSharedContentState(key = "timetable-card"),
-                                            animatedVisibilityScope = animatedVisibilityScope,
-                                        ),
-                                ) {
-                                    Column(
-                                        Modifier
-                                            .fillMaxWidth(),
-                                    ) {
-                                        Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                            Text(
-                                                text = "Stundenplan",
-                                                modifier =
-                                                    Modifier
-                                                        .align(Alignment.Center)
-                                                        .enhancedSharedElement(
-                                                            sharedTransitionScope = sharedTransitionScope,
-                                                            sharedContentState = rememberSharedContentState(key = "timetable-title"),
-                                                            animatedVisibilityScope = animatedVisibilityScope,
-                                                        ).skipToLookaheadSize(),
-                                                style = typography.headlineSmall,
-                                            )
-                                            EnhancedIconButton(
-                                                onClick = {
-                                                    homeViewModel.refreshTimetable(viewModel)
-                                                },
-                                                modifier = Modifier.align(Alignment.CenterEnd),
-                                                enabled = !homeViewModel.isTimetableLoading && showCurrentLesson,
-                                            ) {
-                                                this@Column.EnhancedAnimatedVisibility(
-                                                    visible = !homeViewModel.isTimetableLoading && showCurrentLesson,
-                                                    enter = scaleIn(),
-                                                    exit = scaleOut(),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = MaterialSymbols.Rounded.Refresh,
-                                                        contentDescription = "Stundenplan aktualisieren",
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        if (showCurrentLesson) {
-                                            EnhancedAnimatedContent(homeViewModel.isTimetableLoading) { targetState ->
-                                                if (targetState) {
-                                                    Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
-                                                        ContainedLoadingIndicator(Modifier.align(Alignment.Center))
-                                                    }
-                                                } else {
-                                                    val currentJournalDay =
-                                                        viewModel.currentJournalDay.value?.let {
-                                                            if (showOnlyRelevantData) {
-                                                                it.withRelevantLessons(viewModel.studentGroupsByYear)
-                                                            } else {
-                                                                it
-                                                            }
-                                                        }
-                                                    if (!currentJournalDay
-                                                            ?.lessons
-                                                            .isNullOrEmpty()
-                                                    ) {
-                                                        val lessons = currentJournalDay.lessons
-                                                        val schoolDayEntries =
-                                                            remember(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled) {
-                                                                createSchoolDayEntries(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled)
-                                                            }
-                                                        val currentTime by rememberCurrentSimpleTime()
-                                                        Column(Modifier.padding(10.dp).padding(start = 5.dp)) {
-                                                            CompositionLocalProvider(
-                                                                LocalJetLimeStyle provides
-                                                                    JetLimeDefaults
-                                                                        .columnStyle(
-                                                                            lineBrush = JetLimeDefaults.lineSolidBrush(colorScheme.primary.copy(0.7f)),
-                                                                        ),
-                                                            ) {
-                                                                schoolDayEntries.forEachIndexed { index, entry ->
-                                                                    val position = EventPosition.dynamic(index, schoolDayEntries.size)
-                                                                    if (entry is SchoolDayEntry.Break) {
-                                                                        BoxWithConstraints {
-                                                                            if (maxWidth >= 96.dp) {
-                                                                                @OptIn(ExperimentalComposeApi::class)
-                                                                                JetLimeExtendedEvent(
-                                                                                    style =
-                                                                                        JetLimeEventDefaults.eventStyle(
-                                                                                            position = position,
-                                                                                            pointAnimation =
-                                                                                                if (currentTime in entry.from..entry.to) {
-                                                                                                    JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
-                                                                                                } else {
-                                                                                                    null
-                                                                                                },
-                                                                                            pointType =
-                                                                                                if (entry.from <=
-                                                                                                    currentTime
-                                                                                                ) {
-                                                                                                    EventPointType.Default
-                                                                                                } else {
-                                                                                                    EventPointType.EMPTY
-                                                                                                },
-                                                                                            pointColor = colorScheme.surface,
-                                                                                            pointFillColor = colorScheme.outline,
-                                                                                            pointRadius = 8.dp,
-                                                                                            pointStrokeColor = colorScheme.outline,
-                                                                                        ),
-                                                                                    additionalContent = {
-                                                                                        Spacer(Modifier.width(60.dp))
-                                                                                    },
-                                                                                ) {
-                                                                                    Spacer(Modifier.height(16.dp))
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                        return@forEachIndexed
-                                                                    }
-                                                                    val lessonEntry = entry as SchoolDayEntry.Lessons
-                                                                    val groupLessons = lessonEntry.sourceLessons
-                                                                    val firstLesson = groupLessons[0]
-                                                                    val lessonTimeStart = lessonEntry.from ?: SimpleTime.parse("00:00")
-                                                                    val lessonTimeEnd = lessonEntry.to ?: SimpleTime.parse("00:00")
-                                                                    BoxWithConstraints {
-                                                                        if (maxWidth >= 96.dp) {
-                                                                            @OptIn(ExperimentalComposeApi::class)
-                                                                            JetLimeExtendedEvent(
-                                                                                style =
-                                                                                    JetLimeEventDefaults.eventStyle(
-                                                                                        position = position,
-                                                                                        pointAnimation =
-                                                                                            if (currentTime in
-                                                                                                lessonTimeStart..lessonTimeEnd
-                                                                                            ) {
-                                                                                                JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
-                                                                                            } else {
-                                                                                                null
-                                                                                            },
-                                                                                        pointType =
-                                                                                            if (lessonTimeStart <=
-                                                                                                currentTime
-                                                                                            ) {
-                                                                                                EventPointType.Default
-                                                                                            } else {
-                                                                                                EventPointType.EMPTY
-                                                                                            },
-                                                                                        pointColor =
-                                                                                            if (lessonEntry.blocks.size > 1) {
-                                                                                                colorScheme.surface
-                                                                                            } else {
-                                                                                                when (firstLesson.status) {
-                                                                                                    "hold" -> if (isDark) Color(48, 99, 57) else Color(226, 251, 232)
-                                                                                                    "canceled" -> colorScheme.errorContainer
-                                                                                                    "initial" -> if (isDark) Color.DarkGray else Color.LightGray
-                                                                                                    "planned" -> if (isDark) Color(38, 63, 168) else Color(222, 233, 252)
-                                                                                                    else -> colorScheme.surface
-                                                                                                }
-                                                                                            },
-                                                                                    ),
-                                                                                additionalContent = {
-                                                                                    Box(Modifier.clip(ClamShell.toShape()).background(colorScheme.primaryContainer)) {
-                                                                                        Text(
-                                                                                            text =
-                                                                                                groupLessons
-                                                                                                    .flatMap { it.rooms.orEmpty() }
-                                                                                                    .map { it.localId }
-                                                                                                    .toSet()
-                                                                                                    .joinToString()
-                                                                                                    .ifEmpty { "?" },
-                                                                                            modifier = Modifier.width(60.dp).padding(vertical = 2.dp),
-                                                                                            color = colorScheme.onPrimaryContainer,
-                                                                                            textAlign = TextAlign.Center,
-                                                                                        )
-                                                                                    }
-                                                                                },
-                                                                            ) {
-                                                                                Column(Modifier.padding(start = 5.dp)) {
-                                                                                    Text(
-                                                                                        text =
-                                                                                            buildAnnotatedString {
-                                                                                                if (lessonEntry.lessonCount > 1) {
-                                                                                                    withStyle(
-                                                                                                        SpanStyle(color = colorScheme.secondary),
-                                                                                                    ) { append("${lessonEntry.lessonCount}× ") }
-                                                                                                }
-                                                                                                append(
-                                                                                                    groupLessons
-                                                                                                        .map { it.subject?.name ?: "?" }
-                                                                                                        .toSet()
-                                                                                                        .joinToString(),
-                                                                                                )
-                                                                                            },
-                                                                                        color =
-                                                                                            if (currentTime in
-                                                                                                lessonTimeStart..lessonTimeEnd
-                                                                                            ) {
-                                                                                                colorScheme.primary
-                                                                                            } else {
-                                                                                                Color.Unspecified
-                                                                                            },
-                                                                                    )
-                                                                                    lessonEntry.blocks.flatMap { it.lesson.notes.orEmpty() }.forEach {
-                                                                                        Text(
-                                                                                            text =
-                                                                                                buildAnnotatedString {
-                                                                                                    withStyle(SpanStyle(color = colorScheme.onSecondaryContainer)) {
-                                                                                                        append(
-                                                                                                            it.type?.name?.replace("Substitution Plan", "Vertretungsplan") ?: "?",
-                                                                                                        )
-                                                                                                        append(":")
-                                                                                                    }
-                                                                                                    append(if (it.description?.contains('\n') == true) "\n" else " ")
-                                                                                                    append(it.description?.parseMarkdown() ?: AnnotatedString("Keine Beschreibung"))
-                                                                                                },
-                                                                                            modifier = Modifier.padding(vertical = 5.dp),
-                                                                                            color =
-                                                                                                if (currentTime in
-                                                                                                    lessonTimeStart..lessonTimeEnd
-                                                                                                ) {
-                                                                                                    colorScheme.primary
-                                                                                                } else {
-                                                                                                    Color.Unspecified
-                                                                                                },
-                                                                                            style = typography.bodyMedium,
-                                                                                        )
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                            if (showNotes || homework.isNotEmpty()) {
-                                                                val notes =
-                                                                    currentJournalDay
-                                                                        .notes
-                                                                        ?.filter { it.description != null }
-                                                                if (!notes.isNullOrEmpty() || homework.isNotEmpty()) Spacer(Modifier.height(5.dp))
-                                                                if (showNotes) {
-                                                                    notes?.forEach { note ->
-                                                                        Column {
-                                                                            HorizontalDivider(
-                                                                                Modifier.fillMaxWidth().padding(top = 5.dp),
-                                                                                2.dp,
-                                                                                colorScheme.outline,
-                                                                            )
-                                                                            Row(
-                                                                                modifier = Modifier.padding(top = 5.dp),
-                                                                                verticalAlignment = Alignment.CenterVertically,
-                                                                            ) {
-                                                                                Icon(MaterialSymbols.Rounded.News, null, Modifier.padding(end = 10.dp))
-                                                                                Text(note.description?.parseMarkdown() ?: AnnotatedString("Keine Beschreibung vorhanden"))
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                                homework.forEach { entry ->
-                                                                    Column {
-                                                                        HorizontalDivider(Modifier.fillMaxWidth().padding(top = 5.dp), 2.dp, colorScheme.outline)
-                                                                        Row(
-                                                                            modifier = Modifier.padding(top = 5.dp),
-                                                                            verticalAlignment = Alignment.CenterVertically,
-                                                                        ) {
-                                                                            Icon(
-                                                                                imageVector = MaterialSymbols.Rounded.News,
-                                                                                contentDescription = null,
-                                                                                modifier = Modifier.padding(end = 10.dp),
-                                                                                tint = entry.color?.let { Color(it) } ?: colorScheme.error,
-                                                                            )
-                                                                            Text(
-                                                                                if (entry.subjectName.isNullOrBlank()) {
-                                                                                    entry.title
-                                                                                } else {
-                                                                                    "${entry.subjectName}: ${entry.title}"
-                                                                                },
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        if (showUsageHints) {
-                                            Text(
-                                                text = "Tippen, um ${if (showGreetings) "deinen" else "den"} wöchentlichen Stundenplan zu sehen",
-                                                modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                textAlign = TextAlign.Center,
-                                            )
-                                        } else {
-                                            Spacer(Modifier.height(10.dp))
-                                        }
-                                    }
-                                }
-                            }
-                            MasonryItem("subjects-and-teachers-card", masonryLookaheadScope, animationsEnabled) {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(10.dp)
-                                        .clip(RoundedCornerShape(24.dp))
-                                        .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                        .scatteredIconBackground(
-                                            items =
-                                                remember {
-                                                    listOf(
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Experiment),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Labs),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Electric_bolt),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Calculate),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Globe),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Sports),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Sports_and_outdoors),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Architecture),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Abc),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face_2),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face_3),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face_4),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face_5),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Face_6),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
-                                                    )
-                                                },
-                                            alpha = backgroundAlpha.value,
-                                        ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                        .clickable {
-                                            scope.launch {
-                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                                bringIntoView()
-                                                onNavigateToScreen(Fragment.SubjectsAndTeachers)
-                                            }
-                                        }.enhancedSharedBounds(
-                                            sharedTransitionScope = sharedTransitionScope,
-                                            sharedContentState = rememberSharedContentState(key = "subjects-and-teachers-card"),
-                                            animatedVisibilityScope = animatedVisibilityScope,
-                                        ),
-                                ) {
-                                    Column(
-                                        Modifier
-                                            .fillMaxWidth(),
-                                    ) {
-                                        Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                            Text(
-                                                text = "Fächer und Lehrer",
-                                                modifier =
-                                                    Modifier
-                                                        .align(Alignment.Center)
-                                                        .enhancedSharedElement(
-                                                            sharedTransitionScope = sharedTransitionScope,
-                                                            sharedContentState = rememberSharedContentState(key = "subjects-and-teachers-title"),
-                                                            animatedVisibilityScope = animatedVisibilityScope,
-                                                        ).skipToLookaheadSize(),
+                                                text = "Abitur-Prognose",
+                                                modifier = Modifier.align(Alignment.Center),
                                                 fontFamily = FontFamilies.KeaniaOne,
                                                 style = typography.headlineSmall,
                                             )
@@ -1093,106 +676,360 @@ fun Home(
                                                 enabled = false,
                                             ) {}
                                         }
-                                        if (showUsageHints) {
-                                            Text(
-                                                text = "Tippen, um einen Überblick über Fächer und Lehrer zu bekommen",
-                                                modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                textAlign = TextAlign.Center,
-                                            )
-                                        } else {
-                                            Spacer(Modifier.height(10.dp))
+                                        EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                EnhancedAnimatedContent(abiTotal?.let(::abiTenths), contentAlignment = Alignment.Center) { tenths ->
+                                                    Text(
+                                                        text = tenths?.let(::formatTenths) ?: "–",
+                                                        fontFamily = FontFamilies.Sniglet,
+                                                        fontSize = 48.sp,
+                                                        color = colorScheme.primary,
+                                                    )
+                                                }
+                                                Text("$animatedAbiTotal von 900 Punkten", Modifier.padding(bottom = 10.dp))
+                                                if (showUsageHints) {
+                                                    Text(
+                                                        text = "Tippen, um den Abiturrechner zu öffnen",
+                                                        modifier = Modifier.padding(10.dp),
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
-                            if (isBesteSchuleWebViewSupported && !viewModel.isDemoAccount.value) {
-                                MasonryItem("website-card", masonryLookaheadScope, animationsEnabled) {
-                                    val openWebsite: (String) -> Unit = { url ->
-                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                        }
+                        HomeCard("timetable-card", masonryState, masonryScrollState, masonryContentPadding) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                    .scatteredIconBackground(
+                                        items =
+                                            remember {
+                                                listOf(
+                                                    ScatterItem.TextItem("Ast"),
+                                                    ScatterItem.TextItem("Bio"),
+                                                    ScatterItem.TextItem("Ch"),
+                                                    ScatterItem.TextItem("De"),
+                                                    ScatterItem.TextItem("Eng"),
+                                                    ScatterItem.TextItem("Eth"),
+                                                    ScatterItem.TextItem("Geo"),
+                                                    ScatterItem.TextItem("Ge"),
+                                                    ScatterItem.TextItem("Inf"),
+                                                    ScatterItem.TextItem("Ku"),
+                                                    ScatterItem.TextItem("Ma"),
+                                                    ScatterItem.TextItem("Mu"),
+                                                    ScatterItem.TextItem("Ph"),
+                                                    ScatterItem.TextItem("Spo"),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Date_range),
+                                                )
+                                            },
+                                        config = ScatterConfig(cellSize = 85.dp, itemSizeFraction = 0.4f),
+                                        alpha = backgroundAlpha.value,
+                                    ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                    .clickable {
                                         scope.launch {
-                                            if (!viewModel.prepareWebsite(url)) return@launch
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                             bringIntoView()
-                                            onNavigateToScreen(Fragment.Website)
+                                            onNavigateToScreen(Fragment.Timetable)
+                                        }
+                                    }.enhancedSharedBounds(
+                                        sharedTransitionScope = sharedTransitionScope,
+                                        sharedContentState = rememberSharedContentState(key = "timetable-card"),
+                                        animatedVisibilityScope = animatedVisibilityScope,
+                                    ),
+                            ) {
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                        Text(
+                                            text = "Stundenplan",
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.Center)
+                                                    .enhancedSharedElement(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = rememberSharedContentState(key = "timetable-title"),
+                                                        animatedVisibilityScope = animatedVisibilityScope,
+                                                    ).skipToLookaheadSize(),
+                                            style = typography.headlineSmall,
+                                        )
+                                        EnhancedIconButton(
+                                            onClick = {
+                                                homeViewModel.refreshTimetable(viewModel)
+                                            },
+                                            modifier = Modifier.align(Alignment.CenterEnd),
+                                            enabled = !homeViewModel.isTimetableLoading && showCurrentLesson && masonryState.draggedKey == null,
+                                        ) {
+                                            this@Column.EnhancedAnimatedVisibility(
+                                                visible = !homeViewModel.isTimetableLoading && showCurrentLesson && masonryState.draggedKey == null,
+                                                enter = scaleIn(),
+                                                exit = scaleOut(),
+                                            ) {
+                                                Icon(
+                                                    imageVector = MaterialSymbols.Rounded.Refresh,
+                                                    contentDescription = "Stundenplan aktualisieren",
+                                                )
+                                            }
                                         }
                                     }
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(10.dp)
-                                            .clip(RoundedCornerShape(24.dp))
-                                            .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                            .scatteredIconBackground(
-                                                items =
-                                                    remember {
-                                                        listOf(
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Language),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Public),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Open_in_browser),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Link),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Language),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Public),
-                                                        )
-                                                    },
-                                                alpha = backgroundAlpha.value,
-                                            ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                            .clickable { openWebsite(BesteSchuleWebsite.START_URL) }
-                                            .enhancedSharedBounds(
-                                                sharedTransitionScope = sharedTransitionScope,
-                                                sharedContentState = rememberSharedContentState(key = "website-card"),
-                                                animatedVisibilityScope = animatedVisibilityScope,
-                                            ),
-                                    ) {
-                                        Column(
-                                            Modifier
-                                                .fillMaxWidth(),
-                                        ) {
-                                            Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                                Text(
-                                                    text = "beste.schule",
-                                                    modifier =
-                                                        Modifier
-                                                            .align(Alignment.Center)
-                                                            .enhancedSharedElement(
-                                                                sharedTransitionScope = sharedTransitionScope,
-                                                                sharedContentState = rememberSharedContentState(key = "website-title"),
-                                                                animatedVisibilityScope = animatedVisibilityScope,
-                                                            ).skipToLookaheadSize(),
-                                                    style = typography.headlineSmall,
-                                                )
-                                                EnhancedIconButton(
-                                                    onClick = {},
-                                                    modifier = Modifier.clearAndSetSemantics {},
-                                                    enabled = false,
-                                                ) {}
-                                            }
-                                            val studentId = viewModel.studentId.value
-                                            if (showWebsiteShortcuts && !studentId.isNullOrEmpty()) {
-                                                FlowRow(
-                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-                                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                                                ) {
-                                                    listOf(
-                                                        Triple("Noten", MaterialSymbols.Rounded.School, "grades"),
-                                                        Triple("Stundenplan", MaterialSymbols.Rounded.Date_range, "timetables"),
-                                                        Triple("Mitteilungen", MaterialSymbols.Rounded.Campaign, "announcements"),
-                                                        Triple("Einträge", MaterialSymbols.Rounded.Sticky_note_2, "notes"),
-                                                        Triple("Klassenbuch", MaterialSymbols.Rounded.Menu_book, "journal"),
-                                                        Triple("Fehlzeiten", MaterialSymbols.Rounded.Event_busy, "absences"),
-                                                    ).forEach { (label, icon, page) ->
-                                                        AssistChip(
-                                                            onClick = { openWebsite(BesteSchuleWebsite.studentUrl(studentId, page)) },
-                                                            label = { Text(label) },
-                                                            leadingIcon = { Icon(icon, null, Modifier.size(AssistChipDefaults.IconSize)) },
-                                                            shape = RoundedCornerShape(50),
-                                                            colors = AssistChipDefaults.assistChipColors(containerColor = colorScheme.surfaceContainerHigh.copy(0.6f)),
-                                                            border = BorderStroke(1.dp, colorScheme.outline),
-                                                        )
+                                    EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            if (showCurrentLesson) {
+                                                EnhancedAnimatedContent(homeViewModel.isTimetableLoading) { targetState ->
+                                                    if (targetState) {
+                                                        Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
+                                                            ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                                                        }
+                                                    } else {
+                                                        val currentJournalDay =
+                                                            viewModel.currentJournalDay.value?.let {
+                                                                if (showOnlyRelevantData) {
+                                                                    it.withRelevantLessons(viewModel.studentGroupsByYear)
+                                                                } else {
+                                                                    it
+                                                                }
+                                                            }
+                                                        if (!currentJournalDay
+                                                                ?.lessons
+                                                                .isNullOrEmpty()
+                                                        ) {
+                                                            val lessons = currentJournalDay.lessons
+                                                            val schoolDayEntries =
+                                                                remember(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled) {
+                                                                    createSchoolDayEntries(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled)
+                                                                }
+                                                            val currentTime by rememberCurrentSimpleTime()
+                                                            Column(Modifier.padding(10.dp).padding(start = 5.dp)) {
+                                                                CompositionLocalProvider(
+                                                                    LocalJetLimeStyle provides
+                                                                        JetLimeDefaults
+                                                                            .columnStyle(
+                                                                                lineBrush = JetLimeDefaults.lineSolidBrush(colorScheme.primary.copy(0.7f)),
+                                                                            ),
+                                                                ) {
+                                                                    schoolDayEntries.forEachIndexed { index, entry ->
+                                                                        val position = EventPosition.dynamic(index, schoolDayEntries.size)
+                                                                        if (entry is SchoolDayEntry.Break) {
+                                                                            BoxWithConstraints {
+                                                                                if (maxWidth >= 96.dp) {
+                                                                                    @OptIn(ExperimentalComposeApi::class)
+                                                                                    JetLimeExtendedEvent(
+                                                                                        style =
+                                                                                            JetLimeEventDefaults.eventStyle(
+                                                                                                position = position,
+                                                                                                pointAnimation =
+                                                                                                    if (currentTime in entry.from..entry.to) {
+                                                                                                        JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
+                                                                                                    } else {
+                                                                                                        null
+                                                                                                    },
+                                                                                                pointType =
+                                                                                                    if (entry.from <=
+                                                                                                        currentTime
+                                                                                                    ) {
+                                                                                                        EventPointType.Default
+                                                                                                    } else {
+                                                                                                        EventPointType.EMPTY
+                                                                                                    },
+                                                                                                pointColor = colorScheme.surface,
+                                                                                                pointFillColor = colorScheme.outline,
+                                                                                                pointRadius = 8.dp,
+                                                                                                pointStrokeColor = colorScheme.outline,
+                                                                                            ),
+                                                                                        additionalContent = {
+                                                                                            Spacer(Modifier.width(60.dp))
+                                                                                        },
+                                                                                    ) {
+                                                                                        Spacer(Modifier.height(16.dp))
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                            return@forEachIndexed
+                                                                        }
+                                                                        val lessonEntry = entry as SchoolDayEntry.Lessons
+                                                                        val groupLessons = lessonEntry.sourceLessons
+                                                                        val firstLesson = groupLessons[0]
+                                                                        val lessonTimeStart = lessonEntry.from ?: SimpleTime.parse("00:00")
+                                                                        val lessonTimeEnd = lessonEntry.to ?: SimpleTime.parse("00:00")
+                                                                        BoxWithConstraints {
+                                                                            if (maxWidth >= 96.dp) {
+                                                                                @OptIn(ExperimentalComposeApi::class)
+                                                                                JetLimeExtendedEvent(
+                                                                                    style =
+                                                                                        JetLimeEventDefaults.eventStyle(
+                                                                                            position = position,
+                                                                                            pointAnimation =
+                                                                                                if (currentTime in
+                                                                                                    lessonTimeStart..lessonTimeEnd
+                                                                                                ) {
+                                                                                                    JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
+                                                                                                } else {
+                                                                                                    null
+                                                                                                },
+                                                                                            pointType =
+                                                                                                if (lessonTimeStart <=
+                                                                                                    currentTime
+                                                                                                ) {
+                                                                                                    EventPointType.Default
+                                                                                                } else {
+                                                                                                    EventPointType.EMPTY
+                                                                                                },
+                                                                                            pointColor =
+                                                                                                if (lessonEntry.blocks.size > 1) {
+                                                                                                    colorScheme.surface
+                                                                                                } else {
+                                                                                                    when (firstLesson.status) {
+                                                                                                        "hold" -> if (isDark) Color(48, 99, 57) else Color(226, 251, 232)
+                                                                                                        "canceled" -> colorScheme.errorContainer
+                                                                                                        "initial" -> if (isDark) Color.DarkGray else Color.LightGray
+                                                                                                        "planned" -> if (isDark) Color(38, 63, 168) else Color(222, 233, 252)
+                                                                                                        else -> colorScheme.surface
+                                                                                                    }
+                                                                                                },
+                                                                                        ),
+                                                                                    additionalContent = {
+                                                                                        Box(Modifier.clip(ClamShell.toShape()).background(colorScheme.primaryContainer)) {
+                                                                                            Text(
+                                                                                                text =
+                                                                                                    groupLessons
+                                                                                                        .flatMap { it.rooms.orEmpty() }
+                                                                                                        .map { it.localId }
+                                                                                                        .toSet()
+                                                                                                        .joinToString()
+                                                                                                        .ifEmpty { "?" },
+                                                                                                modifier = Modifier.width(60.dp).padding(vertical = 2.dp),
+                                                                                                color = colorScheme.onPrimaryContainer,
+                                                                                                textAlign = TextAlign.Center,
+                                                                                            )
+                                                                                        }
+                                                                                    },
+                                                                                ) {
+                                                                                    Column(Modifier.padding(start = 5.dp)) {
+                                                                                        Text(
+                                                                                            text =
+                                                                                                buildAnnotatedString {
+                                                                                                    if (lessonEntry.lessonCount > 1) {
+                                                                                                        withStyle(
+                                                                                                            SpanStyle(color = colorScheme.secondary),
+                                                                                                        ) { append("${lessonEntry.lessonCount}× ") }
+                                                                                                    }
+                                                                                                    append(
+                                                                                                        groupLessons
+                                                                                                            .map { it.subject?.name ?: "?" }
+                                                                                                            .toSet()
+                                                                                                            .joinToString(),
+                                                                                                    )
+                                                                                                },
+                                                                                            color =
+                                                                                                if (currentTime in
+                                                                                                    lessonTimeStart..lessonTimeEnd
+                                                                                                ) {
+                                                                                                    colorScheme.primary
+                                                                                                } else {
+                                                                                                    Color.Unspecified
+                                                                                                },
+                                                                                        )
+                                                                                        lessonEntry.blocks.flatMap { it.lesson.notes.orEmpty() }.forEach {
+                                                                                            Text(
+                                                                                                text =
+                                                                                                    buildAnnotatedString {
+                                                                                                        withStyle(SpanStyle(color = colorScheme.onSecondaryContainer)) {
+                                                                                                            append(
+                                                                                                                it.type?.name?.replace("Substitution Plan", "Vertretungsplan")
+                                                                                                                    ?: "?",
+                                                                                                            )
+                                                                                                            append(":")
+                                                                                                        }
+                                                                                                        append(if (it.description?.contains('\n') == true) "\n" else " ")
+                                                                                                        append(
+                                                                                                            it.description?.parseMarkdown()
+                                                                                                                ?: AnnotatedString("Keine Beschreibung"),
+                                                                                                        )
+                                                                                                    },
+                                                                                                modifier = Modifier.padding(vertical = 5.dp),
+                                                                                                color =
+                                                                                                    if (currentTime in
+                                                                                                        lessonTimeStart..lessonTimeEnd
+                                                                                                    ) {
+                                                                                                        colorScheme.primary
+                                                                                                    } else {
+                                                                                                        Color.Unspecified
+                                                                                                    },
+                                                                                                style = typography.bodyMedium,
+                                                                                            )
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                if (showNotes || homework.isNotEmpty()) {
+                                                                    val notes =
+                                                                        currentJournalDay
+                                                                            .notes
+                                                                            ?.filter { it.description != null }
+                                                                    if (!notes.isNullOrEmpty() || homework.isNotEmpty()) Spacer(Modifier.height(5.dp))
+                                                                    if (showNotes) {
+                                                                        notes?.forEach { note ->
+                                                                            Column {
+                                                                                HorizontalDivider(
+                                                                                    Modifier.fillMaxWidth().padding(top = 5.dp),
+                                                                                    2.dp,
+                                                                                    colorScheme.outline,
+                                                                                )
+                                                                                Row(
+                                                                                    modifier = Modifier.padding(top = 5.dp),
+                                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                                ) {
+                                                                                    Icon(MaterialSymbols.Rounded.News, null, Modifier.padding(end = 10.dp))
+                                                                                    Text(note.description?.parseMarkdown() ?: AnnotatedString("Keine Beschreibung vorhanden"))
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    homework.forEach { entry ->
+                                                                        Column {
+                                                                            HorizontalDivider(Modifier.fillMaxWidth().padding(top = 5.dp), 2.dp, colorScheme.outline)
+                                                                            Row(
+                                                                                modifier = Modifier.padding(top = 5.dp),
+                                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                            ) {
+                                                                                Icon(
+                                                                                    imageVector = MaterialSymbols.Rounded.News,
+                                                                                    contentDescription = null,
+                                                                                    modifier = Modifier.padding(end = 10.dp),
+                                                                                    tint = entry.color?.let { Color(it) } ?: colorScheme.error,
+                                                                                )
+                                                                                Text(
+                                                                                    if (entry.subjectName.isNullOrBlank()) {
+                                                                                        entry.title
+                                                                                    } else {
+                                                                                        "${entry.subjectName}: ${entry.title}"
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
                                             if (showUsageHints) {
                                                 Text(
-                                                    text = "Tippen, um die beste.schule-Webseite direkt angemeldet zu öffnen",
+                                                    text = "Tippen, um ${if (showGreetings) "deinen" else "den"} wöchentlichen Stundenplan zu sehen",
                                                     modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                     textAlign = TextAlign.Center,
                                                 )
@@ -1203,7 +1040,103 @@ fun Home(
                                     }
                                 }
                             }
-                            MasonryItem("stats-card", masonryLookaheadScope, animationsEnabled) {
+                        }
+                        HomeCard("subjects-and-teachers-card", masonryState, masonryScrollState, masonryContentPadding) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                    .scatteredIconBackground(
+                                        items =
+                                            remember {
+                                                listOf(
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Experiment),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Labs),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Electric_bolt),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Calculate),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Globe),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Sports),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Sports_and_outdoors),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Architecture),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Abc),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face_2),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face_3),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face_4),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face_5),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Face_6),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Demography),
+                                                )
+                                            },
+                                        alpha = backgroundAlpha.value,
+                                    ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                    .clickable {
+                                        scope.launch {
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                            bringIntoView()
+                                            onNavigateToScreen(Fragment.SubjectsAndTeachers)
+                                        }
+                                    }.enhancedSharedBounds(
+                                        sharedTransitionScope = sharedTransitionScope,
+                                        sharedContentState = rememberSharedContentState(key = "subjects-and-teachers-card"),
+                                        animatedVisibilityScope = animatedVisibilityScope,
+                                    ),
+                            ) {
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                        Text(
+                                            text = "Fächer und Lehrer",
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.Center)
+                                                    .enhancedSharedElement(
+                                                        sharedTransitionScope = sharedTransitionScope,
+                                                        sharedContentState = rememberSharedContentState(key = "subjects-and-teachers-title"),
+                                                        animatedVisibilityScope = animatedVisibilityScope,
+                                                    ).skipToLookaheadSize(),
+                                            fontFamily = FontFamilies.KeaniaOne,
+                                            style = typography.headlineSmall,
+                                        )
+                                        EnhancedIconButton(
+                                            onClick = {},
+                                            modifier = Modifier.clearAndSetSemantics {},
+                                            enabled = false,
+                                        ) {}
+                                    }
+                                    EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            if (showUsageHints) {
+                                                Text(
+                                                    text = "Tippen, um einen Überblick über Fächer und Lehrer zu bekommen",
+                                                    modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            } else {
+                                                Spacer(Modifier.height(10.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (isBesteSchuleWebViewSupported && !viewModel.isDemoAccount.value) {
+                            HomeCard("website-card", masonryState, masonryScrollState, masonryContentPadding) {
+                                val openWebsite: (String) -> Unit = { url ->
+                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                    scope.launch {
+                                        if (!viewModel.prepareWebsite(url)) return@launch
+                                        bringIntoView()
+                                        onNavigateToScreen(Fragment.Website)
+                                    }
+                                }
                                 Box(
                                     Modifier
                                         .fillMaxWidth()
@@ -1214,20 +1147,215 @@ fun Home(
                                             items =
                                                 remember {
                                                     listOf(
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Sick),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Health_cross),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Event_busy),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.History_toggle_off),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Signature),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Sticky_note_2),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Insights),
-                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Insights),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Language),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Public),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Open_in_browser),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Link),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Language),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Public),
+                                                    )
+                                                },
+                                            alpha = backgroundAlpha.value,
+                                        ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                        .clickable { openWebsite(BesteSchuleWebsite.START_URL) }
+                                        .enhancedSharedBounds(
+                                            sharedTransitionScope = sharedTransitionScope,
+                                            sharedContentState = rememberSharedContentState(key = "website-card"),
+                                            animatedVisibilityScope = animatedVisibilityScope,
+                                        ),
+                                ) {
+                                    Column(
+                                        Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                            Text(
+                                                text = "beste.schule",
+                                                modifier =
+                                                    Modifier
+                                                        .align(Alignment.Center)
+                                                        .enhancedSharedElement(
+                                                            sharedTransitionScope = sharedTransitionScope,
+                                                            sharedContentState = rememberSharedContentState(key = "website-title"),
+                                                            animatedVisibilityScope = animatedVisibilityScope,
+                                                        ).skipToLookaheadSize(),
+                                                style = typography.headlineSmall,
+                                            )
+                                            EnhancedIconButton(
+                                                onClick = {},
+                                                modifier = Modifier.clearAndSetSemantics {},
+                                                enabled = false,
+                                            ) {}
+                                        }
+                                        EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                val studentId = viewModel.studentId.value
+                                                if (showWebsiteShortcuts && !studentId.isNullOrEmpty()) {
+                                                    FlowRow(
+                                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                                    ) {
+                                                        listOf(
+                                                            Triple("Noten", MaterialSymbols.Rounded.School, "grades"),
+                                                            Triple("Stundenplan", MaterialSymbols.Rounded.Date_range, "timetables"),
+                                                            Triple("Mitteilungen", MaterialSymbols.Rounded.Campaign, "announcements"),
+                                                            Triple("Einträge", MaterialSymbols.Rounded.Sticky_note_2, "notes"),
+                                                            Triple("Klassenbuch", MaterialSymbols.Rounded.Menu_book, "journal"),
+                                                            Triple("Fehlzeiten", MaterialSymbols.Rounded.Event_busy, "absences"),
+                                                        ).forEach { (label, icon, page) ->
+                                                            AssistChip(
+                                                                onClick = { openWebsite(BesteSchuleWebsite.studentUrl(studentId, page)) },
+                                                                label = { Text(label) },
+                                                                leadingIcon = { Icon(icon, null, Modifier.size(AssistChipDefaults.IconSize)) },
+                                                                shape = RoundedCornerShape(50),
+                                                                colors = AssistChipDefaults.assistChipColors(containerColor = colorScheme.surfaceContainerHigh.copy(0.6f)),
+                                                                border = BorderStroke(1.dp, colorScheme.outline),
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                if (showUsageHints) {
+                                                    Text(
+                                                        text = "Tippen, um die beste.schule-Webseite direkt angemeldet zu öffnen",
+                                                        modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                } else {
+                                                    Spacer(Modifier.height(10.dp))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        HomeCard("stats-card", masonryState, masonryScrollState, masonryContentPadding) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                    .scatteredIconBackground(
+                                        items =
+                                            remember {
+                                                listOf(
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Sick),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Health_cross),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Event_busy),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.History_toggle_off),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Signature),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Sticky_note_2),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Insights),
+                                                    ScatterItem.IconItem(MaterialSymbols.Rounded.Insights),
+                                                )
+                                            },
+                                        alpha = backgroundAlpha.value,
+                                    ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                    .clickable {
+                                        homeViewModel.isStatsDialogShown = true
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                    },
+                            ) {
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
+                                        Text(
+                                            text = "Jahresinformationen",
+                                            modifier = Modifier.align(Alignment.Center),
+                                            style = typography.headlineSmall,
+                                        )
+                                        EnhancedIconButton(
+                                            onClick = {
+                                                homeViewModel.refreshStats(viewModel)
+                                            },
+                                            modifier = Modifier.align(Alignment.CenterEnd),
+                                            enabled = !homeViewModel.isStatsLoading && showYearProgress && masonryState.draggedKey == null,
+                                        ) {
+                                            this@Column.EnhancedAnimatedVisibility(
+                                                visible = !homeViewModel.isStatsLoading && showYearProgress && masonryState.draggedKey == null,
+                                                enter = scaleIn(),
+                                                exit = scaleOut(),
+                                            ) {
+                                                Icon(
+                                                    imageVector = MaterialSymbols.Rounded.Refresh,
+                                                    contentDescription = "Statistiken aktualisieren",
+                                                )
+                                            }
+                                        }
+                                    }
+                                    EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            if (showYearProgress) {
+                                                EnhancedAnimatedContent(homeViewModel.isStatsLoading) {
+                                                    if (it) {
+                                                        LinearWavyProgressIndicator(Modifier.height(40.dp).fillMaxWidth().padding(10.dp))
+                                                    } else {
+                                                        val (progress, split) =
+                                                            remember(viewModel.intervals.toList()) { schoolYearProgress(viewModel.intervals) }
+                                                                ?: return@EnhancedAnimatedContent
+                                                        Column {
+                                                            TwoToneLinearWavyProgressIndicator(
+                                                                progress = progress,
+                                                                split = split,
+                                                                firstColor = colorScheme.primary,
+                                                                secondColor = colorScheme.inversePrimary,
+                                                                modifier = Modifier.height(40.dp).fillMaxWidth().padding(10.dp),
+                                                            )
+                                                            Text(
+                                                                text =
+                                                                    if (showGreetings) {
+                                                                        "Du hast aktuell ${(progress * 100).roundToInt()}% des Schuljahres geschafft"
+                                                                    } else {
+                                                                        "Aktuell sind ${(progress * 100).roundToInt()}% des Schuljahres vergangen"
+                                                                    },
+                                                                modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                                textAlign = TextAlign.Center,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (showUsageHints) {
+                                                Text(
+                                                    text = "Tippen, um Informationen zum aktuellen Schuljahr zu erhalten",
+                                                    modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            } else {
+                                                Spacer(Modifier.height(10.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (!viewModel.isDemoAccount.value) {
+                            HomeCard("times-card", masonryState, masonryScrollState, masonryContentPadding) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                        .scatteredIconBackground(
+                                            items =
+                                                remember {
+                                                    listOf(
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Clock_loader_80),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Timelapse),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Hourglass),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Schedule),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Calendar_clock),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_numbered),
                                                     )
                                                 },
                                             alpha = backgroundAlpha.value,
                                         ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
                                         .clickable {
-                                            homeViewModel.isStatsDialogShown = true
+                                            homeViewModel.isTimesDialogShown = true
                                             vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                         },
                                 ) {
@@ -1237,196 +1365,105 @@ fun Home(
                                     ) {
                                         Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Jahresinformationen",
+                                                text = "Unterrichtszeiten",
                                                 modifier = Modifier.align(Alignment.Center),
                                                 style = typography.headlineSmall,
                                             )
                                             EnhancedIconButton(
-                                                onClick = {
-                                                    homeViewModel.refreshStats(viewModel)
-                                                },
-                                                modifier = Modifier.align(Alignment.CenterEnd),
-                                                enabled = !homeViewModel.isStatsLoading && showYearProgress,
-                                            ) {
-                                                this@Column.EnhancedAnimatedVisibility(
-                                                    visible = !homeViewModel.isStatsLoading && showYearProgress,
-                                                    enter = scaleIn(),
-                                                    exit = scaleOut(),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = MaterialSymbols.Rounded.Refresh,
-                                                        contentDescription = "Statistiken aktualisieren",
+                                                onClick = {},
+                                                modifier = Modifier.clearAndSetSemantics {},
+                                                enabled = false,
+                                            ) {}
+                                        }
+                                        EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                if (showUsageHints) {
+                                                    Text(
+                                                        text = "Tippen, um die Unterrichtszeiten ${if (showGreetings) "deiner" else "der"} Schule anschauen zu können",
+                                                        modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                        textAlign = TextAlign.Center,
                                                     )
-                                                }
-                                            }
-                                        }
-                                        if (showYearProgress) {
-                                            EnhancedAnimatedContent(homeViewModel.isStatsLoading) {
-                                                if (it) {
-                                                    LinearWavyProgressIndicator(Modifier.height(40.dp).fillMaxWidth().padding(10.dp))
                                                 } else {
-                                                    val (progress, split) =
-                                                        remember(viewModel.intervals.toList()) { schoolYearProgress(viewModel.intervals) }
-                                                            ?: return@EnhancedAnimatedContent
-                                                    Column {
-                                                        TwoToneLinearWavyProgressIndicator(
-                                                            progress = progress,
-                                                            split = split,
-                                                            firstColor = colorScheme.primary,
-                                                            secondColor = colorScheme.inversePrimary,
-                                                            modifier = Modifier.height(40.dp).fillMaxWidth().padding(10.dp),
-                                                        )
-                                                        Text(
-                                                            text =
-                                                                if (showGreetings) {
-                                                                    "Du hast aktuell ${(progress * 100).roundToInt()}% des Schuljahres geschafft"
-                                                                } else {
-                                                                    "Aktuell sind ${(progress * 100).roundToInt()}% des Schuljahres vergangen"
-                                                                },
-                                                            modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                            textAlign = TextAlign.Center,
-                                                        )
-                                                    }
+                                                    Spacer(Modifier.height(10.dp))
                                                 }
                                             }
                                         }
-                                        if (showUsageHints) {
+                                    }
+                                }
+                            }
+                        }
+                        if (viewModel.user.value != null) {
+                            HomeCard("account-and-school-card", masonryState, masonryScrollState, masonryContentPadding) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(colorScheme.surfaceContainerHighest.copy(0.7f))
+                                        .scatteredIconBackground(
+                                            items =
+                                                remember {
+                                                    listOf(
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Account_circle),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Info),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Alternate_email),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_bulleted),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Location_on),
+                                                        ScatterItem.IconItem(MaterialSymbols.Rounded.Apartment),
+                                                    )
+                                                },
+                                            alpha = backgroundAlpha.value,
+                                        ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
+                                        .clickable {
+                                            homeViewModel.isAccountSchoolDialogShown = true
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        },
+                                ) {
+                                    Column(
+                                        Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Tippen, um Informationen zum aktuellen Schuljahr zu erhalten",
-                                                modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                textAlign = TextAlign.Center,
+                                                text = "Account- und Schuldaten",
+                                                modifier = Modifier.align(Alignment.Center),
+                                                style = typography.headlineSmall,
                                             )
-                                        } else {
-                                            Spacer(Modifier.height(10.dp))
+                                            EnhancedIconButton(
+                                                onClick = {},
+                                                modifier = Modifier.clearAndSetSemantics {},
+                                                enabled = false,
+                                            ) {}
                                         }
-                                    }
-                                }
-                            }
-                            if (!viewModel.isDemoAccount.value) {
-                                MasonryItem("times-card", masonryLookaheadScope, animationsEnabled) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(10.dp)
-                                            .clip(RoundedCornerShape(24.dp))
-                                            .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                            .scatteredIconBackground(
-                                                items =
-                                                    remember {
-                                                        listOf(
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Clock_loader_80),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Timelapse),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Hourglass),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Schedule),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Calendar_clock),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_numbered),
-                                                        )
-                                                    },
-                                                alpha = backgroundAlpha.value,
-                                            ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                            .clickable {
-                                                homeViewModel.isTimesDialogShown = true
-                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                            },
-                                    ) {
-                                        Column(
-                                            Modifier
-                                                .fillMaxWidth(),
-                                        ) {
-                                            Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                                Text(
-                                                    text = "Unterrichtszeiten",
-                                                    modifier = Modifier.align(Alignment.Center),
-                                                    style = typography.headlineSmall,
-                                                )
-                                                EnhancedIconButton(
-                                                    onClick = {},
-                                                    modifier = Modifier.clearAndSetSemantics {},
-                                                    enabled = false,
-                                                ) {}
-                                            }
-                                            if (showUsageHints) {
-                                                Text(
-                                                    text = "Tippen, um die Unterrichtszeiten ${if (showGreetings) "deiner" else "der"} Schule anschauen zu können",
-                                                    modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                    textAlign = TextAlign.Center,
-                                                )
-                                            } else {
-                                                Spacer(Modifier.height(10.dp))
+                                        EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                if (showUsageHints) {
+                                                    Text(
+                                                        text = "Tippen, um ${if (showGreetings) "deine" else "die"} Account- und Schuldaten einsehen zu können",
+                                                        modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                } else {
+                                                    Spacer(Modifier.height(10.dp))
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
-                            if (viewModel.user.value != null) {
-                                MasonryItem("account-and-school-card", masonryLookaheadScope, animationsEnabled) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(10.dp)
-                                            .clip(RoundedCornerShape(24.dp))
-                                            .background(colorScheme.surfaceContainerHighest.copy(0.7f))
-                                            .scatteredIconBackground(
-                                                items =
-                                                    remember {
-                                                        listOf(
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Account_circle),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Info),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Alternate_email),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Format_list_bulleted),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Location_on),
-                                                            ScatterItem.IconItem(MaterialSymbols.Rounded.Apartment),
-                                                        )
-                                                    },
-                                                alpha = backgroundAlpha.value,
-                                            ).border(BorderStroke(2.dp, colorScheme.outline), RoundedCornerShape(24.dp))
-                                            .clickable {
-                                                homeViewModel.isAccountSchoolDialogShown = true
-                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                            },
+                        }
+                        if (!viewModel.isDemoAccount.value) {
+                            MasonryItem("year-selection") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 20.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    EnhancedOutlinedButton(
+                                        onClick = {
+                                            homeViewModel.isYearSelectionDialogShown = true
+                                        },
                                     ) {
-                                        Column(
-                                            Modifier
-                                                .fillMaxWidth(),
-                                        ) {
-                                            Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
-                                                Text(
-                                                    text = "Account- und Schuldaten",
-                                                    modifier = Modifier.align(Alignment.Center),
-                                                    style = typography.headlineSmall,
-                                                )
-                                                EnhancedIconButton(
-                                                    onClick = {},
-                                                    modifier = Modifier.clearAndSetSemantics {},
-                                                    enabled = false,
-                                                ) {}
-                                            }
-                                            if (showUsageHints) {
-                                                Text(
-                                                    text = "Tippen, um ${if (showGreetings) "deine" else "die"} Account- und Schuldaten einsehen zu können",
-                                                    modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
-                                                    textAlign = TextAlign.Center,
-                                                )
-                                            } else {
-                                                Spacer(Modifier.height(10.dp))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            if (!viewModel.isDemoAccount.value) {
-                                MasonryItem("year-selection", masonryLookaheadScope, animationsEnabled) {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 20.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        EnhancedOutlinedButton(
-                                            onClick = {
-                                                homeViewModel.isYearSelectionDialogShown = true
-                                            },
-                                        ) {
-                                            Text("Schuljahr ${viewModel.user.value?.year?.name}")
-                                        }
+                                        Text("Schuljahr ${viewModel.user.value?.year?.name}")
                                     }
                                 }
                             }

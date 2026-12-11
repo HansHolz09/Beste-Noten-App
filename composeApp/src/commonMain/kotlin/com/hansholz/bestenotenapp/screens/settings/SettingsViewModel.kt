@@ -104,6 +104,7 @@ class SettingsViewModel : ViewModel() {
                             gradeNotificationsWifiOnly = get("gradeNotificationsWifiOnly", false),
                             gradeNotificationsShowGrades = get("gradeNotificationsShowGrades", false),
                             requireBiometricAuthentification = get("requireBiometricAuthentification", false),
+                            homeCardOrder = get("homeCardOrder", emptyList()),
                         )
                     } else {
                         null

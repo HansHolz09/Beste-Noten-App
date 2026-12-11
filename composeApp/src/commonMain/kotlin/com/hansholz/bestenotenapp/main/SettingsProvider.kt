@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
+import com.hansholz.bestenotenapp.screens.home.HomeCardOrder
+import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import dev.chrisbanes.haze.HazeState
 
@@ -37,6 +39,7 @@ internal val LocalHomeworkEnabled = compositionLocalOf { mutableStateOf(true) }
 internal val LocalHomeworkGoogleSyncEnabled = compositionLocalOf { mutableStateOf(false) }
 internal val LocalHomeworkTypeColors = compositionLocalOf { mutableStateOf(emptyMap<String, Int>()) }
 internal val LocalHomeworkTypes = compositionLocalOf { mutableStateOf(HomeworkType.defaults) }
+internal val LocalHomeCardOrder = compositionLocalOf { mutableStateOf(HomeCardOrder) }
 internal val LocalShowWebsiteShortcuts = compositionLocalOf { mutableStateOf(true) }
 internal val LocalWebsiteDesignEnabled = compositionLocalOf { mutableStateOf(true) }
 internal val LocalWebsiteBackgroundEnabled = compositionLocalOf { mutableStateOf(true) }
@@ -88,6 +91,7 @@ fun SettingsProvider(
     val homeworkGoogleSyncEnabled = remember { mutableStateOf(get("homeworkGoogleSyncEnabled", false)) }
     val homeworkTypeColors = remember { mutableStateOf(get("homeworkTypeColors", emptyMap<String, Int>())) }
     val homeworkTypes = remember { mutableStateOf(get("homeworkTypes", HomeworkType.defaults.map(HomeworkType::value)).map(::HomeworkType).distinct()) }
+    val homeCardOrderState = remember { mutableStateOf(resolveHomeCardOrder(get("homeCardOrder", emptyList()))) }
     val showWebsiteShortcutsState = remember { mutableStateOf(get("showWebsiteShortcuts", true)) }
     val websiteDesignEnabledState = remember { mutableStateOf(get("websiteDesignEnabled", true)) }
     val websiteBackgroundEnabledState = remember { mutableStateOf(get("websiteBackgroundEnabled", true)) }
@@ -125,6 +129,7 @@ fun SettingsProvider(
         LocalHomeworkGoogleSyncEnabled provides homeworkGoogleSyncEnabled,
         LocalHomeworkTypes provides homeworkTypes,
         LocalHomeworkTypeColors provides homeworkTypeColors,
+        LocalHomeCardOrder provides homeCardOrderState,
         LocalShowWebsiteShortcuts provides showWebsiteShortcutsState,
         LocalWebsiteDesignEnabled provides websiteDesignEnabledState,
         LocalWebsiteBackgroundEnabled provides websiteBackgroundEnabledState,

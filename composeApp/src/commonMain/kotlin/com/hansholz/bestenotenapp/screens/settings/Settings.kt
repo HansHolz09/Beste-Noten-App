@@ -117,6 +117,7 @@ import com.hansholz.bestenotenapp.main.LocalGradeNotificationsShowGrades
 import com.hansholz.bestenotenapp.main.LocalGradeNotificationsWifiOnly
 import com.hansholz.bestenotenapp.main.LocalHapticsEnabled
 import com.hansholz.bestenotenapp.main.LocalHideNativeInterop
+import com.hansholz.bestenotenapp.main.LocalHomeCardOrder
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalHomeworkGoogleSyncEnabled
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypeColors
@@ -157,6 +158,7 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.abiSubjectNames
 import com.hansholz.bestenotenapp.screens.grades.abitur.currentAbiRuleSet
 import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
+import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
@@ -240,6 +242,7 @@ fun Settings(
     var websiteBackgroundEnabled by LocalWebsiteBackgroundEnabled.current
     var showOnlyRelevantData by LocalShowOnlyRelevantData.current
     var requireBiometricAuthentification by LocalRequireBiometricAuthentification.current
+    var homeCardOrder by LocalHomeCardOrder.current
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
     val biometricAuthentificationAvailable = LocalBiometricAuthenticationAvailable.current
     val authToken by secureMutableStateOf("", "authToken")
@@ -1140,6 +1143,7 @@ fun Settings(
                                 notificationsWifiOnly = appSettings.gradeNotificationsWifiOnly
                                 notificationsShowGrades = appSettings.gradeNotificationsShowGrades
                                 requireBiometricAuthentification = appSettings.requireBiometricAuthentification
+                                homeCardOrder = resolveHomeCardOrder(appSettings.homeCardOrder)
                                 put("useSystemIsDark", appSettings.useSystemIsDark)
                                 put("isDark", appSettings.isDark)
                                 put("useCustomColorScheme", appSettings.useCustomColorScheme)
@@ -1177,6 +1181,7 @@ fun Settings(
                                 put("gradeNotificationsWifiOnly", appSettings.gradeNotificationsWifiOnly)
                                 put("gradeNotificationsShowGrades", appSettings.gradeNotificationsShowGrades)
                                 putSecure("requireBiometricAuthentification", appSettings.requireBiometricAuthentification)
+                                put("homeCardOrder", appSettings.homeCardOrder)
                                 GradeNotifications.onSettingsUpdated()
                             }
                         }
