@@ -40,6 +40,27 @@ class HomeViewModel(
         siteStatus?.let { kSafeProvider(viewModel.kSafe) { put("dismissedSiteStatus", it.dismissKey) } }
     }
 
+    fun timetableYearIds(viewModel: AppViewModel) =
+        buildSet {
+            viewModel.currentJournalDay.value
+                ?.lessons
+                .orEmpty()
+                .mapNotNullTo(this) { it.group?.yearId }
+            (
+                viewModel.user.value
+                    ?.config
+                    ?.yearId ?: viewModel.user.value
+                    ?.year
+                    ?.id
+            )?.let(::add)
+        }
+
+    private suspend fun loadRelevantGroups(viewModel: AppViewModel) {
+        if (kSafeProvider(viewModel.kSafe) { get("showOnlyRelevantData", get("showOnlyGroupRelevantData", true)) }) {
+            viewModel.loadStudentGroups(timetableYearIds(viewModel))
+        }
+    }
+
     fun refreshGrades(viewModel: AppViewModel) {
         viewModelScope.launch {
             isGradesLoading = true
@@ -58,6 +79,7 @@ class HomeViewModel(
         viewModelScope.launch {
             isTimetableLoading = true
             viewModel.getJournalWeek(useCached = false)
+            loadRelevantGroups(viewModel)
             isTimetableLoading = false
         }
     }
@@ -87,6 +109,7 @@ class HomeViewModel(
                         if (viewModel.currentJournalDay.value == null) {
                             viewModel.getJournalWeek()
                         }
+                        loadRelevantGroups(viewModel)
                         isTimetableLoading = false
                     }
                 }

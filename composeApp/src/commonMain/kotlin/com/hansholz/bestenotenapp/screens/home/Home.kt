@@ -272,23 +272,7 @@ fun Home(
         val homeworkRevision = viewModel.homeworkRevision.intValue
         var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
 
-        val timetableYearIds by remember {
-            derivedStateOf {
-                buildSet {
-                    viewModel.currentJournalDay.value
-                        ?.lessons
-                        .orEmpty()
-                        .mapNotNullTo(this) { it.group?.yearId }
-                    (
-                        viewModel.user.value
-                            ?.config
-                            ?.yearId ?: viewModel.user.value
-                            ?.year
-                            ?.id
-                    )?.let(::add)
-                }
-            }
-        }
+        val timetableYearIds by remember { derivedStateOf { homeViewModel.timetableYearIds(viewModel) } }
         LaunchedEffect(showOnlyRelevantData, timetableYearIds) {
             if (showOnlyRelevantData) viewModel.loadStudentGroups(timetableYearIds)
         }
