@@ -92,7 +92,7 @@ fun LessonHomeworkSection(
         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
         ListItem(
             overlineContent = if (entry.hasTypeAsTitle) null else ({ Text(entry.type.label) }),
-            supportingContent = { entry.description?.let { Text(it) } },
+            supportingContent = entry.description?.let { { Text(it) } },
             modifier =
                 Modifier
                     .alpha(if (done) 0.5f else 1f)
