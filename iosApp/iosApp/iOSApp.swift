@@ -1,9 +1,11 @@
 import ComposeApp
 import OSLog
 import SwiftUI
+import UIKit
 
 @main
 struct iOSApp: App {
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @Environment(\.scenePhase) private var scenePhase
     init() {
         let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "dev.hansholz.bestenotenapp", category: "GradeNotifications")
@@ -23,5 +25,31 @@ struct iOSApp: App {
                 GradeNotificationsKt.onIosNotificationsBackgrounded()
             }
         }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        if let shortcutItem = options.shortcutItem {
+            AppShortcutsKt.openAppShortcut(route: shortcutItem.type)
+        }
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+}
+
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        AppShortcutsKt.openAppShortcut(route: shortcutItem.type)
+        completionHandler(true)
     }
 }

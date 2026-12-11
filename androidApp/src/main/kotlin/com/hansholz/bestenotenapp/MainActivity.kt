@@ -1,15 +1,23 @@
 package com.hansholz.bestenotenapp
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
+import com.hansholz.bestenotenapp.android.R
 import com.hansholz.bestenotenapp.api.androidCodeAuthFlowFactory
 import com.hansholz.bestenotenapp.components.enhanced.configureEnhancedVibrator
 import com.hansholz.bestenotenapp.main.App
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
+import com.hansholz.bestenotenapp.navigation.AppShortcuts
+import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.notifications.GradeNotifications
 import com.hansholz.bestenotenapp.reviews.StoreReviewActivity
 import eu.anifantakis.lib.ksafe.biometrics.BiometricHelper
@@ -31,6 +39,9 @@ class MainActivity : FragmentActivity() {
 
         BiometricHelper.confirmationRequired = false
 
+        publishShortcuts()
+        if (savedInstanceState == null) openShortcut(intent)
+
         setContent {
             CompositionLocalProvider(
                 LocalBiometricAuthenticationAvailable provides runBlocking { KSafeBiometrics.biometricsAvailable() },
@@ -38,5 +49,40 @@ class MainActivity : FragmentActivity() {
                 App()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openShortcut(intent)
+    }
+
+    private fun openShortcut(intent: Intent) {
+        intent.getStringExtra(SHORTCUT_ROUTE)?.let(AppShortcuts::open)
+    }
+
+    private fun publishShortcuts() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val shortcuts =
+            listOf(
+                Fragment.Grades to R.drawable.ic_shortcut_grades,
+                Fragment.Timetable to R.drawable.ic_shortcut_timetable,
+                Fragment.Website to R.drawable.ic_shortcut_website,
+            ).map { (fragment, icon) ->
+                ShortcutInfoCompat
+                    .Builder(this, fragment.route)
+                    .setShortLabel(fragment.label)
+                    .setIcon(IconCompat.createWithResource(this, icon))
+                    .setIntent(
+                        Intent(this, MainActivity::class.java)
+                            .setAction(Intent.ACTION_VIEW)
+                            .putExtra(SHORTCUT_ROUTE, fragment.route)
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    ).build()
+            }
+        ShortcutManagerCompat.setDynamicShortcuts(this, shortcuts)
+    }
+
+    private companion object {
+        const val SHORTCUT_ROUTE = "shortcut_route"
     }
 }

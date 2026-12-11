@@ -41,6 +41,33 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>grades</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Noten</string>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>material-school</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>timetable</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Stundenplan</string>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>material-date-range</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>website</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>beste.schule</string>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>material-language</string>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

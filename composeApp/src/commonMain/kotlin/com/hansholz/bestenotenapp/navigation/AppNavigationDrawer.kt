@@ -27,6 +27,7 @@ import com.hansholz.bestenotenapp.reviews.LocalStoreReviewManager
 import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import io.github.vinceglb.confettikit.compose.ConfettiKit
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -106,6 +107,18 @@ fun AppNavigationDrawer(
     }
     LaunchedEffect(navController) {
         onNavHostReady(navController)
+    }
+    val shortcutRoute by AppShortcuts.pendingRoute
+    LaunchedEffect(shortcutRoute) {
+        val route = shortcutRoute ?: return@LaunchedEffect
+        AppShortcuts.pendingRoute.value = null
+        if (route == Fragment.Website.route && !showWebsite) return@LaunchedEffect
+        if (route == Fragment.Grades.route) viewModel.gradesSharedKey.value = "grades-card"
+        navController.currentBackStackEntryFlow.first()
+        navController.navigate(route) {
+            launchSingleTop = true
+            popUpTo(Fragment.Home.route)
+        }
     }
 
     if (showConfetti) {
