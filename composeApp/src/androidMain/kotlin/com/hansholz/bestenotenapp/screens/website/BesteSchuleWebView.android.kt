@@ -18,6 +18,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,15 +31,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 
 internal actual val isBesteSchuleWebViewSupported = true
 
@@ -59,12 +64,58 @@ internal actual fun BesteSchuleWebView(
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
     var renderProcessCrashes by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val storage = kSafeProviderCompose { this }
+    val attachmentDir = remember { File(context.cacheDir, "attachments") }
     var fileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+    var fileTypes by remember { mutableStateOf(arrayOf("*/*")) }
+    var cameraFile by remember { mutableStateOf<File?>(null) }
+    var showAttachmentDialog by remember { mutableStateOf(false) }
+
+    fun finishFileChooser(uris: Array<Uri>?) {
+        fileCallback?.onReceiveValue(uris)
+        fileCallback = null
+    }
+
     val filePicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-            fileCallback?.onReceiveValue(uris.toTypedArray())
-            fileCallback = null
+            finishFileChooser(uris.toTypedArray())
         }
+    val galleryPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            finishFileChooser(uri?.let { arrayOf(it) })
+        }
+    val camera =
+        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            val file = cameraFile
+            cameraFile = null
+            if (success && file != null) {
+                finishFileChooser(arrayOf(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)))
+            } else {
+                file?.delete()
+                finishFileChooser(null)
+            }
+        }
+
+    fun launchAttachmentSource(source: AttachmentSource) {
+        runCatching {
+            when (source) {
+                AttachmentSource.Camera -> {
+                    val file = File(attachmentDir.apply { mkdirs() }, "${System.currentTimeMillis()}.jpg")
+                    cameraFile = file
+                    camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
+                }
+
+                AttachmentSource.Gallery -> {
+                    galleryPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+
+                AttachmentSource.Files -> {
+                    filePicker.launch(fileTypes)
+                }
+            }
+        }.onFailure { finishFileChooser(null) }
+    }
 
     BackHandler(enabled = canGoBack) {
         webView?.goBack()
@@ -108,17 +159,21 @@ internal actual fun BesteSchuleWebView(
                             ): Boolean {
                                 fileCallback?.onReceiveValue(null)
                                 fileCallback = callback
-                                val types =
+                                fileTypes =
                                     params.acceptTypes
                                         .flatMap { it.split(',') }
                                         .map { it.trim() }
                                         .filter { it.isNotEmpty() }
                                         .map { if (it.startsWith('.')) MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.drop(1)) ?: "*/*" else it }
-                                return runCatching { filePicker.launch(types.ifEmpty { listOf("*/*") }.toTypedArray()) }
-                                    .onFailure {
-                                        callback.onReceiveValue(null)
-                                        fileCallback = null
-                                    }.isSuccess
+                                        .ifEmpty { listOf("*/*") }
+                                        .toTypedArray()
+                                val savedSource = AttachmentSource.entries.find { it.name == storage.get("attachmentSource", "") }
+                                when {
+                                    fileTypes.none { it == "*/*" || it.startsWith("image/") } -> launchAttachmentSource(AttachmentSource.Files)
+                                    savedSource != null -> launchAttachmentSource(savedSource)
+                                    else -> showAttachmentDialog = true
+                                }
+                                return true
                             }
                         }
                     webViewClient =
@@ -178,8 +233,9 @@ internal actual fun BesteSchuleWebView(
             onRelease = {
                 bridge.attach(null)
                 webView = null
-                fileCallback?.onReceiveValue(null)
-                fileCallback = null
+                showAttachmentDialog = false
+                finishFileChooser(null)
+                attachmentDir.deleteRecursively()
                 runCatching {
                     it.stopLoading()
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -195,6 +251,19 @@ internal actual fun BesteSchuleWebView(
             },
         )
     }
+
+    AttachmentSourceDialog(
+        visible = showAttachmentDialog,
+        onDismissRequest = {
+            showAttachmentDialog = false
+            finishFileChooser(null)
+        },
+        onSelect = { source, rememberChoice ->
+            showAttachmentDialog = false
+            if (rememberChoice) storage.put("attachmentSource", source.name)
+            launchAttachmentSource(source)
+        },
+    )
 }
 
 private fun handleMessage(
