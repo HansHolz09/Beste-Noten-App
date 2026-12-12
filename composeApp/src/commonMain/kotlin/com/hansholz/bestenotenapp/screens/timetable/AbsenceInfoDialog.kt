@@ -79,18 +79,8 @@ fun AbsenceInfoDialog(
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
                             append("\nBestätigt: ")
                         }
-                        if (absence.verification?.confirmed == true) {
-                            append("am ${absence.verification.recordedAt?.let { formateDate(it.take(10)) }}")
-                            if (absence.verification.teacher != null) {
-                                append(
-                                    " von ${if (showTeachersWithFirstname) {
-                                        absence.verification.teacher.forename
-                                    } else {
-                                        absence.verification.teacher.forename
-                                            ?.take(1) + "."
-                                    }} ${absence.verification.teacher.name}",
-                                )
-                            }
+                        if (absence.verificationRecordedAt != null) {
+                            append("am ${formateDate(absence.verificationRecordedAt.take(10))}")
                         } else {
                             append("noch keine Bestätigung")
                         }

@@ -2,7 +2,6 @@ package com.hansholz.bestenotenapp.data
 
 import com.hansholz.bestenotenapp.api.models.Absence
 import com.hansholz.bestenotenapp.api.models.AbsenceType
-import com.hansholz.bestenotenapp.api.models.AbsenceVerification
 import com.hansholz.bestenotenapp.api.models.Conductor
 import com.hansholz.bestenotenapp.api.models.Grade
 import com.hansholz.bestenotenapp.api.models.GradeCollection
@@ -1042,13 +1041,7 @@ object DemoDataGenerator {
                     type = absenceType,
                     teacher = teacher,
                     student = student,
-                    verification =
-                        AbsenceVerification(
-                            id = id.toString(),
-                            confirmed = confirmed,
-                            recordedAt = verificationRecordedAt,
-                            teacher = teacher,
-                        ),
+                    verificationRecordedAt = verificationRecordedAt,
                 ),
             )
         }
@@ -1085,13 +1078,7 @@ object DemoDataGenerator {
                     type = AbsenceType(id = 1, name = "Krankheit", default = 0, editableAs = "absence"),
                     teacher = teacher,
                     student = student,
-                    verification =
-                        AbsenceVerification(
-                            id = ensuredIdBase.toString(),
-                            confirmed = true,
-                            recordedAt = "$referenceDate 08:00:00",
-                            teacher = teacher,
-                        ),
+                    verificationRecordedAt = "$referenceDate 08:00:00",
                 ),
             )
 

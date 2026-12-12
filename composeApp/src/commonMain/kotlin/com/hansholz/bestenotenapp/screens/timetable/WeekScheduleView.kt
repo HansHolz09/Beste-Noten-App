@@ -549,7 +549,7 @@ fun WeekScheduleView(
                                     overlineContent = { Text("Abwesenheit durch") },
                                     modifier =
                                         Modifier
-                                            .clickable {
+                                            .clickable(viewModel.isAbsenceInfoAvailable.value) {
                                                 dialogShown.value = true
                                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                             }.skipToLookaheadSize(),

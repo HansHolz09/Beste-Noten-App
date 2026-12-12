@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hansholz.bestenotenapp.security.kSafeProvider
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -42,7 +41,7 @@ class TimetableViewModel(
     init {
         viewModelScope.launch {
             viewModel.loadYears()
-            if (viewModel.absences.isEmpty() && kSafeProvider(viewModel.kSafe) { get("showAbsences", true) }) {
+            if (viewModel.absences.isEmpty() && viewModel.showAbsences.value) {
                 viewModel.years.lastOrNull()?.let { viewModel.loadAbsences(it.id.toString()) }
             }
         }

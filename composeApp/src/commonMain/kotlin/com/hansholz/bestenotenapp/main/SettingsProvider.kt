@@ -84,7 +84,6 @@ fun SettingsProvider(
     val studentId = viewModel.studentId.value
     val isDemoAccount = viewModel.isDemoAccount.value
     val abiConfigState = remember(studentId, isDemoAccount) { mutableStateOf(if (isDemoAccount) AbiConfig() else get("abiConfig_$studentId", AbiConfig())) }
-    val showAbsences = remember { mutableStateOf(get("showAbsences", true)) }
     val showNotes = remember { mutableStateOf(get("showNotes", true)) }
     val timetableBlockViewEnabled = remember { mutableStateOf(get("timetableBlockViewEnabled", false)) }
     val homeworkEnabled = remember { mutableStateOf(get("homeworkEnabled", true)) }
@@ -122,7 +121,7 @@ fun SettingsProvider(
         LocalAbiturEnabled provides abiturEnabledState,
         LocalShowAbiturCard provides showAbiturCardState,
         LocalAbiConfig provides abiConfigState,
-        LocalShowAbsences provides showAbsences,
+        LocalShowAbsences provides viewModel.showAbsences,
         LocalShowNotes provides showNotes,
         LocalTimetableBlockViewEnabled provides timetableBlockViewEnabled,
         LocalHomeworkEnabled provides homeworkEnabled,

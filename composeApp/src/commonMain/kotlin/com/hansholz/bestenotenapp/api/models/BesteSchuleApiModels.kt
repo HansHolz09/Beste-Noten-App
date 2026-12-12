@@ -23,7 +23,7 @@ data class Absence(
     @SerialName("batch_id") val batchId: Int? = null,
     val student: Student? = null,
     val subjects: List<Subject>? = null,
-    val verification: AbsenceVerification? = null,
+    @SerialName("verification_recorded_at") val verificationRecordedAt: String? = null,
     val histories: List<History>? = null,
     @SerialName("lesson_students") val lessonStudents: List<JournalLessonStudent>? = null,
     @SerialName("lesson_students_count") val lessonStudentsCount: String? = null,

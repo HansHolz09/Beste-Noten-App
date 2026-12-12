@@ -169,6 +169,8 @@ class ViewModel(
     val journalWeeks = mutableStateListOf<Pair<String, JournalWeek>>()
     val currentTimetable = mutableStateOf<TimeTable?>(null)
     val absences = mutableStateListOf<Pair<String, List<Absence>>>()
+    val showAbsences = mutableStateOf(kSafeProvider(kSafe) { get("showAbsences", true) })
+    val isAbsenceInfoAvailable = mutableStateOf(true)
     val subjectsAndTeachers = mutableStateListOf<Pair<Subject?, List<Teacher>?>>()
     val teachersAndSubjects = mutableStateListOf<Pair<Teacher?, List<Subject?>>>()
     val subjects = mutableStateListOf<Subject>()
@@ -1236,7 +1238,7 @@ class ViewModel(
 
     suspend fun loadAbsences(yearId: String) =
         loadAbsencesMutex.loadIf({ absences.none { it.first == yearId } }, { getAbsences(yearId) }) {
-            absences.add(yearId to it)
+            if (showAbsences.value) absences.add(yearId to it)
         }
 
     suspend fun getAbsences(filterYear: String? = null): List<Absence>? {
@@ -1249,11 +1251,23 @@ class ViewModel(
             }
         }
         return loadBesteSchuleData("absences_${filterYear ?: "all"}") {
-            api
-                .absencesIndex(
-                    filterYear = filterYear,
-                    include = listOf("teacher", "verification.teacher"),
-                ).data
+            try {
+                api.absencesIndex(filterYear = filterYear, include = listOf("teacher")).data.also { isAbsenceInfoAvailable.value = true }
+            } catch (e: Exception) {
+                if (e is CancellationException || e.isConnectionFailure()) throw e
+                e.printStackTrace()
+                isAbsenceInfoAvailable.value = false
+                try {
+                    api.absencesIndex(filterYear = filterYear).data
+                } catch (e: Exception) {
+                    if (e is CancellationException || e.isConnectionFailure()) throw e
+                    e.printStackTrace()
+                    showAbsences.value = false
+                    kSafeProvider(kSafe) { put("showAbsences", false) }
+                    absences.clear()
+                    emptyList()
+                }
+            }
         }
     }
 
@@ -1346,6 +1360,7 @@ class ViewModel(
         journalWeeks.clear()
         currentTimetable.value = null
         absences.clear()
+        isAbsenceInfoAvailable.value = true
         subjectsAndTeachers.clear()
         teachersAndSubjects.clear()
         currentJournalDay.value = null
