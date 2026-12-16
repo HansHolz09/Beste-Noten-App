@@ -74,7 +74,8 @@ class MainActivity : FragmentActivity() {
                     .setIcon(IconCompat.createWithResource(this, icon))
                     .setIntent(
                         Intent(this, MainActivity::class.java)
-                            .setAction(Intent.ACTION_VIEW)
+                            .setAction(Intent.ACTION_MAIN)
+                            .addCategory(Intent.CATEGORY_LAUNCHER)
                             .putExtra(SHORTCUT_ROUTE, fragment.route)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     ).build()

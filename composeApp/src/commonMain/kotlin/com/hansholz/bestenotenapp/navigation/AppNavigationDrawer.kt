@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -111,10 +112,11 @@ fun AppNavigationDrawer(
     val shortcutRoute by AppShortcuts.pendingRoute
     LaunchedEffect(shortcutRoute) {
         val route = shortcutRoute ?: return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first()
+        withFrameNanos {}
         AppShortcuts.pendingRoute.value = null
         if (route == Fragment.Website.route && !showWebsite) return@LaunchedEffect
         if (route == Fragment.Grades.route) viewModel.gradesSharedKey.value = "grades-card"
-        navController.currentBackStackEntryFlow.first()
         navController.navigate(route) {
             launchSingleTop = true
             popUpTo(Fragment.Home.route)
