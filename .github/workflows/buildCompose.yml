@@ -17,7 +17,7 @@ on:
         default: "b508.27"
       temurin_version:
         type: string
-        default: "21"
+        default: "25"
       node_version:
         type: string
         default: "22"

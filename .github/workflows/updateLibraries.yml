@@ -6,7 +6,7 @@ on:
     inputs:
       temurin_version:
         type: string
-        default: "21"
+        default: "25"
     secrets:
       LIBRARIES_DEPLOY_KEY:
         required: false
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ inputs.temurin_version || '21' }}
+          java-version: ${{ inputs.temurin_version || '25' }}
 
       - uses: gradle/actions/setup-gradle@v6
 
