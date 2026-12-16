@@ -7,29 +7,52 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.uikit.LocalUIView
 import com.hansholz.bestenotenapp.main.LocalNativeKeyboardHandoff
 import com.hansholz.bestenotenapp.main.LocalNativeTextInputOptions
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.reinterpret
+import kotlinx.cinterop.staticCFunction
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import platform.CoreGraphics.CGRectIsEmpty
 import platform.CoreGraphics.CGRectMake
+import platform.UIKit.UIScrollView
+import platform.UIKit.UITextContentType
+import platform.UIKit.UITextContentTypeOneTimeCode
+import platform.UIKit.UITextContentTypePassword
+import platform.UIKit.UITextContentTypeUsername
 import platform.UIKit.UITextField
 import platform.UIKit.UITextInputProtocol
 import platform.UIKit.UIView
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.objc.class_replaceMethod
+import platform.objc.object_getClass
+import platform.objc.sel_registerName
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun EnhancedNativeTextInputProvider(content: @Composable () -> Unit) {
-    val options = remember { PlatformImeOptions { usingNativeTextInput(true) } }
+    val options =
+        remember {
+            { contentType: ContentType? ->
+                PlatformImeOptions {
+                    usingNativeTextInput(true)
+                    contentType?.toTextContentType()?.let { textContentType(it) }
+                }
+            }
+        }
     CompositionLocalProvider(
         LocalNativeTextInputOptions provides options,
         LocalEnhancedTextFieldFocusOwner provides remember { mutableStateOf(null) },
         LocalNativeTextInputRefresh provides rememberNativeTextInputRefresh(),
+        LocalNativeAutofillPreparation provides rememberNativeAutofillPreparation(),
         LocalNativeKeyboardHandoff provides rememberNativeKeyboardHandoff(),
         content = content,
     )
@@ -88,6 +111,39 @@ private fun rememberNativeTextInputRefresh(): () -> Unit {
         }
     }
 }
+
+// UIKit only autofills text inputs that are editable and have a size before they are focused.
+// Compose 1.13.0 provides neither (CMP-11173).
+@OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
+@Composable
+private fun rememberNativeAutofillPreparation(): () -> Unit {
+    val view = LocalUIView.current
+    return remember(view) {
+        {
+            dispatch_async(dispatch_get_main_queue()) {
+                generateSequence {
+                    view.findTextInput { input ->
+                        CGRectIsEmpty(input.frame) && (input.superview as? UIScrollView)?.let { !CGRectIsEmpty(it.bounds) } == true
+                    }
+                }.forEach { input ->
+                    input.superview?.let { input.setFrame(it.bounds) }
+                    class_replaceMethod(object_getClass(input), sel_registerName("isEditable"), alwaysEditable.reinterpret(), "B@:")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private val alwaysEditable = staticCFunction { _: COpaquePointer?, _: COpaquePointer? -> true }
+
+private fun ContentType.toTextContentType(): UITextContentType =
+    when (this) {
+        ContentType.Username -> UITextContentTypeUsername
+        ContentType.Password -> UITextContentTypePassword
+        ContentType.SmsOtpCode -> UITextContentTypeOneTimeCode
+        else -> null
+    }
 
 @OptIn(ExperimentalForeignApi::class)
 private class KeyboardKeeper : UITextField(frame = CGRectMake(0.0, 0.0, 1.0, 1.0)) {

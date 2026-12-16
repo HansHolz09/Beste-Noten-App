@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -61,8 +62,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -72,6 +75,7 @@ import com.hansholz.bestenotenapp.main.LocalNativeTextInputOptions
 
 internal val LocalEnhancedTextFieldFocusOwner = compositionLocalOf<MutableState<Any?>?> { null }
 internal val LocalNativeTextInputRefresh = compositionLocalOf<(() -> Unit)?> { null }
+internal val LocalNativeAutofillPreparation = compositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 fun EnhancedTextField(
@@ -96,12 +100,13 @@ fun EnhancedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
     textObfuscationMode: TextObfuscationMode? = null,
+    contentType: ContentType? = null,
 ) {
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val focused by resolvedInteractionSource.collectIsFocusedAsState()
     val cursorColor = colors.cursorColor(isError)
-    val inputModifier = Modifier.enhancedNativeTextInput(cursorColor, outputTransformation ?: textObfuscationMode)
-    val options = enhancedKeyboardOptions(keyboardOptions)
+    val inputModifier = Modifier.autofillContentType(contentType).enhancedNativeTextInput(cursorColor, outputTransformation ?: textObfuscationMode)
+    val options = enhancedKeyboardOptions(keyboardOptions, contentType)
     val keyboardAction = enhancedKeyboardAction(options, onKeyboardAction)
     if (LocalNativeTextInputOptions.current == null && textObfuscationMode != null) {
         OutlinedSecureTextField(
@@ -231,13 +236,14 @@ fun EnhancedBasicTextField(
     cursorBrush: Brush = SolidColor(colorScheme.primary),
     outputTransformation: OutputTransformation? = null,
     decorator: TextFieldDecorator? = null,
+    contentType: ContentType? = null,
 ) {
     val cursorColor = (cursorBrush as? SolidColor)?.value ?: colorScheme.primary
-    val options = enhancedKeyboardOptions(keyboardOptions)
+    val options = enhancedKeyboardOptions(keyboardOptions, contentType)
     EnhancedNativeTextSelectionColors(cursorColor) {
         BasicTextField(
             state = state,
-            modifier = modifier.enhancedNativeTextInput(cursorColor, outputTransformation),
+            modifier = modifier.autofillContentType(contentType).enhancedNativeTextInput(cursorColor, outputTransformation),
             enabled = enabled,
             inputTransformation = inputTransformation,
             textStyle = textStyle,
@@ -268,12 +274,22 @@ private fun EnhancedNativeTextSelectionColors(
 }
 
 @Composable
-private fun enhancedKeyboardOptions(options: KeyboardOptions): KeyboardOptions =
+private fun enhancedKeyboardOptions(
+    options: KeyboardOptions,
+    contentType: ContentType?,
+): KeyboardOptions =
     options.copy(
-        platformImeOptions = options.platformImeOptions ?: LocalNativeTextInputOptions.current,
+        platformImeOptions = options.platformImeOptions ?: LocalNativeTextInputOptions.current?.invoke(contentType),
         showKeyboardOnFocus = options.showKeyboardOnFocus,
         hintLocales = options.hintLocales,
     )
+
+@Composable
+private fun Modifier.autofillContentType(contentType: ContentType?): Modifier {
+    if (contentType == null) return this
+    val prepareAutofill = LocalNativeAutofillPreparation.current
+    return semantics { this.contentType = contentType }.onGloballyPositioned { prepareAutofill?.invoke() }
+}
 
 @Composable
 private fun enhancedKeyboardAction(

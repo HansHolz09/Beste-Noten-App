@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -220,14 +221,13 @@ fun Login(
                     }
                 when (step) {
                     PasswordLoginStep.TwoFactorRequired -> {
-                        password.clearText()
                         code.clearText()
                         loginViewModel.twoFactorRequired = true
                     }
 
                     is PasswordLoginStep.Complete -> {
-                        password.clearText()
                         completeNativeLogin(step.credential)
+                        password.clearText()
                     }
                 }
             } catch (e: CancellationException) {
@@ -389,6 +389,7 @@ fun Login(
                                                     enabled = !loginViewModel.isSubmitting && !loginViewModel.twoFactorRequired,
                                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                                     onKeyboardAction = { passwordFocus.requestFocus() },
+                                                    contentType = ContentType.Username,
                                                 )
                                                 EnhancedTextField(
                                                     state = password,
@@ -415,6 +416,7 @@ fun Login(
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                                                     onKeyboardAction = { submitNativeLogin() },
                                                     textObfuscationMode = if (passwordVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                                                    contentType = ContentType.Password,
                                                 )
                                                 EnhancedAnimatedVisibility(loginViewModel.twoFactorRequired) {
                                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -442,7 +444,7 @@ fun Login(
                                                             cursorBrush = SolidColor(Color.Transparent),
                                                             keyboardOptions =
                                                                 KeyboardOptions(
-                                                                    keyboardType = KeyboardType.NumberPassword,
+                                                                    keyboardType = KeyboardType.Number,
                                                                     imeAction = ImeAction.Done,
                                                                 ),
                                                             onKeyboardAction = { submitNativeLogin() },
@@ -475,6 +477,7 @@ fun Login(
                                                                     Box(Modifier.matchParentSize()) { innerTextField() }
                                                                 }
                                                             },
+                                                            contentType = ContentType.SmsOtpCode,
                                                         )
                                                         EnhancedTextButton(
                                                             onClick = {
