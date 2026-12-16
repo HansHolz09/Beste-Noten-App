@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
@@ -51,7 +52,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -109,8 +113,10 @@ import com.hansholz.bestenotenapp.homework.HomeworkPlacement
 import com.hansholz.bestenotenapp.homework.HomeworkSource
 import com.hansholz.bestenotenapp.homework.HomeworkStatus
 import com.hansholz.bestenotenapp.homework.HomeworkType
+import com.hansholz.bestenotenapp.homework.MAX_HOMEWORK_REMINDERS
 import com.hansholz.bestenotenapp.homework.hasTypeAsTitle
 import com.hansholz.bestenotenapp.homework.newHomeworkId
+import com.hansholz.bestenotenapp.homework.reminders
 import com.hansholz.bestenotenapp.main.LocalHomeworkGoogleSyncEnabled
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypeColors
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypes
@@ -157,7 +163,7 @@ fun LazyListScope.homeworkItems(
                     buildList {
                         if (!entry.hasTypeAsTitle) add(entry.type.label)
                         if (done) add("erledigt")
-                        entry.reminderAt?.let { add(it.formatReminder()) }
+                        entry.reminders.forEach { add(it.formatReminder()) }
                     }.joinToString(" · ").ifEmpty { null },
                     entry.description,
                 ).joinToString("\n").ifEmpty { null },
@@ -223,8 +229,12 @@ fun HomeworkEditorDialog(
         homeworkTypeColorsState.value[option.value] ?: initialEntry?.color?.takeIf { initialEntry.type == option }
     }
     var typeEditorVisible by remember(visible.value) { mutableStateOf(false) }
-    var reminderAt by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.reminderAt) }
-    var selectedReminderDate by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.reminderAt?.date) }
+    val reminders =
+        remember(initialEntry, visible.value) {
+            mutableStateListOf(*Array(MAX_HOMEWORK_REMINDERS) { initialEntry?.reminders?.getOrNull(it) })
+        }
+    var selectedReminderIndex by remember(initialEntry, visible.value) { mutableIntStateOf(0) }
+    var selectedReminderDate by remember(initialEntry, visible.value) { mutableStateOf<LocalDate?>(null) }
     var datePickerVisible by remember(visible.value) { mutableStateOf(false) }
     var timePickerVisible by remember(visible.value) { mutableStateOf(false) }
     val moveDialogVisible = remember(visible.value) { mutableStateOf(false) }
@@ -232,7 +242,7 @@ fun HomeworkEditorDialog(
     var deleting by remember { mutableStateOf(false) }
     val busy = saving || deleting
     val reminderError =
-        reminderAt?.let {
+        reminders.filterNotNull().firstNotNullOfOrNull {
             val timeZone = TimeZone.currentSystemDefault()
             val minutesBefore =
                 (
@@ -240,9 +250,9 @@ fun HomeworkEditorDialog(
                         it.toInstant(timeZone)
                 ).inWholeMinutes
             when {
-                minutesBefore < 0 -> "Die Erinnerung muss an einem Tag zuvor liegen."
-                it <= Clock.System.now().toLocalDateTime(timeZone) -> "Die Erinnerung muss in der Zukunft liegen."
-                minutesBefore !in 0..40_320L -> "Die Erinnerung darf höchstens 4 Wochen vor der Fälligkeit liegen."
+                minutesBefore < 0 -> "Alle Erinnerungen müssen an einem Tag zuvor liegen."
+                it !in initialEntry?.reminders.orEmpty() && it <= Clock.System.now().toLocalDateTime(timeZone) -> "Neue Erinnerungen müssen in der Zukunft liegen."
+                minutesBefore !in 0..40_320L -> "Alle Erinnerungen dürfen höchstens 4 Wochen vor der Fälligkeit liegen."
                 else -> null
             }
         }
@@ -339,31 +349,53 @@ fun HomeworkEditorDialog(
                     }
                 }
                 if (LocalHomeworkGoogleSyncEnabled.current.value) {
-                    Row {
-                        EnhancedOutlinedButton(
-                            onClick = {
-                                focusRequester.requestFocus()
-                                keyboardController?.hide()
-                                datePickerVisible = true
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(reminderAt?.formatReminder() ?: "Erinnerung einrichten", Modifier.padding(start = 8.dp))
+                    Column {
+                        reminders.forEachIndexed { index, reminder ->
+                            EnhancedAnimatedContent(reminder) { reminder ->
+                                if (reminder == null) {
+                                    Spacer(Modifier.fillMaxWidth())
+                                } else {
+                                    Row {
+                                        EnhancedOutlinedButton(
+                                            onClick = {
+                                                focusRequester.requestFocus()
+                                                keyboardController?.hide()
+                                                selectedReminderIndex = index
+                                                datePickerVisible = true
+                                            },
+                                            enabled = !busy,
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text(reminder.formatReminder(), Modifier.padding(start = 8.dp))
+                                        }
+                                        EnhancedOutlinedButton(
+                                            onClick = { reminders[index] = null },
+                                            modifier = Modifier.padding(start = 5.dp),
+                                            enabled = !busy,
+                                        ) {
+                                            Icon(
+                                                imageVector = MaterialSymbols.Rounded.Close,
+                                                contentDescription = "Erinnerung entfernen",
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        EnhancedAnimatedVisibility(reminderAt != null) {
+                        EnhancedAnimatedVisibility(null in reminders) {
                             EnhancedOutlinedButton(
                                 onClick = {
-                                    reminderAt = null
-                                    selectedReminderDate = null
+                                    focusRequester.requestFocus()
+                                    keyboardController?.hide()
+                                    selectedReminderIndex = reminders.indexOf(null)
+                                    datePickerVisible = true
                                 },
-                                modifier = Modifier.padding(start = 10.dp),
-                                enabled = !busy,
+                                enabled = !busy && null in reminders,
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Close,
-                                    contentDescription = "Erinnerung entfernen",
-                                )
+                                EnhancedAnimatedContent(reminders.any { it != null }) {
+                                    Text(if (it) "Weitere Erinnerung einrichten" else "Erinnerung einrichten")
+                                }
                             }
                         }
                     }
@@ -384,6 +416,7 @@ fun HomeworkEditorDialog(
                         scope.launch {
                             saving = true
                             try {
+                                val savedReminders = reminders.filterNotNull().distinct().sorted()
                                 val savedTitle =
                                     titleState.text
                                         .trim()
@@ -398,7 +431,6 @@ fun HomeworkEditorDialog(
                                                 .ifBlank { null }
                                                 ?.toString(),
                                         type = type,
-                                        reminderAt = reminderAt,
                                     ) ?: createEntry(
                                         savedTitle,
                                         descriptionState.text
@@ -406,8 +438,14 @@ fun HomeworkEditorDialog(
                                             .ifBlank { null }
                                             ?.toString(),
                                         type,
-                                    ).copy(reminderAt = reminderAt)
-                                onSave(entry.copy(color = typeColorOf(type)))
+                                    )
+                                onSave(
+                                    entry.copy(
+                                        color = typeColorOf(type),
+                                        reminderAt = savedReminders.firstOrNull(),
+                                        additionalReminders = savedReminders.drop(1),
+                                    ),
+                                )
                                 visible.value = false
                             } finally {
                                 saving = false
@@ -486,7 +524,7 @@ fun HomeworkEditorDialog(
 
     HomeworkDatePickerDialog(
         visible = datePickerVisible,
-        initialDate = reminderAt?.date ?: dueDate.minus(DatePeriod(days = 1)),
+        initialDate = reminders[selectedReminderIndex]?.date ?: dueDate.minus(DatePeriod(days = 1)),
         confirmText = "Weiter",
         onDismissRequest = { datePickerVisible = false },
         onConfirm = {
@@ -496,13 +534,15 @@ fun HomeworkEditorDialog(
         },
     )
 
-    val initialTime = reminderAt?.time ?: LocalTime(18, 0)
+    val initialTime = reminders[selectedReminderIndex]?.time ?: LocalTime(18, 0)
     val timePickerState =
-        rememberTimePickerState(
-            initialHour = initialTime.hour,
-            initialMinute = initialTime.minute,
-            is24Hour = true,
-        )
+        key(initialTime) {
+            rememberTimePickerState(
+                initialHour = initialTime.hour,
+                initialMinute = initialTime.minute,
+                is24Hour = true,
+            )
+        }
     EnhancedAlertDialog(
         visible = timePickerVisible,
         withBlur = false,
@@ -512,7 +552,7 @@ fun HomeworkEditorDialog(
             EnhancedButton(
                 onClick = {
                     selectedReminderDate?.let {
-                        reminderAt = LocalDateTime(it, LocalTime(timePickerState.hour, timePickerState.minute))
+                        reminders[selectedReminderIndex] = LocalDateTime(it, LocalTime(timePickerState.hour, timePickerState.minute))
                     }
                     timePickerVisible = false
                 },
@@ -575,15 +615,17 @@ private fun HomeworkDatePickerDialog(
     isSelectableDate: ((Long) -> Boolean)? = null,
 ) {
     val datePickerState =
-        rememberDatePickerState(
-            initialSelectedDateMillis = initialDate.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-            selectableDates =
-                isSelectableDate?.let {
-                    object : SelectableDates {
-                        override fun isSelectableDate(utcTimeMillis: Long) = it(utcTimeMillis)
-                    }
-                } ?: DatePickerDefaults.AllDates,
-        )
+        key(initialDate) {
+            rememberDatePickerState(
+                initialSelectedDateMillis = initialDate.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                selectableDates =
+                    isSelectableDate?.let {
+                        object : SelectableDates {
+                            override fun isSelectableDate(utcTimeMillis: Long) = it(utcTimeMillis)
+                        }
+                    } ?: DatePickerDefaults.AllDates,
+            )
+        }
     EnhancedAlertDialog(
         visible = visible,
         withBlur = false,
@@ -753,7 +795,7 @@ private fun HomeworkMoveDialog(
                 }
                 if (entry.reminderAt != null) {
                     Text(
-                        text = "Die Erinnerung wird beim Verschieben entfernt.",
+                        text = "Erinnerungen werden beim Verschieben entfernt.",
                         color = colorScheme.onSurfaceVariant,
                         style = typography.bodySmall,
                     )

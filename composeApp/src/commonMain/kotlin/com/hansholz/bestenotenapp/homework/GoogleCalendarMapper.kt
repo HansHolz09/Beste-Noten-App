@@ -27,7 +27,7 @@ fun HomeworkEntry.toGoogleCalendarEvent(studentId: String?): GoogleCalendarEvent
         }
     return GoogleCalendarEvent(
         summary = eventSummary(),
-        description = description,
+        description = description.orEmpty(),
         start = start,
         end = end,
         transparency = "transparent",
@@ -52,10 +52,11 @@ fun GoogleCalendarEvent.toHomeworkEntryOrNull(): HomeworkEntry? {
             metadata["status"]?.enumValueOrDefault(HomeworkStatus.OPEN) ?: HomeworkStatus.OPEN
         }
     val deletedAt = if (status == HomeworkStatus.DELETED) metadata["deletedAt"]?.parseInstantOrNull() ?: remoteUpdatedAt else null
+    val reminderMetadata = metadata.takeUnless { reminders?.overrides.isNullOrEmpty() }.orEmpty()
     return HomeworkEntry(
         localId = localId,
         title = metadata["title"] ?: summary.orEmpty(),
-        description = description ?: metadata["description"],
+        description = description?.ifEmpty { null } ?: metadata["description"],
         type = metadata["type"]?.let(::HomeworkType) ?: HomeworkType.HOMEWORK,
         status = status,
         placement = metadata["placement"]?.enumValueOrDefault(HomeworkPlacement.DAY) ?: HomeworkPlacement.DAY,
@@ -75,8 +76,14 @@ fun GoogleCalendarEvent.toHomeworkEntryOrNull(): HomeworkEntry? {
         createdAt = metadata["createdAt"]?.parseInstantOrNull() ?: remoteUpdatedAt,
         updatedAt = remoteUpdatedAt,
         deletedAt = deletedAt,
-        reminderAt = metadata["reminderAt"]?.let(LocalDateTime::parse),
+        reminderAt = reminderMetadata["reminderAt"]?.let(LocalDateTime::parse),
         color = metadata["color"]?.toIntOrNull(),
+        additionalReminders =
+            reminderMetadata["reminders"]
+                ?.split(",")
+                ?.drop(1)
+                ?.map(LocalDateTime::parse)
+                .orEmpty(),
     )
 }
 
@@ -105,49 +112,48 @@ private fun HomeworkEntry.eventSummary(): String =
         "$subjectName: $title"
     }
 
-private fun HomeworkEntry.toPrivateProperties(studentId: String?): Map<String, String> =
+private fun HomeworkEntry.toPrivateProperties(studentId: String?): Map<String, String?> =
     buildMap {
         put("app", "beste-noten-app")
         put("schemaVersion", HOMEWORK_SYNC_SCHEMA_VERSION.toString())
         put("localId", localId)
         studentId?.let { put("studentId", it) }
         put("title", title)
-        description?.let { put("description", it) }
+        put("description", description)
         put("type", type.value)
-        color?.let { put("color", it.toString()) }
+        put("color", color?.toString())
         put("status", status.name)
         put("placement", placement.name)
         put("source", source.name)
         put("dueDate", dueDate.toString())
-        dueDateTime?.let { put("dueDateTime", it.toString()) }
-        subjectId?.let { put("subjectId", it) }
-        subjectName?.let { put("subjectName", it) }
-        teacherId?.let { put("teacherId", it) }
-        roomId?.let { put("roomId", it) }
-        timetableId?.let { put("timetableId", it) }
-        timetableTimeId?.let { put("timetableTimeId", it) }
-        timetableTimeLessonId?.let { put("timetableTimeLessonId", it) }
-        lessonNumber?.let { put("lessonNumber", it.toString()) }
-        weekday?.let { put("weekday", it.toString()) }
-        sourceDate?.let { put("sourceDate", it.toString()) }
+        put("dueDateTime", dueDateTime?.toString())
+        put("subjectId", subjectId)
+        put("subjectName", subjectName)
+        put("teacherId", teacherId)
+        put("roomId", roomId)
+        put("timetableId", timetableId)
+        put("timetableTimeId", timetableTimeId)
+        put("timetableTimeLessonId", timetableTimeLessonId)
+        put("lessonNumber", lessonNumber?.toString())
+        put("weekday", weekday?.toString())
+        put("sourceDate", sourceDate?.toString())
         put("createdAt", createdAt.toString())
         put("appUpdatedAt", updatedAt.toString())
-        deletedAt?.let { put("deletedAt", it.toString()) }
-        reminderAt?.let { put("reminderAt", it.toString()) }
+        put("deletedAt", deletedAt?.toString())
+        put("reminderAt", reminderAt?.toString())
+        put("reminders", reminders.joinToString(",").ifEmpty { null })
     }
 
 private fun HomeworkEntry.toGoogleReminders(timeZone: TimeZone): GoogleCalendarReminders {
-    val reminder = reminderAt ?: return GoogleCalendarReminders(useDefault = false)
     val start = dueDateTime ?: LocalDateTime(dueDate, LocalTime(0, 0))
-    val minutesBefore = (start.toInstant(timeZone) - reminder.toInstant(timeZone)).inWholeMinutes
-    return if (minutesBefore in 0..40_320L) {
-        GoogleCalendarReminders(
-            useDefault = false,
-            overrides = listOf(GoogleCalendarReminderOverride(method = "popup", minutes = minutesBefore.toInt())),
-        )
-    } else {
-        GoogleCalendarReminders(useDefault = false)
-    }
+    return GoogleCalendarReminders(
+        useDefault = false,
+        overrides =
+            reminders
+                .map { (start.toInstant(timeZone) - it.toInstant(timeZone)).inWholeMinutes }
+                .filter { it in 0..40_320L }
+                .map { GoogleCalendarReminderOverride(method = "popup", minutes = it.toInt()) },
+    )
 }
 
 private fun String.parseInstantOrNull(): Instant? = runCatching { Instant.parse(this) }.getOrNull()

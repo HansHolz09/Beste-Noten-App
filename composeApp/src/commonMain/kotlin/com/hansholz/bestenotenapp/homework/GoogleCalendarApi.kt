@@ -249,7 +249,8 @@ class GoogleCalendarHomeworkSyncDataSource(
                     ?.id
         val saved =
             if (eventId == null) {
-                api.createEvent(calendarId, event)
+                val properties = event.extendedProperties?.privateProperties.orEmpty()
+                api.createEvent(calendarId, event.copy(extendedProperties = GoogleCalendarExtendedProperties(properties.filterValues { it != null })))
             } else {
                 api.patchEvent(calendarId, eventId, event)
             }

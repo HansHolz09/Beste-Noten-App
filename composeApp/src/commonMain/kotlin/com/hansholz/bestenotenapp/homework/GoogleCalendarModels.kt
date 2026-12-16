@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.homework
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -64,7 +65,7 @@ data class GoogleCalendarEventDateTime(
 @Serializable
 data class GoogleCalendarReminders(
     val useDefault: Boolean = true,
-    val overrides: List<GoogleCalendarReminderOverride> = emptyList(),
+    @EncodeDefault val overrides: List<GoogleCalendarReminderOverride> = emptyList(),
 )
 
 @Serializable
@@ -75,7 +76,7 @@ data class GoogleCalendarReminderOverride(
 
 @Serializable
 data class GoogleCalendarExtendedProperties(
-    @SerialName("private") val privateProperties: Map<String, String> = emptyMap(),
+    @SerialName("private") val privateProperties: Map<String, String?> = emptyMap(),
 )
 
 data class RemoteCalendarEvents(

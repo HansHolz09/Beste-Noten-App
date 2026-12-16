@@ -9,6 +9,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 internal const val HOMEWORK_SYNC_SCHEMA_VERSION = 2
+internal const val MAX_HOMEWORK_REMINDERS = 5
 
 @Serializable
 data class HomeworkEntry(
@@ -36,6 +37,7 @@ data class HomeworkEntry(
     val deletedAt: Instant?,
     val reminderAt: LocalDateTime? = null,
     val color: Int? = null,
+    val additionalReminders: List<LocalDateTime> = emptyList(),
 )
 
 @Serializable
@@ -144,7 +146,10 @@ fun HomeworkEntry.stableSyncHash(): String =
         updatedAt.toString(),
         deletedAt?.toString().orEmpty(),
         reminderAt?.toString().orEmpty(),
-    ).plus(listOfNotNull(color?.toString())).joinToString("|")
+    ).plus(listOfNotNull(color?.toString())).plus(additionalReminders.map(LocalDateTime::toString)).joinToString("|")
+
+val HomeworkEntry.reminders: List<LocalDateTime>
+    get() = listOfNotNull(reminderAt) + additionalReminders
 
 val HomeworkEntry.hasTypeAsTitle: Boolean
     get() = title == type.label
