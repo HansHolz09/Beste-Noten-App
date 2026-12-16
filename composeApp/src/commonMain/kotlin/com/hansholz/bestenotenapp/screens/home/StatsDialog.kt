@@ -400,14 +400,14 @@ fun StatsDialog(
 fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
     val lastLesson = lessonStudentBySlot.mapNotNull { it.lessonNr?.toIntOrNull() }.maxOrNull() ?: 0
     Row {
-        lessonStudentBySlot.groupBy { it.weekday }.forEach {
+        lessonStudentBySlot.groupBy { it.weekday }.forEach { day ->
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text =
-                        when (it.key) {
+                        when (day.key) {
                             1 -> "Mo"
                             2 -> "Di"
                             3 -> "Mi"
@@ -418,7 +418,7 @@ fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
                     color = colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                 )
-                val lessonsByNumber = it.value.associateBy { it.lessonNr?.toIntOrNull() }
+                val lessonsByNumber = day.value.associateBy { it.lessonNr?.toIntOrNull() }
                 for (lessonNumber in 1..lastLesson) {
                     val lesson = lessonsByNumber[lessonNumber]
                     if (lesson == null) {

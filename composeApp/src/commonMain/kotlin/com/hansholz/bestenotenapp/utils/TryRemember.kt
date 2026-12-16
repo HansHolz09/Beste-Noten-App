@@ -12,14 +12,11 @@ inline fun <T> tryRemember(
 ): T? {
     var invalid = false
     for (key in keys) invalid = invalid or currentComposer.changed(key)
-    return currentComposer.cache(
-        invalid,
-        {
-            try {
-                calculation()
-            } catch (_: Exception) {
-                null
-            }
-        },
-    )
+    return currentComposer.cache(invalid) {
+        try {
+            calculation()
+        } catch (_: Exception) {
+            null
+        }
+    }
 }

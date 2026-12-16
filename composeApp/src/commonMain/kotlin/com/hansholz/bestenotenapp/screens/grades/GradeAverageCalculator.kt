@@ -263,7 +263,7 @@ class GradeAverageCalculator {
         if (store.subjects.isEmpty()) return
 
         val convertedSubjects =
-            store.subjects.mapValues { (_, config) ->
+            store.subjects.mapValues { [_, config] ->
                 val convertedWeights =
                     if (useWeightingInsteadOfPercent) {
                         convertPercentToWeight(config.examWeight, config.otherWeight)

@@ -99,7 +99,7 @@ private fun colorStates(): List<State<Color>> {
         cs.onTertiaryContainer to Color(0xFF4DD9B5),
         cs.outline to Color(0xFF9A8CFF),
         cs.outlineVariant to Color(0xFF4DB8FF),
-    ).map { (custom, fixed) ->
+    ).map { [custom, fixed] ->
         animateColorAsState(
             targetValue = if (useCustom) custom else fixed,
             animationSpec = tween(if (animationsEnabled) 750 else 0),

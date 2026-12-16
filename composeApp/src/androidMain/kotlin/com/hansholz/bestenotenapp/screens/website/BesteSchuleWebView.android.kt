@@ -39,6 +39,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -224,7 +225,7 @@ internal actual fun BesteSchuleWebView(
                     webView = this
                     val target = this
                     bridge.attach { js ->
-                        runCatching { if (BesteSchuleWebsite.isInternalUrl(target.url)) target.evaluateJavascript(js, null) }
+                        runIgnoringErrors { if (BesteSchuleWebsite.isInternalUrl(target.url)) target.evaluateJavascript(js, null) }
                     }
                     loadUrl(url)
                 }
@@ -236,7 +237,7 @@ internal actual fun BesteSchuleWebView(
                 showAttachmentDialog = false
                 finishFileChooser(null)
                 attachmentDir.deleteRecursively()
-                runCatching {
+                runIgnoringErrors {
                     it.stopLoading()
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                         WebViewCompat.removeWebMessageListener(it, NATIVE_INTERFACE)
@@ -275,7 +276,7 @@ private fun handleMessage(
     val type = message["type"]?.jsonPrimitive?.contentOrNull ?: return
     val id = message["id"]?.jsonPrimitive?.contentOrNull ?: return
     bridge.handle(type, id, message["arg"]?.jsonPrimitive?.contentOrNull.orEmpty()) { script ->
-        runCatching {
+        runIgnoringErrors {
             if (BesteSchuleWebsite.isInternalUrl(webView.url)) webView.evaluateJavascript(script, null)
         }
     }

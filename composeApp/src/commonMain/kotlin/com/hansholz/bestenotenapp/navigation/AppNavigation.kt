@@ -9,10 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.savedstate.SavedState
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
 import com.hansholz.bestenotenapp.main.LocalRequireBiometricAuthentification
 import com.hansholz.bestenotenapp.main.ViewModel
@@ -87,15 +89,20 @@ fun AppNavigation(
                     onNavigateToGrades = {
                         scope.launch {
                             navController.navigate(Screen.Grades.route)
-                            lateinit var listener: NavController.OnDestinationChangedListener
-                            listener =
-                                NavController.OnDestinationChangedListener { controller, destination, _ ->
-                                    if (destination.route == Screen.Login.route) {
-                                        controller.removeOnDestinationChangedListener(listener)
-                                        viewModel.clearOpenedGrades()
+                            navController.addOnDestinationChangedListener(
+                                object : NavController.OnDestinationChangedListener {
+                                    override fun onDestinationChanged(
+                                        controller: NavController,
+                                        destination: NavDestination,
+                                        arguments: SavedState?,
+                                    ) {
+                                        if (destination.route == Screen.Login.route) {
+                                            controller.removeOnDestinationChangedListener(this)
+                                            viewModel.clearOpenedGrades()
+                                        }
                                     }
-                                }
-                            navController.addOnDestinationChangedListener(listener)
+                                },
+                            )
                         }
                     },
                 )

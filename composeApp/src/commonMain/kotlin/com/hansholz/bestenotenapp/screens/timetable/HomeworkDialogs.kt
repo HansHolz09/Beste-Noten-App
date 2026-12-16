@@ -764,7 +764,7 @@ private fun HomeworkMoveDialog(
             Box(contentAlignment = Alignment.Center) {
                 EnhancedButton(
                     onClick = {
-                        target?.let { (date, lesson) ->
+                        target?.let { [date, lesson] ->
                             scope.launch {
                                 moving = true
                                 try {

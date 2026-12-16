@@ -167,7 +167,7 @@ fun EnhancedAlertDialog(
                     shadowElevation = shadowElevation,
                     // Note that a button content color is provided here from the dialog's token, but in
                     // most cases, TextButtons should be used for dismiss and confirm buttons.
-                    // TextButtons will not consume this provided content color value, and will used their
+                    // TextButtons will not consume this provided content color value, and will use their
                     // own defined or default colors.
                     buttonContentColor = MaterialTheme.colorScheme.primary,
                     iconContentColor = iconContentColor,

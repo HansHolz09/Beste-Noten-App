@@ -152,20 +152,20 @@ fun AbiturPage(
                                     result = result,
                                     onCourseClick = { key ->
                                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                        when {
-                                            key in result.mandatory -> {
+                                        when (key) {
+                                            in result.mandatory -> {
                                                 viewModel.toaster.show(Toast(message = "Kurse von Prüfungsfächern müssen eingebracht werden", type = ToastType.Info))
                                             }
 
-                                            key in abiConfig.included -> {
+                                            in abiConfig.included -> {
                                                 update(abiConfig.copy(included = abiConfig.included - key))
                                             }
 
-                                            key in abiConfig.excluded -> {
+                                            in abiConfig.excluded -> {
                                                 update(abiConfig.copy(excluded = abiConfig.excluded - key))
                                             }
 
-                                            key in result.included -> {
+                                            in result.included -> {
                                                 update(abiConfig.copy(excluded = abiConfig.excluded + key))
                                             }
 
@@ -310,7 +310,7 @@ private fun AbiturDialogs(
                 }
 
                 exam?.part != null -> {
-                    val (part, weight) = exam.part
+                    val [part, weight] = exam.part
                     "Schriftlicher Teil (${100 - (weight * 100).roundToInt()} %) und $part (${(weight * 100).roundToInt()} %) ergeben zusammen das Prüfungsergebnis."
                 }
 

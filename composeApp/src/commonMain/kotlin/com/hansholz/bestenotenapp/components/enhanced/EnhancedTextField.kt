@@ -108,116 +108,123 @@ fun EnhancedTextField(
     val inputModifier = Modifier.autofillContentType(contentType).enhancedNativeTextInput(cursorColor, outputTransformation ?: textObfuscationMode)
     val options = enhancedKeyboardOptions(keyboardOptions, contentType)
     val keyboardAction = enhancedKeyboardAction(options, onKeyboardAction)
-    if (LocalNativeTextInputOptions.current == null && textObfuscationMode != null) {
-        OutlinedSecureTextField(
-            state = state,
-            modifier = modifier.then(inputModifier),
-            enabled = enabled,
-            textStyle = textStyle,
-            labelPosition = labelPosition,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            isError = isError,
-            inputTransformation = inputTransformation,
-            textObfuscationMode = textObfuscationMode,
-            keyboardOptions = options,
-            onKeyboardAction = keyboardAction,
-            shape = shape,
-            colors = colors,
-            interactionSource = resolvedInteractionSource,
-        )
-    } else if (LocalNativeTextInputOptions.current == null) {
-        OutlinedTextField(
-            state = state,
-            modifier = modifier.then(inputModifier),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            labelPosition = labelPosition,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            isError = isError,
-            inputTransformation = inputTransformation,
-            outputTransformation = outputTransformation,
-            keyboardOptions = options,
-            onKeyboardAction = keyboardAction,
-            lineLimits = lineLimits,
-            scrollState = scrollState,
-            shape = shape,
-            colors = colors,
-            interactionSource = resolvedInteractionSource,
-        )
-    } else {
-        val focusRequester = remember { FocusRequester() }
-        val labelPadding = with(LocalDensity.current) { typography.bodySmall.lineHeight.toDp() / 2 }
-        CompositionLocalProvider(
-            LocalTextSelectionColors provides TextSelectionColors(cursorColor, colors.textSelectionColors.backgroundColor),
-        ) {
-            Box(
-                modifier
-                    .semantics(mergeDescendants = true) {}
-                    .focusNativeTextFieldOnTap(focusRequester, focused, enabled)
-                    .padding(top = if (label != null) labelPadding else 0.dp)
-                    .defaultMinSize(minWidth = OutlinedTextFieldDefaults.MinWidth, minHeight = OutlinedTextFieldDefaults.MinHeight),
-                propagateMinConstraints = true,
+    when (LocalNativeTextInputOptions.current) {
+        null if textObfuscationMode != null -> {
+            OutlinedSecureTextField(
+                state = state,
+                modifier = modifier.then(inputModifier),
+                enabled = enabled,
+                textStyle = textStyle,
+                labelPosition = labelPosition,
+                label = label,
+                placeholder = placeholder,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                isError = isError,
+                inputTransformation = inputTransformation,
+                textObfuscationMode = textObfuscationMode,
+                keyboardOptions = options,
+                onKeyboardAction = keyboardAction,
+                shape = shape,
+                colors = colors,
+                interactionSource = resolvedInteractionSource,
+            )
+        }
+
+        null -> {
+            OutlinedTextField(
+                state = state,
+                modifier = modifier.then(inputModifier),
+                enabled = enabled,
+                readOnly = readOnly,
+                textStyle = textStyle,
+                labelPosition = labelPosition,
+                label = label,
+                placeholder = placeholder,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                isError = isError,
+                inputTransformation = inputTransformation,
+                outputTransformation = outputTransformation,
+                keyboardOptions = options,
+                onKeyboardAction = keyboardAction,
+                lineLimits = lineLimits,
+                scrollState = scrollState,
+                shape = shape,
+                colors = colors,
+                interactionSource = resolvedInteractionSource,
+            )
+        }
+
+        else -> {
+            val focusRequester = remember { FocusRequester() }
+            val labelPadding = with(LocalDensity.current) { typography.bodySmall.lineHeight.toDp() / 2 }
+            CompositionLocalProvider(
+                LocalTextSelectionColors provides TextSelectionColors(cursorColor, colors.textSelectionColors.backgroundColor),
             ) {
-                OutlinedTextFieldDefaults
-                    .decorator(
-                        state = state,
-                        enabled = enabled,
-                        lineLimits = if (textObfuscationMode != null) TextFieldLineLimits.SingleLine else lineLimits,
-                        outputTransformation = outputTransformation,
-                        interactionSource = resolvedInteractionSource,
-                        labelPosition = labelPosition,
-                        label = label,
-                        placeholder = placeholder,
-                        leadingIcon = leadingIcon?.redirectFocusOnEnter(focusRequester) { focused },
-                        trailingIcon = trailingIcon?.redirectFocusOnEnter(focusRequester) { focused },
-                        isError = isError,
-                        colors = colors,
-                        container = {
-                            OutlinedTextFieldDefaults.Container(enabled, isError, resolvedInteractionSource, colors = colors, shape = shape)
-                        },
-                    ).Decoration {
-                        val fieldModifier = inputModifier.focusRequester(focusRequester).fillMaxWidth()
-                        val fieldTextStyle = textStyle.merge(TextStyle(color = textStyle.color.takeIf { it != Color.Unspecified } ?: colors.textColor(enabled, isError, focused)))
-                        if (textObfuscationMode != null) {
-                            BasicSecureTextField(
-                                state = state,
-                                modifier = fieldModifier,
-                                enabled = enabled,
-                                readOnly = readOnly,
-                                inputTransformation = inputTransformation,
-                                textStyle = fieldTextStyle,
-                                keyboardOptions = options,
-                                onKeyboardAction = keyboardAction,
-                                interactionSource = resolvedInteractionSource,
-                                cursorBrush = SolidColor(cursorColor),
-                                textObfuscationMode = textObfuscationMode,
-                                scrollState = scrollState,
-                            )
-                        } else {
-                            BasicTextField(
-                                state = state,
-                                modifier = fieldModifier,
-                                enabled = enabled,
-                                readOnly = readOnly,
-                                textStyle = fieldTextStyle,
-                                cursorBrush = SolidColor(cursorColor),
-                                inputTransformation = inputTransformation,
-                                outputTransformation = outputTransformation,
-                                keyboardOptions = options,
-                                onKeyboardAction = keyboardAction,
-                                lineLimits = lineLimits,
-                                scrollState = scrollState,
-                                interactionSource = resolvedInteractionSource,
-                            )
+                Box(
+                    modifier
+                        .semantics(mergeDescendants = true) {}
+                        .focusNativeTextFieldOnTap(focusRequester, focused, enabled)
+                        .padding(top = if (label != null) labelPadding else 0.dp)
+                        .defaultMinSize(minWidth = OutlinedTextFieldDefaults.MinWidth, minHeight = OutlinedTextFieldDefaults.MinHeight),
+                    propagateMinConstraints = true,
+                ) {
+                    OutlinedTextFieldDefaults
+                        .decorator(
+                            state = state,
+                            enabled = enabled,
+                            lineLimits = if (textObfuscationMode != null) TextFieldLineLimits.SingleLine else lineLimits,
+                            outputTransformation = outputTransformation,
+                            interactionSource = resolvedInteractionSource,
+                            labelPosition = labelPosition,
+                            label = label,
+                            placeholder = placeholder,
+                            leadingIcon = leadingIcon?.redirectFocusOnEnter(focusRequester) { focused },
+                            trailingIcon = trailingIcon?.redirectFocusOnEnter(focusRequester) { focused },
+                            isError = isError,
+                            colors = colors,
+                            container = {
+                                OutlinedTextFieldDefaults.Container(enabled, isError, resolvedInteractionSource, colors = colors, shape = shape)
+                            },
+                        ).Decoration {
+                            val fieldModifier = inputModifier.focusRequester(focusRequester).fillMaxWidth()
+                            val fieldTextColor = textStyle.color.takeIf { it != Color.Unspecified } ?: colors.textColor(enabled, isError, focused)
+                            val fieldTextStyle = textStyle.merge(TextStyle(color = fieldTextColor))
+                            if (textObfuscationMode != null) {
+                                BasicSecureTextField(
+                                    state = state,
+                                    modifier = fieldModifier,
+                                    enabled = enabled,
+                                    readOnly = readOnly,
+                                    inputTransformation = inputTransformation,
+                                    textStyle = fieldTextStyle,
+                                    keyboardOptions = options,
+                                    onKeyboardAction = keyboardAction,
+                                    interactionSource = resolvedInteractionSource,
+                                    cursorBrush = SolidColor(cursorColor),
+                                    textObfuscationMode = textObfuscationMode,
+                                    scrollState = scrollState,
+                                )
+                            } else {
+                                BasicTextField(
+                                    state = state,
+                                    modifier = fieldModifier,
+                                    enabled = enabled,
+                                    readOnly = readOnly,
+                                    textStyle = fieldTextStyle,
+                                    cursorBrush = SolidColor(cursorColor),
+                                    inputTransformation = inputTransformation,
+                                    outputTransformation = outputTransformation,
+                                    keyboardOptions = options,
+                                    onKeyboardAction = keyboardAction,
+                                    lineLimits = lineLimits,
+                                    scrollState = scrollState,
+                                    interactionSource = resolvedInteractionSource,
+                                )
+                            }
                         }
-                    }
+                }
             }
         }
     }

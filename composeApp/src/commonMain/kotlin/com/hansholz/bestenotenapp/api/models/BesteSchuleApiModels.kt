@@ -1226,22 +1226,22 @@ data class StoreSchoolRequest(
     }
 
     override fun hashCode(): Int {
-        var result = customer?.hashCode() ?: 0
+        var result = customer.hashCode()
         result = 31 * result + name.hashCode()
         result = 31 * result + email.hashCode()
-        result = 31 * result + (type?.hashCode() ?: 0)
-        result = 31 * result + (postalSecondLine?.hashCode() ?: 0)
+        result = 31 * result + type.hashCode()
+        result = 31 * result + postalSecondLine.hashCode()
         result = 31 * result + street.hashCode()
         result = 31 * result + streetNr.hashCode()
         result = 31 * result + postalCode.hashCode()
         result = 31 * result + city.hashCode()
         result = 31 * result + state.hashCode()
-        result = 31 * result + (billingName?.hashCode() ?: 0)
-        result = 31 * result + (billingPostalSecondLine?.hashCode() ?: 0)
-        result = 31 * result + (billingStreet?.hashCode() ?: 0)
-        result = 31 * result + (billingStreetNr?.hashCode() ?: 0)
-        result = 31 * result + (billingPostalCode?.hashCode() ?: 0)
-        result = 31 * result + (billingCity?.hashCode() ?: 0)
+        result = 31 * result + billingName.hashCode()
+        result = 31 * result + billingPostalSecondLine.hashCode()
+        result = 31 * result + billingStreet.hashCode()
+        result = 31 * result + billingStreetNr.hashCode()
+        result = 31 * result + billingPostalCode.hashCode()
+        result = 31 * result + billingCity.hashCode()
         result = 31 * result + modules.hashCode()
         result = 31 * result + (logo?.contentHashCode() ?: 0)
         result = 31 * result + adminName.hashCode()
@@ -1786,25 +1786,25 @@ data class UpdateSchoolRequest(
     }
 
     override fun hashCode(): Int {
-        var result = customer?.hashCode() ?: 0
+        var result = customer.hashCode()
         result = 31 * result + name.hashCode()
         result = 31 * result + email.hashCode()
-        result = 31 * result + (type?.hashCode() ?: 0)
-        result = 31 * result + (postalSecondLine?.hashCode() ?: 0)
+        result = 31 * result + type.hashCode()
+        result = 31 * result + postalSecondLine.hashCode()
         result = 31 * result + street.hashCode()
         result = 31 * result + streetNr.hashCode()
         result = 31 * result + postalCode.hashCode()
         result = 31 * result + city.hashCode()
         result = 31 * result + state.hashCode()
-        result = 31 * result + (billingName?.hashCode() ?: 0)
-        result = 31 * result + (billingPostalSecondLine?.hashCode() ?: 0)
-        result = 31 * result + (billingStreet?.hashCode() ?: 0)
-        result = 31 * result + (billingStreetNr?.hashCode() ?: 0)
-        result = 31 * result + (billingPostalCode?.hashCode() ?: 0)
-        result = 31 * result + (billingCity?.hashCode() ?: 0)
-        result = 31 * result + (modules?.hashCode() ?: 0)
+        result = 31 * result + billingName.hashCode()
+        result = 31 * result + billingPostalSecondLine.hashCode()
+        result = 31 * result + billingStreet.hashCode()
+        result = 31 * result + billingStreetNr.hashCode()
+        result = 31 * result + billingPostalCode.hashCode()
+        result = 31 * result + billingCity.hashCode()
+        result = 31 * result + modules.hashCode()
         result = 31 * result + (logo?.contentHashCode() ?: 0)
-        result = 31 * result + (logoUrl?.hashCode() ?: 0)
+        result = 31 * result + logoUrl.hashCode()
         result = 31 * result + adminName.hashCode()
         result = 31 * result + adminEmail.hashCode()
         result = 31 * result + headteacherName.hashCode()
@@ -2089,7 +2089,7 @@ data class StoreAttachmentRequest(
 
     override fun hashCode(): Int {
         var result = attachmentableId ?: 0
-        result = 31 * result + (attachmentableType?.hashCode() ?: 0)
+        result = 31 * result + attachmentableType.hashCode()
         result = 31 * result + attachment.contentHashCode()
         return result
     }
@@ -2223,9 +2223,7 @@ data class ImportSaxsvsRequest(
 
         other as ImportSaxsvsRequest
 
-        if (!file.contentEquals(other.file)) return false
-
-        return true
+        return file.contentEquals(other.file)
     }
 
     override fun hashCode(): Int = file.contentHashCode()
@@ -2241,9 +2239,7 @@ data class FinalgradeSaxsvsRequest(
 
         other as FinalgradeSaxsvsRequest
 
-        if (!file.contentEquals(other.file)) return false
-
-        return true
+        return file.contentEquals(other.file)
     }
 
     override fun hashCode(): Int = file.contentHashCode()

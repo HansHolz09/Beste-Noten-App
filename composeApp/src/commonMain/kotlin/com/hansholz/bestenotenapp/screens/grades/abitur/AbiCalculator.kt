@@ -16,9 +16,9 @@ fun abiExamChecks(
     groups: List<SubjectGroup>,
 ): List<Pair<String, Boolean>> {
     val core = setOf(SubjectGroup.GERMAN, SubjectGroup.MATH, SubjectGroup.LANGUAGE)
-    val coreRequired = rules.examRequirements.count { (_, required) -> required.size == 1 && required.first() in core }
+    val coreRequired = rules.examRequirements.count { [_, required] -> required.size == 1 && required.first() in core }
     val socialGroups = setOfNotNull(SubjectGroup.HISTORY, SubjectGroup.SOCIAL, SubjectGroup.RELIGION.takeIf { rules.religionCoversSocial })
-    return rules.examRequirements.map { (label, required) -> "$label als Prüfungsfach" to groups.any { it in required } } +
+    return rules.examRequirements.map { [label, required] -> "$label als Prüfungsfach" to groups.any { it in required } } +
         listOfNotNull(
             ("Zwei aus Deutsch, Mathematik und Fremdsprache" to (groups.count { it in core } >= 2)).takeIf { coreRequired < 2 },
             "Sprachlich-literarisch-künstlerisches Aufgabenfeld" to groups.any { it == SubjectGroup.GERMAN || it == SubjectGroup.LANGUAGE || it == SubjectGroup.ARTS },
@@ -47,7 +47,7 @@ fun calculateAbi(
                 course?.let { Triple(subject, slot, if (openValue != null && it.source == PointSource.ESTIMATED) openValue.toFloat() else it.points) }
             }
         }
-    val points = courses.associate { (subject, slot, value) -> courseKey(subject.id, slot) to value }
+    val points = courses.associate { [subject, slot, value] -> courseKey(subject.id, slot) to value }
     val subjectById = subjects.associateBy { it.id }
     val lks = subjects.filter { it.isLk }
     val examSubjectIds =
@@ -66,7 +66,7 @@ fun calculateAbi(
     val mandatory = courses.filter { it.first.id in examSubjectIds }.map { courseKey(it.first.id, it.second) }.toSet()
 
     fun evaluate(doubled: Set<Int>): Pair<Set<String>, Int> {
-        val weights = courses.associate { (subject, slot) -> courseKey(subject.id, slot) to if (subject.id in doubled && slot < rules.lkDoubledSlots) 2 else 1 }
+        val weights = courses.associate { [subject, slot] -> courseKey(subject.id, slot) to if (subject.id in doubled && slot < rules.lkDoubledSlots) 2 else 1 }
 
         fun score(keys: Set<String>): Float =
             keys.sumOf { (points.getValue(it) * weights.getValue(it)).toDouble() }.toFloat() * 40 / keys.sumOf { weights.getValue(it) }.coerceAtLeast(1)
@@ -110,7 +110,7 @@ fun calculateAbi(
             .toSet()
     val doubled =
         if (rules.lkDoubleOptional && evaluate(emptySet()).second > evaluate(bestLks).second) emptySet() else bestLks
-    val (included, blockI) = evaluate(doubled)
+    val [included, blockI] = evaluate(doubled)
 
     val factor = 300 / (activeExams * 15)
     val includedPoints = included.map { points.getValue(it) }
@@ -142,7 +142,7 @@ fun calculateAbi(
             val second = enteredSecond?.toFloat() ?: estimate.takeIf { isBell && enteredWritten != null }
             val examPoints =
                 written?.let { points ->
-                    part?.let { (_, weight) ->
+                    part?.let { [_, weight] ->
                         val partPoints = enteredPart?.toFloat() ?: openValue?.toFloat() ?: points
                         (points * (1 - weight) + partPoints * weight).roundPoints().toFloat()
                     } ?: points

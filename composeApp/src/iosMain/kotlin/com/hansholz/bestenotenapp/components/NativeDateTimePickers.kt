@@ -222,7 +222,7 @@ internal fun NativeDatePicker(
     )
 }
 
-@OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun NativeCalendarDatePicker(
     selectedDateMillis: Long?,

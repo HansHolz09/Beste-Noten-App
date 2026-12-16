@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.api
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
+import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.cookies.cookies
 import io.ktor.client.request.delete
@@ -182,7 +183,7 @@ class BesteSchulePasswordLogin {
                 apiClient.close()
             }
         } catch (error: Exception) {
-            runCatching { revoke(id, sessionCookies()) }
+            runIgnoringErrors { revoke(id, sessionCookies()) }
             throw error
         }
         return ManagedPersonalAccessToken(token, id, sessionCookies())

@@ -464,7 +464,7 @@ fun Home(
                         }
                         if (showGreetings) {
                             MasonryItem("greeting-text") {
-                                EnhancedAnimatedContent(viewModel.isBesteSchuleNotReachable.value to viewModel.isBesteSchuleDown.value) { (notReachable, besteSchuleDown) ->
+                                EnhancedAnimatedContent(viewModel.isBesteSchuleNotReachable.value to viewModel.isBesteSchuleDown.value) { [notReachable, besteSchuleDown] ->
                                     if (notReachable) {
                                         Text(
                                             text =
@@ -1246,7 +1246,7 @@ fun Home(
                                                             Triple("Einträge", MaterialSymbols.Rounded.Sticky_note_2, "notes"),
                                                             Triple("Klassenbuch", MaterialSymbols.Rounded.Menu_book, "journal"),
                                                             Triple("Fehlzeiten", MaterialSymbols.Rounded.Event_busy, "absences"),
-                                                        ).forEach { (label, icon, page) ->
+                                                        ).forEach { [label, icon, page] ->
                                                             AssistChip(
                                                                 onClick = { openWebsite(BesteSchuleWebsite.studentUrl(studentId, page)) },
                                                                 label = { Text(label) },
@@ -1337,7 +1337,7 @@ fun Home(
                                                     if (it) {
                                                         LinearWavyProgressIndicator(Modifier.height(40.dp).fillMaxWidth().padding(10.dp))
                                                     } else {
-                                                        val (progress, split) =
+                                                        val [progress, split] =
                                                             remember(viewModel.intervals.toList()) { schoolYearProgress(viewModel.intervals) }
                                                                 ?: return@EnhancedAnimatedContent
                                                         Column {

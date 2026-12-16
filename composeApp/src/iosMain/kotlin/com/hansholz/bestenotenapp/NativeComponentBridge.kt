@@ -61,7 +61,7 @@ class NativeComponentBridge {
     /** Receives the ARGB color of the sticky headers with reduced transparency and whether it belongs to the dark theme. */
     fun setStickyHeaderColorCallback(callback: (Int, Boolean) -> Unit) {
         stickyHeaderColorChanged = callback
-        stickyHeaderColors.forEach { (isDark, color) -> callback(color, isDark) }
+        stickyHeaderColors.forEach { [isDark, color] -> callback(color, isDark) }
     }
 
     fun setDropdownButtonFactory(factory: () -> UIButton) {

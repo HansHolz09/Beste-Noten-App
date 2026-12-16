@@ -298,7 +298,7 @@ fun AbiExamsCard(
         }
         Text("Vorgaben für die Prüfungsfächer", style = typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
         val complete = result.exams.none { it.subjectId == null && it.label != "BeLL" }
-        result.examChecks.forEach { (label, fulfilled) ->
+        result.examChecks.forEach { [label, fulfilled] ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EnhancedAnimatedContent(
                     targetState =
@@ -330,7 +330,7 @@ fun AbiTargetsCard(
 ) {
     AbiCard("Zielrechner", MaterialSymbols.Rounded.Target, modifier, onInfo) {
         Text("Benötigter Schnitt in allen noch offenen Kursen und Prüfungen", style = typography.bodySmall, color = colorScheme.onSurfaceVariant)
-        targets.forEach { (tenths, needed) ->
+        targets.forEach { [tenths, needed] ->
             Row {
                 Text("Note ${formatTenths(tenths)}", Modifier.weight(1f))
                 EnhancedAnimatedContent(needed) { needed ->

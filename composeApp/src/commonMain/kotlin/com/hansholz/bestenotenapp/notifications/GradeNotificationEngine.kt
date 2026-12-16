@@ -227,7 +227,7 @@ internal object GradeNotificationEngine {
         if (entries.isEmpty()) return true
 
         val notifications =
-            entries.map { (grade, collection) ->
+            entries.map { [grade, collection] ->
                 val title = collection.subject?.name?.let { "Neue Note in $it" } ?: "Neue Note"
                 val isSecondaryTwo = collection.interval?.yearId?.let { levelsByYear[it]?.secondaryStage() } == SecondaryStage.TWO
                 val value = if (isSecondaryTwo) "${grade.value} Punkte" else "die Note ${grade.value}"

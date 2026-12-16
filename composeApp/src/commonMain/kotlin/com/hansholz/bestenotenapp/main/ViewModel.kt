@@ -63,6 +63,7 @@ import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
 import com.hansholz.bestenotenapp.utils.isSchoolDay
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseGradeValue
+import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import com.hansholz.bestenotenapp.utils.weekOfYear
 import dev.chrisbanes.haze.HazeState
@@ -341,7 +342,7 @@ class ViewModel(
                     delay(5.seconds)
                     try {
                         user.value = fetchUser()
-                        user.value?.let { runCatching { writeBesteSchuleCache("user", it) } }
+                        user.value?.let { runIgnoringErrors { writeBesteSchuleCache("user", it) } }
                         couldReachBesteSchule()
                         if (homeworkSyncSettings.googleSyncEnabled) {
                             homeworkRepository.syncNow()
@@ -432,7 +433,7 @@ class ViewModel(
         if (isUsingOfflineCache.value) return readBesteSchuleCache(key)
         return try {
             withTimeout(10.seconds) { request() }.also {
-                runCatching { writeBesteSchuleCache(key, it) }
+                runIgnoringErrors { writeBesteSchuleCache(key, it) }
                 couldReachBesteSchule()
             }
         } catch (_: TimeoutCancellationException) {
@@ -559,8 +560,8 @@ class ViewModel(
                     isLoading(false)
                     false
                 } else {
-                    user!!.students!!.size.let {
-                        if (it > 1) {
+                    user!!.students!!.size.let { studentCount ->
+                        if (studentCount > 1) {
                             chooseStudent(user.students) {
                                 put("studentId", it)
                                 studentId.value = it
@@ -846,7 +847,7 @@ class ViewModel(
             missingYearIds.forEach { yearId ->
                 val yearGroups = groupsByYear[yearId].orEmpty()
                 studentGroupsByYear[yearId] = yearGroups
-                runCatching { writeBesteSchuleCache("student_groups_$yearId", yearGroups) }
+                runIgnoringErrors { writeBesteSchuleCache("student_groups_$yearId", yearGroups) }
             }
         }
     }
@@ -872,9 +873,9 @@ class ViewModel(
                 }
         coroutineScope {
             yearGroups
-                .map { (yearId, groupId) -> async { yearId to loadLevel(groupId, yearId) } }
+                .map { [yearId, groupId] -> async { yearId to loadLevel(groupId, yearId) } }
                 .awaitAll()
-                .forEach { (yearId, loadedLevel) -> loadedLevel?.let { levelsByYear[yearId] = it } }
+                .forEach { [yearId, loadedLevel] -> loadedLevel?.let { levelsByYear[yearId] = it } }
         }
     }
 
@@ -1056,8 +1057,8 @@ class ViewModel(
                 }
             }
         }?.also { collections ->
-            currentStudentId?.let {
-                GradeNotificationEngine.markGradesAsSeen(collections.flatMap { it.grades.orEmpty() }.mapTo(mutableSetOf()) { it.id }, it)
+            currentStudentId?.let { id ->
+                GradeNotificationEngine.markGradesAsSeen(collections.flatMap { it.grades.orEmpty() }.mapTo(mutableSetOf()) { it.id }, id)
             }
         }
     }

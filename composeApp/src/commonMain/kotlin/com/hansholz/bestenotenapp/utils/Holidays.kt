@@ -34,11 +34,11 @@ fun holidays(noSchoolDates: List<LocalDate>): List<Holidays> {
         }
     }
     return blocks
-        .map { (from, to) ->
+        .map { [from, to] ->
             generateSequence(from) { it.minus(1, DateTimeUnit.DAY).takeIf { day -> day.isWeekend() } }.last() to
                 generateSequence(to) { it.plus(1, DateTimeUnit.DAY).takeIf { day -> day.isWeekend() } }.last()
-        }.filter { (from, to) -> from.daysUntil(to) >= 6 }
-        .map { (from, to) ->
+        }.filter { [from, to] -> from.daysUntil(to) >= 6 }
+        .map { [from, to] ->
             Holidays(
                 name =
                     when (from.month.number) {

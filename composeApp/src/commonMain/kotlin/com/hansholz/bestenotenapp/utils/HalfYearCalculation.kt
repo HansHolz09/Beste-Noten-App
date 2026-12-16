@@ -18,8 +18,8 @@ fun schoolYearProgress(intervals: List<Interval>): Pair<Float, Float>? {
                 if (from > to) return null
                 from to to
             }.sortedBy { it.first }
-    val (firstStart, firstEnd) = periods[0]
-    val (secondStart, secondEnd) = periods[1]
+    val [firstStart, firstEnd] = periods[0]
+    val [secondStart, secondEnd] = periods[1]
     if (firstEnd >= secondStart) return null
     return percentOfSchoolYearAt(firstStart, firstEnd, secondStart, secondEnd) to switchPercent(firstStart, firstEnd, secondStart, secondEnd)
 }

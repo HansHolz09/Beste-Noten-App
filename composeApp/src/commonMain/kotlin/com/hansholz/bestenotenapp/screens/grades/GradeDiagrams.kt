@@ -200,7 +200,7 @@ fun GradeDiagrams(
 
                                 val barChartEntries =
                                     buildList {
-                                        completeGrades.forEach { (x, c) ->
+                                        completeGrades.forEach { [x, c] ->
                                             add(
                                                 DefaultVerticalBarPlotEntry(
                                                     x.toFloat(),
@@ -321,8 +321,8 @@ fun GradeDiagrams(
                                             }
 
                                         val pivotedData = mutableMapOf<String, MutableMap<Int, Int>>()
-                                        groupedByYear.forEach { (yearId, grades) ->
-                                            grades.forEach { (grade, count) ->
+                                        groupedByYear.forEach { [yearId, grades] ->
+                                            grades.forEach { [grade, count] ->
                                                 pivotedData.getOrPut(grade) { mutableMapOf() }[yearId] = count
                                             }
                                         }
@@ -347,7 +347,7 @@ fun GradeDiagrams(
 
                                         val averageGrades =
                                             groupedByYear
-                                                .mapNotNull { (yearId, counts) ->
+                                                .mapNotNull { [yearId, counts] ->
                                                     comparisonAverage(counts)?.let { yearId to it }
                                                 }.toMap()
 
@@ -707,7 +707,7 @@ fun GradeDiagrams(
                     modifier = Modifier.padding(horizontal = 15.dp).padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    subjectFilterOptions.forEach { (subject, label) ->
+                    subjectFilterOptions.forEach { [subject, label] ->
                         EnhancedFilterChip(
                             selected = !gradesViewModel.deselectedSubjects.contains(subject),
                             onClick = {
@@ -765,6 +765,6 @@ private fun comparisonYearName(name: String): String = if (name.matches(Regex("\
 private fun comparisonAverage(counts: Map<String, Int>): Float? {
     val total = counts.values.sum()
     if (total <= 0) return null
-    val sum = counts.entries.sumOf { (grade, count) -> (parseGradeValue(grade)?.takeIf { it.isFinite() }?.roundToInt() ?: 0) * count }
+    val sum = counts.entries.sumOf { [grade, count] -> (parseGradeValue(grade)?.takeIf { it.isFinite() }?.roundToInt() ?: 0) * count }
     return sum.toFloat() / total
 }

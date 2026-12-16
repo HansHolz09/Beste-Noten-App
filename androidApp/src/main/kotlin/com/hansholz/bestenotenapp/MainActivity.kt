@@ -67,7 +67,7 @@ class MainActivity : FragmentActivity() {
                 Fragment.Grades to R.drawable.ic_shortcut_grades,
                 Fragment.Timetable to R.drawable.ic_shortcut_timetable,
                 Fragment.Website to R.drawable.ic_shortcut_website,
-            ).map { (fragment, icon) ->
+            ).map { [fragment, icon] ->
                 ShortcutInfoCompat
                     .Builder(this, fragment.route)
                     .setShortLabel(fragment.label)

@@ -9,7 +9,6 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.ButtonShapes
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -21,7 +20,6 @@ import com.hansholz.bestenotenapp.components.cupertinoHighlight
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EnhancedButton(
     onClick: () -> Unit,
@@ -59,7 +57,6 @@ fun EnhancedButton(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EnhancedOutlinedButton(
     onClick: () -> Unit,
@@ -97,7 +94,6 @@ fun EnhancedOutlinedButton(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EnhancedTextButton(
     onClick: () -> Unit,

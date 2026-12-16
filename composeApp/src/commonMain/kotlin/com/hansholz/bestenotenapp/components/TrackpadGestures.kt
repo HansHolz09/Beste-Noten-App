@@ -69,9 +69,10 @@ private class TrackpadSwipeToDismissNode(
             phase = Phase.Undecided
             accumulated = Offset.Zero
         }
-        when {
-            phase == Phase.Dragging && pass == PointerEventPass.Initial -> drag(pointerEvent)
-            phase == Phase.Undecided && pass == PointerEventPass.Final -> decide(pointerEvent)
+        when (phase) {
+            Phase.Dragging if pass == PointerEventPass.Initial -> drag(pointerEvent)
+            Phase.Undecided if pass == PointerEventPass.Final -> decide(pointerEvent)
+            else -> Unit
         }
         if (type == PointerEventType.PanEnd && pass == PointerEventPass.Final && phase != Phase.Dragging) phase = Phase.Idle
     }

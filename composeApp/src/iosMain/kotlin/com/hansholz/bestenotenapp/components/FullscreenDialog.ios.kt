@@ -10,7 +10,6 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedNativeTextInputPro
 import com.hansholz.bestenotenapp.main.LocalNativeAlignmentHaptic
 
 @OptIn(ExperimentalComposeUiApi::class)
-@Suppress("UNUSED_PARAMETER")
 @Composable
 actual fun FullscreenDialog(
     onDismiss: () -> Unit,

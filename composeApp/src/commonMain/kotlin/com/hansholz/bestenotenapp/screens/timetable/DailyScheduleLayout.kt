@@ -202,7 +202,7 @@ internal fun DailyScheduleLayout(
                                     ) {
                                         if (hasHomework) {
                                             val colors =
-                                                homeworkBlockColors[prepared.block.stableKey].orEmpty().map { (color, done) ->
+                                                homeworkBlockColors[prepared.block.stableKey].orEmpty().map { [color, done] ->
                                                     val base = color?.let { Color(it) } ?: colorScheme.error
                                                     base.copy(alpha = base.alpha * if (done) 0.18f else 0.55f)
                                                 }
@@ -305,7 +305,7 @@ internal fun DailyScheduleLayout(
                     placement to measurable.measure(Constraints.fixed(placement.width, placement.height))
                 }
             layout(width, height) {
-                items.forEach { (placement, placeable) ->
+                items.forEach { [placement, placeable] ->
                     placeable.placeRelative(placement.x, placement.y)
                 }
             }

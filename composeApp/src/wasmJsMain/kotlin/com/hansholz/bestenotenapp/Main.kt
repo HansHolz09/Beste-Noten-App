@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import androidx.navigation.ExperimentalBrowserHistoryApi
 import androidx.navigation.bindToBrowserNavigation
@@ -18,18 +17,12 @@ import eu.anifantakis.lib.ksafe.awaitCacheReady
 import io.ktor.http.Url
 import kotlinx.browser.document
 import kotlinx.browser.window
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.preloadFont
 import org.jetbrains.compose.resources.preloadImageBitmap
 import org.publicvalue.multiplatform.oidc.ExperimentalOpenIdConnect
 import org.publicvalue.multiplatform.oidc.appsupport.PlatformCodeAuthFlow
 
-@OptIn(
-    ExperimentalComposeUiApi::class,
-    ExperimentalBrowserHistoryApi::class,
-    ExperimentalResourceApi::class,
-    ExperimentalOpenIdConnect::class,
-)
+@OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalOpenIdConnect::class)
 fun main() {
     ComposeViewport(document.body!!) {
         FontFamilies.allFontResources.forEach {

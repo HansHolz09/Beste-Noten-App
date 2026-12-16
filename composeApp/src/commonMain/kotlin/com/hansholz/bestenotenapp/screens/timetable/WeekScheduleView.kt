@@ -416,11 +416,11 @@ fun WeekScheduleView(
                                 text = selectedLesson?.subject?.localId ?: "?",
                                 modifier = Modifier.align(Alignment.Center).skipToLookaheadSize(),
                                 color =
-                                    if (absences.any {
-                                            parseDateOrNull(it.from)?.let { it <= selectedDay } == true &&
-                                                parseDateOrNull(it.to)?.let { it >= selectedDay } == true &&
-                                                SimpleTime.parse(it.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
-                                                SimpleTime.parse(it.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
+                                    if (absences.any { absence ->
+                                            parseDateOrNull(absence.from)?.let { it <= selectedDay } == true &&
+                                                parseDateOrNull(absence.to)?.let { it >= selectedDay } == true &&
+                                                SimpleTime.parse(absence.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
+                                                SimpleTime.parse(absence.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
                                         }
                                     ) {
                                         colorScheme.error
@@ -537,11 +537,11 @@ fun WeekScheduleView(
                             }
                         }
                         absences
-                            .filter {
-                                parseDateOrNull(it.from)?.let { it <= selectedDay } == true &&
-                                    parseDateOrNull(it.to)?.let { it >= selectedDay } == true &&
-                                    SimpleTime.parse(it.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
-                                    SimpleTime.parse(it.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
+                            .filter { absence ->
+                                parseDateOrNull(absence.from)?.let { it <= selectedDay } == true &&
+                                    parseDateOrNull(absence.to)?.let { it >= selectedDay } == true &&
+                                    SimpleTime.parse(absence.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
+                                    SimpleTime.parse(absence.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
                             }.forEach { absence ->
                                 val dialogShown = remember { mutableStateOf(false) }
                                 HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)

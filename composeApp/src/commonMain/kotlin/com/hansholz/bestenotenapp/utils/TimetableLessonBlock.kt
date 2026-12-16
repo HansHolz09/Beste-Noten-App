@@ -88,9 +88,8 @@ private fun JournalLesson.canJoinBlockWith(next: JournalLesson): Boolean {
 
     val lessonNumber = nr.toIntOrNull()
     val nextLessonNumber = next.nr.toIntOrNull()
-    if (lessonNumber != null && nextLessonNumber != null && nextLessonNumber != lessonNumber + 1) return false
-
-    return group?.id == next.group?.id &&
+    return (lessonNumber == null || nextLessonNumber == null || nextLessonNumber == lessonNumber + 1) &&
+        group?.id == next.group?.id &&
         teachers
             .orEmpty()
             .map { it.id?.let { id -> "id:$id" } ?: it.localId?.let { localId -> "local:$localId" } ?: "name:${it.forename}:${it.name}" }

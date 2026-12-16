@@ -81,17 +81,16 @@ internal fun AppTheme(
                 showBorders = systemAccessibility.showBorders,
             ),
     ) {
-        val isDark = isDarkState
         val useCustomColorScheme by useCustomColorSchemeState
         var customColorScheme: ColorScheme? = null
-        SystemAppearance(isDark) {
+        SystemAppearance(isDarkState) {
             customColorScheme = it
             if (it != null) LocalSupportsCustomColorScheme.current.value = true
         }
         val colorScheme =
             (if (useCustomColorScheme) customColorScheme else null) ?: rememberDynamicColorScheme(
                 seedColor = Color.Yellow,
-                isDark = isDark,
+                isDark = isDarkState,
                 contrastLevel = if (systemAccessibility.increaseContrast) Contrast.High.value else Contrast.Default.value,
                 specVersion = ColorSpec.SpecVersion.SPEC_2025,
             )

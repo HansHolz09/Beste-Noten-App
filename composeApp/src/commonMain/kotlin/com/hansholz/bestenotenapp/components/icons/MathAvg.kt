@@ -36,7 +36,7 @@ val MathAvg: ImageVector =
             ) {
                 moveTo(12f, 12f)
                 moveToRelative(-8f, 0f)
-                arcToRelative(8f, 8f, 0f, true, false, 16f, 0f)
-                arcToRelative(8f, 8f, 0f, true, false, -16f, 0f)
+                arcToRelative(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = false, dx1 = 16f, dy1 = 0f)
+                arcToRelative(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = false, dx1 = -16f, dy1 = 0f)
             }
         }.build()

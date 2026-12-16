@@ -25,7 +25,7 @@ private fun gradeNumber(
 
 private fun sekTwoYears(viewModel: ViewModel) = viewModel.years.distinctBy { it.id }.filter { viewModel.levelsByYear[it.id]?.secondaryStage() == SecondaryStage.TWO }
 
-private fun journalLessons(viewModel: ViewModel) = viewModel.journalWeeks.flatMap { (_, week) -> week.days.orEmpty().flatMap { it.lessons.orEmpty() } }
+private fun journalLessons(viewModel: ViewModel) = viewModel.journalWeeks.flatMap { [_, week] -> week.days.orEmpty().flatMap { it.lessons.orEmpty() } }
 
 fun hasSecondaryTwo(viewModel: ViewModel) = viewModel.level.value?.secondaryStage() == SecondaryStage.TWO || sekTwoYears(viewModel).isNotEmpty()
 

@@ -150,20 +150,24 @@ fun SubjectsAndTeachers(
                 )
 
             val pagerState = rememberEnhancedPagerState(2)
-            HorizontalPager(pagerState, Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade()) {
+            HorizontalPager(pagerState, Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade()) { page ->
                 EnhancedAnimatedContent(subjectsAndTeachersViewModel.isLoading) { targetState ->
                     Box(Modifier.fillMaxSize()) {
                         if (targetState) {
                             ContainedLoadingIndicator(Modifier.padding(overlayPadding).align(Alignment.Center))
                         } else {
-                            when (it) {
+                            when (page) {
                                 0 -> {
                                     val items =
                                         remember(viewModel.subjects, viewModel.subjectsAndTeachers, viewModel.isDemoAccount, showAllSubjects) {
                                             val subjectsAndTeachers = mutableStateListOf<Pair<Subject?, List<Teacher>?>>()
                                             subjectsAndTeachers.addAll(viewModel.subjectsAndTeachers)
                                             if (showAllSubjects && !viewModel.isDemoAccount.value) {
-                                                subjectsAndTeachers.addAll(viewModel.subjects.filter { !subjectsAndTeachers.map { it.first }.contains(it) }.map { it to null })
+                                                subjectsAndTeachers.addAll(
+                                                    viewModel.subjects
+                                                        .filter { subject -> !subjectsAndTeachers.map { it.first }.contains(subject) }
+                                                        .map { it to null },
+                                                )
                                             }
                                             subjectsAndTeachers.sortedBy { it.first?.name }
                                         }
@@ -179,7 +183,7 @@ fun SubjectsAndTeachers(
                                             state = lazyListState,
                                             contentPadding = contentPadding,
                                         ) {
-                                            items(items) { (subject, teachers) ->
+                                            items(items) { [subject, teachers] ->
                                                 EnhancedAnimated(
                                                     modifier = Modifier.padding(verticalPadding),
                                                     preset = ZoomIn(),
@@ -241,7 +245,7 @@ fun SubjectsAndTeachers(
                                             state = lazyListState,
                                             contentPadding = contentPadding,
                                         ) {
-                                            items(viewModel.teachersAndSubjects) { (teacher, subjects) ->
+                                            items(viewModel.teachersAndSubjects) { [teacher, subjects] ->
                                                 EnhancedAnimated(
                                                     modifier = Modifier.padding(verticalPadding),
                                                     preset = ZoomIn(),

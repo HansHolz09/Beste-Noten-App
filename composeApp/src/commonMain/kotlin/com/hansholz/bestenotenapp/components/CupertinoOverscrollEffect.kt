@@ -134,7 +134,7 @@ internal class CupertinoOverscrollEffect(
      * end at the same time, which is not the case:
      * Spring->Fling->Spring, Fling->Spring, Spring->Fling effects can have different timing per dimension
      * (see Notes of https://github.com/JetBrains/compose-multiplatform-core/pull/609),
-     * which is not possible to express without changing API. Hence this effect will be fixed to latest
+     * which is not possible to express without changing API. Hence, this effect will be fixed to latest
      * received delta.
      */
     private var direction: CupertinoOverscrollDirection = CupertinoOverscrollDirection.UNKNOWN
@@ -174,19 +174,19 @@ internal class CupertinoOverscrollEffect(
             // this effect is considered to be in progress
             visibleOverscrollOffset.toOffset().getDistance() > 0.5f
 
-    private val overscrollNode =
+    override val node: DelegatableNode
+        field =
         CupertinoOverscrollNode(
             offset = { visibleOverscrollOffset },
             onNodeRemeasured = { scrollSize = it.toSize() },
             onDraw = ::onDraw,
             applyClip = applyClip,
         )
-    override val node: DelegatableNode get() = overscrollNode
 
     private fun onDraw() {
         // Fix an issue where scrolling was cancelled but the overscroll effect was not completed.
         // Reset the overscroll effect when no ongoing animation or interaction is applied.
-        if (!drawCallScheduledByOffsetChange && isInProgress && overscrollNode.pointersDown == 0) {
+        if (!drawCallScheduledByOffsetChange && isInProgress && node.pointersDown == 0) {
             overscrollOffsetState.value = Offset.Zero
         }
 
@@ -243,8 +243,8 @@ internal class CupertinoOverscrollEffect(
         delta: Offset,
         source: CupertinoScrollSource,
     ): Offset {
-        val (x, overscrollX) = availableDelta(delta.x, overscrollOffset.x, source)
-        val (y, overscrollY) = availableDelta(delta.y, overscrollOffset.y, source)
+        val [x, overscrollX] = availableDelta(delta.x, overscrollOffset.x, source)
+        val [y, overscrollY] = availableDelta(delta.y, overscrollOffset.y, source)
 
         overscrollOffset = Offset(overscrollX, overscrollY)
 
@@ -458,7 +458,7 @@ internal class CupertinoOverscrollEffect(
                 overscrollOffset = (value * density).toOffset()
                 currentVelocity = velocity * density
 
-                // If it was fling from overscroll, cancel animation and return velocity
+                // If it was a fling from overscroll, cancel animation and return velocity
                 if (reason == CupertinoSpringAnimationReason.FLING_FROM_OVERSCROLL &&
                     initialSign != 0f &&
                     sign(value) != initialSign

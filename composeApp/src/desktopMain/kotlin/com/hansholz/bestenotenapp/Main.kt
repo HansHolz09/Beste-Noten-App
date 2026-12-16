@@ -144,7 +144,7 @@ fun main() {
                         }
                     }
                 },
-                titleBarPlacement = TitleBarPlacement.Overlay(false, true),
+                titleBarPlacement = TitleBarPlacement.Overlay(autoHideInFullscreen = false, passThroughToContent = true),
             ) {
                 CompositionLocalProvider(
                     LocalContextMenuRepresentation provides if (isDark) DarkDefaultContextMenuRepresentation else LightDefaultContextMenuRepresentation,

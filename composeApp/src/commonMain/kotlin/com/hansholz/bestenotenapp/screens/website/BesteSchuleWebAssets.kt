@@ -63,7 +63,7 @@ internal class BesteSchuleWebAssets(
                         "surface-container-highest" to colors.surfaceContainerHighest,
                         "outline" to colors.outline,
                         "outline-variant" to colors.outlineVariant,
-                    ).forEach { (name, color) -> append("--bna-$name:${color.rgb()};") }
+                    ).forEach { [name, color] -> append("--bna-$name:${color.rgb()};") }
                 }
                 append("}")
                 append(baseCss)
@@ -86,7 +86,7 @@ internal suspend fun loadBesteSchuleWebAssets(design: Boolean) =
             buildString {
                 if (design) {
                     for (
-                    (name, path) in
+                    [name, path] in
                     listOf(
                         "BNA Sniglet" to "font/Sniglet-Regular.ttf",
                         "BNA Keania One" to "font/KeaniaOne-Regular.ttf",

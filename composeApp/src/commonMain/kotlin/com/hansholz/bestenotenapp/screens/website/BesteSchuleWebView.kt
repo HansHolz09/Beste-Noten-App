@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import io.ktor.http.Url
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -138,7 +139,7 @@ internal class BesteSchuleWebBridge(
     }
 
     fun openExternal(url: String) {
-        if (url.substringBefore(':', "").lowercase() in setOf("https", "http", "mailto")) runCatching { onOpenExternal(url) }
+        if (url.substringBefore(':', "").lowercase() in setOf("https", "http", "mailto")) runIgnoringErrors { onOpenExternal(url) }
     }
 
     private fun backdropScript(jpegBase64: String?) = "window.__bnaSetBackdrop && window.__bnaSetBackdrop(${jpegBase64?.let { "'$it'" } ?: "null"});"

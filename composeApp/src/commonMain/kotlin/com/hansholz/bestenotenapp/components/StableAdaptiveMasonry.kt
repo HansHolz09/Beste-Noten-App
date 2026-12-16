@@ -190,7 +190,7 @@ fun StableAdaptiveMasonry(
             val bases = keys.indices.associate { keys[it] to Offset(xPositions[it].toFloat(), yPositions[it]) }
             val structure = listOf(columnCount, draggedIndex >= 0) + keys + lanes.toList()
             if (structure != state.lastStructure || state.pinNext) {
-                for ((key, base) in bases) {
+                for ([key, base] in bases) {
                     if (key == state.draggedKey && !pickedUp) continue
                     val old = state.lastBases[key] ?: continue
                     val shift = Offset(base.x - old.x, base.y - virtualScroll - old.y + state.lastVirtualScroll)
@@ -336,7 +336,7 @@ class StableMasonryState {
                     val time = ((frame - lastFrame) / 1_000_000_000f).coerceAtMost(0.05f)
                     lastFrame = frame
                     val decay = exp(-20f * time)
-                    for ((key, offset) in offsets.toList()) {
+                    for ([key, offset] in offsets.toList()) {
                         val velocity = velocities[key] ?: Offset.Zero
                         val nextOffset = (offset + (velocity + offset * 20f) * time) * decay
                         val nextVelocity = (velocity - (velocity + offset * 20f) * (20f * time)) * decay
@@ -369,7 +369,7 @@ class StableMasonryState {
         fun balance(preservedKeys: Set<String>): Pair<MutableMap<String, Int>, Int> {
             val laneHeights = IntArray(columnCount)
             val lanes = mutableMapOf<String, Int>()
-            for ((key, height) in itemHeights) {
+            for ([key, height] in itemHeights) {
                 val lane =
                     laneByKey[key]
                         ?.takeIf { key in preservedKeys && it in laneHeights.indices }

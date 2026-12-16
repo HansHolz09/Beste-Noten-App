@@ -317,7 +317,7 @@ object DemoDataGenerator {
                 )
             years.add(year)
             val gradeSubjects = subjectsByGrade[minOf(grade, 11)] ?: subjectsByGrade[10]!!
-            gradeSubjects.forEach { (name, local) ->
+            gradeSubjects.forEach { [name, local] ->
                 if (subjectMap[name] == null) {
                     val firstName = firstNames.random()
                     val lastName = lastNames.random()
@@ -346,7 +346,7 @@ object DemoDataGenerator {
                 if (isSecondaryTwoYear) {
                     groupsByYear[year.id] =
                         listOf(Group(id = year.id * 100, name = "${grade}e - Tutorenkurs", meta = 1, yearId = year.id)) +
-                        gradeSubjects.mapIndexed { index, (name, local) ->
+                        gradeSubjects.mapIndexed { index, [name, local] ->
                             Group(
                                 id = year.id * 100 + index + 1,
                                 name = "$grade${if (local in leistungskurse) local else local.lowercase()}1",
@@ -355,11 +355,11 @@ object DemoDataGenerator {
                                 subjects = listOf(subjectMap.getValue(name)),
                             )
                         }
-                    gradeSubjects.flatMap { (name, _) ->
+                    gradeSubjects.flatMap { [name, _] ->
                         halfYears
                             .map { LocalDate.parse(it.from) to minOf(LocalDate.parse(it.to), now) }
-                            .filter { (start, end) -> start <= end }
-                            .flatMap { (start, end) ->
+                            .filter { [start, end] -> start <= end }
+                            .flatMap { [start, end] ->
                                 (
                                     listOf(
                                         "Klausur",
@@ -378,7 +378,7 @@ object DemoDataGenerator {
                         )
                     }
                 }
-            entries.forEach { (subject, gradeDate, gradeType) ->
+            entries.forEach { [subject, gradeDate, gradeType] ->
                 val teacher = subject.teachers?.first()
                 val interval = halfYears.first { gradeDate <= LocalDate.parse(it.to) }
                 val points = (subjectLevels.getValue(subject.name!!) + Random.nextInt(-options.variation, options.variation + 1)).coerceIn(0, 15)
@@ -499,7 +499,7 @@ object DemoDataGenerator {
             lessonStudentBySlotByYear.values
                 .flatten()
                 .groupBy { it.weekday to it.lessonNr }
-                .map { (slot, entries) ->
+                .map { [slot, entries] ->
                     JournalLessonStudentBySlot(
                         studentId = student.id,
                         weekday = slot.first,
@@ -786,7 +786,7 @@ object DemoDataGenerator {
     private fun generateNoSchoolDatesForYear(year: Year): List<String> {
         val yearStart = LocalDate.parse(year.from)
         return listOf(0 to 10, 72 to 12, 143 to 12, 192 to 12, 243 to 10, 286 to 2, 339 to 26)
-            .flatMap { (offset, days) -> (0 until days).map { yearStart.plus(offset + it, DateTimeUnit.DAY).toString() } }
+            .flatMap { [offset, days] -> (0 until days).map { yearStart.plus(offset + it, DateTimeUnit.DAY).toString() } }
     }
 
     private fun generateIntervalsForYear(year: Year): List<Interval> {
@@ -987,8 +987,8 @@ object DemoDataGenerator {
                     val startLessonUpperBound = (lessonsPerDay - 1).coerceAtLeast(1)
                     val startLesson = Random.nextInt(0, startLessonUpperBound)
                     val endLesson = (startLesson + Random.nextInt(1, 4)).coerceAtMost(lessonsPerDay - 1)
-                    val (startTime, _) = lessonTime(startLesson)
-                    val (_, endTime) = lessonTime(endLesson)
+                    val [startTime, _] = lessonTime(startLesson)
+                    val [_, endTime] = lessonTime(endLesson)
                     from = "$startDate $startTime"
                     to = "$startDate $endTime"
                 }
@@ -997,7 +997,7 @@ object DemoDataGenerator {
                     val dayIndex = startDate.dayOfWeek.isoDayNumber.let { (it - 1).coerceIn(0, 4) }
                     val lessonsPerDay = weekPlan.getOrNull(dayIndex)?.size ?: 6
                     val lesson = Random.nextInt(0, lessonsPerDay.coerceAtLeast(1))
-                    val (startTime, endTime) = lessonTime(lesson)
+                    val [startTime, endTime] = lessonTime(lesson)
                     from = "$startDate $startTime"
                     to = "$startDate $endTime"
                 }
@@ -1123,8 +1123,8 @@ object DemoDataGenerator {
                     } else {
                         (lessonIndex + Random.nextInt(0, 2)).coerceAtMost(lessonsPerDay - 1)
                     }
-                val (fromTime, _) = lessonTime(lessonIndex)
-                val (_, toTime) = lessonTime(endLessonIndex)
+                val [fromTime, _] = lessonTime(lessonIndex)
+                val [_, toTime] = lessonTime(endLessonIndex)
                 entries.add(
                     Absence(
                         id = id,

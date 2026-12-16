@@ -111,7 +111,7 @@ dependencies {
 }
 
 ktlint {
-    version.set("1.8.0")
+    version.set("2.0.0")
     enableExperimentalRules.set(true)
     additionalEditorconfig.set(
         mapOf(

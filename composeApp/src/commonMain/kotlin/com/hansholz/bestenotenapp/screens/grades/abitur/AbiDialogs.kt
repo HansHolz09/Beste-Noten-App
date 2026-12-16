@@ -264,7 +264,7 @@ fun AbiInfoDialog(
                 header?.let {
                     Box(Modifier.fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) { it() }
                 }
-                sections.forEachIndexed { index, (heading, body) ->
+                sections.forEachIndexed { index, [heading, body] ->
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape =

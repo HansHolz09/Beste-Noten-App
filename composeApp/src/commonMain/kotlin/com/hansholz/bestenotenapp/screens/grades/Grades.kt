@@ -419,7 +419,7 @@ fun Grades(
                                                 contentPadding = contentPadding,
                                                 userScrollEnabled = gradesViewModel.userScrollEnabled,
                                             ) {
-                                                items(dateSortedGradeItems, key = { it.id }) {
+                                                items(dateSortedGradeItems, key = { it.id }) { collection ->
                                                     EnhancedAnimated(
                                                         modifier = Modifier.padding(verticalPadding),
                                                         preset = ZoomIn(),
@@ -432,15 +432,15 @@ fun Grades(
                                                             }
                                                         }
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                                            val grade = it.grades?.getOrNull(0)
+                                                            val grade = collection.grades?.getOrNull(0)
                                                             val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
                                                             ListItem(
                                                                 modifier = Modifier.weight(1f),
                                                                 supportingContent = {
                                                                     Column {
-                                                                        Text("${it.type} vom ${formateDate(it.givenAt)}")
+                                                                        Text("${collection.type} vom ${formateDate(collection.givenAt)}")
 
-                                                                        val collectionHistories = it.histories ?: emptyList()
+                                                                        val collectionHistories = collection.histories ?: emptyList()
                                                                         val gradeHistories = grade?.histories ?: emptyList()
 
                                                                         val teachers =
@@ -492,12 +492,12 @@ fun Grades(
                                                                             }
                                                                         },
                                                                     ) {
-                                                                        GradeValueBox(grade?.value, viewModel.levelFor(it))
+                                                                        GradeValueBox(grade?.value, viewModel.levelFor(collection))
                                                                     }
                                                                 },
                                                                 colors = ListItemDefaults.colors(Color.Transparent),
                                                             ) {
-                                                                Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
+                                                                Text("${collection.subject?.let(::shortSubjectName)}: ${collection.name}")
                                                             }
                                                             EnhancedAnimatedVisibility(notRead) {
                                                                 val isLoading = grade?.id in viewModel.gradesBeingMarkedAsRead
@@ -546,17 +546,14 @@ fun Grades(
                                             val nativeStickyHeaderClipShape =
                                                 remember(stickyHeaderStartInset, stickyHeaderEndInset, stickyHeaderCornerRadius, stickyHeaderClipTopInset) {
                                                     GenericShape { size, _ ->
-                                                        val left = stickyHeaderStartInset
                                                         val right = size.width - stickyHeaderEndInset
-                                                        val radius = stickyHeaderCornerRadius
-                                                        val top = stickyHeaderClipTopInset
-                                                        val cornerBottom = top + radius
-                                                        val control = radius * 0.5522848f
-                                                        moveTo(left + radius, top)
-                                                        lineTo(right - radius, top)
+                                                        val cornerBottom = stickyHeaderClipTopInset + stickyHeaderCornerRadius
+                                                        val control = stickyHeaderCornerRadius * 0.5522848f
+                                                        moveTo(stickyHeaderStartInset + stickyHeaderCornerRadius, stickyHeaderClipTopInset)
+                                                        lineTo(right - stickyHeaderCornerRadius, stickyHeaderClipTopInset)
                                                         cubicTo(
-                                                            right - radius + control,
-                                                            top,
+                                                            right - stickyHeaderCornerRadius + control,
+                                                            stickyHeaderClipTopInset,
                                                             right,
                                                             cornerBottom - control,
                                                             right,
@@ -566,14 +563,14 @@ fun Grades(
                                                         lineTo(size.width, size.height)
                                                         lineTo(0f, size.height)
                                                         lineTo(0f, cornerBottom)
-                                                        lineTo(left, cornerBottom)
+                                                        lineTo(stickyHeaderStartInset, cornerBottom)
                                                         cubicTo(
-                                                            left,
+                                                            stickyHeaderStartInset,
                                                             cornerBottom - control,
-                                                            left + radius - control,
-                                                            top,
-                                                            left + radius,
-                                                            top,
+                                                            stickyHeaderStartInset + stickyHeaderCornerRadius - control,
+                                                            stickyHeaderClipTopInset,
+                                                            stickyHeaderStartInset + stickyHeaderCornerRadius,
+                                                            stickyHeaderClipTopInset,
                                                         )
                                                         close()
                                                     }
@@ -594,7 +591,7 @@ fun Grades(
                                                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                                                 userScrollEnabled = gradesViewModel.userScrollEnabled,
                                             ) {
-                                                subjectGroupedGradeItems.forEach { (title, subjectItems) ->
+                                                subjectGroupedGradeItems.forEach { [title, subjectItems] ->
                                                     stickyHeader {
                                                         EnhancedAnimated(
                                                             preset = ZoomIn(),
@@ -743,7 +740,7 @@ fun Grades(
                                                             }
                                                         }
                                                     }
-                                                    items(subjectItems, key = { it.id }) {
+                                                    items(subjectItems, key = { it.id }) { collection ->
                                                         EnhancedAnimated(
                                                             modifier = Modifier.padding(verticalPadding),
                                                             preset = ZoomIn(),
@@ -756,14 +753,14 @@ fun Grades(
                                                                 }
                                                             }
                                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                                val grade = it.grades?.getOrNull(0)
+                                                                val grade = collection.grades?.getOrNull(0)
                                                                 val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
                                                                 ListItem(
                                                                     supportingContent = {
                                                                         Column {
-                                                                            Text("Gegeben am ${formateDate(it.givenAt)}")
+                                                                            Text("Gegeben am ${formateDate(collection.givenAt)}")
 
-                                                                            val collectionHistories = it.histories ?: emptyList()
+                                                                            val collectionHistories = collection.histories ?: emptyList()
                                                                             val gradeHistories = grade?.histories ?: emptyList()
 
                                                                             val teachers =
@@ -815,13 +812,13 @@ fun Grades(
                                                                                 }
                                                                             },
                                                                         ) {
-                                                                            GradeValueBox(grade?.value, viewModel.levelFor(it))
+                                                                            GradeValueBox(grade?.value, viewModel.levelFor(collection))
                                                                         }
                                                                     },
                                                                     colors = ListItemDefaults.colors(Color.Transparent),
                                                                     modifier = Modifier.weight(1f).hazeSource(viewModel.hazeBackgroundState2),
                                                                 ) {
-                                                                    Text("${it.name} - ${it.type}")
+                                                                    Text("${collection.name} - ${collection.type}")
                                                                 }
                                                                 EnhancedAnimatedVisibility(notRead) {
                                                                     val isLoading = grade?.id in viewModel.gradesBeingMarkedAsRead

@@ -94,9 +94,9 @@ fun HomeCard(
                         }
                     }
                     detectDragGesturesAfterLongPress(
-                        onDragStart = {
-                            state.fingerY = toFingerY(it)
-                            state.grabOffset = it.y
+                        onDragStart = { startOffset ->
+                            state.fingerY = toFingerY(startOffset)
+                            state.grabOffset = startOffset.y
                             state.draggedKey = key
                             vibrator.enhancedVibrateN(EnhancedVibrations.TICK)
                             dragJob?.cancel()
