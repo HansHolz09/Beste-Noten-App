@@ -141,6 +141,7 @@ kotlin {
             implementation(libs.androidx.fragment)
             implementation(libs.androidx.webkit)
             implementation(libs.androidx.core.splashscreen)
+            implementation(libs.navigation.event)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.alarmee)
             implementation(libs.play.app.update)
