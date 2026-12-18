@@ -29,22 +29,15 @@ final class NavigationTitleView: UIView {
     func update(title: String, backwards: Bool, animated: Bool) {
         guard titleLabel?.text != title else { return }
         let outgoingLabel = titleLabel
-        let incomingLabel = UILabel()
+        let incomingLabel = UILabel(frame: bounds)
         incomingLabel.font = font
         incomingLabel.textColor = .label
         incomingLabel.textAlignment = .center
         incomingLabel.lineBreakMode = .byTruncatingTail
         incomingLabel.text = title
         incomingLabel.isAccessibilityElement = false
-        incomingLabel.translatesAutoresizingMaskIntoConstraints = false
+        incomingLabel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(incomingLabel)
-        NSLayoutConstraint.activate([
-            incomingLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-            incomingLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
-            incomingLabel.topAnchor.constraint(equalTo: topAnchor),
-            incomingLabel.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
-        layoutIfNeeded()
         titleLabel = incomingLabel
         accessibilityLabel = title
 

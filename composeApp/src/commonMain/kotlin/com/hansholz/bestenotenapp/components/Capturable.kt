@@ -29,6 +29,7 @@ fun rememberCaptureController(): CaptureController {
 fun Modifier.capturable(controller: CaptureController): Modifier =
     drawWithContent {
         val revision = controller.captureRevision
+        if (!controller.isCapturing) return@drawWithContent drawContent()
         controller.graphicsLayer.record {
             this@drawWithContent.drawContent()
         }
@@ -40,9 +41,10 @@ class CaptureController internal constructor(
     internal val graphicsLayer: GraphicsLayer,
 ) {
     private val mutex = Mutex()
-    private var recorded = CompletableDeferred<Unit>()
+    private var recorded = CompletableDeferred(Unit)
     internal var captureRevision by mutableIntStateOf(0)
         private set
+    internal val isCapturing get() = recorded.isActive
 
     suspend fun capture(): ImageBitmap =
         withContext(Dispatchers.Main) {

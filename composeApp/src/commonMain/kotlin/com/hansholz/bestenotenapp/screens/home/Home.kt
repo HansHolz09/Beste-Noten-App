@@ -147,7 +147,6 @@ import com.hansholz.bestenotenapp.components.MasonryLanePolicy
 import com.hansholz.bestenotenapp.components.ScatterConfig
 import com.hansholz.bestenotenapp.components.ScatterItem
 import com.hansholz.bestenotenapp.components.StableAdaptiveMasonry
-import com.hansholz.bestenotenapp.components.StableMasonryState
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
 import com.hansholz.bestenotenapp.components.TwoToneLinearWavyProgressIndicator
 import com.hansholz.bestenotenapp.components.UpdateOnNewDay
@@ -216,7 +215,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.kodein.emoji.compose.m3.TextWithNotoAnimatedEmoji
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -226,6 +224,7 @@ fun Home(
     viewModel: ViewModel,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
+    closingCard: String?,
     onNavigateToScreen: (Fragment) -> Unit,
 ) {
     with(sharedTransitionScope) {
@@ -329,7 +328,8 @@ fun Home(
             hazeState = viewModel.hazeBackgroundState1,
         ) { innerPadding, topAppBarBackground ->
             val masonryScrollState = rememberScrollState()
-            val masonryState = remember { StableMasonryState() }
+            val masonryState = remember { homeViewModel.masonryState.also { it.deferItems() } }
+            LaunchedEffect(Unit) { masonryState.composePendingItems((listOfNotNull(closingCard) + homeCardOrder).distinct()) }
             val isLoading = homeViewModel.isGradesLoading || homeViewModel.isTimetableLoading || homeViewModel.isStatsLoading || homeViewModel.isAbiturLoading
             LaunchedEffect(masonryState, isLoading) {
                 if (!isLoading) {
@@ -496,45 +496,34 @@ fun Home(
                                             }
                                         }
                                         EnhancedAnimatedContent(greeting) {
-                                            val textModifier =
-                                                Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(20.dp)
-                                                    .clickable(
-                                                        interactionSource = null,
-                                                        indication = null,
-                                                        enabled = !viewModel.isBesteSchuleNotReachable.value,
-                                                    ) {
-                                                        var newGreeting = greeting
-                                                        while (newGreeting == greeting) {
-                                                            newGreeting =
-                                                                getGreeting(
-                                                                    viewModel.user.value
-                                                                        ?.students
-                                                                        ?.firstOrNull()
-                                                                        ?.forename ?: "du",
-                                                                )
-                                                        }
-                                                        greeting = newGreeting
-                                                        vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
-                                                    }
-                                            if (animationsEnabled) {
-                                                TextWithNotoAnimatedEmoji(
-                                                    text = it,
-                                                    modifier = textModifier,
-                                                    textAlign = TextAlign.Center,
-                                                    fontFamily = FontFamilies.Schoolbell,
-                                                    style = typography.titleLarge,
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = it,
-                                                    modifier = textModifier,
-                                                    textAlign = TextAlign.Center,
-                                                    fontFamily = FontFamilies.Schoolbell,
-                                                    style = typography.titleLarge,
-                                                )
-                                            }
+                                            Text(
+                                                text = it,
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(20.dp)
+                                                        .clickable(
+                                                            interactionSource = null,
+                                                            indication = null,
+                                                            enabled = !viewModel.isBesteSchuleNotReachable.value,
+                                                        ) {
+                                                            var newGreeting = greeting
+                                                            while (newGreeting == greeting) {
+                                                                newGreeting =
+                                                                    getGreeting(
+                                                                        viewModel.user.value
+                                                                            ?.students
+                                                                            ?.firstOrNull()
+                                                                            ?.forename ?: "du",
+                                                                    )
+                                                            }
+                                                            greeting = newGreeting
+                                                            vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
+                                                        },
+                                                textAlign = TextAlign.Center,
+                                                fontFamily = FontFamilies.Schoolbell,
+                                                style = typography.titleLarge,
+                                            )
                                         }
                                     }
                                 }

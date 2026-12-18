@@ -74,6 +74,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     private var bottomTabsVisible = false
     private var displaysWebsite = false
     private var bottomTabsAnimationGeneration = 0
+    private var isChromeUpdateScheduled = false
     private var storeUpdateBannerBottomConstraint: NSLayoutConstraint?
     private lazy var primaryTabsContent = PrimaryTabsPaletteContentView(
         font: nativeBodyFont(ofSize: 17),
@@ -332,14 +333,14 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         if displaysMainContent || displaysOpenedGrades {
             updateNavigationTitle(displaysOpenedGrades ? AppSection.grades.title : selectedSection.title)
         }
-        updateChrome(animated: true)
+        scheduleChromeUpdate()
     }
 
     private func setFragmentDestination(_ route: String) {
         displaysWebsite = route == "website"
         if displaysWebsite {
             updateNavigationTitle("beste.schule")
-            updateChrome(animated: true)
+            scheduleChromeUpdate()
             return
         }
         guard let section = AppSection(rawValue: route) else { return }
@@ -348,11 +349,10 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         if let index = AppSection.allCases.firstIndex(of: section) {
             tabBar.selectedItem = tabBar.items?.first(where: { $0.tag == index })
         }
-        updateChrome(animated: true)
+        scheduleChromeUpdate()
     }
 
     private func updateNavigationTitle(_ title: String, backwards: Bool = false) {
-        contentHostController.navigationItem.title = title
         navigationTitleView.update(
             title: title,
             backwards: backwards,
@@ -362,7 +362,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
 
     private func setCanNavigateBack(_ canNavigateBack: Bool) {
         self.canNavigateBack = canNavigateBack
-        updateChrome(animated: true)
+        scheduleChromeUpdate()
     }
 
     private func applyTheme(isDark: Bool, usesSystemAppearance: Bool) {
@@ -519,6 +519,15 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
     }
 
+    private func scheduleChromeUpdate() {
+        guard !isChromeUpdateScheduled else { return }
+        isChromeUpdateScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            self?.isChromeUpdateScheduled = false
+            self?.updateChrome(animated: true)
+        }
+    }
+
     private func updateChrome(animated: Bool) {
         guard isViewLoaded else { return }
         let visible = displaysMainContent || displaysOpenedGrades
@@ -528,14 +537,19 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             displaysMainContent && compactChromeVisible && !displaysWebsite &&
             (selectedSection == .home || selectedSection == .settings)
 
-        contentNavigationController.setNavigationBarHidden(!visible, animated: animated)
+        if contentNavigationController.isNavigationBarHidden == visible {
+            contentNavigationController.setNavigationBarHidden(!visible, animated: animated)
+        }
 
-        splitController.preferredDisplayMode = sidebarVisible && !isSidebarCollapsed
-            ? .oneBesideSecondary
-            : .secondaryOnly
+        let displayMode: UISplitViewController.DisplayMode = sidebarVisible && !isSidebarCollapsed ? .oneBesideSecondary : .secondaryOnly
+        if splitController.preferredDisplayMode != displayMode {
+            splitController.preferredDisplayMode = displayMode
+            splitController.view.setNeedsLayout()
+        }
         let primaryController = sidebarVisible ? sidebarController : nil
         if splitController.viewController(for: .primary) !== primaryController {
             splitController.setViewController(primaryController, for: .primary)
+            splitController.view.setNeedsLayout()
         }
         let leftBarButtonItem = sidebarVisible
             ? sidebarToggleItem
@@ -547,10 +561,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             )
         }
         composeBackGesture.isEnabled = compactChromeVisible && canNavigateBack
-        splitController.presentsWithGesture = false
         sidebarRevealGesture.isEnabled = sidebarVisible && !canNavigateBack
-        splitController.displayModeButtonVisibility = .never
-        splitController.view.setNeedsLayout()
         updateBottomTabs(visible: shouldShowBottomTabs, animated: animated)
         refreshSidebarPresentationIfNeeded()
     }
@@ -568,7 +579,6 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         } else {
             chromeBottom = baseTop
         }
-        contentHostController.additionalSafeAreaInsets.top = 0
         bridge.contentTopInsetChanged(points: Double(max(baseTop, chromeBottom)))
         contentHostController.additionalSafeAreaInsets.bottom = bottomTabsVisible ? tabBar.bounds.height : 0
         storeUpdateBannerBottomConstraint?.constant = -12 - (bottomTabsVisible ? tabBar.bounds.height - view.safeAreaInsets.bottom : 0)

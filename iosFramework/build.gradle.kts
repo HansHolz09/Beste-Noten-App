@@ -16,6 +16,7 @@ kotlin {
             binaryOption("bundleId", "com.hansholz.bestenotenapp.composeapp")
             if (buildType == NativeBuildType.RELEASE) {
                 binaryOption("smallBinary", "true")
+                binaryOption("latin1Strings", "true")
                 // binaryOption("preCodegenInlineThreshold", "40")
             }
         }
@@ -24,6 +25,15 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.composeApp)
+        }
+    }
+}
+
+// TODO: Use compose.ios.renderingBackend instead when upgrading to the final Compose Multiplatform 1.14.0 release.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.skiko" && requested.name == "skiko-ganesh-gpu-provider") {
+            useTarget("${requested.group}:skiko-graphite-gpu-provider:${requested.version}")
         }
     }
 }

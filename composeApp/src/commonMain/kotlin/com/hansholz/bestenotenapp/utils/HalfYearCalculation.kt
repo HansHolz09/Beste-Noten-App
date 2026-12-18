@@ -3,7 +3,6 @@ package com.hansholz.bestenotenapp.utils
 import com.hansholz.bestenotenapp.api.models.Interval
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.until
 import kotlin.time.Clock
@@ -52,7 +51,7 @@ fun percentOfSchoolYearAt(
     date: LocalDate =
         Clock.System
             .now()
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(currentTimeZone)
             .date,
 ): Float {
     require(firstStart <= firstEnd)

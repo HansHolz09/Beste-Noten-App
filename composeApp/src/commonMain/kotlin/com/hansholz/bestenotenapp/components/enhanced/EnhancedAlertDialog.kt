@@ -348,10 +348,11 @@ fun BasicEnhancedAlertDialog(
                     if (nativeComponentsEnabled && nativeDialogBackdrop != null && ownsNativeBackdrop) {
                         nativeDialogBackdrop(
                             Modifier.fillMaxSize(),
+                        ) {
                             ActiveEnhancedDialogIds
                                 .mapNotNull(ActiveNativeDialogFrames::get)
-                                .filter(Rect::isValidNativeDialogFrame),
-                        )
+                                .filter(Rect::isValidNativeDialogFrame)
+                        }
                     }
                     EnhancedAnimatedVisibility(
                         visible = animateIn && visible,

@@ -66,6 +66,7 @@ import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedPagerState
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.rememberLazyListScrollSpeedState
+import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalScrollZoomAnimationEnabled
@@ -181,6 +182,7 @@ fun SubjectsAndTeachers(
                                         val speedState = rememberLazyListScrollSpeedState(lazyListState)
                                         LazyColumn(
                                             state = lazyListState,
+                                            modifier = Modifier.stagedHeight(),
                                             contentPadding = contentPadding,
                                         ) {
                                             items(items) { [subject, teachers] ->
@@ -243,6 +245,7 @@ fun SubjectsAndTeachers(
                                         val speedState = rememberLazyListScrollSpeedState(lazyListState)
                                         LazyColumn(
                                             state = lazyListState,
+                                            modifier = Modifier.stagedHeight(),
                                             contentPadding = contentPadding,
                                         ) {
                                             items(viewModel.teachersAndSubjects) { [teacher, subjects] ->

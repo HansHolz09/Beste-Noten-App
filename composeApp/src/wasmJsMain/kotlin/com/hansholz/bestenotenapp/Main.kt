@@ -19,11 +19,14 @@ import kotlinx.browser.document
 import kotlinx.browser.window
 import org.jetbrains.compose.resources.preloadFont
 import org.jetbrains.compose.resources.preloadImageBitmap
+import org.jetbrains.skia.Graphics
 import org.publicvalue.multiplatform.oidc.ExperimentalOpenIdConnect
 import org.publicvalue.multiplatform.oidc.appsupport.PlatformCodeAuthFlow
 
 @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalOpenIdConnect::class)
 fun main() {
+    Graphics.fontCacheLimit = 16 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
+    Graphics.fontCacheCountLimit = 8192
     ComposeViewport(document.body!!) {
         FontFamilies.allFontResources.forEach {
             preloadFont(it)

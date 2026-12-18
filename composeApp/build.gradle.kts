@@ -133,7 +133,6 @@ kotlin {
             implementation(libs.multihaptic.compose)
             implementation(libs.animate.compose)
             implementation(libs.confettikit)
-            implementation(libs.emoji.compose.m3)
             implementation(libs.sonner)
             implementation(libs.filekit.dialogs)
         }
@@ -150,7 +149,11 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
             implementation(libs.alarmee)
-            implementation(libs.skiko.skottie)
+
+            // TODO: Remove the iOS-specific Compose overrides when upgrading to the final Compose Multiplatform 1.14.0 release.
+            implementation(libs.ios.compose.foundation)
+            implementation(libs.ios.compose.runtime)
+            implementation(libs.ios.compose.ui)
         }
         desktopMain.dependencies {
             implementation(libs.nucleus.core.runtime)
@@ -164,13 +167,10 @@ kotlin {
             implementation(libs.navigation.event.compose)
             implementation(libs.ktor.client.apache5)
             implementation(libs.ktor.server.core)
-            implementation(libs.skiko.skottie)
-            runtimeOnly(libs.skiko.skottie.awt.runtime)
             compileOnly(libs.graalvm.svm)
         }
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js)
-            implementation(libs.skiko.skottie)
         }
     }
 }

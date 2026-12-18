@@ -60,7 +60,8 @@ fun AbiturPage(
     contentPadding: PaddingValues,
     userScrollEnabled: Boolean,
     active: Boolean,
-    controlsVisible: Boolean,
+    visible: Boolean,
+    controlsVisible: () -> Boolean,
     onOpenSettings: () -> Unit,
 ) = kSafeProviderCompose(viewModel.kSafe) {
     val abiturViewModel = viewModel { AbiturViewModel() }
@@ -97,7 +98,7 @@ fun AbiturPage(
         when (state) {
             0 -> {
                 Box(Modifier.padding(contentPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ContainedLoadingIndicator()
+                    if (visible) ContainedLoadingIndicator()
                 }
             }
 

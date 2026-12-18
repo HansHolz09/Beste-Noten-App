@@ -41,11 +41,15 @@ private val headings =
         MarkdownElementTypes.SETEXT_2,
     )
 
-fun String.parseMarkdown(): AnnotatedString {
-    val tree = MarkdownParser(flavour = GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable).buildMarkdownTreeFromString(this as CharSequence)
-    val result = buildAnnotatedString { appendMarkdownBlocks(this@parseMarkdown, tree.children) }
-    return result.subSequence(0, result.text.trimEnd().length)
-}
+private val parsedMarkdown = mutableMapOf<String, AnnotatedString>()
+
+fun String.parseMarkdown(): AnnotatedString =
+    parsedMarkdown.getOrPut(this) {
+        if (parsedMarkdown.size >= 256) parsedMarkdown.clear()
+        val tree = MarkdownParser(flavour = GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable).buildMarkdownTreeFromString(this as CharSequence)
+        val result = buildAnnotatedString { appendMarkdownBlocks(this@parseMarkdown, tree.children) }
+        result.subSequence(0, result.text.trimEnd().length)
+    }
 
 private fun AnnotatedString.Builder.appendMarkdownBlocks(
     content: String,

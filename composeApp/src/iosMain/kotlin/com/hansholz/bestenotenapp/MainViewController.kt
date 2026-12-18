@@ -27,6 +27,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedNativeTextInputPro
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.hideVisibleNativeDateTimePickers
 import com.hansholz.bestenotenapp.components.nativeDropdownIcon
+import com.hansholz.bestenotenapp.components.prewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.components.rememberNativeAlignmentHaptic
 import com.hansholz.bestenotenapp.components.rememberTrackpadBackController
 import com.hansholz.bestenotenapp.components.trackpadBackContent
@@ -49,20 +50,27 @@ import com.hansholz.bestenotenapp.main.LocalNativeSlider
 import com.hansholz.bestenotenapp.main.LocalNativeSwitch
 import com.hansholz.bestenotenapp.main.LocalNativeTimePicker
 import com.hansholz.bestenotenapp.main.LocalNavigationDrawerTopPadding
+import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.theme.LocalNativeSystemIsDark
 import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
 import com.hansholz.bestenotenapp.theme.rememberSystemAccessibility
 import com.hansholz.bestenotenapp.utils.isInWindowMode
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.skia.Graphics
+import platform.Foundation.NSFileManager
 import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
 
 fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewController {
+    Graphics.fontCacheLimit = 16 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
+    Graphics.fontCacheCountLimit = 8192
     val controller =
         ComposeUIViewController(configure = {
             opaque = nativeBridge == null
             onFocusBehavior = OnFocusBehavior.DoNothing
+            // iDroid's Metal emulation doesn't synchronize IOSurface contents implicitly, so native views drift from the Compose content there unless it renders on the main thread
+            parallelRendering = !NSFileManager.defaultManager.fileExistsAtPath("/System/Library/Extensions/reims-graphics.bundle")
         }) {
             KeepMotionDurationScale()
             val nativeComponentsEnabled = nativeBridge?.enabledState ?: remember { mutableStateOf(false) }
@@ -101,6 +109,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                     NativeTimePicker(hour, minute, onTimeChanged, modifier)
                 },
                 LocalHideNativeDateTimePickers provides { hideVisibleNativeDateTimePickers() },
+                LocalPrewarmNativeDateTimePickers provides { prewarmNativeDateTimePickers() },
                 LocalNativePrimaryTabRow provides
                     nativeBridge?.let { bridge ->
                         { labels, selected, onSelected, enabled, modifier, visibilityScope ->

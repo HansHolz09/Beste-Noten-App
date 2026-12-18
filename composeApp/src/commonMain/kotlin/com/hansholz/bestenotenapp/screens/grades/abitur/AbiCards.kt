@@ -211,7 +211,7 @@ fun AbiExamsCard(
     onSubjectClick: (Int) -> Unit,
     onPointsClick: (Int, Int) -> Unit,
     onBellChange: (Boolean) -> Unit,
-    controlsVisible: Boolean,
+    controlsVisible: () -> Boolean,
     onInfo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

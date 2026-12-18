@@ -6,10 +6,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -23,7 +23,7 @@ class TimetableViewModel(
     var startPageDate by mutableStateOf(
         Clock.System
             .now()
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(currentTimeZone)
             .date
             .let {
                 when (it.dayOfWeek) {

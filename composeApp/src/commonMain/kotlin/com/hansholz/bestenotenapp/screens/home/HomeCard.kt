@@ -3,6 +3,8 @@ package com.hansholz.bestenotenapp.screens.home
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +19,7 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.hansholz.bestenotenapp.components.MasonryItem
@@ -83,7 +86,7 @@ fun HomeCard(
                     val bottom = contentPadding.calculateBottomPadding().toPx()
                     val toFingerY = { position: Offset ->
                         val y = coordinates?.let { it.parentLayoutCoordinates?.localPositionOf(it, position)?.y } ?: position.y
-                        (y - state.layoutScroll).coerceIn(-top, (scrollState.viewportSize - top).coerceAtLeast(-top))
+                        (y - scrollState.value).coerceIn(-top, (scrollState.viewportSize - top).coerceAtLeast(-top))
                     }
                     var dragJob: Job? = null
                     val endDrag = {
@@ -140,6 +143,12 @@ fun HomeCard(
                         state.fingerY = toFingerY(change.position)
                     }
                 },
-        content = content,
-    )
+    ) {
+        val pendingHeight = state.pendingItems[key]
+        if (pendingHeight != null) {
+            Spacer(Modifier.height(with(LocalDensity.current) { pendingHeight.toDp() }))
+        } else {
+            content()
+        }
+    }
 }

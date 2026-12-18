@@ -898,6 +898,7 @@ class BesteSchuleApi(
 
     /** Access: Any role */
     suspend fun groupsIndex(
+        include: List<String>? = null,
         filterMeta: Boolean? = null,
         filterGroup: String? = null,
         filterStudent: String? = null,
@@ -911,6 +912,7 @@ class BesteSchuleApi(
     ): ListDataWrapper<Group> =
         client
             .get("$baseUrl/groups") {
+                parameter("include", include?.joinToString(","))
                 filterMeta?.let { parameter("filter[meta]", it) }
                 parameter("filter[group]", filterGroup)
                 parameter("filter[student]", filterStudent)

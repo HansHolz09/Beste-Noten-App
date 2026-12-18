@@ -37,9 +37,9 @@ import com.hansholz.bestenotenapp.homework.HomeworkStatus
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalShowNotes
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -70,7 +70,7 @@ fun DayHeader(
         date ==
             Clock.System
                 .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(currentTimeZone)
                 .date
     )
     val color = if (isCurrentDate) colorScheme.primary else null
@@ -88,6 +88,7 @@ fun DayHeader(
     val formattedDate = "${date.day.toString().padStart(2, '0')}.${date.month.number.toString().padStart(2, '0')}."
 
     val isNotesDialogShown = remember { mutableStateOf(false) }
+    var isNotesDialogUsed by remember { mutableStateOf(false) }
     val noteColor = LocalContentColor.current
     val errorColor = colorScheme.error
     val colors =
@@ -113,6 +114,7 @@ fun DayHeader(
                 .padding(vertical = 8.dp)
                 .clickable(null, null, homeworkEnabled || (showNotes && !notes.isNullOrEmpty())) {
                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                    isNotesDialogUsed = true
                     isNotesDialogShown.value = true
                 },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -143,12 +145,14 @@ fun DayHeader(
         Text(text = formattedDate, color = color ?: Color.Gray)
     }
 
-    NotesDialog(
-        visible = isNotesDialogShown,
-        notes = notes,
-        dateLabel = formattedDate,
-        date = date,
-        homework = homework,
-        viewModel = viewModel,
-    )
+    if (isNotesDialogUsed) {
+        NotesDialog(
+            visible = isNotesDialogShown,
+            notes = notes,
+            dateLabel = formattedDate,
+            date = date,
+            homework = homework,
+            viewModel = viewModel,
+        )
+    }
 }

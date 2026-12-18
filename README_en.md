@@ -92,7 +92,6 @@ This cross-platform client for beste.schule makes everyday school life more orga
 - [Platform-Tools](https://github.com/kdroidFilter/Platform-Tools) - MIT - Reactive detection of light/dark mode
 - [animate-compose](https://github.com/NomanR/animate-compose) - Apache 2.0 - Animation components
 - [ConfettiKit](https://github.com/vinceglb/confettikit) - MIT - Confetti animations (Easter eggs)
-- [Emoji.kt](https://github.com/kosi-libs/Emoji.kt) - Support for animated emojis
 - [Compose Sonner](https://github.com/dokar3/compose-sonner) - Apache 2.0 - Toast component
 - [AboutLibraries](https://github.com/mikepenz/AboutLibraries) - Apache 2.0 - Component for displaying the libraries used
 - [multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) - Apache 2.0 - Displaying Markdown text for the in-app updater

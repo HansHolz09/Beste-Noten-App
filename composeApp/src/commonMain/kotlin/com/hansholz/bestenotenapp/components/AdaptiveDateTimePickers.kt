@@ -29,6 +29,7 @@ fun AdaptiveDatePicker(
     modifier: Modifier = Modifier,
     isSelectableDate: ((Long) -> Boolean)? = null,
     isLoading: Boolean = false,
+    visible: Boolean = true,
     materialContent: @Composable () -> Unit,
 ) {
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
@@ -39,8 +40,10 @@ fun AdaptiveDatePicker(
                 Box(modifier, contentAlignment = Alignment.Center) {
                     ContainedLoadingIndicator()
                 }
-            } else {
+            } else if (visible) {
                 nativePicker(selectedDateMillis, onSelectedDateChanged, isSelectableDate, modifier)
+            } else {
+                Box(modifier)
             }
         }
     } else {

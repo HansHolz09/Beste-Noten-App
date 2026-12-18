@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hansholz.bestenotenapp.api.models.SiteStatusResponse
+import com.hansholz.bestenotenapp.components.StableMasonryState
 import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import kotlinx.coroutines.joinAll
@@ -32,6 +33,8 @@ class HomeViewModel(
     var isAccountSchoolDialogShown by mutableStateOf(false)
     var isYearSelectionDialogShown by mutableStateOf(false)
     var isYearSelectionDialogLoading by mutableStateOf(true)
+
+    val masonryState = StableMasonryState()
 
     private val SiteStatusResponse.dismissKey get() = "$messageText\n$messageUrl"
 

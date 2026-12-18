@@ -81,11 +81,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -158,6 +160,7 @@ import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.icons.MathAvg
 import com.hansholz.bestenotenapp.components.rememberLazyListScrollSpeedState
 import com.hansholz.bestenotenapp.components.settingsToggleItem
+import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
@@ -189,6 +192,7 @@ import com.nomanr.animate.compose.presets.zoomingextrances.ZoomIn
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -295,17 +299,23 @@ fun Grades(
             hazeState = viewModel.hazeBackgroundState,
         ) { innerPadding, topAppBarBackground ->
             Box(Modifier.fillMaxSize()) {
+                val isScreenExiting by remember {
+                    derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
+                }
+                var bottomPadding by remember { mutableStateOf(innerPadding.calculateBottomPadding()) }
+                if (!isScreenExiting) bottomPadding = innerPadding.calculateBottomPadding()
+
                 val effectiveTopPadding =
                     if (usesNativePrimaryTabs) innerPadding.calculateTopPadding() else gradesViewModel.topPadding
-                val toolbarContentPadding = PaddingValues(top = effectiveTopPadding, bottom = innerPadding.calculateBottomPadding())
-                val contentPadding = PaddingValues(top = effectiveTopPadding, bottom = innerPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding)
+                val toolbarContentPadding = PaddingValues(top = effectiveTopPadding, bottom = bottomPadding)
+                val contentPadding = PaddingValues(top = effectiveTopPadding, bottom = bottomPadding + gradesViewModel.toolbarPadding)
                 val verticalPadding = PaddingValues(start = innerPadding.calculateStartPadding(layoutDirection), end = innerPadding.calculateEndPadding(layoutDirection))
                 val overlayPadding =
                     PaddingValues(
                         start = innerPadding.calculateStartPadding(layoutDirection),
                         top = effectiveTopPadding,
                         end = innerPadding.calculateEndPadding(layoutDirection),
-                        bottom = innerPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding,
+                        bottom = bottomPadding + gradesViewModel.toolbarPadding,
                     )
 
                 val pagerState = rememberEnhancedPagerState(if (showAbitur) 3 else 2, if (showAbitur && viewModel.openAbiturTab.value) 2 else 0)
@@ -358,13 +368,22 @@ fun Grades(
                             .toList()
                     }
                 }
+                var preloadedPages by remember { mutableIntStateOf(0) }
+                LaunchedEffect(Unit) {
+                    snapshotFlow { animatedVisibilityScope.transition.isRunning }.first { !it }
+                    repeat(2) {
+                        delay(150.milliseconds)
+                        snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+                        preloadedPages++
+                    }
+                }
                 EnhancedContentBlur(
                     blurRadius = contentBlurRadius,
                     modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade(),
                 ) {
                     HorizontalPager(
                         state = pagerState,
-                        beyondViewportPageCount = 1,
+                        beyondViewportPageCount = preloadedPages,
                         userScrollEnabled = gradesViewModel.userScrollEnabled,
                     ) { currentPage ->
                         if (currentPage == 2) {
@@ -377,11 +396,12 @@ fun Grades(
                                         start = innerPadding.calculateStartPadding(layoutDirection),
                                         top = effectiveTopPadding + 6.dp,
                                         end = innerPadding.calculateEndPadding(layoutDirection),
-                                        bottom = innerPadding.calculateBottomPadding(),
+                                        bottom = bottomPadding,
                                     ),
                                 userScrollEnabled = gradesViewModel.userScrollEnabled,
                                 active = pagerState.settledPage == 2 && !pagerState.isScrollInProgress,
-                                controlsVisible = animatedVisibilityScope.transition.targetState == EnterExitState.Visible,
+                                visible = pagerState.isScrollInProgress || pagerState.currentPage == 2,
+                                controlsVisible = { animatedVisibilityScope.transition.targetState == EnterExitState.Visible },
                                 onOpenSettings = onNavigateToAbiturSettings,
                             )
                             return@HorizontalPager
@@ -416,12 +436,13 @@ fun Grades(
                                             val speedState = rememberLazyListScrollSpeedState(firstLazyListState)
                                             LazyColumn(
                                                 state = firstLazyListState,
+                                                modifier = Modifier.stagedHeight(),
                                                 contentPadding = contentPadding,
                                                 userScrollEnabled = gradesViewModel.userScrollEnabled,
                                             ) {
                                                 items(dateSortedGradeItems, key = { it.id }) { collection ->
                                                     EnhancedAnimated(
-                                                        modifier = Modifier.padding(verticalPadding),
+                                                        modifier = (if (animationsEnabled) Modifier.animateItem() else Modifier).padding(verticalPadding),
                                                         preset = ZoomIn(),
                                                         enabled = scrollZoomAnimationEnabled,
                                                         durationMillis = 200,
@@ -587,13 +608,14 @@ fun Grades(
                                                             } else {
                                                                 Modifier
                                                             },
-                                                        ),
+                                                        ).stagedHeight(),
                                                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                                                 userScrollEnabled = gradesViewModel.userScrollEnabled,
                                             ) {
                                                 subjectGroupedGradeItems.forEach { [title, subjectItems] ->
-                                                    stickyHeader {
+                                                    stickyHeader(key = title.orEmpty()) {
                                                         EnhancedAnimated(
+                                                            modifier = if (animationsEnabled) Modifier.animateItem() else Modifier,
                                                             preset = ZoomIn(),
                                                             enabled = scrollZoomAnimationEnabled,
                                                             durationMillis = 200,
@@ -742,7 +764,7 @@ fun Grades(
                                                     }
                                                     items(subjectItems, key = { it.id }) { collection ->
                                                         EnhancedAnimated(
-                                                            modifier = Modifier.padding(verticalPadding),
+                                                            modifier = (if (animationsEnabled) Modifier.animateItem() else Modifier).padding(verticalPadding),
                                                             preset = ZoomIn(),
                                                             enabled = scrollZoomAnimationEnabled,
                                                             durationMillis = 200,
@@ -958,9 +980,6 @@ fun Grades(
                                 Modifier
                             }
 
-                        val isScreenExiting by remember {
-                            derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
-                        }
                         LaunchedEffect(isScreenExiting) {
                             if (isScreenExiting && gradesViewModel.toolbarState != 0) {
                                 gradesViewModel.toolbarState = 0
@@ -975,11 +994,13 @@ fun Grades(
                         val toolbarTransition = updateTransition(gradesViewModel.toolbarState, label = "grades toolbar")
                         toolbarTransition.AnimatedContent(
                             modifier =
-                                Modifier.padding(top = gradesViewModel.topPadding + 24.dp + innerPadding.calculateBottomPadding()).onGloballyPositioned {
-                                    gradesViewModel.toolbarPadding =
-                                        with(density) {
-                                            (if (getPlatform() == Platform.IOS) 0.dp else ime.getBottom(density).toDp()) + it.size.height.toDp() + 12.dp
-                                        }
+                                Modifier.padding(top = gradesViewModel.topPadding + 24.dp + bottomPadding).onGloballyPositioned {
+                                    if (toolbarTransition.currentState < 2 && toolbarTransition.targetState < 2) {
+                                        gradesViewModel.toolbarPadding =
+                                            with(density) {
+                                                (if (getPlatform() == Platform.IOS) 0.dp else ime.getBottom(density).toDp()) + it.size.height.toDp() + 12.dp
+                                            }
+                                    }
                                 },
                             contentAlignment = Alignment.BottomCenter,
                             transitionSpec = {

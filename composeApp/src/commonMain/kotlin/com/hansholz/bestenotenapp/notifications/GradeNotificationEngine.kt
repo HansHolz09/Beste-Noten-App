@@ -206,14 +206,11 @@ internal object GradeNotificationEngine {
         val yearIds = entries.mapNotNull { it.second.interval?.yearId }.distinct()
         if (yearIds.isEmpty()) return emptyMap()
 
-        val groups = api.groupsIndex(filterMeta = true, filterYear = yearIds.joinToString(",")).data
+        val groups = api.groupsIndex(include = listOf("level"), filterMeta = true, filterYear = yearIds.joinToString(",")).data
         val levels = mutableMapOf<Int, Level>()
         for (yearId in yearIds) {
-            val groupId = groups.firstOrNull { it.yearId == yearId }?.id ?: continue
-            api
-                .groupsShow(groupId, listOf("level"), yearId)
-                .data.level
-                ?.let { levels[yearId] = it }
+            val group = groups.firstOrNull { it.yearId == yearId } ?: continue
+            (group.level ?: api.groupsShow(group.id, listOf("level"), yearId).data.level)?.let { levels[yearId] = it }
         }
         return levels
     }

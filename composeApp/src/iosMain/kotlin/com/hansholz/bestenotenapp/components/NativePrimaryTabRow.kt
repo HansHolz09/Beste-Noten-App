@@ -9,8 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import com.hansholz.bestenotenapp.NativeComponentBridge
 import kotlin.random.Random
@@ -35,8 +39,15 @@ internal fun NativePrimaryTabRow(
         ) { state -> if (state == EnterExitState.PostExit) 0f else 1f }
     val exiting = transition?.targetState == EnterExitState.PostExit
 
-    SideEffect {
-        bridge.showPrimaryTabs(owner, labels, selectedTabIndex, onTabSelected, enabled, replaceOwner = !exiting)
+    var composed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        repeat(3) { withFrameNanos {} }
+        composed = true
+    }
+    if (composed) {
+        SideEffect {
+            bridge.showPrimaryTabs(owner, labels, selectedTabIndex, onTabSelected, enabled, replaceOwner = !exiting)
+        }
     }
     LaunchedEffect(transition, visibility, owner) {
         if (transition == null || visibility == null) return@LaunchedEffect

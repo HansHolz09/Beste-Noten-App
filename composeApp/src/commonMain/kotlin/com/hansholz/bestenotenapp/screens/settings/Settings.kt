@@ -102,6 +102,7 @@ import com.hansholz.bestenotenapp.components.icons.Github
 import com.hansholz.bestenotenapp.components.icons.GoogleCalendar
 import com.hansholz.bestenotenapp.components.icons.MathAvg
 import com.hansholz.bestenotenapp.components.settingsToggleItem
+import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.main.ExactPlatform
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
@@ -311,7 +312,7 @@ fun Settings(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade(),
+            modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade().stagedHeight(),
             contentPadding = innerPadding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {

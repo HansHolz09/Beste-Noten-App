@@ -1,14 +1,13 @@
 package com.hansholz.bestenotenapp.utils
 
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.random.Random
 import kotlin.time.Clock
 
 fun getGreeting(name: String): String {
     val now = Clock.System.now()
-    val localTime = now.toLocalDateTime(TimeZone.currentSystemDefault())
+    val localTime = now.toLocalDateTime(currentTimeZone)
     val hour = localTime.hour
     val dayOfWeek = localTime.dayOfWeek
 

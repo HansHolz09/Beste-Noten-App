@@ -6,12 +6,12 @@ import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.screens.grades.halfYearOf
 import com.hansholz.bestenotenapp.screens.grades.halfYearsByYear
 import com.hansholz.bestenotenapp.utils.SecondaryStage
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import com.hansholz.bestenotenapp.utils.shortSubjectName
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -117,7 +117,7 @@ fun buildAbiSubjects(
     val today =
         Clock.System
             .now()
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(currentTimeZone)
             .date
             .toString()
     val collections = viewModel.gradeCollections.distinctBy { it.id }

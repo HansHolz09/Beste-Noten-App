@@ -1,0 +1,4 @@
+HSPLcom/hansholz/bestenotenapp/**->**(**)**
+Lcom/hansholz/bestenotenapp/**;
+HSPLdev/chrisbanes/haze/**->**(**)**
+Ldev/chrisbanes/haze/**;

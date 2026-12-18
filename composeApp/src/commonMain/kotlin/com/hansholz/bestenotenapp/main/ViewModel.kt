@@ -59,6 +59,7 @@ import com.hansholz.bestenotenapp.security.kSafe
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.SecondaryStage
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
 import com.hansholz.bestenotenapp.utils.isSchoolDay
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
@@ -859,6 +860,7 @@ class ViewModel(
             loadBesteSchuleData("meta_groups_${yearIds.joinToString("-")}") {
                 api
                     .groupsIndex(
+                        include = listOf("level"),
                         filterMeta = true,
                         filterYear = yearIds.joinToString(","),
                     ).data
@@ -869,11 +871,11 @@ class ViewModel(
                 .mapNotNull { year ->
                     groups
                         .firstOrNull { group -> group.yearId == year.id }
-                        ?.let { year.id to it.id }
+                        ?.let { year.id to it }
                 }
         coroutineScope {
             yearGroups
-                .map { [yearId, groupId] -> async { yearId to loadLevel(groupId, yearId) } }
+                .map { [yearId, group] -> async { yearId to (group.level ?: loadLevel(group.id, yearId)) } }
                 .awaitAll()
                 .forEach { [yearId, loadedLevel] -> loadedLevel?.let { levelsByYear[yearId] = it } }
         }
@@ -1131,7 +1133,7 @@ class ViewModel(
         val today =
             Clock.System
                 .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(currentTimeZone)
                 .date
         val targetDate =
             date
@@ -1163,9 +1165,12 @@ class ViewModel(
                     }?.id
                     ?.toString()
             }
-        if (getAbsences && year != null) loadAbsences(year)
-        val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
-        val week = cachedWeek ?: loadJournalWeek(nr, year) ?: return null
+        val week =
+            coroutineScope {
+                if (getAbsences && year != null) launch { loadAbsences(year) }
+                val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
+                cachedWeek ?: loadJournalWeek(nr, year)
+            } ?: return null
         if (date == null || nr == currentNr) updateCurrentJournalDay(week)
         return week
     }
@@ -1196,7 +1201,7 @@ class ViewModel(
         val today =
             Clock.System
                 .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(currentTimeZone)
                 .date
         currentJournalDay.value = week.days?.find { it.date == today.toString() }
     }

@@ -121,15 +121,18 @@ import com.hansholz.bestenotenapp.main.LocalHomeworkGoogleSyncEnabled
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypeColors
 import com.hansholz.bestenotenapp.main.LocalHomeworkTypes
 import com.hansholz.bestenotenapp.main.LocalNativeAlignmentHaptic
+import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalShowOnlyRelevantData
 import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import com.materialkolor.ktx.contrastRatio
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
@@ -144,6 +147,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 fun LazyListScope.homeworkItems(
@@ -238,12 +242,21 @@ fun HomeworkEditorDialog(
     var datePickerVisible by remember(visible.value) { mutableStateOf(false) }
     var timePickerVisible by remember(visible.value) { mutableStateOf(false) }
     val moveDialogVisible = remember(visible.value) { mutableStateOf(false) }
+    val prewarmNativeDateTimePickers = LocalPrewarmNativeDateTimePickers.current
+    LaunchedEffect(visible.value) {
+        if (visible.value) {
+            repeat(2) {
+                delay(500.milliseconds)
+                prewarmNativeDateTimePickers()
+            }
+        }
+    }
     var saving by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     val busy = saving || deleting
     val reminderError =
         reminders.filterNotNull().firstNotNullOfOrNull {
-            val timeZone = TimeZone.currentSystemDefault()
+            val timeZone = currentTimeZone
             val minutesBefore =
                 (
                     LocalDateTime(dueDate, LocalTime(0, 0)).toInstant(timeZone) -
@@ -635,7 +648,7 @@ private fun HomeworkDatePickerDialog(
             EnhancedButton(
                 onClick = {
                     datePickerState.selectedDateMillis?.let {
-                        onConfirm(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).date)
+                        onConfirm(Instant.fromEpochMilliseconds(it).toLocalDateTime(currentTimeZone).date)
                     }
                 },
                 enabled = datePickerState.selectedDateMillis != null,

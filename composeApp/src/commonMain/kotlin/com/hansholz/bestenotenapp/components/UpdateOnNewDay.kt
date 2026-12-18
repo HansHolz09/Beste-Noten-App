@@ -10,9 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
@@ -26,7 +26,7 @@ fun UpdateOnNewDay(onUpdate: suspend () -> Unit) {
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+                    val today = Clock.System.todayIn(currentTimeZone)
 
                     if (lastUpdated == null) {
                         lastUpdated = today

@@ -12,17 +12,15 @@ confettikit = "0.9.0"
 coreSplashscreen = "1.2.0"
 composeIcons = "2.2.1"
 composeMultiplatform = "1.13.0"
-emoji = "2.5.0"
 filekit = "0.17.1"
 fragment = "1.9.1"
 graalvm = "25.0.5.1"
-haze = "2.2.0"
+haze = "2.3.0"
 #noinspection NewerVersionAvailable
 koalaplotCore = "0.9.1"
 kotlin = "2.5.0"
 ksafe = "3.3.2"
 ksoup = "0.2.6"
-skiko = "0.156.1"
 ktlint = "15.0.1"
 alarmee = "2.7.3"
 kotlinxDatetime = "0.8.0"
@@ -45,6 +43,9 @@ materialKolor = "5.0.1"
 oidc = "0.15.3"
 sonner = "0.5.0"
 webkit = "1.18.0"
+
+# TODO: Remove the iOS-specific Compose overrides when upgrading to the final Compose Multiplatform 1.14.0 release.
+composeMultiplatformIos = "1.14.0-alpha01"
 
 # App configurations
 appName = "Beste-Noten-App"
@@ -71,7 +72,6 @@ animate-compose = { module = "com.nomanr:animate-compose", version.ref = "animat
 components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", version.ref = "colorpicker" }
 confettikit = { module = "io.github.vinceglb:confettikit", version.ref = "confettikit" }
-emoji-compose-m3 = { module = "org.kodein.emoji:emoji-compose-m3", version.ref = "emoji" }
 filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
 foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 graalvm-svm = { module = "org.graalvm.nativeimage:svm", version.ref = "graalvm" }
@@ -119,8 +119,9 @@ runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "com
 ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "composeMultiplatform" }
 sonner = { module = "io.github.dokar3:sonner", version.ref = "sonner" }
-skiko-skottie = { module = "org.jetbrains.skiko:skiko-skottie", version.ref = "skiko" }
-skiko-skottie-awt-runtime = { module = "org.jetbrains.skiko:skiko-skottie-awt-runtime-all", version.ref = "skiko" }
+ios-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatformIos" }
+ios-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatformIos" }
+ios-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatformIos" }
 
 [plugins]
 aboutLibraries = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "aboutLibraries" }

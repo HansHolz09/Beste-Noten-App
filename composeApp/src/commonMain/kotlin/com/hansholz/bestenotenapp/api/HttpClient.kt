@@ -20,7 +20,6 @@ fun commonHttpClientConfig(
             json(
                 Json {
                     ignoreUnknownKeys = true
-                    prettyPrint = true
                     isLenient = true
                 },
             )

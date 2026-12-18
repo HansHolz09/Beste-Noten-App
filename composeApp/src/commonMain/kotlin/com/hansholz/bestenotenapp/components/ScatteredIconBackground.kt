@@ -7,36 +7,37 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.theme.LocalUseCustomColorScheme
-import kotlin.math.floor
+import com.hansholz.bestenotenapp.utils.makeImmutable
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -85,8 +86,20 @@ private fun cellSeed(
     return splitMix64(baseSeed xor splitMix64(packed))
 }
 
+private data class TextLayoutKey(
+    val text: String,
+    val sizeBucket: Int,
+    val fontFamily: FontFamily,
+    val density: Density,
+)
+
+private val iconMasks = HashMap<Pair<String, Int>, ImageBitmap>()
+private val textLayouts = HashMap<TextLayoutKey, TextLayoutResult>()
+
+internal val LocalScatterColors = compositionLocalOf { emptyList<State<Color>>() }
+
 @Composable
-private fun colorStates(): List<State<Color>> {
+internal fun rememberScatterColors(): List<State<Color>> {
     val cs = MaterialTheme.colorScheme
     val useCustom = LocalUseCustomColorScheme.current.value
     val animationsEnabled = LocalAnimationsEnabled.current.value
@@ -110,7 +123,7 @@ private fun colorStates(): List<State<Color>> {
 @Composable
 fun Modifier.scatteredIconBackground(
     items: List<ScatterItem>,
-    colors: List<State<Color>> = colorStates(),
+    colors: List<State<Color>> = LocalScatterColors.current,
     config: ScatterConfig = ScatterConfig(),
     alpha: Float = 1f,
 ): Modifier {
@@ -120,19 +133,9 @@ fun Modifier.scatteredIconBackground(
     val fontFamily = FontFamilies.Sniglet
     val seed = rememberSaveable { Random.nextLong(1000L) }
 
-    val painters: List<Painter?> =
-        items.map { item ->
-            when (item) {
-                is ScatterItem.IconItem -> rememberVectorPainter(item.icon)
-                is ScatterItem.TextItem -> null
-            }
-        }
+    val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-
     val slotCache = remember(items.size, colors.size) { HashMap<Long, ScatterSlot>() }
-    val textLayoutCache = remember(items, fontFamily) { HashMap<Long, TextLayoutResult>() }
-    val iconMaskCache = remember(items) { HashMap<Long, ImageBitmap>() }
-    val canvasDrawScope = remember { CanvasDrawScope() }
 
     fun slotFor(
         col: Int,
@@ -155,16 +158,13 @@ fun Modifier.scatteredIconBackground(
     fun bucket(sizePx: Float): Int = (sizePx / config.sizeBucketPx).roundToInt().coerceAtLeast(1)
 
     fun textLayoutFor(
-        itemIndex: Int,
         text: String,
         sizePx: Float,
-        density: Float,
     ): TextLayoutResult {
         val sizeBucket = bucket(sizePx)
-        val key = (itemIndex.toLong() shl 32) xor sizeBucket.toLong()
-        return textLayoutCache.getOrPut(key) {
+        return textLayouts.getOrPut(TextLayoutKey(text, sizeBucket, fontFamily, density)) {
             val bucketedSizePx = sizeBucket * config.sizeBucketPx
-            val style = TextStyle(color = Color.Black, fontSize = (bucketedSizePx / density).sp, fontFamily = fontFamily)
+            val style = TextStyle(color = Color.Black, fontSize = with(density) { bucketedSizePx.toSp() }, fontFamily = fontFamily)
             val maxWidthPx = bucketedSizePx * 1.2f
             val layout = textMeasurer.measure(text, style)
             if (layout.size.width <= maxWidthPx) {
@@ -176,28 +176,19 @@ fun Modifier.scatteredIconBackground(
     }
 
     fun iconMaskFor(
-        itemIndex: Int,
-        painter: Painter,
+        icon: ImageVector,
         sizePx: Float,
-        density: Density,
     ): ImageBitmap {
-        val sizeBucket = bucket(sizePx)
-        val key = (itemIndex.toLong() shl 32) xor sizeBucket.toLong()
-        return iconMaskCache.getOrPut(key) {
-            val bucketedSizePx = (sizeBucket * config.sizeBucketPx).roundToInt().coerceAtLeast(1)
-            val bitmap = ImageBitmap(bucketedSizePx, bucketedSizePx)
-            val canvas = Canvas(bitmap)
-            canvasDrawScope.draw(
-                density = density,
-                layoutDirection = LayoutDirection.Ltr,
-                canvas = canvas,
-                size = Size(bucketedSizePx.toFloat(), bucketedSizePx.toFloat()),
-            ) {
-                with(painter) {
-                    draw(size = size)
-                }
-            }
-            bitmap
+        val bucketedSizePx = (bucket(sizePx) * config.sizeBucketPx).roundToInt().coerceAtLeast(1)
+        return iconMasks.getOrPut(icon.name to bucketedSizePx) {
+            ImageBitmap(bucketedSizePx, bucketedSizePx)
+                .also { bitmap ->
+                    val canvas = Canvas(bitmap)
+                    canvas.scale(bucketedSizePx / icon.viewportWidth, bucketedSizePx / icon.viewportHeight)
+                    icon.root.filterIsInstance<VectorPath>().forEach {
+                        canvas.drawPath(it.pathData.toPath().apply { fillType = it.pathFillType }, Paint())
+                    }
+                }.makeImmutable()
         }
     }
 
@@ -206,72 +197,50 @@ fun Modifier.scatteredIconBackground(
             val cellPx = config.cellSize.toPx()
             val itemSizePxBase = cellPx * config.itemSizeFraction
 
-            onDrawBehind {
-                val colStart = floor(-cellPx / cellPx).toInt() - 1
-                val rowStart = floor(-cellPx / cellPx).toInt() - 1
-                val colEnd = kotlin.math.ceil(size.width / cellPx).toInt() + 1
-                val rowEnd = kotlin.math.ceil(size.height / cellPx).toInt() + 1
-
-                for (row in rowStart..rowEnd) {
-                    for (col in colStart..colEnd) {
+            val layer = obtainGraphicsLayer()
+            val resolvedColors = colors.map { it.value }
+            layer.record {
+                val canvas = drawContext.canvas
+                for (row in -1..ceil(size.height / cellPx).toInt()) {
+                    for (col in -1..ceil(size.width / cellPx).toInt()) {
                         val slot = slotFor(col, row)
                         val itemSizePx = itemSizePxBase * slot.scale
                         val centerX = col * cellPx + cellPx / 2f + slot.jitterXFraction * cellPx
                         val centerY = row * cellPx + cellPx / 2f + slot.jitterYFraction * cellPx
-                        val color = colors[slot.colorIndex].value
+                        val color = resolvedColors[slot.colorIndex]
                         val item = items[slot.itemIndex]
 
-                        translate(left = centerX, top = centerY) {
-                            rotate(degrees = slot.rotation, pivot = Offset.Zero) {
-                                when (item) {
-                                    is ScatterItem.IconItem -> {
-                                        val painter = painters[slot.itemIndex] ?: return@rotate
-                                        val mask =
-                                            iconMaskFor(
-                                                itemIndex = slot.itemIndex,
-                                                painter = painter,
-                                                sizePx = itemSizePx,
-                                                density = this@onDrawBehind,
-                                            )
-                                        translate(left = -itemSizePx / 2f, top = -itemSizePx / 2f) {
-                                            drawImage(
-                                                image = mask,
-                                                dstSize =
-                                                    IntSize(
-                                                        itemSizePx.roundToInt(),
-                                                        itemSizePx.roundToInt(),
-                                                    ),
-                                                alpha = alpha,
-                                                colorFilter = ColorFilter.tint(color),
-                                            )
-                                        }
-                                    }
+                        // Plain save/restore, as ProGuard turns the try/finally of nested translate/rotate blocks into invalid bytecode here
+                        canvas.save()
+                        canvas.translate(centerX, centerY)
+                        canvas.rotate(slot.rotation)
+                        when (item) {
+                            is ScatterItem.IconItem -> {
+                                val sizePx = itemSizePx.roundToInt()
+                                drawImage(
+                                    image = iconMaskFor(item.icon, itemSizePx),
+                                    dstOffset = IntOffset(-sizePx / 2, -sizePx / 2),
+                                    dstSize = IntSize(sizePx, sizePx),
+                                    alpha = alpha,
+                                    colorFilter = ColorFilter.tint(color),
+                                )
+                            }
 
-                                    is ScatterItem.TextItem -> {
-                                        val layout =
-                                            textLayoutFor(
-                                                itemIndex = slot.itemIndex,
-                                                text = item.text,
-                                                sizePx = itemSizePx,
-                                                density = density,
-                                            )
-                                        translate(
-                                            left = -layout.size.width / 2f,
-                                            top = -layout.size.height / 2f,
-                                        ) {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = color,
-                                                alpha = alpha,
-                                            )
-                                        }
-                                    }
-                                }
+                            is ScatterItem.TextItem -> {
+                                val layout = textLayoutFor(item.text, itemSizePx)
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = color,
+                                    topLeft = Offset(-layout.size.width / 2f, -layout.size.height / 2f),
+                                    alpha = alpha,
+                                )
                             }
                         }
+                        canvas.restore()
                     }
                 }
             }
+            onDrawBehind { drawLayer(layer) }
         },
     )
 }
@@ -280,7 +249,7 @@ fun Modifier.scatteredIconBackground(
 fun ScatteredIconBackground(
     items: List<ScatterItem>,
     modifier: Modifier = Modifier,
-    colors: List<State<Color>> = colorStates(),
+    colors: List<State<Color>> = LocalScatterColors.current,
     config: ScatterConfig = ScatterConfig(),
     alpha: Float = 1f,
 ) {

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -62,7 +63,13 @@ fun StableAdaptiveMasonry(
         val minColumnWidthPx = minColumnWidth.roundToPx().coerceAtLeast(1)
         val availableWidth = constraints.maxWidth.coerceAtLeast(1)
         val animated = scrollState != null && !isLookingAhead
-        val scroll = scrollState?.value ?: 0
+        val tracksScroll =
+            state.draggedKey != null || state.pickupOrder != null || state.offsets.isNotEmpty() || state.pendingScroll != 0f || state.heightFloor != 0f || state.pinNext
+        val scroll = (if (tracksScroll) scrollState?.value else Snapshot.withoutReadObservation { scrollState?.value }) ?: 0
+        if (animated) {
+            if (!state.tracksScroll) state.lastVirtualScroll = scroll.toFloat()
+            state.tracksScroll = tracksScroll
+        }
         val dropping = state.draggedKey == null && state.pickupOrder != null
 
         val fittingColumnCount =
@@ -205,7 +212,6 @@ fun StableAdaptiveMasonry(
                 keys.indices.associate {
                     keys[it] to IntRect(IntOffset(xPositions[it], yPositions[it].roundToInt()), IntSize(placeables[it].width, placeables[it].height))
                 }
-            state.layoutScroll = scroll
             val viewportEnd = virtualScroll + scrollState.viewportSize - padding
             if (draggedIndex >= 0 || state.offsets.isNotEmpty() || state.pendingScroll != 0f) {
                 contentHeight = maxOf(contentHeight - state.pendingScroll, viewportEnd)
@@ -310,6 +316,7 @@ class StableMasonryState {
     var laneByKey by mutableStateOf(mutableMapOf<String, Int>())
         private set
     internal var itemHeights by mutableStateOf(emptyMap<String, Int>())
+    internal val pendingItems = mutableStateMapOf<String, Int>()
     internal var pickupOrder: List<String>? = null
     internal var anchorY = 0f
     internal var contentShift = 0f
@@ -319,8 +326,8 @@ class StableMasonryState {
     internal var pinNext = false
     internal var lastBases = emptyMap<String, Offset>()
     internal var lastVirtualScroll = 0f
+    internal var tracksScroll = false
     internal var lastStructure = emptyList<Any>()
-    internal var layoutScroll = 0
     internal var heightFloor = 0f
 
     internal suspend fun animate(
@@ -358,6 +365,20 @@ class StableMasonryState {
                 }
             }
         }
+    }
+
+    fun deferItems() {
+        draggedKey = null
+        pendingItems.clear()
+        pendingItems.putAll(itemHeights)
+    }
+
+    suspend fun composePendingItems(order: List<String>) {
+        order.filter { it in pendingItems }.forEach {
+            withFrameNanos {}
+            pendingItems.remove(it)
+        }
+        pendingItems.clear()
     }
 
     fun rebalance(

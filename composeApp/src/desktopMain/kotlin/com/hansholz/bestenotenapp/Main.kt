@@ -62,6 +62,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.skia.Graphics
 import org.jetbrains.skiko.hostOs
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.seconds
@@ -71,6 +72,8 @@ fun main() {
     System.setProperty("java.awt.headless", "false")
     GraalVmInitializer.initialize()
     System.setProperty("ksafe.jvm.keyVault", "software") // because no signed macOS app
+    Graphics.fontCacheLimit = 32 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
+    Graphics.fontCacheCountLimit = 8192
     FileKit.init(NucleusApp.appId)
     taoApplication {
         val backNavigationInput =

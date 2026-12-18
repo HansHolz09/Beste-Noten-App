@@ -7,7 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -30,7 +29,7 @@ data class SimpleTime(
                 val time =
                     Clock.System
                         .now()
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                        .toLocalDateTime(currentTimeZone)
                         .time
                 SimpleTime(time.hour, time.minute)
             } catch (_: Exception) {

@@ -19,15 +19,19 @@ class SubjectsAndTeachersViewModel(
     init {
         viewModelScope.launch {
             isLoading = true
+            val subjectsJob =
+                launch {
+                    if (viewModel.subjects.isEmpty()) {
+                        viewModel.getSubjects()?.let { viewModel.subjects.addAll(it) }
+                    }
+                }
             if (viewModel.subjectsAndTeachers.isEmpty()) {
                 viewModel.getSubjectsAndTeachers()?.let { viewModel.subjectsAndTeachers.addAll(it) }
             }
             if (viewModel.teachersAndSubjects.isEmpty()) {
                 viewModel.getTeachersAndSubjects()?.let { viewModel.teachersAndSubjects.addAll(it) }
             }
-            if (viewModel.subjects.isEmpty()) {
-                viewModel.getSubjects()?.let { viewModel.subjects.addAll(it) }
-            }
+            subjectsJob.join()
             isLoading = false
         }
     }

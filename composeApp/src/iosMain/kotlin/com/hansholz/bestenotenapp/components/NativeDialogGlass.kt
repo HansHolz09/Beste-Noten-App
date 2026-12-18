@@ -72,11 +72,11 @@ private class NativeDialogBackdropView : UIView(frame = CGRectMake(0.0, 0.0, 0.0
 @Composable
 internal fun NativeDialogBackdrop(
     modifier: Modifier,
-    glassFrames: List<Rect>,
+    glassFrames: () -> List<Rect>,
 ) {
     UIKitView(
         factory = { NativeDialogBackdropView() },
-        update = { it.updateGlassFrames(glassFrames) },
+        update = { it.updateGlassFrames(glassFrames()) },
         modifier = modifier,
         properties =
             UIKitInteropProperties(

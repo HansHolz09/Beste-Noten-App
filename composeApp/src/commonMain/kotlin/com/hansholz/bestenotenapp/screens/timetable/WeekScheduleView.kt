@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,8 +46,10 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -82,15 +85,16 @@ import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
+import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -107,6 +111,7 @@ fun WeekScheduleView(
     enabled: Boolean = true,
     captureOnly: Boolean = false,
 ) {
+    val scope = rememberCoroutineScope()
     val vibrator = rememberEnhancedVibrator()
     val isDark = LocalThemeIsDark.current
     val blurEnabled = LocalBlurEnabled.current
@@ -171,7 +176,7 @@ fun WeekScheduleView(
         mutableStateOf(
             Clock.System
                 .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(currentTimeZone)
                 .date,
         )
     }
@@ -253,6 +258,14 @@ fun WeekScheduleView(
             label = "TimetablePopupBlurRadius",
         )
 
+    var composedDays by remember { mutableIntStateOf(if (captureOnly) Int.MAX_VALUE else 1) }
+    LaunchedEffect(preparedDays.size) {
+        while (composedDays < preparedDays.size) {
+            withFrameNanos {}
+            composedDays++
+        }
+    }
+
     SharedTransitionLayout(
         modifier = modifier,
     ) {
@@ -277,7 +290,7 @@ fun WeekScheduleView(
                                 if (!blurEnabled.value) alpha = 30 * scheduleScale - 29
                             }.padding(contentPadding),
                 ) {
-                    preparedDays.forEach { day ->
+                    preparedDays.take(composedDays).forEach { day ->
                         key(day.date) {
                             val currentDate = day.date
                             var homeworkBlockKeys by remember(currentDate, homeworkEnabled) { mutableStateOf(emptySet<String>()) }
@@ -314,7 +327,7 @@ fun WeekScheduleView(
                                 DayHeader(
                                     date = currentDate,
                                     viewModel = viewModel,
-                                    notes = days[day.sourceIndex].notes?.filter { it.description != null },
+                                    notes = remember(days, day) { days[day.sourceIndex].notes?.filter { it.description != null } },
                                     captureOnly = captureOnly,
                                 )
                                 DailyScheduleLayout(
@@ -337,11 +350,17 @@ fun WeekScheduleView(
                                         selectedLesson = block.lesson
                                         selectedLessonSources = block.sourceLessons
                                         selectedDay = currentDate
-                                        lessonPopupShown.value = true
+                                        scope.launch {
+                                            withFrameNanos {}
+                                            lessonPopupShown.value = true
+                                        }
                                     }
                                 }
                             }
                         }
+                    }
+                    repeat(preparedDays.size - composedDays) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }

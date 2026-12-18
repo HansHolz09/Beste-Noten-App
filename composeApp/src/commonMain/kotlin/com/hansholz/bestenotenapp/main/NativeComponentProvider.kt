@@ -25,7 +25,7 @@ internal val LocalNativeDropdownMenu =
 internal val LocalNativeDropdownIcon = compositionLocalOf<ImageBitmap?> { null }
 internal val LocalNativeAlignmentHaptic = compositionLocalOf<((Offset) -> Unit)?> { null }
 internal val LocalNativeDialogBackdrop =
-    compositionLocalOf<(@Composable (Modifier, List<Rect>) -> Unit)?> { null }
+    compositionLocalOf<(@Composable (Modifier, () -> List<Rect>) -> Unit)?> { null }
 internal val LocalNativePrimaryTabRow =
     compositionLocalOf<(@Composable (List<String>, Int, (Int) -> Unit, Boolean, Modifier, AnimatedVisibilityScope?) -> Unit)?> { null }
 internal val LocalNativeDatePicker =
@@ -35,6 +35,7 @@ internal val LocalNativeColorPicker =
 internal val LocalNativeTimePicker =
     compositionLocalOf<(@Composable (Int, Int, (Int, Int) -> Unit, Modifier) -> Unit)?> { null }
 internal val LocalHideNativeDateTimePickers = compositionLocalOf { {} }
+internal val LocalPrewarmNativeDateTimePickers = compositionLocalOf { {} }
 internal val LocalGlobalEasterEgg = compositionLocalOf<((String) -> Unit)?> { null }
 internal val LocalHideNativeInterop = compositionLocalOf { {} }
 internal val LocalNavigationDrawerTopPadding = compositionLocalOf<Dp?> { null }

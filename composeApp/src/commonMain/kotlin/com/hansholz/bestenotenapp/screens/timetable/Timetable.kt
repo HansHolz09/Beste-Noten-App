@@ -76,6 +76,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -83,6 +84,8 @@ import androidx.compose.ui.backhandler.PredictiveBackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -132,6 +135,7 @@ import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.rememberCaptureController
 import com.hansholz.bestenotenapp.main.LocalHideNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
+import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalShowAbsences
 import com.hansholz.bestenotenapp.main.LocalShowOnlyRelevantData
 import com.hansholz.bestenotenapp.main.Platform
@@ -144,8 +148,12 @@ import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -160,6 +168,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.time.TimeSource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class, FormatStringsInDatetimeFormats::class)
 @Composable
@@ -176,6 +185,16 @@ fun Timetable(
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
         val hideNativeDateTimePickers = LocalHideNativeDateTimePickers.current
+        val prewarmNativeDateTimePickers = LocalPrewarmNativeDateTimePickers.current
+        var lastInput by remember { mutableStateOf(TimeSource.Monotonic.markNow()) }
+        LaunchedEffect(Unit) {
+            delay(2.seconds)
+            repeat(3) {
+                while (lastInput.elapsedNow() < 1.5.seconds) delay(500.milliseconds)
+                prewarmNativeDateTimePickers()
+                delay(1.seconds)
+            }
+        }
         val nativeComponentsEnabled by LocalNativeComponentsEnabled.current
         val hazeContentColor = enhancedHazeContentColor(colorScheme.onPrimaryContainer)
 
@@ -219,10 +238,25 @@ fun Timetable(
             sideMenuExpanded = viewModel.mediumExpandedDrawerState.value.isOpen,
             hazeState = viewModel.hazeBackgroundState,
         ) { innerPadding, topAppBarBackground ->
-            Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent(PointerEventPass.Initial)
+                            lastInput = TimeSource.Monotonic.markNow()
+                        }
+                    }
+                },
+            ) {
+                val isScreenExiting by remember {
+                    derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
+                }
+                var bottomPadding by remember { mutableStateOf(innerPadding.calculateBottomPadding()) }
+                if (!isScreenExiting) bottomPadding = innerPadding.calculateBottomPadding()
+
                 val topPadding = innerPadding.calculateTopPadding()
-                val toolbarContentPadding = PaddingValues(top = topPadding, bottom = innerPadding.calculateBottomPadding())
-                val contentPadding = PaddingValues(top = topPadding, bottom = innerPadding.calculateBottomPadding() + timetableViewModel.toolbarPadding)
+                val toolbarContentPadding = PaddingValues(top = topPadding, bottom = bottomPadding)
+                val contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding + timetableViewModel.toolbarPadding)
                 val verticalPadding = PaddingValues(start = innerPadding.calculateStartPadding(layoutDirection), end = innerPadding.calculateEndPadding(layoutDirection))
 
                 val lessonPopupShown = retain { mutableStateOf(false) }
@@ -273,14 +307,22 @@ fun Timetable(
                                 }
                             }
                         viewModel.loadStudentGroups(yearIds)
-                        return loadedWeek.withRelevantLessons(viewModel.studentGroupsByYear)
+                        val studentGroups = viewModel.studentGroupsByYear.toMap()
+                        return withContext(Dispatchers.Default) { loadedWeek.withRelevantLessons(studentGroups) }
                     }
 
                     LaunchedEffect(weekDate, showAbsences, showOnlyRelevantData) {
-                        while (viewModel.years.isEmpty()) {
-                            delay(250.milliseconds)
+                        snapshotFlow { viewModel.years.isEmpty() }.first { !it }
+                        val loadedWeek = loadWeek(getAbsences = showAbsences && pagerState.currentPage == currentPage)
+                        if (!isCurrentPage) {
+                            withTimeoutOrNull(if (currentPage > pagerState.currentPage) 150.milliseconds else 300.milliseconds) {
+                                snapshotFlow { pagerState.targetPage == currentPage }.first { it }
+                            }
                         }
-                        week = loadWeek(getAbsences = showAbsences && pagerState.currentPage == currentPage)
+                        snapshotFlow {
+                            (isCurrentPage || !animatedVisibilityScope.transition.isRunning) && (!pagerState.isScrollInProgress || pagerState.targetPage == currentPage)
+                        }.first { it }
+                        week = loadedWeek
                         isLoading = false
                         if (week?.days?.all { it.lessons.isNullOrEmpty() } ?: true) isLoaded(false)
                     }
@@ -478,9 +520,6 @@ fun Timetable(
                             Modifier
                         }
 
-                    val isScreenExiting by remember {
-                        derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
-                    }
                     LaunchedEffect(isScreenExiting) {
                         if (isScreenExiting && timetableViewModel.toolbarState != 0) {
                             hideNativeDateTimePickers()
@@ -494,7 +533,7 @@ fun Timetable(
 
                     AnimatedContent(
                         targetState = timetableViewModel.toolbarState,
-                        modifier = Modifier.padding(top = topPadding + 24.dp + innerPadding.calculateBottomPadding()),
+                        modifier = Modifier.padding(top = topPadding + 24.dp + bottomPadding),
                         contentAlignment = Alignment.BottomCenter,
                         transitionSpec = {
                             if (isScreenExiting) {
@@ -759,6 +798,7 @@ fun Timetable(
                                             modifier = Modifier.requiredHeight(370.dp).widthIn(max = 400.dp).fillMaxWidth(),
                                             isSelectableDate = viewModel::isSelectableDate,
                                             isLoading = viewModel.isNoSchoolDatesLoading.value,
+                                            visible = this@AnimatedContent.transition.targetState == EnterExitState.Visible,
                                         ) {
                                             DatePicker(
                                                 state = datePickerState,

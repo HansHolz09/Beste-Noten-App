@@ -2,6 +2,7 @@ package com.hansholz.bestenotenapp.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import bestenotenapp.composeapp.generated.resources.KeaniaOne_Regular
@@ -11,11 +12,11 @@ import bestenotenapp.composeapp.generated.resources.Sniglet_Regular
 import org.jetbrains.compose.resources.Font
 
 object FontFamilies {
-    val Sniglet @Composable get() = FontFamily(Font(Res.font.Sniglet_Regular))
+    val Sniglet @Composable get() = Font(Res.font.Sniglet_Regular).let { remember(it) { FontFamily(it) } }
 
-    val KeaniaOne @Composable get() = FontFamily(Font(Res.font.KeaniaOne_Regular))
+    val KeaniaOne @Composable get() = Font(Res.font.KeaniaOne_Regular).let { remember(it) { FontFamily(it) } }
 
-    val Schoolbell @Composable get() = FontFamily(Font(Res.font.Schoolbell_Regular, weight = FontWeight.Normal))
+    val Schoolbell @Composable get() = Font(Res.font.Schoolbell_Regular, weight = FontWeight.Normal).let { remember(it) { FontFamily(it) } }
 
     val allFontResources @Composable get() =
         listOf(

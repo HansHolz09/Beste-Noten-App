@@ -1,6 +1,7 @@
 package com.hansholz.bestenotenapp.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerBasedShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -88,17 +89,15 @@ fun PreferenceItem(
     val targetShape = position.preferenceShape()
     val density = LocalDensity.current
     val referenceSize = Size(100f, 100f)
-    val topStart by animateFloatAsState(targetShape.topStart.toPx(referenceSize, density))
-    val topEnd by animateFloatAsState(targetShape.topEnd.toPx(referenceSize, density))
-    val bottomStart by animateFloatAsState(targetShape.bottomStart.toPx(referenceSize, density))
-    val bottomEnd by animateFloatAsState(targetShape.bottomEnd.toPx(referenceSize, density))
-    val shape =
-        RoundedCornerShape(
-            topStart = CornerSize(topStart),
-            topEnd = CornerSize(topEnd),
-            bottomStart = CornerSize(bottomStart),
-            bottomEnd = CornerSize(bottomEnd),
-        )
+    val corners by animateRectAsState(
+        Rect(
+            left = targetShape.topStart.toPx(referenceSize, density),
+            top = targetShape.topEnd.toPx(referenceSize, density),
+            right = targetShape.bottomEnd.toPx(referenceSize, density),
+            bottom = targetShape.bottomStart.toPx(referenceSize, density),
+        ),
+    )
+    val shape = remember(corners) { RoundedCornerShape(corners.left, corners.top, corners.right, corners.bottom) }
     val animatedEnabled by animateFloatAsState(if (enabled) 1f else 0.5f)
 
     Surface(

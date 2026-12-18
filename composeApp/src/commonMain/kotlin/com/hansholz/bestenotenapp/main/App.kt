@@ -35,6 +35,7 @@ import com.dokar.sonner.ToastSwipeDirections
 import com.dokar.sonner.Toaster
 import com.dokar.sonner.rememberToasterState
 import com.hansholz.bestenotenapp.components.LocalAppBackgroundCapture
+import com.hansholz.bestenotenapp.components.LocalScatterColors
 import com.hansholz.bestenotenapp.components.ProvideCupertinoOverscrollEffect
 import com.hansholz.bestenotenapp.components.ProvidePlatformInteractionFeedback
 import com.hansholz.bestenotenapp.components.ScatterConfig
@@ -44,6 +45,7 @@ import com.hansholz.bestenotenapp.components.cacheAsBitmap
 import com.hansholz.bestenotenapp.components.capturable
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
 import com.hansholz.bestenotenapp.components.rememberCaptureController
+import com.hansholz.bestenotenapp.components.rememberScatterColors
 import com.hansholz.bestenotenapp.navigation.AppNavigation
 import com.hansholz.bestenotenapp.reviews.StoreReviewHost
 import com.hansholz.bestenotenapp.theme.AppTheme
@@ -99,6 +101,7 @@ fun App(
 
                     val backgroundCapture =
                         if (getPlatform() == Platform.DESKTOP || getPlatform() == Platform.IOS) rememberCaptureController() else null
+                    val scatterColors = rememberScatterColors()
                     val blurEnabled = LocalBlurEnabled.current.value
                     val targetBackgroundAlpha = if (LocalBackgroundEnabled.current.value) (if (blurEnabled) 0.5f else 0.15f) else 0f
                     val backgroundAlpha by animateFloatAsState(targetBackgroundAlpha, tween(750))
@@ -130,8 +133,9 @@ fun App(
                                     .hazeSource(viewModel.hazeBackgroundState2)
                                     .hazeSource(viewModel.hazeBackgroundState3)
                                     .then(backgroundCapture?.let { Modifier.capturable(it) } ?: Modifier)
-                                    .cacheAsBitmap(backgroundAlpha, blurEnabled)
+                                    .cacheAsBitmap(backgroundAlpha, blurEnabled, scatterColors.map { it.value }, scale = if (blurEnabled) 0.5f else 1f)
                                     .enhancedHazeEffect(),
+                            colors = scatterColors,
                             config =
                                 ScatterConfig(
                                     cellSize = 100.dp,
@@ -145,6 +149,7 @@ fun App(
                         CompositionLocalProvider(
                             LocalUsingOfflineCache provides viewModel.isUsingOfflineCache,
                             LocalAppBackgroundCapture provides backgroundCapture,
+                            LocalScatterColors provides scatterColors,
                         ) {
                             AppNavigation(
                                 viewModel = viewModel,

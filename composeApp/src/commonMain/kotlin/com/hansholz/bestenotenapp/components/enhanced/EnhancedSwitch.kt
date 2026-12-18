@@ -26,7 +26,7 @@ fun EnhancedSwitch(
     uncheckedIcon: ImageVector = MaterialSymbols.Rounded.Close,
     hapticsEnabled: Boolean = true,
     nativeFadeIn: Boolean = false,
-    nativeVisible: Boolean = true,
+    nativeVisible: () -> Boolean = { true },
 ) {
     val vibrator = rememberEnhancedVibrator()
     val nativeSwitch = LocalNativeSwitch.current
@@ -36,7 +36,7 @@ fun EnhancedSwitch(
     }
 
     if (LocalNativeComponentsEnabled.current.value && nativeSwitch != null) {
-        nativeSwitch(checked, change, enabled, modifier, nativeFadeIn, nativeVisible, contentDescription)
+        nativeSwitch(checked, change, enabled, modifier, nativeFadeIn, nativeVisible(), contentDescription)
     } else {
         Switch(
             checked = checked,

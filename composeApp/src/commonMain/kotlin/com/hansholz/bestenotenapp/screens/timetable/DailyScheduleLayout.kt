@@ -9,24 +9,25 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -35,19 +36,21 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Text_snippet
 import com.hansholz.bestenotenapp.api.models.Absence
 import com.hansholz.bestenotenapp.api.models.JournalLesson
-import com.hansholz.bestenotenapp.components.cupertinoHighlight
 import com.hansholz.bestenotenapp.components.enhanced.enhancedSharedBounds
 import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import kotlinx.datetime.LocalDate
+import kotlin.math.floor
 
 @Composable
 internal fun DailyScheduleLayout(
@@ -140,47 +143,25 @@ internal fun DailyScheduleLayout(
                         val homeworkDone = prepared.block.stableKey in doneHomeworkBlockKeys
                         val hasHomework = prepared.block.stableKey in homeworkBlockKeys && !captureOnly
                         val isAbsent = index in absentLessonIndices
-                        Box {
-                            popupTransition.AnimatedVisibility(
-                                visible = { popupShown -> selectedLesson != lesson || !popupShown },
-                                enter = EnterTransition.None,
-                                exit = ExitTransition.None,
-                            ) {
-                                val cardShape = RoundedCornerShape(18.dp)
-                                val interactionSource = remember(lesson) { MutableInteractionSource() }
-                                OutlinedCard(
-                                    onClick = { onLessonPopupOpened(prepared.block.copy(lesson = lesson)) },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .padding(horizontal = 4.dp)
-                                            .cupertinoHighlight(interactionSource, cardShape)
-                                            .enhancedSharedBounds(
-                                                sharedTransitionScope = sharedTransitionScope,
-                                                sharedContentState = rememberSharedContentState(lesson),
-                                                animatedVisibilityScope = this@AnimatedVisibility,
-                                                enter = fadeIn(initialAlpha = if (selectedLesson == lesson) 0f else 1f),
-                                                exit = fadeOut(targetAlpha = if (selectedLesson == lesson) 0f else 1f),
-                                                boundsTransform = { _, _ ->
-                                                    spring(0.8f, Spring.StiffnessMediumLow)
-                                                },
-                                                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
-                                                renderInOverlayDuringTransition = selectedLesson == lesson,
-                                            ),
-                                    shape = cardShape,
-                                    colors =
-                                        CardDefaults.outlinedCardColors(
-                                            containerColor =
-                                                when (lesson.status) {
-                                                    "hold" -> if (isDark) Color(48, 99, 57) else Color(226, 251, 232)
-                                                    "canceled" -> colorScheme.errorContainer
-                                                    "initial" -> if (isDark) Color.DarkGray else Color.LightGray
-                                                    "planned" -> if (isDark) Color(38, 63, 168) else Color(160, 182, 238)
-                                                    else -> colorScheme.surface
-                                                }.copy(0.7f),
-                                        ),
-                                    border =
-                                        BorderStroke(
+                        val isSelected = selectedLesson == lesson
+                        val card = @Composable { cardModifier: Modifier ->
+                            val cardShape = RoundedCornerShape(18.dp)
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 4.dp)
+                                        .then(cardModifier)
+                                        .clip(cardShape)
+                                        .background(
+                                            when (lesson.status) {
+                                                "hold" -> if (isDark) Color(48, 99, 57) else Color(226, 251, 232)
+                                                "canceled" -> colorScheme.errorContainer
+                                                "initial" -> if (isDark) Color.DarkGray else Color.LightGray
+                                                "planned" -> if (isDark) Color(38, 63, 168) else Color(160, 182, 238)
+                                                else -> colorScheme.surface
+                                            }.copy(0.7f),
+                                        ).border(
                                             width = 2.dp,
                                             color =
                                                 if (lesson.notes.isNullOrEmpty()) {
@@ -193,92 +174,112 @@ internal fun DailyScheduleLayout(
                                                         ?.let { Color(it.removePrefix("#").toLong(16) or 0x00000000FF000000) }
                                                         ?: if (!isDark) Color(38, 63, 168) else Color(222, 233, 252)
                                                 },
-                                        ),
-                                    interactionSource = interactionSource,
-                                ) {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        if (hasHomework) {
-                                            val colors =
-                                                homeworkBlockColors[prepared.block.stableKey].orEmpty().map { [color, done] ->
-                                                    val base = color?.let { Color(it) } ?: colorScheme.error
-                                                    base.copy(alpha = base.alpha * if (done) 0.18f else 0.55f)
-                                                }
-                                            Icon(
-                                                imageVector = MaterialSymbols.Rounded.Text_snippet,
-                                                contentDescription = if (homeworkDone) "Hausaufgabe erledigt" else "Hausaufgabe",
-                                                modifier =
-                                                    Modifier
-                                                        .graphicsLayer { scaleX = -1f }
-                                                        .padding(3.dp)
-                                                        .align(Alignment.TopStart)
-                                                        .size(25.dp)
-                                                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                                        .drawWithCache {
-                                                            val brush =
-                                                                Brush.linearGradient(
-                                                                    colors.ifEmpty { listOf(Color.White.copy(alpha = 0.55f)) }.let {
-                                                                        if (it.size ==
-                                                                            1
-                                                                        ) {
-                                                                            it + it
-                                                                        } else {
-                                                                            it
-                                                                        }
-                                                                    },
-                                                                )
-                                                            onDrawWithContent {
-                                                                drawContent()
-                                                                drawRect(brush, blendMode = BlendMode.SrcIn)
-                                                            }
-                                                        },
-                                                tint = Color.White,
+                                            shape = cardShape,
+                                        ).clickable { onLessonPopupOpened(prepared.block.copy(lesson = lesson)) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (hasHomework) {
+                                    val colors =
+                                        homeworkBlockColors[prepared.block.stableKey].orEmpty().map { [color, done] ->
+                                            val base = color?.let { Color(it) } ?: colorScheme.error
+                                            base.copy(alpha = base.alpha * if (done) 0.18f else 0.55f)
+                                        }
+                                    Icon(
+                                        imageVector = MaterialSymbols.Rounded.Text_snippet,
+                                        contentDescription = if (homeworkDone) "Hausaufgabe erledigt" else "Hausaufgabe",
+                                        modifier =
+                                            Modifier
+                                                .graphicsLayer { scaleX = -1f }
+                                                .padding(3.dp)
+                                                .align(Alignment.TopStart)
+                                                .size(25.dp)
+                                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                                .drawWithCache {
+                                                    val brush =
+                                                        Brush.linearGradient(
+                                                            colors.ifEmpty { listOf(Color.White.copy(alpha = 0.55f)) }.let {
+                                                                if (it.size ==
+                                                                    1
+                                                                ) {
+                                                                    it + it
+                                                                } else {
+                                                                    it
+                                                                }
+                                                            },
+                                                        )
+                                                    onDrawWithContent {
+                                                        drawContent()
+                                                        drawRect(brush, blendMode = BlendMode.SrcIn)
+                                                    }
+                                                },
+                                        tint = Color.White,
+                                    )
+                                }
+
+                                Layout(
+                                    content = {
+                                        Text(
+                                            text = subject,
+                                            autoSize = SubjectTextAutoSize,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            color = if (isAbsent) colorScheme.error else Color.Unspecified,
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxSize().padding(3.dp, 6.dp),
+                                ) { measurables, textConstraints ->
+                                    val rotate =
+                                        textConstraints.maxHeight >= textConstraints.maxWidth * 1.35f &&
+                                            textConstraints.maxWidth + 14.dp.roundToPx() <= 100 &&
+                                            lesson.subject?.localId != null
+                                    val childConstraints =
+                                        if (rotate) {
+                                            Constraints(
+                                                maxWidth = textConstraints.maxHeight,
+                                                maxHeight = textConstraints.maxWidth,
+                                            )
+                                        } else {
+                                            Constraints(
+                                                maxWidth = textConstraints.maxWidth,
+                                                maxHeight = textConstraints.maxHeight,
                                             )
                                         }
+                                    val placeable = measurables.single().measure(childConstraints)
 
-                                        Layout(
-                                            content = {
-                                                Text(
-                                                    text = subject,
-                                                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 38.sp),
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    color = if (isAbsent) colorScheme.error else Color.Unspecified,
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxSize().padding(3.dp, 6.dp),
-                                        ) { measurables, textConstraints ->
-                                            val rotate =
-                                                textConstraints.maxHeight >= textConstraints.maxWidth * 1.35f &&
-                                                    textConstraints.maxWidth + 14.dp.roundToPx() <= 100 &&
-                                                    lesson.subject?.localId != null
-                                            val childConstraints =
-                                                if (rotate) {
-                                                    Constraints(
-                                                        maxWidth = textConstraints.maxHeight,
-                                                        maxHeight = textConstraints.maxWidth,
-                                                    )
-                                                } else {
-                                                    Constraints(
-                                                        maxWidth = textConstraints.maxWidth,
-                                                        maxHeight = textConstraints.maxHeight,
-                                                    )
-                                                }
-                                            val placeable = measurables.single().measure(childConstraints)
-
-                                            layout(textConstraints.maxWidth, textConstraints.maxHeight) {
-                                                placeable.placeWithLayer(
-                                                    x = (textConstraints.maxWidth - placeable.width) / 2,
-                                                    y = (textConstraints.maxHeight - placeable.height) / 2,
-                                                ) {
-                                                    rotationZ = if (rotate) -90f else 0f
-                                                }
-                                            }
+                                    layout(textConstraints.maxWidth, textConstraints.maxHeight) {
+                                        placeable.placeWithLayer(
+                                            x = (textConstraints.maxWidth - placeable.width) / 2,
+                                            y = (textConstraints.maxHeight - placeable.height) / 2,
+                                        ) {
+                                            rotationZ = if (rotate) -90f else 0f
                                         }
                                     }
                                 }
+                            }
+                        }
+                        Box {
+                            if (isSelected) {
+                                popupTransition.AnimatedVisibility(
+                                    visible = { popupShown -> !popupShown },
+                                    enter = EnterTransition.None,
+                                    exit = ExitTransition.None,
+                                ) {
+                                    card(
+                                        Modifier.enhancedSharedBounds(
+                                            sharedTransitionScope = sharedTransitionScope,
+                                            sharedContentState = rememberSharedContentState(lesson),
+                                            animatedVisibilityScope = this@AnimatedVisibility,
+                                            enter = fadeIn(),
+                                            exit = fadeOut(),
+                                            boundsTransform = { _, _ ->
+                                                spring(0.8f, Spring.StiffnessMediumLow)
+                                            },
+                                            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit),
+                                        ),
+                                    )
+                                }
+                            } else {
+                                card(Modifier)
                             }
                         }
                     }
@@ -373,6 +374,17 @@ private fun calculateLessonPlacements(
     }
 
     return result
+}
+
+private data object SubjectTextAutoSize : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString,
+    ): TextUnit {
+        val size = performLayout(Constraints(), text, 38.sp).size
+        val scale = minOf(constraints.maxWidth.toFloat() / size.width, constraints.maxHeight.toFloat() / size.height, 1f)
+        return (floor(38f * scale * 4f) / 4f).coerceAtLeast(8f).sp
+    }
 }
 
 private data class PreparedLesson(
