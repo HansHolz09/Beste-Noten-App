@@ -1,10 +1,12 @@
 package com.hansholz.bestenotenapp
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.hansholz.bestenotenapp.components.TrackpadBackController
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
@@ -22,6 +24,8 @@ class NativeComponentBridge {
     internal val easterEggState = mutableStateOf<String?>(null)
     internal val sidebarTopInsetState = mutableStateOf(15.0)
     internal val contentTopInsetState = mutableStateOf(0.0)
+    internal val contentBottomBarInsetState = mutableStateOf(0.0)
+    internal val verticalBarInsetReductionState = mutableStateOf(WindowInsets(0.dp))
     internal var easterEggOverlayView: UIView? = null
     internal var trackpadBack: TrackpadBackController? = null
     internal var dropdownButtonFactory: (() -> UIButton)? = null
@@ -39,6 +43,8 @@ class NativeComponentBridge {
     private var primaryTabsEnabled = true
     private val stickyHeaderColors = mutableMapOf<Boolean, Int>()
     private var stickyHeaderColorChanged: ((Int, Boolean) -> Unit)? = null
+    private var websiteAvailable = false
+    private var websiteAvailabilityChanged: ((Boolean) -> Unit)? = null
 
     fun setCallbacks(
         onRootDestinationChanged: (String) -> Unit,
@@ -62,6 +68,11 @@ class NativeComponentBridge {
     fun setStickyHeaderColorCallback(callback: (Int, Boolean) -> Unit) {
         stickyHeaderColorChanged = callback
         stickyHeaderColors.forEach { [isDark, color] -> callback(color, isDark) }
+    }
+
+    fun setWebsiteAvailabilityCallback(callback: (Boolean) -> Unit) {
+        websiteAvailabilityChanged = callback
+        callback(websiteAvailable)
     }
 
     fun setDropdownButtonFactory(factory: () -> UIButton) {
@@ -107,6 +118,18 @@ class NativeComponentBridge {
         if (contentTopInsetState.value != points) contentTopInsetState.value = points
     }
 
+    fun contentBottomBarInsetChanged(points: Double) {
+        if (contentBottomBarInsetState.value != points) contentBottomBarInsetState.value = points
+    }
+
+    fun verticalBarInsetReductionChanged(
+        left: Double,
+        right: Double,
+    ) {
+        val insets = WindowInsets(left = left.dp, right = right.dp)
+        if (verticalBarInsetReductionState.value != insets) verticalBarInsetReductionState.value = insets
+    }
+
     fun systemAppearanceChanged(isDark: Boolean) {
         if (systemIsDarkState.value != isDark) systemIsDarkState.value = isDark
     }
@@ -149,6 +172,11 @@ class NativeComponentBridge {
 
     internal fun attach(controller: NavController) {
         navController = controller
+    }
+
+    internal fun websiteAvailabilityChanged(available: Boolean) {
+        websiteAvailable = available
+        websiteAvailabilityChanged?.invoke(available)
     }
 
     internal fun offlineStatusChanged(offline: Boolean) {

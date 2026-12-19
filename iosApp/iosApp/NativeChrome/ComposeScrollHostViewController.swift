@@ -4,6 +4,7 @@ final class ComposeScrollHostViewController: UIViewController {
     let contentController: UIViewController
     let scrollView = UIScrollView()
     private let scrollExtentView = UIView()
+    var safeAreaInsetsChanged: (() -> Void)?
 
     init(contentController: UIViewController) {
         self.contentController = contentController
@@ -48,6 +49,11 @@ final class ComposeScrollHostViewController: UIViewController {
             scrollExtentView.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor, constant: 1),
         ])
         contentController.didMove(toParent: self)
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        safeAreaInsetsChanged?()
     }
 
     override func viewDidLayoutSubviews() {

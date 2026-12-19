@@ -25,12 +25,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -87,6 +90,7 @@ import com.hansholz.bestenotenapp.components.trackpadSwipeToDismiss
 import com.hansholz.bestenotenapp.main.AppHazeState
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativeDialogBackdrop
+import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
@@ -197,6 +201,7 @@ fun BasicEnhancedAlertDialog(
     val vibrator = rememberEnhancedVibrator()
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
     val nativeDialogBackdrop = LocalNativeDialogBackdrop.current
+    val verticalBarInsetReduction = LocalVerticalBarInsetReduction.current
     val dialogDepth = LocalEnhancedDialogDepth.current
     val density = LocalDensity.current.density
     val dialogId = remember { nextEnhancedDialogId++ }
@@ -391,7 +396,7 @@ fun BasicEnhancedAlertDialog(
                     }
                     val dialogContentModifier =
                         modifier
-                            .safeDrawingPadding()
+                            .windowInsetsPadding(verticalBarInsetReduction?.let(WindowInsets.safeDrawing::exclude) ?: WindowInsets.safeDrawing)
                             .then(if (getPlatform() == Platform.IOS) Modifier.imePadding() else Modifier)
                             .padding(horizontal = 12.dp, vertical = 12.dp)
                             .then(

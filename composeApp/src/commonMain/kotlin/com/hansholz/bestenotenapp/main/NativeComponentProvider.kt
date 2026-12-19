@@ -1,6 +1,7 @@
 package com.hansholz.bestenotenapp.main
 
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,5 +41,7 @@ internal val LocalGlobalEasterEgg = compositionLocalOf<((String) -> Unit)?> { nu
 internal val LocalHideNativeInterop = compositionLocalOf { {} }
 internal val LocalNavigationDrawerTopPadding = compositionLocalOf<Dp?> { null }
 internal val LocalNativeContentTopPadding = compositionLocalOf<Dp?> { null }
+internal val LocalNativeBottomBarPadding = compositionLocalOf<Dp?> { null }
+internal val LocalVerticalBarInsetReduction = compositionLocalOf<WindowInsets?> { null }
 internal val LocalNativeKeyboardHandoff = compositionLocalOf<((() -> Unit) -> Unit)?> { null }
 internal val LocalNativeTextInputOptions = compositionLocalOf<((ContentType?) -> PlatformImeOptions)?> { null }

@@ -134,6 +134,7 @@ import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.rememberCaptureController
 import com.hansholz.bestenotenapp.main.LocalHideNativeDateTimePickers
+import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalShowAbsences
@@ -251,12 +252,18 @@ fun Timetable(
                 val isScreenExiting by remember {
                     derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
                 }
+                val nativeBottomBarPadding = LocalNativeBottomBarPadding.current
                 var bottomPadding by remember { mutableStateOf(innerPadding.calculateBottomPadding()) }
-                if (!isScreenExiting) bottomPadding = innerPadding.calculateBottomPadding()
+                var bottomBarPadding by remember { mutableStateOf(nativeBottomBarPadding) }
+                if (!isScreenExiting) {
+                    bottomPadding = innerPadding.calculateBottomPadding()
+                    bottomBarPadding = nativeBottomBarPadding
+                }
+                val toolbarOffset = bottomBarPadding ?: (bottomPadding + 12.dp)
 
                 val topPadding = innerPadding.calculateTopPadding()
-                val toolbarContentPadding = PaddingValues(top = topPadding, bottom = bottomPadding)
-                val contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding + timetableViewModel.toolbarPadding)
+                val toolbarContentPadding = PaddingValues(top = topPadding, bottom = (toolbarOffset - 12.dp).coerceAtLeast(0.dp))
+                val contentPadding = PaddingValues(top = topPadding, bottom = toolbarContentPadding.calculateBottomPadding() + timetableViewModel.toolbarPadding)
                 val verticalPadding = PaddingValues(start = innerPadding.calculateStartPadding(layoutDirection), end = innerPadding.calculateEndPadding(layoutDirection))
 
                 val lessonPopupShown = retain { mutableStateOf(false) }
@@ -478,7 +485,7 @@ fun Timetable(
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .offset(y = -(toolbarContentPadding.calculateBottomPadding() + 12.dp))
+                            .offset(y = -toolbarOffset)
                             .padding(verticalPadding)
                             .consumeWindowInsets(toolbarContentPadding)
                             .then(if (getPlatform() == Platform.IOS) Modifier else Modifier.imePadding()),
@@ -533,7 +540,7 @@ fun Timetable(
 
                     AnimatedContent(
                         targetState = timetableViewModel.toolbarState,
-                        modifier = Modifier.padding(top = topPadding + 24.dp + bottomPadding),
+                        modifier = Modifier.padding(top = topPadding + 12.dp + toolbarOffset),
                         contentAlignment = Alignment.BottomCenter,
                         transitionSpec = {
                             if (isScreenExiting) {

@@ -2,6 +2,8 @@ package com.hansholz.bestenotenapp.main
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,7 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -163,11 +167,27 @@ fun App(
 
                     if (isStoreDistribution()) StoreUpdateHost(toasterState) else UpdateDialogHost()
 
+                    val verticalBarInsetReduction = LocalVerticalBarInsetReduction.current?.asPaddingValues()
                     Toaster(
                         state = toasterState,
                         richColors = true,
                         darkTheme = isDark,
                         swipeDirections = ToastSwipeDirections.Down + ToastSwipeDirections.Horizontal,
+                        toastBox = { _, content ->
+                            if (verticalBarInsetReduction == null) {
+                                content()
+                            } else {
+                                // The toaster popup is always inset by the full system bars, so give back what is reduced next to the vertical bar
+                                Box(
+                                    Modifier.layout { measurable, constraints ->
+                                        val left = verticalBarInsetReduction.calculateLeftPadding(layoutDirection).roundToPx()
+                                        val right = verticalBarInsetReduction.calculateRightPadding(layoutDirection).roundToPx()
+                                        val placeable = measurable.measure(constraints.offset(horizontal = left + right))
+                                        layout(placeable.width - left - right, placeable.height) { placeable.place(-left, 0) }
+                                    },
+                                ) { content() }
+                            }
+                        },
                     )
                 }
             }

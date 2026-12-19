@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.logo
@@ -86,7 +89,12 @@ internal fun LoginWelcome(
     val style = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface)
     val glyphs = remember(textMeasurer, style) { WELCOME_TEXT.map { textMeasurer.measure(it.toString(), style) } }
     val textWidth = remember(glyphs) { glyphs.sumOf { it.size.width }.toFloat() }
-    val sentenceWidth = with(LocalDensity.current) { (viewportSize.width - 32.dp.roundToPx()).coerceAtLeast(1) }
+    val safeDrawing = WindowInsets.safeDrawing
+    val sentenceWidth =
+        with(LocalDensity.current) {
+            val sideInset = maxOf(safeDrawing.getLeft(this, LayoutDirection.Ltr), safeDrawing.getRight(this, LayoutDirection.Ltr), 16.dp.roundToPx())
+            (viewportSize.width - 2 * sideInset).coerceAtLeast(1)
+        }
     val sentenceLayout =
         remember(textMeasurer, style, sentenceWidth) {
             val sentence =

@@ -86,6 +86,21 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         }
     )
     private var primaryTabsVisible = false
+    private var sectionTabsController: UIViewController?
+    @available(iOS 18.0, *)
+    private var sectionTabs: SectionTabBarController? {
+        sectionTabsController as? SectionTabBarController
+    }
+    private let sectionTabsHost = SectionTabBarHostView()
+    private var isWebsiteAvailable = false
+    private var sectionTabSections: [AppSection] {
+        [.home, .grades, .timetable] + (isWebsiteAvailable ? [.website] : []) + [.settings]
+    }
+    private var usesSectionTabs: Bool {
+        guard #available(iOS 27.1, *), UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        return traitCollection.verticalBarEdge != .unspecified ||
+            (traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular)
+    }
     private var primaryTabsAnimator: UIViewPropertyAnimator?
     private var primaryTabsUsesComposeProgress = false
 
@@ -154,6 +169,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         bridge = NativeComponentBridge()
         bridge.systemAppearanceChanged(isDark: currentSystemIsDark)
         bridge.setDropdownButtonFactory { DropdownMenuButton(type: .system) }
+        bridge.setWebsiteAvailabilityCallback { [weak self] available in
+            DispatchQueue.main.async { self?.setWebsiteAvailable(available.boolValue) }
+        }
         bridge.setStickyHeaderColorCallback { [weak self] argb, isDark in
             let value = UInt32(bitPattern: argb.int32Value)
             let color = UIColor(
@@ -213,6 +231,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     private func configureSplitView() {
         composeController = MainViewControllerKt.mainViewController(nativeBridge: bridge)
         contentHostController = ComposeScrollHostViewController(contentController: composeController)
+        contentHostController.safeAreaInsetsChanged = { [weak self] in
+            self?.view.setNeedsLayout()
+        }
         composeController.view.tintColor = .appYellow
         contentHostController.view.tintColor = .appYellow
         contentHostController.extendedLayoutIncludesOpaqueBars = true
@@ -324,7 +345,51 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
 
     private func updateLayout(for traits: UITraitCollection, animated: Bool) {
         usesSidebar = UIDevice.current.userInterfaceIdiom == .pad && traits.horizontalSizeClass == .regular
+        if #available(iOS 18.0, *), usesSectionTabs, sectionTabsController == nil {
+            configureSectionTabs()
+        }
         updateChrome(animated: animated)
+    }
+
+    @available(iOS 27.1, *)
+    override var childForPreferredVerticalBarBehavior: UIViewController? {
+        sectionTabsController
+    }
+
+    @available(iOS 18.0, *)
+    private func configureSectionTabs() {
+        let controller = SectionTabBarController(
+            sections: sectionTabSections,
+            font: nativeBodyFont(ofSize: 12),
+            sectionSelected: { [weak self] section in
+                self?.select(section)
+            },
+            contentInsetsChanged: { [weak self] in
+                self?.view.setNeedsLayout()
+            }
+        )
+        controller.tabBar.tintColor = .appYellow
+        controller.overrideUserInterfaceStyle = overrideUserInterfaceStyle
+        controller.isTabBarHidden = true
+        controller.select(selectedSection)
+        sectionTabsController = controller
+        sectionTabsHost.tabBar = controller.tabBar
+        sectionTabsHost.translatesAutoresizingMaskIntoConstraints = false
+        view.insertSubview(sectionTabsHost, aboveSubview: splitController.view)
+        NSLayoutConstraint.activate([
+            sectionTabsHost.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            sectionTabsHost.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sectionTabsHost.topAnchor.constraint(equalTo: view.topAnchor),
+            sectionTabsHost.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        addChild(controller)
+        sectionTabsHost.addSubview(controller.view)
+        controller.view.frame = sectionTabsHost.bounds
+        controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        controller.didMove(toParent: self)
+        if #available(iOS 27.1, *) {
+            setNeedsUpdateOfVerticalBarConfiguration()
+        }
     }
 
     private func setRootDestination(_ route: String) {
@@ -336,10 +401,20 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         scheduleChromeUpdate()
     }
 
+    private func setWebsiteAvailable(_ available: Bool) {
+        isWebsiteAvailable = available
+        if #available(iOS 18.0, *) {
+            sectionTabs?.setSections(sectionTabSections)
+        }
+    }
+
     private func setFragmentDestination(_ route: String) {
         displaysWebsite = route == "website"
         if displaysWebsite {
             updateNavigationTitle("beste.schule")
+            if #available(iOS 18.0, *) {
+                sectionTabs?.select(.website)
+            }
             scheduleChromeUpdate()
             return
         }
@@ -348,6 +423,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         updateNavigationTitle(section.title, backwards: section == .home)
         if let index = AppSection.allCases.firstIndex(of: section) {
             tabBar.selectedItem = tabBar.items?.first(where: { $0.tag == index })
+        }
+        if #available(iOS 18.0, *) {
+            sectionTabs?.select(section)
         }
         scheduleChromeUpdate()
     }
@@ -377,6 +455,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         composeController?.overrideUserInterfaceStyle = style
         sidebarController?.overrideUserInterfaceStyle = style
         easterEggOverlayController?.overrideUserInterfaceStyle = style
+        sectionTabsController?.overrideUserInterfaceStyle = style
     }
 
     private func updatePrimaryTabs(labels: String, selectedIndex: Int, visible: Bool) {
@@ -469,7 +548,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         let navigationBar = contentNavigationController.navigationBar
         let navigationBottom = navigationBar.convert(navigationBar.bounds, to: hostView).maxY
         let splitFrame = splitController.view.convert(splitController.view.bounds, to: hostView)
-        var contentMinX = splitFrame.minX
+        var contentMinX = splitFrame.minX + contentHostController.view.safeAreaInsets.left
+        let contentMaxX = splitFrame.maxX - contentHostController.view.safeAreaInsets.right
 
         if usesSidebar,
            let primaryView = splitController.viewController(for: .primary)?.viewIfLoaded,
@@ -483,14 +563,14 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             }
             let visiblePrimaryFrame = primaryFrame.intersection(splitFrame)
             if !visiblePrimaryFrame.isNull, visiblePrimaryFrame.width > 1 {
-                contentMinX = visiblePrimaryFrame.maxX
+                contentMinX = max(contentMinX, visiblePrimaryFrame.maxX)
             }
         }
 
         let frame = CGRect(
             x: contentMinX,
             y: navigationBottom,
-            width: max(0, splitFrame.maxX - contentMinX),
+            width: max(0, contentMaxX - contentMinX),
             height: 56
         )
         guard primaryTabsContent.frame != frame else { return }
@@ -533,8 +613,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         let visible = displaysMainContent || displaysOpenedGrades
         let sidebarVisible = displaysMainContent && usesSidebar
         let compactChromeVisible = visible && !sidebarVisible
+        let shouldShowSectionTabs = usesSectionTabs && displaysMainContent && compactChromeVisible
         let shouldShowBottomTabs =
-            displaysMainContent && compactChromeVisible && !displaysWebsite &&
+            !usesSectionTabs && displaysMainContent && compactChromeVisible && !displaysWebsite &&
             (selectedSection == .home || selectedSection == .settings)
 
         if contentNavigationController.isNavigationBarHidden == visible {
@@ -562,6 +643,12 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         }
         composeBackGesture.isEnabled = compactChromeVisible && canNavigateBack
         sidebarRevealGesture.isEnabled = sidebarVisible && !canNavigateBack
+        if #available(iOS 18.0, *), let sectionTabs, sectionTabs.isTabBarHidden == shouldShowSectionTabs {
+            sectionTabs.setTabBarHidden(
+                !shouldShowSectionTabs,
+                animated: animated && view.window != nil && !UIAccessibility.isReduceMotionEnabled
+            )
+        }
         updateBottomTabs(visible: shouldShowBottomTabs, animated: animated)
         refreshSidebarPresentationIfNeeded()
     }
@@ -580,8 +667,26 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             chromeBottom = baseTop
         }
         bridge.contentTopInsetChanged(points: Double(max(baseTop, chromeBottom)))
-        contentHostController.additionalSafeAreaInsets.bottom = bottomTabsVisible ? tabBar.bounds.height : 0
-        storeUpdateBannerBottomConstraint?.constant = -12 - (bottomTabsVisible ? tabBar.bounds.height - view.safeAreaInsets.bottom : 0)
+        var bottomBarHeight = bottomTabsVisible ? tabBar.bounds.height : 0
+        if #available(iOS 18.0, *), !bottomTabsVisible, let sectionTabs {
+            bottomBarHeight = sectionTabs.bottomBarHeight
+        }
+        if #available(iOS 27.1, *) {
+            let barMargin: CGFloat = traitCollection.verticalBarEdge == .unspecified ? 0 : 12
+            let isRightBar = (traitCollection.verticalBarEdge == .trailing) == (traitCollection.layoutDirection == .leftToRight)
+            contentHostController.additionalSafeAreaInsets.left = isRightBar ? 0 : -min(barMargin, view.safeAreaInsets.left)
+            contentHostController.additionalSafeAreaInsets.right = isRightBar ? -min(barMargin, view.safeAreaInsets.right) : 0
+        }
+        bridge.verticalBarInsetReductionChanged(
+            left: Double(-contentHostController.additionalSafeAreaInsets.left),
+            right: Double(-contentHostController.additionalSafeAreaInsets.right)
+        )
+        tabBar.layoutIfNeeded()
+        let barSpacing = tabBar.subviews.map { tabBar.bounds.maxY - $0.frame.maxY }.min() ?? view.safeAreaInsets.bottom
+        let barsBottom = bottomBarHeight + barSpacing
+        contentHostController.additionalSafeAreaInsets.bottom = bottomBarHeight > 0 ? barsBottom - view.safeAreaInsets.bottom : 0
+        bridge.contentBottomBarInsetChanged(points: Double(barsBottom))
+        storeUpdateBannerBottomConstraint?.constant = view.safeAreaInsets.bottom - barsBottom
     }
 
     private func updateBottomTabs(visible: Bool, animated: Bool) {
@@ -621,7 +726,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             options: [.beginFromCurrentState, .allowUserInteraction]
         ) {
             self.tabBar.transform = visible ? .identity : hiddenTransform
-            self.contentHostController.additionalSafeAreaInsets.bottom = visible ? self.tabBar.bounds.height : 0
+            self.updateComposeInsets()
             self.view.layoutIfNeeded()
         } completion: { [weak self] _ in
             guard let self, self.bottomTabsAnimationGeneration == animationGeneration else { return }

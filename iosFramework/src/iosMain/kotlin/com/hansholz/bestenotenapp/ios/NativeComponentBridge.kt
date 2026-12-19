@@ -26,6 +26,8 @@ public class NativeComponentBridge {
 
     public fun setStickyHeaderColorCallback(callback: (Int, Boolean) -> Unit): Unit = appBridge.setStickyHeaderColorCallback(callback)
 
+    public fun setWebsiteAvailabilityCallback(callback: (Boolean) -> Unit): Unit = appBridge.setWebsiteAvailabilityCallback(callback)
+
     public fun setDropdownButtonFactory(factory: () -> UIButton): Unit = appBridge.setDropdownButtonFactory(factory)
 
     public fun selectFragment(route: String): Unit = appBridge.selectFragment(route)
@@ -45,6 +47,13 @@ public class NativeComponentBridge {
     public fun sidebarTopInsetChanged(points: Double): Unit = appBridge.sidebarTopInsetChanged(points)
 
     public fun contentTopInsetChanged(points: Double): Unit = appBridge.contentTopInsetChanged(points)
+
+    public fun contentBottomBarInsetChanged(points: Double): Unit = appBridge.contentBottomBarInsetChanged(points)
+
+    public fun verticalBarInsetReductionChanged(
+        left: Double,
+        right: Double,
+    ): Unit = appBridge.verticalBarInsetReductionChanged(left, right)
 
     public fun systemAppearanceChanged(isDark: Boolean): Unit = appBridge.systemAppearanceChanged(isDark)
 }

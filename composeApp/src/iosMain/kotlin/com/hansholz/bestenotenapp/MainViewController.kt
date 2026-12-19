@@ -5,6 +5,7 @@ package com.hansholz.bestenotenapp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -38,6 +39,7 @@ import com.hansholz.bestenotenapp.main.LocalHideNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalHideNativeInterop
 import com.hansholz.bestenotenapp.main.LocalNativeAlignmentHaptic
 import com.hansholz.bestenotenapp.main.LocalNativeAppearanceSelector
+import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNativeColorPicker
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativeContentTopPadding
@@ -51,6 +53,8 @@ import com.hansholz.bestenotenapp.main.LocalNativeSwitch
 import com.hansholz.bestenotenapp.main.LocalNativeTimePicker
 import com.hansholz.bestenotenapp.main.LocalNavigationDrawerTopPadding
 import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
+import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
+import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
 import com.hansholz.bestenotenapp.theme.LocalNativeSystemIsDark
 import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
 import com.hansholz.bestenotenapp.theme.rememberSystemAccessibility
@@ -92,6 +96,8 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                 LocalNativeSystemIsDark provides nativeBridge?.systemIsDarkState?.value,
                 LocalSystemAccessibility provides rememberSystemAccessibility(),
                 LocalNativeContentTopPadding provides nativeBridge?.contentTopInsetState?.value?.dp,
+                LocalNativeBottomBarPadding provides nativeBridge?.contentBottomBarInsetState?.value?.dp,
+                LocalVerticalBarInsetReduction provides nativeBridge?.verticalBarInsetReductionState?.value,
                 LocalNativeDialogBackdrop provides { modifier, glassFrames ->
                     NativeDialogBackdrop(modifier, glassFrames)
                 },
@@ -135,6 +141,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                     NativeSlider(selected, onSelected, enabled, modifier, maxIndex, accessibilityLabel, accessibilityValue)
                 },
             ) {
+                LaunchedEffect(BesteSchuleWebsite.isAvailable) { nativeBridge?.websiteAvailabilityChanged(BesteSchuleWebsite.isAvailable) }
                 EnhancedNativeTextInputProvider {
                     Box(trackpadBack?.let { Modifier.trackpadBackContent(it) } ?: Modifier) {
                         App(

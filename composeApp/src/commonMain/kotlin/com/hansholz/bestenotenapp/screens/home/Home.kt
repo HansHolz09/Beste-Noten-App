@@ -169,6 +169,7 @@ import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
 import com.hansholz.bestenotenapp.main.LocalHomeCardOrder
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalMergeSchoolDayLessons
+import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNewestGradesCount
 import com.hansholz.bestenotenapp.main.LocalShowAbiturCard
 import com.hansholz.bestenotenapp.main.LocalShowCurrentLesson
@@ -180,6 +181,7 @@ import com.hansholz.bestenotenapp.main.LocalShowUsageHints
 import com.hansholz.bestenotenapp.main.LocalShowWebsiteShortcuts
 import com.hansholz.bestenotenapp.main.LocalShowYearProgress
 import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
+import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
@@ -348,9 +350,9 @@ fun Home(
             val masonryContentPadding =
                 PaddingValues(
                     top = topInset,
-                    bottom = bottomInset,
+                    bottom = if (LocalNativeBottomBarPadding.current != null) (bottomInset - 10.dp).coerceAtLeast(0.dp) else bottomInset,
                     start = innerPadding.calculateStartPadding(layoutDirection),
-                    end = WindowInsets.displayCutout.asPaddingValues().calculateEndPadding(layoutDirection),
+                    end = (if (LocalVerticalBarInsetReduction.current != null) innerPadding else WindowInsets.displayCutout.asPaddingValues()).calculateEndPadding(layoutDirection),
                 )
             val bringIntoViewSpec =
                 remember(topInset, bottomInset, density) {

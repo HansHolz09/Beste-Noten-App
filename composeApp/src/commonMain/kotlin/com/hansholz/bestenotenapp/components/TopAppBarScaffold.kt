@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativeContentTopPadding
 import com.hansholz.bestenotenapp.main.LocalUsingOfflineCache
+import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.utils.topAppBarEndPadding
 import com.hansholz.bestenotenapp.utils.topAppBarStartPadding
 import dev.chrisbanes.haze.HazeState
@@ -55,6 +57,7 @@ fun TopAppBarScaffold(
 ) {
     val useNativeTopBar = LocalNativeComponentsEnabled.current.value
     val nativeTopPadding = LocalNativeContentTopPadding.current
+    val verticalBarInsetReduction = LocalVerticalBarInsetReduction.current?.asPaddingValues() ?: PaddingValues()
     val layoutDirection = LocalLayoutDirection.current
     Scaffold(
         modifier = modifier,
@@ -100,11 +103,11 @@ fun TopAppBarScaffold(
             val resolvedPadding =
                 if (useNativeTopBar && nativeTopPadding != null) {
                     PaddingValues(
-                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        start = innerPadding.calculateStartPadding(layoutDirection) - verticalBarInsetReduction.calculateStartPadding(layoutDirection),
                         top =
                             maxOf(innerPadding.calculateTopPadding(), nativeTopPadding) +
                                 if (nativePrimaryTabs) 56.dp else 0.dp,
-                        end = innerPadding.calculateEndPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection) - verticalBarInsetReduction.calculateEndPadding(layoutDirection),
                         bottom = innerPadding.calculateBottomPadding(),
                     )
                 } else {

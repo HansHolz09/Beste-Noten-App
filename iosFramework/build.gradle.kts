@@ -30,7 +30,8 @@ kotlin {
 }
 
 // TODO: Use compose.ios.renderingBackend instead when upgrading to the final Compose Multiplatform 1.14.0 release.
-configurations.configureEach {
+// The Simulator keeps Ganesh, as Graphite uses framebuffer fetch on Apple GPUs, which the Metal of the Simulator can't compile
+configurations.matching { !it.name.startsWith("iosSimulatorArm64") }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.skiko" && requested.name == "skiko-ganesh-gpu-provider") {
             useTarget("${requested.group}:skiko-graphite-gpu-provider:${requested.version}")

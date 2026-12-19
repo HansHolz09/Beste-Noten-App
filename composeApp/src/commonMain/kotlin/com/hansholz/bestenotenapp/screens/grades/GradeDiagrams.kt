@@ -2,14 +2,17 @@ package com.hansholz.bestenotenapp.screens.grades
 
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,8 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Remove
+import com.composables.icons.materialsymbols.rounded.Screen_rotation
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
@@ -110,7 +116,12 @@ fun GradeDiagrams(
 
     val hazeState = rememberHazeState()
 
-    Box {
+    BoxWithConstraints {
+        var headlineHeight by remember { mutableStateOf(0.dp) }
+        var optionsHeight by remember { mutableStateOf(0.dp) }
+        val availableChartHeight = maxHeight - headlineHeight - optionsHeight - gradesViewModel.closeBarHeight - 20.dp
+        val chartsFit = availableChartHeight >= 200.dp
+        val chartHeight = availableChartHeight.coerceIn(200.dp, 400.dp)
         val firstLazyListState = rememberLazyListState()
         val secondLazyListState = rememberLazyListState()
         val lazyListState = if (gradesViewModel.analyzeYears) secondLazyListState else firstLazyListState
@@ -186,6 +197,7 @@ fun GradeDiagrams(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         item {
+                            if (!chartsFit) return@item
                             if (diagramGrades.isNotEmpty()) {
                                 val counts: Map<Int, Int> = diagramGrades.groupingBy { it }.eachCount()
 
@@ -226,7 +238,7 @@ fun GradeDiagrams(
                                             minimumMajorTickIncrement = 1f,
                                             minorTickCount = 0,
                                         ),
-                                    modifier = Modifier.padding(10.dp).height(400.dp),
+                                    modifier = Modifier.padding(10.dp).height(chartHeight),
                                     xAxisLabels = {
                                         try {
                                             if (it != (minX - 1).toFloat() && it != (maxX + 1).toFloat()) it.toString(0) else ""
@@ -278,7 +290,7 @@ fun GradeDiagrams(
                                         bottom = gradesViewModel.closeBarHeight,
                                     ),
                                 )
-                            } else {
+                            } else if (chartsFit) {
                                 val years = viewModel.years
                                 val processedData =
                                     remember(allFilteredGrades, years.toList(), gradesViewModel.filterSubjects, deselectedSubjects) {
@@ -407,7 +419,7 @@ fun GradeDiagrams(
                                             )
 
                                         ChartLayout(
-                                            modifier = Modifier.padding(10.dp).height(400.dp),
+                                            modifier = Modifier.padding(10.dp).height(chartHeight),
                                             legend = {
                                                 FlowLegend(
                                                     itemCount = uniqueGrades.size,
@@ -465,7 +477,7 @@ fun GradeDiagrams(
                                         if (stacked.isEmpty() || sortedYears.isEmpty() || !maxY.isFinite() || maxY < 5f) return@item
 
                                         ChartLayout(
-                                            modifier = Modifier.padding(10.dp).fillMaxWidth().height(400.dp),
+                                            modifier = Modifier.padding(10.dp).fillMaxWidth().height(chartHeight),
                                             legend = {
                                                 FlowLegend(
                                                     itemCount = sortedYears.size,
@@ -505,7 +517,7 @@ fun GradeDiagrams(
                                     item {
                                         val avgPlot = processedData["avgPlot"] as List<Point<String, Float>>
                                         if (avgPlot.size >= 2 && avgPlot.all { it.y.isFinite() }) {
-                                            ChartLayout(modifier = Modifier.padding(10.dp).fillMaxWidth().height(400.dp)) {
+                                            ChartLayout(modifier = Modifier.padding(10.dp).fillMaxWidth().height(chartHeight)) {
                                                 XYGraph(
                                                     xAxisModel = CategoryAxisModel(categories = avgPlot.map { it.x }),
                                                     yAxisModel = FloatLinearAxisModel(range = 0.5f..6.5f),
@@ -556,7 +568,11 @@ fun GradeDiagrams(
                                                 )
 
                                             ChartLayout(
-                                                modifier = Modifier.padding(10.dp).fillMaxWidth().aspectRatio(1f),
+                                                modifier =
+                                                    Modifier
+                                                        .padding(10.dp)
+                                                        .fillMaxWidth()
+                                                        .height(minOf(this@BoxWithConstraints.maxWidth - 20.dp, availableChartHeight).coerceAtLeast(400.dp)),
                                                 legend = {
                                                     FlowLegend(
                                                         itemCount = uniqueGrades.size,
@@ -625,6 +641,7 @@ fun GradeDiagrams(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .onGloballyPositioned { headlineHeight = with(density) { it.size.height.toDp() } }
                         .padding(15.dp)
                         .align(Alignment.CenterHorizontally),
                 color = colorScheme.onSurface,
@@ -632,77 +649,81 @@ fun GradeDiagrams(
                 textAlign = TextAlign.Center,
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                EnhancedCheckbox(
-                    checked = gradesViewModel.analyzeYears,
-                    onCheckedChange = {
-                        scope.launch {
-                            gradesViewModel.analyzeYears = it
-                            if (it) {
-                                if (!viewModel.allGradeCollectionsLoaded.value) {
-                                    gradesViewModel.isLoading = true
-                                    try {
-                                        viewModel.loadAllGradeCollections()
-                                    } finally {
-                                        gradesViewModel.isLoading = false
+            EnhancedAnimatedVisibility(chartsFit) {
+                Column(Modifier.onGloballyPositioned { optionsHeight = with(density) { it.size.height.toDp() } }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        EnhancedCheckbox(
+                            checked = gradesViewModel.analyzeYears,
+                            onCheckedChange = {
+                                scope.launch {
+                                    gradesViewModel.analyzeYears = it
+                                    if (it) {
+                                        if (!viewModel.allGradeCollectionsLoaded.value) {
+                                            gradesViewModel.isLoading = true
+                                            try {
+                                                viewModel.loadAllGradeCollections()
+                                            } finally {
+                                                gradesViewModel.isLoading = false
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                        }
-                    },
-                    enabled =
-                        !gradesViewModel.isLoading &&
-                            viewModel.levelsByYear.values.count { it.secondaryStage() == SecondaryStage.ONE } > 1,
-                )
-                Text(
-                    text =
-                        "Jahre analysieren/vergleichen" +
-                            if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) " (Sek. 1)" else "",
-                    style = typography.bodyLarge,
-                )
-            }
+                            },
+                            enabled =
+                                !gradesViewModel.isLoading &&
+                                    viewModel.levelsByYear.values.count { it.secondaryStage() == SecondaryStage.ONE } > 1,
+                        )
+                        Text(
+                            text =
+                                "Jahre analysieren/vergleichen" +
+                                    if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) " (Sek. 1)" else "",
+                            style = typography.bodyLarge,
+                        )
+                    }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                EnhancedCheckbox(
-                    checked = gradesViewModel.filterSubjects,
-                    onCheckedChange = { gradesViewModel.filterSubjects = it },
-                    enabled = !gradesViewModel.isLoading && viewModel.years.size > 1,
-                )
-                Text(
-                    text = "Fächer filtern",
-                    modifier = Modifier.weight(1f),
-                    style = typography.bodyLarge,
-                )
-                EnhancedAnimatedVisibility(gradesViewModel.filterSubjects) {
-                    EnhancedIconButton(
-                        onClick = {
-                            gradesViewModel.filterShown = !gradesViewModel.filterShown
-                        },
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        EnhancedAnimatedContent(gradesViewModel.filterShown) {
-                            if (it) {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Remove,
-                                    contentDescription = "Filter ausblenden",
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Add,
-                                    contentDescription = "Filter einblenden",
-                                )
+                        EnhancedCheckbox(
+                            checked = gradesViewModel.filterSubjects,
+                            onCheckedChange = { gradesViewModel.filterSubjects = it },
+                            enabled = !gradesViewModel.isLoading && viewModel.years.size > 1,
+                        )
+                        Text(
+                            text = "Fächer filtern",
+                            modifier = Modifier.weight(1f),
+                            style = typography.bodyLarge,
+                        )
+                        EnhancedAnimatedVisibility(gradesViewModel.filterSubjects) {
+                            EnhancedIconButton(
+                                onClick = {
+                                    gradesViewModel.filterShown = !gradesViewModel.filterShown
+                                },
+                            ) {
+                                EnhancedAnimatedContent(gradesViewModel.filterShown) {
+                                    if (it) {
+                                        Icon(
+                                            imageVector = MaterialSymbols.Rounded.Remove,
+                                            contentDescription = "Filter ausblenden",
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = MaterialSymbols.Rounded.Add,
+                                            contentDescription = "Filter einblenden",
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            EnhancedAnimatedVisibility(gradesViewModel.filterSubjects && gradesViewModel.filterShown) {
+            EnhancedAnimatedVisibility(chartsFit && gradesViewModel.filterSubjects && gradesViewModel.filterShown) {
                 FlowRow(
                     modifier = Modifier.padding(horizontal = 15.dp).padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -720,6 +741,32 @@ fun GradeDiagrams(
                             label = { Text(label) },
                         )
                     }
+                }
+            }
+
+            EnhancedAnimatedVisibility(!chartsFit) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(colorScheme.primaryContainer.copy(0.7f))
+                            .border(BorderStroke(2.dp, colorScheme.primary), RoundedCornerShape(24.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Screen_rotation,
+                        contentDescription = null,
+                        tint = colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        text = "Zu wenig Platz für die Diagramme. Drehe dein Gerät oder vergrößere das Fenster.",
+                        color = colorScheme.onPrimaryContainer,
+                        style = typography.bodyLarge,
+                    )
                 }
             }
         }

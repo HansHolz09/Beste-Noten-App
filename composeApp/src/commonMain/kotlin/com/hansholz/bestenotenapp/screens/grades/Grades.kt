@@ -164,6 +164,7 @@ import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalScrollZoomAnimationEnabled
@@ -302,20 +303,26 @@ fun Grades(
                 val isScreenExiting by remember {
                     derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
                 }
+                val nativeBottomBarPadding = LocalNativeBottomBarPadding.current
                 var bottomPadding by remember { mutableStateOf(innerPadding.calculateBottomPadding()) }
-                if (!isScreenExiting) bottomPadding = innerPadding.calculateBottomPadding()
+                var bottomBarPadding by remember { mutableStateOf(nativeBottomBarPadding) }
+                if (!isScreenExiting) {
+                    bottomPadding = innerPadding.calculateBottomPadding()
+                    bottomBarPadding = nativeBottomBarPadding
+                }
+                val toolbarOffset = bottomBarPadding ?: (bottomPadding + 12.dp)
 
                 val effectiveTopPadding =
                     if (usesNativePrimaryTabs) innerPadding.calculateTopPadding() else gradesViewModel.topPadding
-                val toolbarContentPadding = PaddingValues(top = effectiveTopPadding, bottom = bottomPadding)
-                val contentPadding = PaddingValues(top = effectiveTopPadding, bottom = bottomPadding + gradesViewModel.toolbarPadding)
+                val toolbarContentPadding = PaddingValues(top = effectiveTopPadding, bottom = (toolbarOffset - 12.dp).coerceAtLeast(0.dp))
+                val contentPadding = PaddingValues(top = effectiveTopPadding, bottom = toolbarContentPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding)
                 val verticalPadding = PaddingValues(start = innerPadding.calculateStartPadding(layoutDirection), end = innerPadding.calculateEndPadding(layoutDirection))
                 val overlayPadding =
                     PaddingValues(
                         start = innerPadding.calculateStartPadding(layoutDirection),
                         top = effectiveTopPadding,
                         end = innerPadding.calculateEndPadding(layoutDirection),
-                        bottom = bottomPadding + gradesViewModel.toolbarPadding,
+                        bottom = toolbarContentPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding,
                     )
 
                 val pagerState = rememberEnhancedPagerState(if (showAbitur) 3 else 2, if (showAbitur && viewModel.openAbiturTab.value) 2 else 0)
@@ -934,7 +941,7 @@ fun Grades(
                     SharedTransitionLayout(
                         modifier =
                             Modifier
-                                .offset(y = -(toolbarContentPadding.calculateBottomPadding() + 12.dp))
+                                .offset(y = -toolbarOffset)
                                 .padding(verticalPadding)
                                 .consumeWindowInsets(toolbarContentPadding)
                                 .imePadding(),
@@ -994,7 +1001,7 @@ fun Grades(
                         val toolbarTransition = updateTransition(gradesViewModel.toolbarState, label = "grades toolbar")
                         toolbarTransition.AnimatedContent(
                             modifier =
-                                Modifier.padding(top = gradesViewModel.topPadding + 24.dp + bottomPadding).onGloballyPositioned {
+                                Modifier.padding(top = gradesViewModel.topPadding + 12.dp + toolbarOffset).onGloballyPositioned {
                                     if (toolbarTransition.currentState < 2 && toolbarTransition.targetState < 2) {
                                         gradesViewModel.toolbarPadding =
                                             with(density) {
