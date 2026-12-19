@@ -43,6 +43,7 @@ internal data class SystemAccessibility(
     val increaseContrast: Boolean = false,
     val reduceTransparency: Boolean = false,
     val showBorders: Boolean = false,
+    val glassTintAmount: Float? = null,
 )
 
 @Composable

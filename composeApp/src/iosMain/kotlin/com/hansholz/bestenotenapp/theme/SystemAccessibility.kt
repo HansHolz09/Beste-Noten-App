@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSNumber
 import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIAccessibilityButtonShapesEnabled
 import platform.UIKit.UIAccessibilityButtonShapesEnabledStatusDidChangeNotification
 import platform.UIKit.UIAccessibilityDarkerSystemColorsEnabled
@@ -28,6 +30,7 @@ internal fun rememberSystemAccessibility(): SystemAccessibility {
                 UIAccessibilityDarkerSystemColorsStatusDidChangeNotification,
                 UIAccessibilityReduceTransparencyStatusDidChangeNotification,
                 UIAccessibilityButtonShapesEnabledStatusDidChangeNotification,
+                "UIViewGlassTintAmountDidChangeNotification",
             ).map { name ->
                 notificationCenter.addObserverForName(name, null, NSOperationQueue.mainQueue) {
                     systemAccessibility = currentSystemAccessibility()
@@ -44,4 +47,12 @@ private fun currentSystemAccessibility() =
         increaseContrast = UIAccessibilityDarkerSystemColorsEnabled(),
         reduceTransparency = UIAccessibilityIsReduceTransparencyEnabled(),
         showBorders = UIAccessibilityButtonShapesEnabled(),
+        glassTintAmount = currentGlassTintAmount(),
     )
+
+// The Liquid Glass slider in the display settings, which UIKit stores without public API
+private fun currentGlassTintAmount() =
+    (NSUserDefaults(suiteName = "com.apple.UIKit").objectForKey("UIViewGlassTintAmount") as? NSNumber)
+        ?.floatValue
+        ?.coerceIn(0f, 1f)
+        ?: 0.5f

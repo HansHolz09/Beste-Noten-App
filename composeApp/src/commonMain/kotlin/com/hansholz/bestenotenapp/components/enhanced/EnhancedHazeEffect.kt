@@ -13,11 +13,13 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
+import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeSourceSelection
@@ -27,6 +29,8 @@ import dev.chrisbanes.haze.blur.HazeBlurStyleScope
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizePoint
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 
 @Composable
@@ -40,10 +44,12 @@ fun Modifier.enhancedHazeEffect(
 ): Modifier {
     val backgroundColor = colorScheme.background
     val surface = colorScheme.surfaceContainerHighest
+    val isDark = LocalThemeIsDark.current
     val blurEnabled = LocalBlurEnabled.current.value
     val systemAccessibility = LocalSystemAccessibility.current
     val reduceTransparency = systemAccessibility.reduceTransparency
     val increaseContrast = systemAccessibility.increaseContrast
+    val glassTintAmount = systemAccessibility.glassTintAmount
     val useLiquidGlass = LocalNativeComponentsEnabled.current.value
     val sourceKey = currentHazeSourceKey()
     val input =
@@ -67,10 +73,25 @@ fun Modifier.enhancedHazeEffect(
                 style =
                     GlassStyle.regular.then {
                         backgroundColor(backgroundColor)
-                        tint(surface.copy(if (reduceTransparency || increaseContrast) 0.85f else 0.5f))
+                        tint(
+                            surface.copy(
+                                when {
+                                    reduceTransparency || increaseContrast -> 0.85f
+                                    isDark -> 0.65f
+                                    else -> 0.5f
+                                },
+                            ),
+                        )
+                        // Flattens the backdrop like the native glass, which lets details through but no strong contrasts
+                        if (!increaseContrast) contrast(if (isDark) -0.5f else -0.15f)
                         whitePoint(0.045f)
                         rimHighlight(0.15f, 2.25.dp, 0.15f)
                         shape(glassShape ?: RoundedCornerShape(28.dp))
+                        glassTintAmount?.let { tintAmount ->
+                            // Small elements follow the Liquid Glass slider like the native glass, which stays equally clear up to the middle
+                            val depth = lerp(0.2f, 1f, ((tintAmount - 0.5f) / 0.5f).coerceIn(0f, 1f))
+                            optics { copy(depth = OpticalSizeValue.Responsive(OpticalSizePoint(64.dp, depth), OpticalSizePoint(176.dp, 1f))) }
+                        }
                     },
                 performanceMode = HazePerformanceMode.Performance,
             )
