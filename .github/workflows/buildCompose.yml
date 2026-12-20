@@ -321,11 +321,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # actool from Xcode 27.1 hangs on xcode-27 images since 20261216, which also ship Xcode 27.3
       - name: Set up Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.3.app
-          xcodebuild -version
+        run: sudo xcode-select -s /Applications/Xcode.app
 
       - name: Xcode Archive (Unsigned)
         run: |
@@ -382,11 +379,37 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # actool from Xcode 27.1 hangs on xcode-27 images since 20261216, which also ship Xcode 27.3
       - name: Set up Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      # Diagnostics: actool has been hanging inside xcodebuild on the xcode-27 image
+      - name: Check actool (diagnostics)
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.3.app
-          xcodebuild -version
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/actool-check"
+          mkdir -p "$OUT"
+          CATALOGS=("iosApp/iosApp/Preview Content/Preview Assets.xcassets" iosApp/iosApp/Assets.xcassets iosApp/iosApp/Beste-Noten-App.icon)
+          run() { echo "::group::$1"; shift; time perl -e 'alarm 300; exec @ARGV' "$@"; echo "::endgroup::"; }
+          run "print-asset-tag-combinations" xcrun actool "${CATALOGS[@]}" --print-asset-tag-combinations --output-format xml1
+          run "compile asset catalogs" xcrun actool "${CATALOGS[@]}" --compile "$OUT" \
+            --output-format human-readable-text --notices --warnings \
+            --output-partial-info-plist "$OUT/partial.plist" --app-icon Beste-Noten-App \
+            --target-device iphone --target-device ipad --minimum-deployment-target 15.3 --platform iphonesimulator
+
+      - name: Build for iOS Simulator
+        run: |
+          set -e
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme "Release App" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -arch arm64 \
+            -derivedDataPath build/simulator \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            CODE_SIGNING_IDENTITY=""
 
       - name: Boot iOS Simulator (in background)
         id: boot_sim
@@ -442,21 +465,6 @@ jobs:
           xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
           
           echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Build for iOS Simulator
-        run: |
-          set -e
-          xcodebuild build \
-            -project iosApp/iosApp.xcodeproj \
-            -scheme "Release App" \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -arch arm64 \
-            -derivedDataPath build/simulator \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_ENTITLEMENTS="" \
-            CODE_SIGNING_IDENTITY=""
 
       - name: Smoke test iOS Simulator app
         shell: bash
