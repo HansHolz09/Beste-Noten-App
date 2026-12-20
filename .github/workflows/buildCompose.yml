@@ -382,20 +382,6 @@ jobs:
       - name: Set up Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
 
-      # Diagnostics: actool has been hanging inside xcodebuild on the xcode-27 image
-      - name: Check actool (diagnostics)
-        run: |
-          set -euo pipefail
-          OUT="$RUNNER_TEMP/actool-check"
-          mkdir -p "$OUT"
-          CATALOGS=("iosApp/iosApp/Preview Content/Preview Assets.xcassets" iosApp/iosApp/Assets.xcassets iosApp/iosApp/Beste-Noten-App.icon)
-          run() { echo "::group::$1"; shift; time perl -e 'alarm 300; exec @ARGV' "$@"; echo "::endgroup::"; }
-          run "print-asset-tag-combinations" xcrun actool "${CATALOGS[@]}" --print-asset-tag-combinations --output-format xml1
-          run "compile asset catalogs" xcrun actool "${CATALOGS[@]}" --compile "$OUT" \
-            --output-format human-readable-text --notices --warnings \
-            --output-partial-info-plist "$OUT/partial.plist" --app-icon Beste-Noten-App \
-            --target-device iphone --target-device ipad --minimum-deployment-target 15.3 --platform iphonesimulator
-
       - name: Build for iOS Simulator
         run: |
           set -e
@@ -411,11 +397,51 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             CODE_SIGNING_IDENTITY=""
 
-      - name: Boot iOS Simulator (in background)
-        id: boot_sim
+      - name: Smoke test iOS Simulator app
+        shell: bash
         run: |
           set -euo pipefail
-          
+
+          APP="$(
+            find build/simulator/Build/Products \
+              -type d \
+              -path "*-iphonesimulator/*.app" \
+              -print \
+              -quit
+          )"
+
+          if [ -z "$APP" ] || [ ! -d "$APP" ]; then
+            echo "No simulator .app bundle found."
+            find build/simulator/Build/Products -maxdepth 4 -print || true
+            exit 1
+          fi
+
+          INFO_PLIST="$APP/Info.plist"
+
+          if [ ! -f "$INFO_PLIST" ]; then
+            echo "Info.plist not found in app bundle: $APP"
+            find "$APP" -maxdepth 2 -print
+            exit 1
+          fi
+
+          BUNDLE_ID="$(
+            /usr/libexec/PlistBuddy \
+              -c "Print :CFBundleIdentifier" \
+              "$INFO_PLIST"
+          )"
+
+          EXECUTABLE="$(
+            /usr/libexec/PlistBuddy \
+              -c "Print :CFBundleExecutable" \
+              "$INFO_PLIST"
+          )"
+
+          if [ -z "$BUNDLE_ID" ]; then
+            echo "Could not determine CFBundleIdentifier."
+            plutil -p "$INFO_PLIST" || true
+            exit 1
+          fi
+
           DEVICE_ID="$(
             xcrun simctl list devices available -j |
               python3 -c '
@@ -461,93 +487,6 @@ jobs:
             exit 1
           fi
 
-          echo "Booting simulator in background: $DEVICE_ID"
-          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
-          
-          echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Smoke test iOS Simulator app
-        shell: bash
-        env:
-          DEVICE_ID: ${{ steps.boot_sim.outputs.device_id }}
-        run: |
-          set -euo pipefail
-
-          APP="$(
-            find build/simulator/Build/Products \
-              -type d \
-              -path "*-iphonesimulator/*.app" \
-              -print \
-              -quit
-          )"
-
-          if [ -z "$APP" ] || [ ! -d "$APP" ]; then
-            echo "No simulator .app bundle found."
-            find build/simulator/Build/Products -maxdepth 4 -print || true
-            exit 1
-          fi
-
-          INFO_PLIST="$APP/Info.plist"
-
-          if [ ! -f "$INFO_PLIST" ]; then
-            echo "Info.plist not found in app bundle: $APP"
-            find "$APP" -maxdepth 2 -print
-            exit 1
-          fi
-
-          BUNDLE_ID="$(
-            /usr/libexec/PlistBuddy \
-              -c "Print :CFBundleIdentifier" \
-              "$INFO_PLIST"
-          )"
-
-          EXECUTABLE="$(
-            /usr/libexec/PlistBuddy \
-              -c "Print :CFBundleExecutable" \
-              "$INFO_PLIST"
-          )"
-
-          if [ -z "$BUNDLE_ID" ]; then
-            echo "Could not determine CFBundleIdentifier."
-            plutil -p "$INFO_PLIST" || true
-            exit 1
-          fi
-
-          if [ -z "${DEVICE_ID:-}" ]; then
-            echo "No DEVICE_ID from boot step, falling back to lookup."
-            DEVICE_ID="$(
-              xcrun simctl list devices available -j |
-                python3 -c '
-          import json
-          import sys
-
-          data = json.load(sys.stdin)
-
-          available = [
-              device
-              for devices in data.get("devices", {}).values()
-              for device in devices
-              if device.get("isAvailable")
-              and device.get("deviceTypeIdentifier", "").startswith(
-                  "com.apple.CoreSimulator.SimDeviceType.iPhone"
-              )
-          ]
-
-          if available:
-              print(available[0]["udid"])
-              sys.exit(0)
-
-          sys.exit(1)
-          '
-            )"
-          fi
-
-          if [ -z "$DEVICE_ID" ]; then
-            echo "No available iPhone simulator found."
-            xcrun simctl list devices available
-            exit 1
-          fi
-
           echo "Found app bundle: $APP"
           echo "Bundle identifier: $BUNDLE_ID"
           echo "Executable: $EXECUTABLE"
@@ -561,7 +500,8 @@ jobs:
 
           trap cleanup EXIT
 
-          echo "Waiting for simulator boot to complete: $DEVICE_ID"
+          # Boot only after xcodebuild: a simulator booting in parallel makes actool hang on the xcode-27 image
+          echo "Booting simulator: $DEVICE_ID"
           xcrun simctl bootstatus "$DEVICE_ID" -b
 
           echo "Installing app."
