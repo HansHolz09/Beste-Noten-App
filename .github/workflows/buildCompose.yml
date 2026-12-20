@@ -321,18 +321,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Limit Gradle memory for macOS runner
-        run: |
-          mkdir -p ~/.gradle
-          printf '%s\n' \
-            'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
-            'kotlin.compiler.execution.strategy=in-process' >> ~/.gradle/gradle.properties
-
+      # actool from Xcode 27.1 hangs on xcode-27 images since 20261216, which also ship Xcode 27.3
       - name: Set up Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Build Kotlin framework
-        run: ./gradlew :iosFramework:linkReleaseFrameworkIosArm64
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          xcodebuild -version
 
       - name: Xcode Archive (Unsigned)
         run: |
@@ -389,18 +382,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Limit Gradle memory for macOS runner
-        run: |
-          mkdir -p ~/.gradle
-          printf '%s\n' \
-            'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
-            'kotlin.compiler.execution.strategy=in-process' >> ~/.gradle/gradle.properties
-
+      # actool from Xcode 27.1 hangs on xcode-27 images since 20261216, which also ship Xcode 27.3
       - name: Set up Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Build Kotlin framework
-        run: ./gradlew :iosFramework:linkDebugFrameworkIosSimulatorArm64
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          xcodebuild -version
 
       - name: Boot iOS Simulator (in background)
         id: boot_sim
