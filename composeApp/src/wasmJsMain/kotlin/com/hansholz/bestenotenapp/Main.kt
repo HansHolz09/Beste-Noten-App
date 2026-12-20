@@ -25,9 +25,11 @@ import org.publicvalue.multiplatform.oidc.appsupport.PlatformCodeAuthFlow
 
 @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalOpenIdConnect::class)
 fun main() {
-    Graphics.fontCacheLimit = 16 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
-    Graphics.fontCacheCountLimit = 8192
     ComposeViewport(document.body!!) {
+        remember {
+            Graphics.fontCacheLimit = 16 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
+            Graphics.fontCacheCountLimit = 8192
+        }
         FontFamilies.allFontResources.forEach {
             preloadFont(it)
         }
