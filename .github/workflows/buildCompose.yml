@@ -621,7 +621,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.8
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.9
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -1007,7 +1007,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.8
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.9
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -1114,7 +1114,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.8
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.9
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -1282,7 +1282,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.8
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.9
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
