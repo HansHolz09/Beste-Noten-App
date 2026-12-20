@@ -295,6 +295,7 @@ jobs:
   ios:
     if: ${{ inputs.build_ios }}
     runs-on: xcode-27
+    timeout-minutes: 45
     env:
       GOOGLE_CLIENT_ID_IOS: ${{ secrets.GOOGLE_CLIENT_ID_IOS }}
       GOOGLE_CLIENT_SECRET_IOS: ${{ secrets.GOOGLE_CLIENT_SECRET_IOS }}
@@ -320,8 +321,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Limit Gradle memory for macOS runner
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
+            'kotlin.compiler.execution.strategy=in-process' >> ~/.gradle/gradle.properties
+
       - name: Set up Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Build Kotlin framework
+        run: ./gradlew :iosFramework:linkReleaseFrameworkIosArm64
 
       - name: Xcode Archive (Unsigned)
         run: |
@@ -352,6 +363,7 @@ jobs:
   ios_simulator:
     if: ${{ inputs.run_smoke_tests && inputs.build_ios_simulator }}
     runs-on: xcode-27
+    timeout-minutes: 45
     env:
       GOOGLE_CLIENT_ID_IOS: ${{ secrets.GOOGLE_CLIENT_ID_IOS }}
       GOOGLE_CLIENT_SECRET_IOS: ${{ secrets.GOOGLE_CLIENT_SECRET_IOS }}
@@ -377,8 +389,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Limit Gradle memory for macOS runner
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
+            'kotlin.compiler.execution.strategy=in-process' >> ~/.gradle/gradle.properties
+
       - name: Set up Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Build Kotlin framework
+        run: ./gradlew :iosFramework:linkDebugFrameworkIosSimulatorArm64
 
       - name: Boot iOS Simulator (in background)
         id: boot_sim
