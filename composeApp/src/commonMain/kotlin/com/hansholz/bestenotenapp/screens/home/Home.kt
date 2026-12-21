@@ -446,10 +446,13 @@ fun Home(
                         }
                         MasonryItem("switch-to-current-year") {
                             EnhancedAnimatedVisibility(
-                                viewModel.user.value
-                                    ?.config
-                                    ?.yearId
-                                    ?.let { true } ?: false,
+                                visible =
+                                    viewModel.user.value
+                                        ?.config
+                                        ?.yearId
+                                        ?.let { true } ?: false,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically(),
                             ) {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp),

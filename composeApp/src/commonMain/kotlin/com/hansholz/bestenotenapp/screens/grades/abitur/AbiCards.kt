@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,6 +57,7 @@ import com.composables.icons.materialsymbols.rounded.Target
 import com.composables.icons.materialsymbols.rounded.Warning
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedSwitch
@@ -217,70 +219,91 @@ fun AbiExamsCard(
 ) {
     val factor = 300 / (result.exams.size * 15)
     AbiCard("Prüfungen", MaterialSymbols.Rounded.Gavel, modifier, onInfo) {
-        result.exams.forEachIndexed { index, exam ->
-            val isBell = config.bell && index == 4
-            val examResult by animateIntAsState(exam.result)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(exam.label, Modifier.width(44.dp), style = typography.titleSmall, color = colorScheme.primary)
-                Column(Modifier.weight(1f)) {
+        val lastExams = remember(rules.examCount) { arrayOfNulls<AbiExam>(rules.examCount) }
+        repeat(rules.examCount) { index ->
+            val currentExam = result.exams.getOrNull(index)
+            if (currentExam != null && index < lastExams.size) lastExams[index] = currentExam
+            val isOptional = currentExam == null && index == result.exams.size
+            EnhancedAnimatedVisibility(currentExam != null) {
+                val exam = currentExam ?: lastExams.getOrNull(index) ?: return@EnhancedAnimatedVisibility
+                val isBell = config.bell && index == 4
+                val examResult by animateIntAsState(exam.result)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(exam.label, Modifier.width(44.dp), style = typography.titleSmall, color = colorScheme.primary)
+                        Column(Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !isBell) { onSubjectClick(index) },
+                            ) {
+                                EnhancedAnimatedContent(
+                                    targetState = if (isBell) "Besondere Lernleistung" else exam.subjectId?.let { id -> subjects.find { it.id == id }?.name },
+                                    modifier = Modifier.weight(1f, fill = false),
+                                ) { name ->
+                                    Text(
+                                        text = name ?: "Fach wählen",
+                                        color = if (name == null) colorScheme.primary else colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                EnhancedAnimatedVisibility(!isBell) {
+                                    Icon(MaterialSymbols.Rounded.Arrow_drop_down, null)
+                                }
+                            }
+                            val form =
+                                when {
+                                    isBell -> "Arbeit und Kolloquium"
+                                    exam.part != null -> "schriftlich + ${exam.part.first}"
+                                    exam.written -> "schriftlich"
+                                    else -> "mündlich"
+                                }
+                            EnhancedAnimatedContent(form) { form ->
+                                Text(
+                                    text = "$form · ${if (exam.estimated) "≈ " else ""}${formatAbiPoints(exam.points)} P. × $factor",
+                                    style = typography.bodySmall,
+                                    color = colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Text(examResult.toString(), fontFamily = FontFamilies.Sniglet, fontSize = 20.sp, modifier = Modifier.padding(start = 8.dp))
+                    }
+                    val chips =
+                        if (isBell) {
+                            listOf(Triple("Arbeit", config.bellWritten, 0), Triple("Kolloquium", config.bellColloquium, 1))
+                        } else {
+                            exam.subjectId
+                                ?.let { id ->
+                                    listOfNotNull(
+                                        Triple(if (exam.part != null) "Schriftlich" else "Prüfung", config.examPoints[id], 0),
+                                        exam.part?.let { Triple(it.first, config.partPoints[id], 2) },
+                                        Triple("Zusatzprüfung", config.extraPoints[id], 1).takeIf { exam.written },
+                                    )
+                                }.orEmpty()
+                        }
+                    EnhancedAnimatedContent(chips, contentKey = { chips -> chips.map { it.first } }) { chips ->
+                        FlowRow(
+                            modifier = Modifier.padding(start = 44.dp, bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            chips.forEach { [label, points, part] ->
+                                AbiValueChip(label, points) { onPointsClick(index, part) }
+                            }
+                        }
+                    }
+                }
+            }
+            EnhancedAnimatedVisibility(isOptional) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("P${index + 1}", Modifier.width(44.dp), style = typography.titleSmall, color = colorScheme.primary)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !isBell) { onSubjectClick(index) },
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSubjectClick(index) },
                     ) {
-                        EnhancedAnimatedContent(
-                            targetState = if (isBell) "Besondere Lernleistung" else exam.subjectId?.let { id -> subjects.find { it.id == id }?.name },
-                            modifier = Modifier.weight(1f, fill = false),
-                        ) { name ->
-                            Text(
-                                text = name ?: "Fach wählen",
-                                color = if (name == null) colorScheme.primary else colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        if (!isBell) Icon(MaterialSymbols.Rounded.Arrow_drop_down, null)
+                        Text("Freiwillig · Fach wählen", color = colorScheme.primary)
+                        Icon(MaterialSymbols.Rounded.Arrow_drop_down, null)
                     }
-                    val form =
-                        when {
-                            isBell -> "Arbeit und Kolloquium"
-                            exam.part != null -> "schriftlich + ${exam.part.first}"
-                            exam.written -> "schriftlich"
-                            else -> "mündlich"
-                        }
-                    Text(
-                        text = "$form · ${if (exam.estimated) "≈ " else ""}${formatAbiPoints(exam.points)} P. × $factor",
-                        style = typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(examResult.toString(), fontFamily = FontFamilies.Sniglet, fontSize = 20.sp, modifier = Modifier.padding(start = 8.dp))
-            }
-            FlowRow(
-                modifier = Modifier.padding(start = 44.dp, bottom = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (isBell) {
-                    AbiValueChip("Arbeit", config.bellWritten) { onPointsClick(index, 0) }
-                    AbiValueChip("Kolloquium", config.bellColloquium) { onPointsClick(index, 1) }
-                } else {
-                    exam.subjectId?.let { id ->
-                        AbiValueChip(if (exam.part != null) "Schriftlich" else "Prüfung", config.examPoints[id]) { onPointsClick(index, 0) }
-                        exam.part?.let { AbiValueChip(it.first, config.partPoints[id]) { onPointsClick(index, 2) } }
-                        if (exam.written) AbiValueChip("Zusatzprüfung", config.extraPoints[id]) { onPointsClick(index, 1) }
-                    }
-                }
-            }
-        }
-        if (result.exams.size < rules.examCount) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("P${result.exams.size + 1}", Modifier.width(44.dp), style = typography.titleSmall, color = colorScheme.primary)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSubjectClick(result.exams.size) },
-                ) {
-                    Text("Freiwillig · Fach wählen", color = colorScheme.primary)
-                    Icon(MaterialSymbols.Rounded.Arrow_drop_down, null)
                 }
             }
         }

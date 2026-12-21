@@ -8,6 +8,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -587,6 +588,9 @@ fun Timetable(
                     ) { targetState ->
                         when (targetState) {
                             0 -> {
+                                val toolbarIconTint by animateColorAsState(if (lessonPopupShown.value) hazeContentColor.copy(0.38f) else hazeContentColor)
+                                val calendarContainerColor by animateColorAsState(if (lessonPopupShown.value) hazeContentColor.copy(0.12f) else colorScheme.primary.copy(0.5f))
+                                val calendarIconTint by animateColorAsState(if (lessonPopupShown.value) hazeContentColor.copy(0.38f) else colorScheme.onPrimary)
                                 Box(
                                     contentAlignment = Alignment.BottomCenter,
                                 ) {
@@ -631,7 +635,7 @@ fun Timetable(
                                                             MaterialSymbols.Rounded.Arrow_back
                                                         },
                                                     contentDescription = "Vorherige Woche",
-                                                    tint = hazeContentColor,
+                                                    tint = toolbarIconTint,
                                                 )
                                             }
                                             var showCaptureArea by remember { mutableStateOf(false) }
@@ -712,7 +716,7 @@ fun Timetable(
                                                             Platform.DESKTOP -> "Stundenplan speichern"
                                                             Platform.WEB -> "Stundenplan herunterladen"
                                                         },
-                                                    tint = hazeContentColor,
+                                                    tint = toolbarIconTint,
                                                 )
                                             }
                                         },
@@ -725,7 +729,7 @@ fun Timetable(
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Refresh,
                                                     contentDescription = "Stundenplan aktualisieren",
-                                                    tint = hazeContentColor,
+                                                    tint = toolbarIconTint,
                                                 )
                                             }
                                             EnhancedIconButton(
@@ -746,7 +750,7 @@ fun Timetable(
                                                             MaterialSymbols.Rounded.Arrow_forward
                                                         },
                                                     contentDescription = "Nächste Woche",
-                                                    tint = hazeContentColor,
+                                                    tint = toolbarIconTint,
                                                 )
                                             }
                                         },
@@ -766,14 +770,14 @@ fun Timetable(
                                             modifier = Modifier.width(64.dp),
                                             colors =
                                                 IconButtonDefaults.filledIconButtonColors(
-                                                    containerColor = colorScheme.primary.copy(0.5f),
-                                                    disabledContainerColor = Color.Transparent,
+                                                    containerColor = calendarContainerColor,
+                                                    disabledContainerColor = calendarContainerColor,
                                                 ),
-                                        ) { enabled ->
+                                        ) {
                                             Icon(
                                                 imageVector = MaterialSymbols.Rounded.Calendar_month,
                                                 contentDescription = "Datum auswählen",
-                                                tint = if (enabled) colorScheme.onPrimary else hazeContentColor,
+                                                tint = calendarIconTint,
                                             )
                                         }
                                     }

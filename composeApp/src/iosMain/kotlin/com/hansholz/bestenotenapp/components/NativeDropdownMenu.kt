@@ -21,6 +21,7 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.delay
+import platform.CoreGraphics.CGAffineTransformMakeTranslation
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSStringFromClass
@@ -40,11 +41,14 @@ import platform.UIKit.UIImageSymbolConfiguration
 import platform.UIKit.UILabel
 import platform.UIKit.UIMenu
 import platform.UIKit.UIMenuElementState
+import platform.UIKit.UIStackView
 import platform.UIKit.UIView
 import platform.objc.object_getClass
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val ICON_SIZE = 24.0
+private const val MENU_TITLE_INSET = 20.0
+private const val SELECTED_TITLE_OFFSET = 6.0
 
 @OptIn(ExperimentalForeignApi::class)
 private val dropdownImage: UIImage? by lazy {
@@ -78,6 +82,23 @@ private fun UIView.applyMenuTypography(inMenu: Boolean = false): Boolean {
         if (this is UICollectionView) collectionViewLayout.invalidateLayout()
     }
     return changed
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun UIView.alignMenuTitles(selectedTitle: String?) {
+    if (NSStringFromClass(object_getClass(this)!!).contains("ContextMenuCellContentView")) {
+        subviews.filterIsInstance<UIStackView>().forEach { stack ->
+            val offset =
+                if (stack.subviews.any { (it as? UILabel)?.text == selectedTitle }) {
+                    SELECTED_TITLE_OFFSET
+                } else {
+                    MENU_TITLE_INSET - (stack.center.useContents { x } - stack.bounds.useContents { size.width } / 2)
+                }
+            stack.transform = CGAffineTransformMakeTranslation(offset, 0.0)
+        }
+    } else {
+        subviews.forEach { (it as UIView).alignMenuTitles(selectedTitle) }
+    }
 }
 
 private fun CALayer.isAnimating(): Boolean = !animationKeys().isNullOrEmpty() || sublayers?.any { (it as CALayer).isAnimating() } == true
@@ -126,7 +147,10 @@ internal fun NativeDropdownMenu(
             button.window
                 ?.windowScene
                 ?.windows
-                ?.forEach { if ((it as UIView).applyMenuTypography()) menuSeen = true }
+                ?.forEach {
+                    if ((it as UIView).applyMenuTypography()) menuSeen = true
+                    if (menuSeen) it.alignMenuTitles(options.getOrNull(selectedIndex ?: -1))
+                }
             withFrameNanos {}
         }
         if (!menuSeen && !closing) currentOnDismissRequest()
