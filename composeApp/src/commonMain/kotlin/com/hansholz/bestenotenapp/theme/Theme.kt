@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.hansholz.bestenotenapp.main.AppHazeState
+import com.hansholz.bestenotenapp.main.LocalAppHazeState
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
@@ -108,7 +108,7 @@ internal fun AppTheme(
             typography = AppTypography,
             content = {
                 Surface(
-                    modifier = Modifier.hazeSource(AppHazeState.current.value),
+                    modifier = Modifier.hazeSource(LocalAppHazeState.current.value),
                     content = content,
                 )
             },

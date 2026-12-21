@@ -32,6 +32,8 @@ import com.composables.icons.materialsymbols.rounded.Settings
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.hansholz.bestenotenapp.components.EmptyStateMessage
+import com.hansholz.bestenotenapp.components.ListDialog
+import com.hansholz.bestenotenapp.components.ListDialogOption
 import com.hansholz.bestenotenapp.components.MasonryItem
 import com.hansholz.bestenotenapp.components.MasonryLanePolicy
 import com.hansholz.bestenotenapp.components.StableAdaptiveMasonry
@@ -337,7 +339,7 @@ private fun AbiturDialogs(
                 val allowed = rules.sportExam || subject.group != SubjectGroup.SPORT
                 val fulfills = abiExamChecks(rules, groupsWithout + subject.group).filter { it.second && it.first in openChecks }.map { it.first }
                 subject to
-                    AbiListOption(
+                    ListDialogOption(
                         title = subject.name,
                         subtitle =
                             when {
@@ -350,7 +352,7 @@ private fun AbiturDialogs(
                         enabled = usedAt == null && allowed && allowedAsP3,
                     )
             }.sortedBy { !it.second.enabled }
-    AbiListDialog(
+    ListDialog(
         visible = abiturViewModel.showExamSubjectDialog,
         title = "Prüfungsfach P${examIndex + 1}",
         icon = MaterialSymbols.Rounded.Gavel,

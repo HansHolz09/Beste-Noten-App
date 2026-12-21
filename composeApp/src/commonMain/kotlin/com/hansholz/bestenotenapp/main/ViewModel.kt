@@ -54,8 +54,8 @@ import com.hansholz.bestenotenapp.homework.KSafeHomeworkRepository
 import com.hansholz.bestenotenapp.homework.KSafeHomeworkSyncSettings
 import com.hansholz.bestenotenapp.notifications.GradeNotificationEngine
 import com.hansholz.bestenotenapp.notifications.GradeNotifications
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
-import com.hansholz.bestenotenapp.security.kSafe
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.SecondaryStage
@@ -117,7 +117,7 @@ class ViewModel(
     toasterState: ToasterState,
 ) : ViewModel() {
     val toaster = toasterState
-    val kSafe = kSafe()
+    val kSafe = GradeNotificationEngine.kSafe
 
     private val json =
         Json {
@@ -169,6 +169,7 @@ class ViewModel(
     val studentGroupsByYear = mutableStateMapOf<Int, List<Group>>()
     val currentJournalDay = mutableStateOf<JournalDay?>(null)
     val journalWeeks = mutableStateListOf<Pair<String, JournalWeek>>()
+    val journalWeekLoadedAt = mutableMapOf<String, Long>()
     val currentTimetable = mutableStateOf<TimeTable?>(null)
     val absences = mutableStateListOf<Pair<String, List<Absence>>>()
     val showAbsences = mutableStateOf(kSafeProvider(kSafe) { get("showAbsences", true) })
@@ -1190,6 +1191,7 @@ class ViewModel(
                             ?.also { week ->
                                 journalWeeks.removeAll { it.first == nr }
                                 journalWeeks.add(nr to week)
+                                if (isUsingOfflineCache.value) journalWeekLoadedAt.remove(week.id) else journalWeekLoadedAt[week.id] = Clock.System.now().toEpochMilliseconds()
                             }
                     } finally {
                         if (generation == dataGeneration) journalWeekRequests.remove(nr)
@@ -1350,6 +1352,18 @@ class ViewModel(
                 )
             }
         }
+        viewModelScope.launch {
+            TimetableNotificationEngine.freshWeeks.collect { [student, weeks] ->
+                if (student != studentId.value) return@collect
+                val loadedAt = Clock.System.now().toEpochMilliseconds()
+                weeks.forEach { [nr, week] ->
+                    journalWeeks.removeAll { it.first == nr }
+                    journalWeeks.add(nr to week)
+                    journalWeekLoadedAt[week.id] = loadedAt
+                    if (week.days?.any { it.date == currentJournalDay.value?.date } == true) updateCurrentJournalDay(week)
+                }
+            }
+        }
     }
 
     override fun onCleared() {
@@ -1364,6 +1378,7 @@ class ViewModel(
         allGradeCollectionsLoaded.value = false
         years.clear()
         journalWeeks.clear()
+        journalWeekLoadedAt.clear()
         currentTimetable.value = null
         absences.clear()
         isAbsenceInfoAvailable.value = true

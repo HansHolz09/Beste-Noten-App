@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.notifications
 
+import com.hansholz.bestenotenapp.navigation.Fragment
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusEphemeral
@@ -33,6 +34,7 @@ internal actual object GradeNotificationNotifier {
                     setTitle(payload.title)
                     setBody(payload.body)
                     setSound(UNNotificationSound.defaultSound())
+                    setUserInfo(mapOf("route" to Fragment.Grades.route))
                 }
             val request = UNNotificationRequest.requestWithIdentifier(payload.id, content, trigger = null)
             val submitted =

@@ -57,7 +57,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun openShortcut(intent: Intent) {
-        intent.getStringExtra(SHORTCUT_ROUTE)?.let(AppShortcuts::open)
+        intent.getStringExtra(SHORTCUT_ROUTE)?.let { AppShortcuts.open(it, intent.getStringExtra(SHORTCUT_DATE), intent.getBooleanExtra(SHORTCUT_NOTIFICATION, false)) }
     }
 
     private fun publishShortcuts() {
@@ -85,5 +85,7 @@ class MainActivity : FragmentActivity() {
 
     private companion object {
         const val SHORTCUT_ROUTE = "shortcut_route"
+        const val SHORTCUT_DATE = "shortcut_date"
+        const val SHORTCUT_NOTIFICATION = "shortcut_notification"
     }
 }

@@ -176,6 +176,7 @@ import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.main.isApplePlatform
+import com.hansholz.bestenotenapp.navigation.AppShortcuts
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiturPage
 import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
@@ -210,6 +211,12 @@ fun Grades(
 ) = kSafeProviderCompose(viewModel.kSafe) {
     with(sharedTransitionScope) {
         val gradesViewModel = viewModel { GradesViewModel(viewModel) }
+        val pendingGradesRefresh by AppShortcuts.pendingGradesRefresh
+        LaunchedEffect(pendingGradesRefresh) {
+            if (isOpened || !pendingGradesRefresh) return@LaunchedEffect
+            AppShortcuts.pendingGradesRefresh.value = false
+            if (viewModel.gradeCollections.isNotEmpty() && !gradesViewModel.isLoading) gradesViewModel.refreshGrades(viewModel)
+        }
 
         val scope = rememberCoroutineScope()
         val vibrator = rememberEnhancedVibrator()

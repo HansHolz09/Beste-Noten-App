@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,14 +38,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Category
 import com.composables.icons.materialsymbols.rounded.Info
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
+import com.composables.icons.materialsymbols.rounded.Workspaces
+import com.hansholz.bestenotenapp.components.ListDialog
+import com.hansholz.bestenotenapp.components.ListDialogOption
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
-import com.hansholz.bestenotenapp.components.enhanced.EnhancedCheckbox
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedDropdownMenu
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
@@ -56,90 +56,6 @@ import com.hansholz.bestenotenapp.components.gradeQualityColor
 import com.hansholz.bestenotenapp.components.preferenceShape
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.theme.FontFamilies
-
-@Composable
-fun AbiListDialog(
-    visible: Boolean,
-    title: String,
-    icon: ImageVector,
-    options: List<AbiListOption>,
-    selected: Set<Int>,
-    onSelect: (Int) -> Unit,
-    onDismissRequest: () -> Unit,
-    multiSelect: Boolean = false,
-    text: String? = null,
-    dismissible: Boolean = true,
-    confirmText: String = "Schließen",
-    confirmEnabled: Boolean = true,
-    onConfirm: () -> Unit = onDismissRequest,
-    dismissText: String? = null,
-    onDismissClick: () -> Unit = onDismissRequest,
-) {
-    val vibrator = rememberEnhancedVibrator()
-    EnhancedAlertDialog(
-        visible = visible,
-        onDismissRequest = if (dismissible) onDismissRequest else ({}),
-        maxWidth = 420.dp,
-        icon = { Icon(icon, null) },
-        title = { Text(title, textAlign = TextAlign.Center) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                text?.let { Text(it, Modifier.fillMaxWidth(), colorScheme.onSurface.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
-                val listState = rememberLazyListState()
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.scrollableEdgeFade(listState),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    itemsIndexed(options) { index, option ->
-                        PreferenceItem(
-                            title = option.title,
-                            subtitle = option.subtitle,
-                            enabled = option.enabled,
-                            position =
-                                when {
-                                    options.lastIndex == 0 -> PreferencePosition.Single
-                                    index == 0 -> PreferencePosition.Top
-                                    index == options.lastIndex -> PreferencePosition.Bottom
-                                    else -> PreferencePosition.Middle
-                                },
-                            onClick = {
-                                onSelect(index)
-                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                            },
-                            trailingContent = {
-                                if (multiSelect) {
-                                    EnhancedCheckbox(
-                                        checked = index in selected,
-                                        onCheckedChange = { onSelect(index) },
-                                        modifier = Modifier.size(24.dp),
-                                        enabled = option.enabled,
-                                    )
-                                } else {
-                                    RadioButton(selected = index in selected, onClick = null, enabled = option.enabled)
-                                }
-                            },
-                            backgroundColor = colorScheme.surfaceContainerLow,
-                        )
-                    }
-                }
-            }
-        },
-        dismissButton =
-            dismissText?.let {
-                {
-                    EnhancedOutlinedButton(onClick = onDismissClick) {
-                        Text(it)
-                    }
-                }
-            },
-        confirmButton = {
-            EnhancedButton(onClick = onConfirm, enabled = confirmEnabled) {
-                Text(confirmText)
-            }
-        },
-    )
-}
 
 @Composable
 fun AbiLeistungskursDialog(
@@ -152,11 +68,11 @@ fun AbiLeistungskursDialog(
     onDismissRequest: () -> Unit,
 ) {
     var selection by remember(visible, initialSelection) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
-    AbiListDialog(
+    ListDialog(
         visible = visible,
         title = "Leistungskurse",
         icon = MaterialSymbols.Rounded.Workspace_premium,
-        options = subjects.map { AbiListOption(it.name, it.group.label, enabled = it.id in selection || selection.size < lkCount) },
+        options = subjects.map { ListDialogOption(it.name, it.group.label, enabled = it.id in selection || selection.size < lkCount) },
         selected = subjects.indices.filter { subjects[it].id in selection }.toSet(),
         onSelect = { index ->
             val id = subjects[index].id
@@ -308,7 +224,7 @@ fun AbiSubjectGroupDialog(
         visible = visible,
         onDismissRequest = onDismissRequest,
         maxWidth = 420.dp,
-        icon = { Icon(MaterialSymbols.Rounded.Category, null) },
+        icon = { Icon(MaterialSymbols.Rounded.Workspaces, null) },
         title = { Text("Fächer zuordnen") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -363,9 +279,3 @@ fun AbiSubjectGroupDialog(
         },
     )
 }
-
-data class AbiListOption(
-    val title: String,
-    val subtitle: String? = null,
-    val enabled: Boolean = true,
-)

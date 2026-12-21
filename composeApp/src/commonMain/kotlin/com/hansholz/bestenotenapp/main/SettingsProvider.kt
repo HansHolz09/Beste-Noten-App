@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.homework.HomeworkType
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.screens.home.HomeCardOrder
 import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
@@ -49,11 +50,17 @@ internal val LocalGradeNotificationsEnabled = compositionLocalOf { mutableStateO
 internal val LocalGradeNotificationIntervalMinutes = compositionLocalOf { mutableStateOf(60L) }
 internal val LocalGradeNotificationsWifiOnly = compositionLocalOf { mutableStateOf(false) }
 internal val LocalGradeNotificationsShowGrades = compositionLocalOf { mutableStateOf(false) }
+internal val LocalTimetableNotificationsEnabled = compositionLocalOf { mutableStateOf(false) }
+internal val LocalTimetableNotificationsLookahead = compositionLocalOf { mutableStateOf(5) }
+internal val LocalTimetableNotificationsNextWeekFrom = compositionLocalOf { mutableStateOf(5) }
+internal val LocalTimetableNotificationsTypes = compositionLocalOf { mutableStateOf(TimetableNotificationEngine.defaultTypes) }
+internal val LocalTimetableNotificationsDetailLimit = compositionLocalOf { mutableStateOf(3) }
 internal val LocalUsingOfflineCache = compositionLocalOf { mutableStateOf(false) }
 
 internal val LocalRequireBiometricAuthentification = compositionLocalOf { mutableStateOf(false) }
 
-internal val AppHazeState = compositionLocalOf { mutableStateOf(HazeState()) }
+internal val LocalAppHazeState = compositionLocalOf { mutableStateOf(HazeState()) }
+internal val LocalDropdownHazeState = compositionLocalOf<HazeState?> { null }
 
 val LocalBiometricAuthenticationAvailable = compositionLocalOf { false }
 
@@ -100,6 +107,11 @@ fun SettingsProvider(
     val gradeNotificationIntervalState = remember { mutableStateOf(get("gradeNotificationsIntervalMinutes", 60L)) }
     val gradeNotificationsWifiOnlyState = remember { mutableStateOf(get("gradeNotificationsWifiOnly", false)) }
     val gradeNotificationsShowGradesState = remember { mutableStateOf(get("gradeNotificationsShowGrades", false)) }
+    val timetableNotificationsEnabledState = remember { mutableStateOf(get("timetableNotificationsEnabled", false)) }
+    val timetableNotificationsLookaheadState = remember { mutableStateOf(get("timetableNotificationsLookahead", 5)) }
+    val timetableNotificationsNextWeekFromState = remember { mutableStateOf(get("timetableNotificationsNextWeekFrom", 5)) }
+    val timetableNotificationsTypesState = remember { mutableStateOf(get("timetableNotificationsTypes", TimetableNotificationEngine.defaultTypes)) }
+    val timetableNotificationsDetailLimitState = remember { mutableStateOf(get("timetableNotificationsDetailLimit", 3)) }
     val requireBiometricAuthentificationState = remember { mutableStateOf(get("requireBiometricAuthentification", false)) }
     CompositionLocalProvider(
         LocalBackgroundEnabled provides backgroundEnabledState,
@@ -138,6 +150,11 @@ fun SettingsProvider(
         LocalGradeNotificationIntervalMinutes provides gradeNotificationIntervalState,
         LocalGradeNotificationsWifiOnly provides gradeNotificationsWifiOnlyState,
         LocalGradeNotificationsShowGrades provides gradeNotificationsShowGradesState,
+        LocalTimetableNotificationsEnabled provides timetableNotificationsEnabledState,
+        LocalTimetableNotificationsLookahead provides timetableNotificationsLookaheadState,
+        LocalTimetableNotificationsNextWeekFrom provides timetableNotificationsNextWeekFromState,
+        LocalTimetableNotificationsTypes provides timetableNotificationsTypesState,
+        LocalTimetableNotificationsDetailLimit provides timetableNotificationsDetailLimitState,
         LocalRequireBiometricAuthentification provides requireBiometricAuthentificationState,
     ) {
         content()

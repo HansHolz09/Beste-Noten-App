@@ -142,13 +142,11 @@ kotlin {
             implementation(libs.androidx.core.splashscreen)
             implementation(libs.navigation.event)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.alarmee)
             implementation(libs.play.app.update)
             implementation(libs.play.review)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-            implementation(libs.alarmee)
 
             // TODO: Remove the iOS-specific Compose overrides when upgrading to the final Compose Multiplatform 1.14.0 release.
             implementation(libs.ios.compose.foundation)

@@ -67,6 +67,11 @@ data class AppSettings(
     val gradeNotificationsIntervalMinutes: Long = 60L,
     val gradeNotificationsWifiOnly: Boolean = false,
     val gradeNotificationsShowGrades: Boolean = false,
+    val timetableNotificationsEnabled: Boolean = false,
+    val timetableNotificationsLookahead: Int = 5,
+    val timetableNotificationsNextWeekFrom: Int = 5,
+    val timetableNotificationsTypes: List<String>? = null,
+    val timetableNotificationsDetailLimit: Int = 3,
     val requireBiometricAuthentification: Boolean = false,
     val homeCardOrder: List<String> = emptyList(),
 )

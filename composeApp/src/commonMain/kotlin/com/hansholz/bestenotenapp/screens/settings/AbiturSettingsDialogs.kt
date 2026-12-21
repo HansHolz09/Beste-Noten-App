@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Gavel
 import com.composables.icons.materialsymbols.rounded.Restart_alt
+import com.hansholz.bestenotenapp.components.ListDialog
+import com.hansholz.bestenotenapp.components.ListDialogOption
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
@@ -18,8 +20,6 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiEvaluation
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiLeistungskursDialog
-import com.hansholz.bestenotenapp.screens.grades.abitur.AbiListDialog
-import com.hansholz.bestenotenapp.screens.grades.abitur.AbiListOption
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiSubjectGroupDialog
 import com.hansholz.bestenotenapp.screens.grades.abitur.abiRuleSet
 import com.hansholz.bestenotenapp.screens.grades.abitur.abiRuleSetIds
@@ -48,13 +48,13 @@ fun AbiturSettingsDialogs(
         value = evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false)
     }
 
-    AbiListDialog(
+    ListDialog(
         visible = settingsViewModel.showAbiRuleSetDialog,
         title = "Regelwerk",
         icon = MaterialSymbols.Rounded.Gavel,
         options =
-            listOf(AbiListOption("Automatisch", abiRuleSet(defaultAbiRuleSetId(viewModel.user.value?.school), 0).name + ", nach Bundesland und Schulart")) +
-                abiRuleSetIds.map { id -> abiRuleSet(id, 0).let { AbiListOption(it.name, if (it.exact) "Vollständig umgesetzt" else "Vereinfachte Regeln") } },
+            listOf(ListDialogOption("Automatisch", abiRuleSet(defaultAbiRuleSetId(viewModel.user.value?.school), 0).name + ", nach Bundesland und Schulart")) +
+                abiRuleSetIds.map { id -> abiRuleSet(id, 0).let { ListDialogOption(it.name, if (it.exact) "Vollständig umgesetzt" else "Vereinfachte Regeln") } },
         selected = setOf(abiConfig.ruleSetId?.let { abiRuleSetIds.indexOf(it) + 1 } ?: 0),
         onSelect = {
             update(abiConfig.copy(ruleSetId = abiRuleSetIds.getOrNull(it - 1)))

@@ -2,6 +2,7 @@ import ComposeApp
 import OSLog
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct iOSApp: App {
@@ -28,7 +29,26 @@ struct iOSApp: App {
     }
 }
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        if let route = response.notification.request.content.userInfo["route"] as? String {
+            AppShortcutsKt.openAppNotification(route: route)
+        }
+        completionHandler()
+    }
+
     func application(
         _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,

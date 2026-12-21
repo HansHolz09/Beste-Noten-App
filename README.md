@@ -97,7 +97,6 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 - [multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) - Apache 2.0 - Anzeigen von Markdown-Texten für In-App-Updater
 - [Capturable](https://github.com/jmseb3/Capturable) - MIT - Grundlage für die inzwischen lokal implementierte Funktion zum Teilen/Speichern von Composables als Bild
 - [FileKit](https://github.com/vinceglb/FileKit) - MIT - Datei-Dialoge für Import/Export
-- [Alarmee](https://github.com/Tweener/alarmee) - Apache 2.0 - Benachrichtigungen für Android; auf iOS werden diese direkt über UserNotifications gesendet
 - [multihaptic](https://github.com/xfqwdsj/multihaptic) - MIT - Vielseitig anpassbares haptisches Feedback
 - [Advanced MenuBar for Compose Desktop](https://github.com/HansHolz09/Advanced-MenuBar) - Apache 2.0 - Deutsche macOS Menubar mit mehr Optionen
 - [Nucleus](https://github.com/NucleusFramework/Nucleus) - MIT - Erzeugen optimierter Tao-Fenster und App-Installer, Ermitteln der Systemfarben sowie WebView auf den Desktop-Zielen

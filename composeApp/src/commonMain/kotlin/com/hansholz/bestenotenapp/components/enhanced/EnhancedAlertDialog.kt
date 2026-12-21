@@ -87,13 +87,16 @@ import androidx.compose.ui.unit.dp
 import com.hansholz.bestenotenapp.components.FullscreenDialog
 import com.hansholz.bestenotenapp.components.clippedShadow
 import com.hansholz.bestenotenapp.components.trackpadSwipeToDismiss
-import com.hansholz.bestenotenapp.main.AppHazeState
+import com.hansholz.bestenotenapp.main.LocalAppHazeState
+import com.hansholz.bestenotenapp.main.LocalDropdownHazeState
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativeDialogBackdrop
 import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -330,12 +333,14 @@ fun BasicEnhancedAlertDialog(
                 label = "native dialog scrim alpha",
             )
         FullscreenDialog(onDismiss = onDismissRequest) {
+            val dropdownHazeState = remember { HazeState() }.takeIf { !nativeComponentsEnabled && LocalBlurEnabled.current.value }
             CompositionLocalProvider(
                 LocalEnhancedDialogDepth provides dialogDepth + 1,
+                LocalDropdownHazeState provides dropdownHazeState,
             ) {
                 BoxWithConstraints(
                     modifier =
-                        Modifier.fillMaxSize().trackpadSwipeToDismiss(
+                        Modifier.fillMaxSize().then(if (dropdownHazeState != null) Modifier.hazeSource(dropdownHazeState) else Modifier).trackpadSwipeToDismiss(
                             enabled = nativeComponentsEnabled && visible && !textInputActive,
                             onDrag = { offset ->
                                 dragSpringBack?.cancel()
@@ -386,7 +391,7 @@ fun BasicEnhancedAlertDialog(
                                             }
                                         } else {
                                             Modifier.enhancedHazeEffect(
-                                                AppHazeState.current.value,
+                                                LocalAppHazeState.current.value,
                                                 scrimColor,
                                                 fallbackAlpha = 0.5f * animatedScale,
                                             )

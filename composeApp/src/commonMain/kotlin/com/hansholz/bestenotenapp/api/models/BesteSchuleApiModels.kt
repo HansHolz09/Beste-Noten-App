@@ -1479,6 +1479,7 @@ data class TimeTableLesson(
     val group: Group? = null,
     val teachers: List<Teacher>? = null,
     val rooms: List<Room>? = null,
+    val weeks: List<String>? = null,
 )
 
 @Serializable

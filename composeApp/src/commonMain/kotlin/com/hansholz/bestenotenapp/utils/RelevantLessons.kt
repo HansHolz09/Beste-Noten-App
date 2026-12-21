@@ -23,7 +23,7 @@ fun JournalDay.withRelevantLessons(groupsByYear: Map<Int, List<Group>>): Journal
     )
 }
 
-private fun Group?.isRelevant(groupsByYear: Map<Int, List<Group>>): Boolean = this == null || groupsByYear[yearId]?.any { it.id == id } == true
+internal fun Group?.isRelevant(groupsByYear: Map<Int, List<Group>>): Boolean = this == null || groupsByYear[yearId]?.any { it.id == id } == true
 
 private fun JournalLesson.timeRange(): Pair<String, String>? {
     val lessonTime = time ?: times?.singleOrNull() ?: return null

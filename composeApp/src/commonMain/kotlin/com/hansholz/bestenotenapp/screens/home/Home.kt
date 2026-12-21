@@ -81,6 +81,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
@@ -184,6 +187,7 @@ import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
 import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.navigation.Fragment
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
 import com.hansholz.bestenotenapp.screens.grades.abitur.abiTenths
 import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
@@ -213,12 +217,14 @@ import com.pushpal.jetlime.JetLimeExtendedEvent
 import com.pushpal.jetlime.LocalJetLimeStyle
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
@@ -839,6 +845,16 @@ fun Home(
                                                                 .isNullOrEmpty()
                                                         ) {
                                                             val lessons = currentJournalDay.lessons
+                                                            val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+                                                            LaunchedEffect(currentJournalDay, lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+                                                                if (!lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
+                                                                val loadedAt =
+                                                                    viewModel.journalWeeks
+                                                                        .firstOrNull { [_, week] -> week.days.orEmpty().any { it.date == currentJournalDay.date } }
+                                                                        ?.let { viewModel.journalWeekLoadedAt[it.second.id] } ?: return@LaunchedEffect
+                                                                delay(2.5.seconds)
+                                                                TimetableNotificationEngine.markSeen(listOf(currentJournalDay), loadedAt)
+                                                            }
                                                             val schoolDayEntries =
                                                                 remember(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled) {
                                                                     createSchoolDayEntries(lessons, mergeSchoolDayLessons, timetableBlockViewEnabled)

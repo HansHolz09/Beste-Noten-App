@@ -12,6 +12,7 @@ import com.hansholz.bestenotenapp.data.ExportData
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.security.kSafeProvider
@@ -48,6 +49,7 @@ class SettingsViewModel : ViewModel() {
     var showAbiSubjectGroupDialog by mutableStateOf(false)
     var showAbiResetDialog by mutableStateOf(false)
     var showLicenseDialog by mutableStateOf(false)
+    var showTimetableNotificationTypesDialog by mutableStateOf(false)
     var showConfetti by mutableStateOf(false)
 
     var isExporting by mutableStateOf(false)
@@ -103,6 +105,11 @@ class SettingsViewModel : ViewModel() {
                             gradeNotificationsIntervalMinutes = get("gradeNotificationsIntervalMinutes", 60L),
                             gradeNotificationsWifiOnly = get("gradeNotificationsWifiOnly", false),
                             gradeNotificationsShowGrades = get("gradeNotificationsShowGrades", false),
+                            timetableNotificationsEnabled = get("timetableNotificationsEnabled", false),
+                            timetableNotificationsLookahead = get("timetableNotificationsLookahead", 5),
+                            timetableNotificationsNextWeekFrom = get("timetableNotificationsNextWeekFrom", 5),
+                            timetableNotificationsTypes = get("timetableNotificationsTypes", TimetableNotificationEngine.defaultTypes),
+                            timetableNotificationsDetailLimit = get("timetableNotificationsDetailLimit", 3),
                             requireBiometricAuthentification = get("requireBiometricAuthentification", false),
                             homeCardOrder = get("homeCardOrder", emptyList()),
                         )

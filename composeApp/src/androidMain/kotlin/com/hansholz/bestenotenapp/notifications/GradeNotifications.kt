@@ -27,6 +27,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 
+internal fun isNotificationChannelEnabled(
+    context: Context,
+    id: String,
+): Boolean {
+    val manager = NotificationManagerCompat.from(context)
+    return manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(id)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+}
+
 actual object GradeNotifications {
     actual val isSupported: Boolean = true
 
@@ -76,10 +84,12 @@ actual object GradeNotifications {
 
     actual fun onSettingsUpdated() {
         refreshScheduling()
+        checkTimetableBaseline()
     }
 
     actual fun onLogin() {
         refreshScheduling()
+        checkTimetableBaseline()
     }
 
     actual fun onLogout() {
@@ -157,6 +167,11 @@ actual object GradeNotifications {
         refreshScheduling()
     }
 
+    private fun checkTimetableBaseline() {
+        val context = applicationContext ?: return
+        if (TimetableNotificationEngine.needsBaseline() && GradeNotificationEngine.shouldSchedule()) scope.launch { runCheckIfPermitted(context) }
+    }
+
     private fun setApplicationContext(context: Context) {
         applicationContext = context
         if (alarmManager == null) {
@@ -207,7 +222,10 @@ actual object GradeNotifications {
         if (isWifiRequiredAndUnavailable(context)) {
             return
         }
-        GradeNotificationEngine.runCheck()
+        GradeNotificationEngine.runCheck(
+            grades = isNotificationChannelEnabled(context, GRADE_CHANNEL_ID),
+            timetable = isNotificationChannelEnabled(context, TIMETABLE_CHANNEL_ID),
+        )
     }
 
     private fun isWifiRequiredAndUnavailable(context: Context): Boolean {

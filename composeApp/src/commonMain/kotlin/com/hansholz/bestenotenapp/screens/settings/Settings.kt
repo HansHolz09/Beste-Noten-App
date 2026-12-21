@@ -31,6 +31,8 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
@@ -51,6 +53,7 @@ import com.composables.icons.materialsymbols.rounded.Delete_sweep
 import com.composables.icons.materialsymbols.rounded.Density_small
 import com.composables.icons.materialsymbols.rounded.Disabled_visible
 import com.composables.icons.materialsymbols.rounded.Done_all
+import com.composables.icons.materialsymbols.rounded.Edit_notifications
 import com.composables.icons.materialsymbols.rounded.Fiber_new
 import com.composables.icons.materialsymbols.rounded.File_export
 import com.composables.icons.materialsymbols.rounded.Filter_alt
@@ -67,7 +70,8 @@ import com.composables.icons.materialsymbols.rounded.Local_library
 import com.composables.icons.materialsymbols.rounded.Lock
 import com.composables.icons.materialsymbols.rounded.Logout
 import com.composables.icons.materialsymbols.rounded.Menu
-import com.composables.icons.materialsymbols.rounded.Notifications
+import com.composables.icons.materialsymbols.rounded.Next_week
+import com.composables.icons.materialsymbols.rounded.Notification_add
 import com.composables.icons.materialsymbols.rounded.Palette
 import com.composables.icons.materialsymbols.rounded.Percent
 import com.composables.icons.materialsymbols.rounded.Privacy_tip
@@ -75,17 +79,21 @@ import com.composables.icons.materialsymbols.rounded.Restart_alt
 import com.composables.icons.materialsymbols.rounded.School
 import com.composables.icons.materialsymbols.rounded.Settings_backup_restore
 import com.composables.icons.materialsymbols.rounded.Star
+import com.composables.icons.materialsymbols.rounded.Summarize
 import com.composables.icons.materialsymbols.rounded.Sync
 import com.composables.icons.materialsymbols.rounded.Task_alt
 import com.composables.icons.materialsymbols.rounded.Texture
 import com.composables.icons.materialsymbols.rounded.Title
+import com.composables.icons.materialsymbols.rounded.Today
 import com.composables.icons.materialsymbols.rounded.Touch_app
+import com.composables.icons.materialsymbols.rounded.Update
 import com.composables.icons.materialsymbols.rounded.Vibration
 import com.composables.icons.materialsymbols.rounded.Visibility
 import com.composables.icons.materialsymbols.rounded.Wallpaper
 import com.composables.icons.materialsymbols.rounded.Waving_hand
 import com.composables.icons.materialsymbols.rounded.Wifi
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
+import com.composables.icons.materialsymbols.rounded.Workspaces
 import com.hansholz.bestenotenapp.components.InfoDialog
 import com.hansholz.bestenotenapp.components.PreferenceCategory
 import com.hansholz.bestenotenapp.components.PreferenceItem
@@ -101,6 +109,7 @@ import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.icons.Github
 import com.hansholz.bestenotenapp.components.icons.GoogleCalendar
 import com.hansholz.bestenotenapp.components.icons.MathAvg
+import com.hansholz.bestenotenapp.components.settingsDropdownItem
 import com.hansholz.bestenotenapp.components.settingsToggleItem
 import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.homework.HomeworkType
@@ -145,6 +154,11 @@ import com.hansholz.bestenotenapp.main.LocalShowUsageHints
 import com.hansholz.bestenotenapp.main.LocalShowWebsiteShortcuts
 import com.hansholz.bestenotenapp.main.LocalShowYearProgress
 import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
+import com.hansholz.bestenotenapp.main.LocalTimetableNotificationsDetailLimit
+import com.hansholz.bestenotenapp.main.LocalTimetableNotificationsEnabled
+import com.hansholz.bestenotenapp.main.LocalTimetableNotificationsLookahead
+import com.hansholz.bestenotenapp.main.LocalTimetableNotificationsNextWeekFrom
+import com.hansholz.bestenotenapp.main.LocalTimetableNotificationsTypes
 import com.hansholz.bestenotenapp.main.LocalWebsiteBackgroundEnabled
 import com.hansholz.bestenotenapp.main.LocalWebsiteDesignEnabled
 import com.hansholz.bestenotenapp.main.Platform
@@ -152,6 +166,8 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.main.getExactPlatform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.notifications.GradeNotifications
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationNotifier
 import com.hansholz.bestenotenapp.reviews.LocalStoreReviewManager
 import com.hansholz.bestenotenapp.reviews.StoreReview
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
@@ -214,6 +230,13 @@ fun Settings(
     var notificationIntervalMinutes by LocalGradeNotificationIntervalMinutes.current
     var notificationsWifiOnly by LocalGradeNotificationsWifiOnly.current
     var notificationsShowGrades by LocalGradeNotificationsShowGrades.current
+    var timetableNotificationsEnabled by LocalTimetableNotificationsEnabled.current
+    var timetableNotificationsLookahead by LocalTimetableNotificationsLookahead.current
+    var timetableNotificationsNextWeekFrom by LocalTimetableNotificationsNextWeekFrom.current
+    var timetableNotificationsTypes by LocalTimetableNotificationsTypes.current
+    var timetableNotificationsDetailLimit by LocalTimetableNotificationsDetailLimit.current
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val timetableNotificationChannelEnabled = remember(lifecycleState) { TimetableNotificationNotifier.isEnabled() }
     var showGreetings by LocalShowGreetings.current
     var showNewestGrades by LocalShowNewestGrades.current
     var newestGradesCount by LocalNewestGradesCount.current
@@ -256,10 +279,12 @@ fun Settings(
     }
 
     LaunchedEffect(Unit) {
-        if (notificationsEnabled && GradeNotifications.isSupported && !GradeNotifications.hasPermission()) {
+        if ((notificationsEnabled || timetableNotificationsEnabled) && GradeNotifications.isSupported && !GradeNotifications.hasPermission()) {
             notificationsEnabled = false
+            timetableNotificationsEnabled = false
             if (!viewModel.isDemoAccount.value) {
                 put("gradeNotificationsEnabled", false)
+                put("timetableNotificationsEnabled", false)
                 GradeNotifications.onSettingsUpdated()
             }
         }
@@ -487,7 +512,7 @@ fun Settings(
                         }
                     },
                     text = "Benachrichtigungen über neue Noten",
-                    icon = MaterialSymbols.Rounded.Notifications,
+                    icon = MaterialSymbols.Rounded.Notification_add,
                     position = PreferencePosition.Top,
                 )
                 settingsToggleItem(
@@ -506,10 +531,99 @@ fun Settings(
                     enabled = notificationsEnabled,
                     position = PreferencePosition.Middle,
                 )
+                if (TimetableNotificationNotifier.isSupported) {
+                    settingsToggleItem(
+                        checked = timetableNotificationsEnabled,
+                        onCheckedChange = {
+                            scope.launch {
+                                val enabled = it && GradeNotifications.requestPermission()
+                                timetableNotificationsEnabled = enabled
+                                if (it && !enabled) showNotificationPermissionDialog.value = true
+                                if (!viewModel.isDemoAccount.value) {
+                                    put("timetableNotificationsEnabled", enabled)
+                                    if (!enabled) TimetableNotificationEngine.clear()
+                                    GradeNotifications.onSettingsUpdated()
+                                }
+                            }
+                        },
+                        text = "Benachrichtigungen über Stundenplanänderungen",
+                        subtitle = "In den Systemeinstellungen deaktiviert".takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
+                        icon = MaterialSymbols.Rounded.Edit_notifications,
+                        onIconClick = GradeNotifications::openSystemSettings.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
+                        position = PreferencePosition.Middle,
+                    )
+                    item {
+                        PreferenceItem(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            title = "Benachrichtigen über",
+                            subtitle =
+                                TimetableNotificationEngine.selectableTypes
+                                    .filter { it.name in timetableNotificationsTypes }
+                                    .joinToString { it.plural.replaceFirstChar(Char::uppercase) }
+                                    .ifEmpty { "Keine Änderungen ausgewählt" },
+                            icon = MaterialSymbols.Rounded.Category,
+                            enabled = timetableNotificationsEnabled,
+                            onClick = {
+                                if (timetableNotificationsEnabled) {
+                                    settingsViewModel.showTimetableNotificationTypesDialog = true
+                                    vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                                }
+                            },
+                            position = PreferencePosition.Middle,
+                        )
+                    }
+                    settingsDropdownItem(
+                        selected = timetableNotificationsLookahead.coerceIn(0..5),
+                        options = (0..5).toList(),
+                        onSelect = {
+                            timetableNotificationsLookahead = it
+                            if (!viewModel.isDemoAccount.value) put("timetableNotificationsLookahead", it)
+                        },
+                        optionLabel = { listOf("Nur heute", "Bis morgen", "2 Schultage", "3 Schultage", "4 Schultage", "Ganze Woche")[it] },
+                        text = "Vorausschau in dieser Woche",
+                        icon = MaterialSymbols.Rounded.Today,
+                        enabled = timetableNotificationsEnabled,
+                        position = PreferencePosition.Middle,
+                    )
+                    settingsDropdownItem(
+                        selected = timetableNotificationsNextWeekFrom.coerceIn(0..6),
+                        options = (0..6).toList(),
+                        onSelect = {
+                            timetableNotificationsNextWeekFrom = it
+                            if (!viewModel.isDemoAccount.value) put("timetableNotificationsNextWeekFrom", it)
+                        },
+                        optionLabel = { listOf("Nie", "Ab Montag", "Ab Dienstag", "Ab Mittwoch", "Ab Donnerstag", "Ab Freitag", "Ab Samstag")[it] },
+                        text = "Nächste Woche prüfen",
+                        icon = MaterialSymbols.Rounded.Next_week,
+                        enabled = timetableNotificationsEnabled,
+                        position = PreferencePosition.Middle,
+                    )
+                    settingsDropdownItem(
+                        selected = timetableNotificationsDetailLimit,
+                        options = listOf(-1, 0, 1, 2, 3, 5, Int.MAX_VALUE),
+                        onSelect = {
+                            timetableNotificationsDetailLimit = it
+                            if (!viewModel.isDemoAccount.value) put("timetableNotificationsDetailLimit", it)
+                        },
+                        optionLabel = {
+                            when (it) {
+                                -1 -> "Einzelne Benachrichtigungen"
+                                0 -> "Immer zusammengefasst"
+                                1 -> "Details bis 1 Änderung"
+                                Int.MAX_VALUE -> "Immer alle Details"
+                                else -> "Details bis $it Änderungen"
+                            }
+                        },
+                        text = "Darstellung",
+                        icon = MaterialSymbols.Rounded.Summarize,
+                        enabled = timetableNotificationsEnabled,
+                        position = PreferencePosition.Middle,
+                    )
+                }
                 settingsToggleItem(
                     checked = notificationsWifiOnly,
                     onCheckedChange = { enabled ->
-                        if (!notificationsEnabled) {
+                        if (!notificationsEnabled && !timetableNotificationsEnabled) {
                             return@settingsToggleItem
                         }
                         notificationsWifiOnly = enabled
@@ -520,7 +634,7 @@ fun Settings(
                     },
                     text = "Nur mit WLAN überprüfen",
                     icon = MaterialSymbols.Rounded.Wifi,
-                    enabled = notificationsEnabled,
+                    enabled = notificationsEnabled || timetableNotificationsEnabled,
                     position = PreferencePosition.Middle,
                 )
                 item {
@@ -535,8 +649,8 @@ fun Settings(
                                 } else {
                                     ""
                                 },
-                        icon = MaterialSymbols.Rounded.History,
-                        enabled = notificationsEnabled,
+                        icon = MaterialSymbols.Rounded.Update,
+                        enabled = notificationsEnabled || timetableNotificationsEnabled,
                         position = PreferencePosition.Bottom,
                         bottomContent = {
                             EnhancedSlider(
@@ -552,7 +666,7 @@ fun Settings(
                                 contentDescription = "Überprüfungsintervall",
                                 stateDescription = formateInterval(notificationIntervalMinutes),
                                 modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
-                                enabled = notificationsEnabled,
+                                enabled = notificationsEnabled || timetableNotificationsEnabled,
                             )
                         },
                     )
@@ -804,7 +918,7 @@ fun Settings(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         title = "Fächer zuordnen",
                         subtitle = "Fachgruppen für die Belegungsregeln",
-                        icon = MaterialSymbols.Rounded.Category,
+                        icon = MaterialSymbols.Rounded.Workspaces,
                         enabled = abiturEnabled,
                         onClick = {
                             settingsViewModel.showAbiSubjectGroupDialog = true
@@ -1139,6 +1253,11 @@ fun Settings(
                                 notificationIntervalMinutes = appSettings.gradeNotificationsIntervalMinutes
                                 notificationsWifiOnly = appSettings.gradeNotificationsWifiOnly
                                 notificationsShowGrades = appSettings.gradeNotificationsShowGrades
+                                timetableNotificationsEnabled = appSettings.timetableNotificationsEnabled
+                                timetableNotificationsLookahead = appSettings.timetableNotificationsLookahead
+                                timetableNotificationsNextWeekFrom = appSettings.timetableNotificationsNextWeekFrom
+                                timetableNotificationsTypes = appSettings.timetableNotificationsTypes ?: TimetableNotificationEngine.defaultTypes
+                                timetableNotificationsDetailLimit = appSettings.timetableNotificationsDetailLimit
                                 requireBiometricAuthentification = appSettings.requireBiometricAuthentification
                                 homeCardOrder = resolveHomeCardOrder(appSettings.homeCardOrder)
                                 put("useSystemIsDark", appSettings.useSystemIsDark)
@@ -1177,6 +1296,11 @@ fun Settings(
                                 put("gradeNotificationsIntervalMinutes", appSettings.gradeNotificationsIntervalMinutes)
                                 put("gradeNotificationsWifiOnly", appSettings.gradeNotificationsWifiOnly)
                                 put("gradeNotificationsShowGrades", appSettings.gradeNotificationsShowGrades)
+                                put("timetableNotificationsEnabled", appSettings.timetableNotificationsEnabled)
+                                put("timetableNotificationsLookahead", appSettings.timetableNotificationsLookahead)
+                                put("timetableNotificationsNextWeekFrom", appSettings.timetableNotificationsNextWeekFrom)
+                                put("timetableNotificationsTypes", timetableNotificationsTypes)
+                                put("timetableNotificationsDetailLimit", appSettings.timetableNotificationsDetailLimit)
                                 putSecure("requireBiometricAuthentification", appSettings.requireBiometricAuthentification)
                                 put("homeCardOrder", appSettings.homeCardOrder)
                                 GradeNotifications.onSettingsUpdated()
@@ -1298,6 +1422,7 @@ fun Settings(
     ExportConfigDialog(settingsViewModel, viewModel)
     AbiturSettingsDialogs(settingsViewModel, viewModel)
     LibrariesDialog(settingsViewModel)
+    TimetableNotificationTypesDialog(settingsViewModel, viewModel)
     if (globalEasterEgg == null) ConfettiEasterEgg(settingsViewModel)
     InfoDialog(
         visible = showReminderInfoDialog,

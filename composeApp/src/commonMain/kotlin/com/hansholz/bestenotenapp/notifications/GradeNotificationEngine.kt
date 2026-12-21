@@ -40,9 +40,14 @@ internal object GradeNotificationEngine {
     private const val KEY_LAST_CHECK = "gradeNotificationsLastCheck"
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val kSafe = kSafe().also { it.deleteDirect("gradeNotificationDiagnostics") }
+    internal val kSafe = kSafe().also { it.deleteDirect("gradeNotificationDiagnostics") }
     private val checkMutex = Mutex()
     private val seenMutex = Mutex()
+    internal val cacheJson =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
 
     fun isEnabled(): Boolean =
         kSafeProvider(kSafe) { get("gradeNotificationsEnabled", false) } &&
@@ -63,14 +68,19 @@ internal object GradeNotificationEngine {
 
     fun isWifiOnlyEnabled(): Boolean = kSafeProvider(kSafe) { get("gradeNotificationsWifiOnly", false) }
 
-    fun shouldSchedule(): Boolean = isEnabled() && hasCredentials()
+    fun shouldSchedule(): Boolean = (isEnabled() || TimetableNotificationEngine.isEnabled()) && hasCredentials()
 
-    fun disable() = kSafeProvider(kSafe) { put("gradeNotificationsEnabled", false) }
+    fun disable() =
+        kSafeProvider(kSafe) {
+            put("gradeNotificationsEnabled", false)
+            put("timetableNotificationsEnabled", false)
+        }
 
     fun clearKnownGrades() {
         kSafe.deleteDirect(KEY_KNOWN_GRADE_IDS)
         kSafe.deleteDirect(KEY_SEEN_GRADE_IDS)
         kSafe.deleteDirect(KEY_LAST_CHECK)
+        TimetableNotificationEngine.clear()
     }
 
     fun hasBaseline(): Boolean = loadKnownGradeIds() != null
@@ -88,9 +98,15 @@ internal object GradeNotificationEngine {
         }
     }
 
-    suspend fun runCheck(): GradeNotificationOutcome = checkMutex.withLock { checkGrades() }
+    suspend fun runCheck(
+        grades: Boolean = true,
+        timetable: Boolean = false,
+    ): GradeNotificationOutcome = checkMutex.withLock { checkGrades(grades && isEnabled(), timetable && TimetableNotificationEngine.isEnabled()) }
 
-    private suspend fun checkGrades(): GradeNotificationOutcome =
+    private suspend fun checkGrades(
+        checkGrades: Boolean,
+        checkTimetable: Boolean,
+    ): GradeNotificationOutcome =
         kSafeProvider(kSafe) {
             if (!shouldSchedule()) return GradeNotificationOutcome.Success
 
@@ -98,12 +114,13 @@ internal object GradeNotificationEngine {
             val lastCheck = get(KEY_LAST_CHECK, 0L)
             val interval = getIntervalMinutes().coerceAtLeast(15L) * 60_000
             val tolerance = (interval / 10).coerceAtMost(5 * 60_000L)
-            if (now >= lastCheck && now - lastCheck < interval - tolerance) {
+            if (now >= lastCheck && now - lastCheck < interval - tolerance && !(checkTimetable && TimetableNotificationEngine.needsBaseline())) {
                 return GradeNotificationOutcome.Success
             }
 
             val studentId = get<String?>("studentId", null) ?: return GradeNotificationOutcome.Success
             val token = get<String?>("authToken", null) ?: return GradeNotificationOutcome.Success
+            if (!checkGrades && !checkTimetable) return GradeNotificationOutcome.Success
 
             val httpClient = createHttpClient()
             return try {
@@ -112,7 +129,7 @@ internal object GradeNotificationEngine {
                 val authClient = DefaultOpenIdConnectClient(httpClient, oidcClient.config)
                 val auth = BesteSchuleAuth(authClient, kSafe, authState).also { it.restore() }
                 val api = BesteSchuleApi(httpClient, authState, studentState, auth::getValidAccessToken)
-                val collections = fetchLatestCollections(api)
+                val collections = if (checkGrades) fetchLatestCollections(api) else emptyList()
                 val currentIds = collections.flatMap { it.grades.orEmpty() }.map { it.id }.toSet()
 
                 val knownIds = loadKnownGradeIds()
@@ -160,7 +177,8 @@ internal object GradeNotificationEngine {
                 if (get<String?>("studentId", null) != studentId || get<String?>("authToken", null) != authState.value || !shouldSchedule()) {
                     return GradeNotificationOutcome.Retry
                 }
-                storeKnownGradeIds(knownIds.orEmpty() + currentIds)
+                if (checkGrades) storeKnownGradeIds(knownIds.orEmpty() + currentIds)
+                if (checkTimetable && !TimetableNotificationEngine.check(api, studentId)) return GradeNotificationOutcome.Retry
                 kSafe.put(KEY_LAST_CHECK, Clock.System.now().toEpochMilliseconds(), KSafeWriteMode.Plain)
                 GradeNotificationOutcome.Success
             } catch (e: CancellationException) {

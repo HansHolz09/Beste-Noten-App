@@ -93,6 +93,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import bestenotenapp.composeapp.generated.resources.Res
@@ -143,9 +146,12 @@ import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.main.isApplePlatform
+import com.hansholz.bestenotenapp.navigation.AppShortcuts
+import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.utils.captureAsyncAndSaveOrShare
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
+import com.hansholz.bestenotenapp.utils.weekOfYear
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
@@ -159,9 +165,12 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.imageResource
@@ -252,6 +261,7 @@ fun Timetable(
                 val isScreenExiting by remember {
                     derivedStateOf { animatedVisibilityScope.transition.targetState == EnterExitState.PostExit }
                 }
+                val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
                 val nativeBottomBarPadding = LocalNativeBottomBarPadding.current
                 var bottomPadding by remember { mutableStateOf(innerPadding.calculateBottomPadding()) }
                 var bottomBarPadding by remember { mutableStateOf(nativeBottomBarPadding) }
@@ -268,6 +278,15 @@ fun Timetable(
 
                 val lessonPopupShown = retain { mutableStateOf(false) }
                 val pagerState = rememberEnhancedPagerState(Int.MAX_VALUE, Int.MAX_VALUE / 2)
+                val pendingTimetableDate by AppShortcuts.pendingTimetableDate
+                LaunchedEffect(pendingTimetableDate) {
+                    val date = pendingTimetableDate ?: return@LaunchedEffect
+                    AppShortcuts.pendingTimetableDate.value = null
+                    val startDate = timetableViewModel.startPageDate
+                    val startMonday = startDate.minus(startDate.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
+                    val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
+                    pagerState.scrollToPage(Int.MAX_VALUE / 2 + startMonday.daysUntil(monday) / 7)
+                }
                 val contentBlurRadius = animateDpAsState(if (timetableViewModel.contentBlurred) 10.dp else 0.dp)
                 var refreshTick by retain { mutableStateOf(0) }
                 val allAbsences by remember(viewModel, showAbsences) {
@@ -333,6 +352,10 @@ fun Timetable(
                         isLoading = false
                         if (week?.days?.all { it.lessons.isNullOrEmpty() } ?: true) isLoaded(false)
                     }
+                    val cachedWeek = viewModel.journalWeeks.firstOrNull { it.first == "${weekDate.year}-${weekDate.weekOfYear}" }?.second
+                    LaunchedEffect(cachedWeek) {
+                        if (week != null && cachedWeek != null) week = loadWeek()
+                    }
                     var isRefreshLoading by remember { mutableStateOf(false) }
                     LaunchedEffect(refreshTick) {
                         val currentRefreshTick = refreshTick
@@ -354,6 +377,13 @@ fun Timetable(
                                 refreshTick = 0
                             }
                         }
+                    }
+                    LaunchedEffect(week, isCurrentPage, isScreenExiting, lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        val displayedWeek = week ?: return@LaunchedEffect
+                        if (captureOnly || !isCurrentPage || isScreenExiting || !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
+                        val loadedAt = viewModel.journalWeekLoadedAt[displayedWeek.id] ?: return@LaunchedEffect
+                        delay(2.5.seconds)
+                        TimetableNotificationEngine.markSeen(displayedWeek.days.orEmpty(), loadedAt)
                     }
                     val hasNoLessons = week?.days.orEmpty().all { it.lessons.isNullOrEmpty() }
                     val pullToRefreshState = rememberPullToRefreshState()
