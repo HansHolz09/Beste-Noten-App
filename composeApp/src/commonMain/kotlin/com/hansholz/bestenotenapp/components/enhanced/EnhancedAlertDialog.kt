@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -74,7 +76,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -100,6 +104,7 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -403,7 +408,7 @@ fun BasicEnhancedAlertDialog(
                         modifier
                             .windowInsetsPadding(verticalBarInsetReduction?.let(WindowInsets.safeDrawing::exclude) ?: WindowInsets.safeDrawing)
                             .then(if (getPlatform() == Platform.IOS) Modifier.imePadding() else Modifier)
-                            .padding(horizontal = 12.dp, vertical = 12.dp)
+                            .padding(DialogOuterPadding)
                             .then(
                                 if (nativeComponentsEnabled) {
                                     // Block hits to the scrim without consuming the content's pointer events.
@@ -541,6 +546,19 @@ private fun EnhancedAlertDialogContent(
     val nativeDialogBackdrop = LocalNativeDialogBackdrop.current
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
     val useNativeDialogBackground = nativeComponentsEnabled && nativeDialogBackdrop != null
+    var iconHeight by remember { mutableIntStateOf(0) }
+    var titleHeight by remember { mutableIntStateOf(0) }
+    val imeInsets = WindowInsets.ime.exclude(WindowInsets.navigationBars)
+    val dialogModifier =
+        Modifier
+            .layout { measurable, constraints ->
+                val imeHeight = if (constraints.hasBoundedHeight) imeInsets.getBottom(this) else 0
+                val topOverflow = min(imeHeight, (DialogOuterPadding + DialogPadding.calculateTopPadding()).roundToPx() + iconHeight + titleHeight)
+                val bottomOverflow = min(imeHeight, (DialogOuterPadding + DialogPadding.calculateBottomPadding() - DialogImeSpacing).roundToPx())
+                val placeable = measurable.measure(constraints.copy(maxHeight = constraints.maxHeight + topOverflow + bottomOverflow))
+                val height = min(placeable.height, constraints.maxHeight)
+                layout(placeable.width, height) { placeable.place(0, min(0, height - placeable.height + bottomOverflow)) }
+            }.then(modifier)
 
     val dialogContent: @Composable () -> Unit = {
         Box {
@@ -552,6 +570,7 @@ private fun EnhancedAlertDialogContent(
                     CompositionLocalProvider(LocalContentColor provides iconContentColor) {
                         Box(
                             Modifier
+                                .onSizeChanged { iconHeight = it.height }
                                 .padding(IconPadding)
                                 .align(Alignment.CenterHorizontally),
                         ) {
@@ -566,6 +585,7 @@ private fun EnhancedAlertDialogContent(
                     ) {
                         Box(
                             Modifier
+                                .onSizeChanged { titleHeight = it.height }
                                 .padding(TitlePadding)
                                 .align(
                                     if (icon == null) {
@@ -610,7 +630,7 @@ private fun EnhancedAlertDialogContent(
     if (useNativeDialogBackground) {
         Surface(
             modifier =
-                modifier
+                dialogModifier
                     .drawBehind {
                         drawPath(
                             path =
@@ -635,7 +655,7 @@ private fun EnhancedAlertDialogContent(
         )
     } else {
         Surface(
-            modifier = modifier.clippedShadow(shadowElevation, shape),
+            modifier = dialogModifier.clippedShadow(shadowElevation, shape),
             shape = shape,
             color = containerColor.copy(if (blurEnabled.value) 0.7f else 1f),
             content = dialogContent,
@@ -664,6 +684,8 @@ private val ButtonsHorizontalSpacing = 8.dp
 private val ButtonsVerticalSpacing = 12.dp
 
 // Paddings for each of the dialog's parts.
+private val DialogOuterPadding = 12.dp
+private val DialogImeSpacing = 10.dp
 private val DialogPadding = PaddingValues(all = 24.dp)
 private val IconPadding = PaddingValues(bottom = 16.dp)
 private val TitlePadding = PaddingValues(bottom = 16.dp)

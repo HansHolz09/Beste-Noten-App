@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
@@ -671,7 +672,12 @@ private fun HomeworkDatePickerDialog(
             ) {
                 DatePicker(
                     state = datePickerState,
-                    title = {},
+                    modifier =
+                        Modifier.widthIn(max = 400.dp).layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height - 24.dp.roundToPx()) { placeable.place(0, 0) }
+                        },
+                    title = null,
                 )
             }
         },

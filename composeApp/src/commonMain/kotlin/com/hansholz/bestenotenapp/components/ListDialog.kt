@@ -1,22 +1,28 @@
 package com.hansholz.bestenotenapp.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedCheckbox
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
@@ -30,6 +36,7 @@ data class ListDialogOption(
     val enabled: Boolean = true,
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ListDialog(
     visible: Boolean,
@@ -47,6 +54,7 @@ fun ListDialog(
     onConfirm: () -> Unit = onDismissRequest,
     dismissText: String? = null,
     onDismissClick: () -> Unit = onDismissRequest,
+    isLoading: Boolean = false,
 ) {
     val vibrator = rememberEnhancedVibrator()
     EnhancedAlertDialog(
@@ -56,44 +64,52 @@ fun ListDialog(
         icon = { Icon(icon, null) },
         title = { Text(title, textAlign = TextAlign.Center) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                text?.let { Text(it, Modifier.fillMaxWidth(), colorScheme.onSurface.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
-                val listState = rememberLazyListState()
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.scrollableEdgeFade(listState),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    itemsIndexed(options) { index, option ->
-                        PreferenceItem(
-                            title = option.title,
-                            subtitle = option.subtitle,
-                            enabled = option.enabled,
-                            position =
-                                when {
-                                    options.lastIndex == 0 -> PreferencePosition.Single
-                                    index == 0 -> PreferencePosition.Top
-                                    index == options.lastIndex -> PreferencePosition.Bottom
-                                    else -> PreferencePosition.Middle
-                                },
-                            onClick = {
-                                onSelect(index)
-                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                            },
-                            trailingContent = {
-                                if (multiSelect) {
-                                    EnhancedCheckbox(
-                                        checked = index in selected,
-                                        onCheckedChange = { onSelect(index) },
-                                        modifier = Modifier.size(24.dp),
-                                        enabled = option.enabled,
-                                    )
-                                } else {
-                                    RadioButton(selected = index in selected, onClick = null, enabled = option.enabled)
-                                }
-                            },
-                            backgroundColor = colorScheme.surfaceContainerLow,
-                        )
+            EnhancedAnimatedContent(isLoading) { isLoading ->
+                if (isLoading) {
+                    Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
+                        ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        text?.let { Text(it, Modifier.fillMaxWidth(), colorScheme.onSurface.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
+                        val listState = rememberLazyListState()
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.scrollableEdgeFade(listState),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            itemsIndexed(options) { index, option ->
+                                PreferenceItem(
+                                    title = option.title,
+                                    subtitle = option.subtitle,
+                                    enabled = option.enabled,
+                                    position =
+                                        when {
+                                            options.lastIndex == 0 -> PreferencePosition.Single
+                                            index == 0 -> PreferencePosition.Top
+                                            index == options.lastIndex -> PreferencePosition.Bottom
+                                            else -> PreferencePosition.Middle
+                                        },
+                                    onClick = {
+                                        onSelect(index)
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                    },
+                                    trailingContent = {
+                                        if (multiSelect) {
+                                            EnhancedCheckbox(
+                                                checked = index in selected,
+                                                onCheckedChange = { onSelect(index) },
+                                                modifier = Modifier.size(24.dp),
+                                                enabled = option.enabled,
+                                            )
+                                        } else {
+                                            RadioButton(selected = index in selected, onClick = null, enabled = option.enabled)
+                                        }
+                                    },
+                                    backgroundColor = colorScheme.surfaceContainerLow,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +20,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
@@ -46,6 +49,7 @@ import com.hansholz.bestenotenapp.components.ListDialogOption
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedDropdownMenu
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
@@ -66,8 +70,9 @@ fun AbiLeistungskursDialog(
     required: Boolean,
     onConfirm: (List<Int>) -> Unit,
     onDismissRequest: () -> Unit,
+    isLoading: Boolean = false,
 ) {
-    var selection by remember(visible, initialSelection) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
+    var selection by remember(visible, initialSelection, isLoading) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
     ListDialog(
         visible = visible,
         title = "Leistungskurse",
@@ -86,6 +91,7 @@ fun AbiLeistungskursDialog(
         confirmEnabled = selection.isNotEmpty(),
         onConfirm = { onConfirm(selection) },
         dismissText = if (required) null else "Abbrechen",
+        isLoading = isLoading,
     )
 }
 
@@ -208,6 +214,7 @@ fun AbiInfoDialog(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AbiSubjectGroupDialog(
     visible: Boolean,
@@ -215,10 +222,11 @@ fun AbiSubjectGroupDialog(
     overrides: Map<Int, SubjectGroup>,
     onAssign: (Int, SubjectGroup?) -> Unit,
     onDismissRequest: () -> Unit,
+    isLoading: Boolean = false,
 ) {
     val vibrator = rememberEnhancedVibrator()
     var expandedSubject by remember(visible) { mutableStateOf<Int?>(null) }
-    val order = remember(visible) { subjects.map { it.id } }
+    val order = remember(visible, isLoading) { subjects.map { it.id } }
     val orderedSubjects = subjects.sortedBy { order.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
     EnhancedAlertDialog(
         visible = visible,
@@ -227,47 +235,55 @@ fun AbiSubjectGroupDialog(
         icon = { Icon(MaterialSymbols.Rounded.Workspaces, null) },
         title = { Text("Fächer zuordnen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    "Die Fachgruppe bestimmt, für welche Belegungs- und Prüfungsregeln ein Fach zählt.",
-                    Modifier.fillMaxWidth(),
-                    colorScheme.onSurface.copy(alpha = 0.9f),
-                    textAlign = TextAlign.Center,
-                )
-                val listState = rememberLazyListState()
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.scrollableEdgeFade(listState),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    itemsIndexed(orderedSubjects, key = { _, subject -> subject.id }) { index, subject ->
-                        PreferenceItem(
-                            title = subject.name,
-                            subtitle = subject.group.label + if (subject.id in overrides) "" else " (erkannt)",
-                            position =
-                                when {
-                                    orderedSubjects.lastIndex == 0 -> PreferencePosition.Single
-                                    index == 0 -> PreferencePosition.Top
-                                    index == orderedSubjects.lastIndex -> PreferencePosition.Bottom
-                                    else -> PreferencePosition.Middle
-                                },
-                            onClick = {
-                                if (expandedSubject == null) {
-                                    expandedSubject = subject.id
-                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                }
-                            },
-                            trailingContent = {
-                                EnhancedDropdownMenu(
-                                    expanded = expandedSubject == subject.id,
-                                    onDismissRequest = { expandedSubject = null },
-                                    options = listOf("Automatisch erkennen") + SubjectGroup.entries.map { it.label },
-                                    selectedIndex = overrides[subject.id]?.let { it.ordinal + 1 } ?: 0,
-                                    onSelect = { onAssign(subject.id, SubjectGroup.entries.getOrNull(it - 1)) },
-                                )
-                            },
-                            backgroundColor = colorScheme.surfaceContainerLow,
+            EnhancedAnimatedContent(isLoading) { isLoading ->
+                if (isLoading) {
+                    Box(Modifier.fillMaxWidth().sizeIn(minHeight = 100.dp)) {
+                        ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "Die Fachgruppe bestimmt, für welche Belegungs- und Prüfungsregeln ein Fach zählt.",
+                            Modifier.fillMaxWidth(),
+                            colorScheme.onSurface.copy(alpha = 0.9f),
+                            textAlign = TextAlign.Center,
                         )
+                        val listState = rememberLazyListState()
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.scrollableEdgeFade(listState),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            itemsIndexed(orderedSubjects, key = { _, subject -> subject.id }) { index, subject ->
+                                PreferenceItem(
+                                    title = subject.name,
+                                    subtitle = subject.group.label + if (subject.id in overrides) "" else " (erkannt)",
+                                    position =
+                                        when {
+                                            orderedSubjects.lastIndex == 0 -> PreferencePosition.Single
+                                            index == 0 -> PreferencePosition.Top
+                                            index == orderedSubjects.lastIndex -> PreferencePosition.Bottom
+                                            else -> PreferencePosition.Middle
+                                        },
+                                    onClick = {
+                                        if (expandedSubject == null) {
+                                            expandedSubject = subject.id
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        }
+                                    },
+                                    trailingContent = {
+                                        EnhancedDropdownMenu(
+                                            expanded = expandedSubject == subject.id,
+                                            onDismissRequest = { expandedSubject = null },
+                                            options = listOf("Automatisch erkennen") + SubjectGroup.entries.map { it.label },
+                                            selectedIndex = overrides[subject.id]?.let { it.ordinal + 1 } ?: 0,
+                                            onSelect = { onAssign(subject.id, SubjectGroup.entries.getOrNull(it - 1)) },
+                                        )
+                                    },
+                                    backgroundColor = colorScheme.surfaceContainerLow,
+                                )
+                            }
+                        }
                     }
                 }
             }

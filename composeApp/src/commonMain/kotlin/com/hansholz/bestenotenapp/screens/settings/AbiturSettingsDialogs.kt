@@ -64,7 +64,7 @@ fun AbiturSettingsDialogs(
     )
 
     AbiLeistungskursDialog(
-        visible = settingsViewModel.showAbiLeistungskursDialog && evaluation != null,
+        visible = settingsViewModel.showAbiLeistungskursDialog,
         subjects = evaluation?.subjects.orEmpty(),
         lkCount = evaluation?.rules?.lkCount ?: 2,
         initialSelection = abiConfig.leistungskurse.orEmpty(),
@@ -74,16 +74,18 @@ fun AbiturSettingsDialogs(
             settingsViewModel.showAbiLeistungskursDialog = false
         },
         onDismissRequest = { settingsViewModel.showAbiLeistungskursDialog = false },
+        isLoading = evaluation == null,
     )
 
     AbiSubjectGroupDialog(
-        visible = settingsViewModel.showAbiSubjectGroupDialog && evaluation != null,
+        visible = settingsViewModel.showAbiSubjectGroupDialog,
         subjects = evaluation?.subjects.orEmpty(),
         overrides = abiConfig.subjectGroups,
         onAssign = { id, group ->
             update(abiConfig.copy(subjectGroups = if (group == null) abiConfig.subjectGroups - id else abiConfig.subjectGroups + (id to group)))
         },
         onDismissRequest = { settingsViewModel.showAbiSubjectGroupDialog = false },
+        isLoading = evaluation == null,
     )
 
     EnhancedAlertDialog(
