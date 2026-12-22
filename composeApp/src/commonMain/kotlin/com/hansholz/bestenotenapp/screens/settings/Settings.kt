@@ -109,6 +109,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.currentHazeSourceKey
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrate
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.components.enhanced.systemHapticsEnabled
 import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.icons.Github
 import com.hansholz.bestenotenapp.components.icons.GoogleCalendar
@@ -241,6 +242,7 @@ fun Settings(
     var timetableNotificationsDetailLimit by LocalTimetableNotificationsDetailLimit.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val timetableNotificationChannelEnabled = remember(lifecycleState) { TimetableNotificationNotifier.isEnabled() }
+    val systemHapticsEnabled = remember(lifecycleState) { systemHapticsEnabled() }
     var showGreetings by LocalShowGreetings.current
     var showNewestGrades by LocalShowNewestGrades.current
     var newestGradesCount by LocalNewestGradesCount.current
@@ -484,18 +486,20 @@ fun Settings(
                 },
                 text = "Hintergrundgrafiken",
                 icon = MaterialSymbols.Rounded.Texture,
-                position = if (getPlatform() != Platform.IOS && vibrator.isVibrationSupported) PreferencePosition.Middle else PreferencePosition.Bottom,
+                position = if (vibrator.isVibrationSupported) PreferencePosition.Middle else PreferencePosition.Bottom,
             )
-            if (getPlatform() != Platform.IOS && vibrator.isVibrationSupported) {
+            if (vibrator.isVibrationSupported) {
                 settingsToggleItem(
-                    checked = hapticsEnabled,
+                    checked = hapticsEnabled && systemHapticsEnabled,
                     onCheckedChange = {
                         hapticsEnabled = it
                         put("hapticsEnabled", it)
-                        if (it) vibrator.enhancedVibrate(EnhancedVibrations.TOGGLE_ON, true)
+                        if (it && !nativeComponentsEnabled) vibrator.enhancedVibrate(EnhancedVibrations.TOGGLE_ON, true)
                     },
                     text = "Haptisches Feedback",
+                    subtitle = "In den Systemeinstellungen deaktiviert".takeIf { !systemHapticsEnabled },
                     icon = MaterialSymbols.Rounded.Vibration,
+                    enabled = systemHapticsEnabled,
                     position = PreferencePosition.Bottom,
                     hapticsEnabled = false,
                 )
@@ -1218,6 +1222,7 @@ fun Settings(
                     title = "Daten aus JSON wiederherstellen",
                     icon = MaterialSymbols.Rounded.Settings_backup_restore,
                     onClick = {
+                        vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                         scope.launch {
                             settingsViewModel.importJson(
                                 viewModel = viewModel,

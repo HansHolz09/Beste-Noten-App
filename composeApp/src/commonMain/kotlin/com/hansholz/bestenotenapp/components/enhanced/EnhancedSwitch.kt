@@ -30,12 +30,13 @@ fun EnhancedSwitch(
 ) {
     val vibrator = rememberEnhancedVibrator()
     val nativeSwitch = LocalNativeSwitch.current
+    val useNativeSwitch = LocalNativeComponentsEnabled.current.value && nativeSwitch != null
     val change: (Boolean) -> Unit = {
         onCheckedChange(it)
-        if (hapticsEnabled) vibrator.enhancedVibrateN(if (it) EnhancedVibrations.TOGGLE_ON else EnhancedVibrations.TOGGLE_OFF)
+        if (hapticsEnabled && !useNativeSwitch) vibrator.enhancedVibrateN(if (it) EnhancedVibrations.TOGGLE_ON else EnhancedVibrations.TOGGLE_OFF)
     }
 
-    if (LocalNativeComponentsEnabled.current.value && nativeSwitch != null) {
+    if (useNativeSwitch) {
         nativeSwitch(checked, change, enabled, modifier, nativeFadeIn, nativeVisible(), contentDescription)
     } else {
         Switch(

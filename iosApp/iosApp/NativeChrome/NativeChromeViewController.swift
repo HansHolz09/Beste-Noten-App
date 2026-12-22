@@ -26,7 +26,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             image: UIImage(systemName: "chevron.backward"),
             style: .plain,
             target: self,
-            action: #selector(navigateComposeBack)
+            action: #selector(composeBackTapped)
         )
         item.accessibilityLabel = "Zurück"
         return item
@@ -313,7 +313,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
 
     private func configureStoreUpdateBanner() {
         guard #available(iOS 26.0, *) else { return }
-        let bannerController = UIHostingController(rootView: StoreUpdateBanner())
+        let bannerController = UIHostingController(rootView: StoreUpdateBanner { [weak self] in
+            self?.bridge.performClickHaptic()
+        })
         bannerController.sizingOptions = .intrinsicContentSize
         bannerController.view.backgroundColor = .clear
         addChild(bannerController)
@@ -735,6 +737,9 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     }
 
     private func select(_ section: AppSection) {
+        if section != selectedSection {
+            bridge.performClickHaptic()
+        }
         selectedSection = section
         bridge.selectFragment(route: section.rawValue)
         setFragmentDestination(section.rawValue)
@@ -745,11 +750,17 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         select(AppSection.allCases[item.tag])
     }
 
-    @objc private func navigateComposeBack() {
+    @objc private func composeBackTapped() {
+        bridge.performClickHaptic()
+        navigateComposeBack()
+    }
+
+    private func navigateComposeBack() {
         _ = bridge.navigateBack()
     }
 
     @objc private func toggleAppSidebar() {
+        bridge.performClickHaptic()
         if splitController.displayMode == .secondaryOnly {
             isSidebarCollapsed = false
             splitController.preferredDisplayMode = .oneBesideSecondary

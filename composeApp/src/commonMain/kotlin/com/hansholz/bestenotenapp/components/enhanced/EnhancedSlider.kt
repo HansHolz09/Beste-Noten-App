@@ -29,15 +29,16 @@ fun EnhancedSlider(
     val vibrator = rememberEnhancedVibrator()
     val nativeSlider = LocalNativeSlider.current
     val nativeAlignmentHaptic = LocalNativeAlignmentHaptic.current
+    val useNativeSlider = LocalNativeComponentsEnabled.current.value && nativeSlider != null
     val change: (Int) -> Unit = {
         if (it != value) {
             onValueChange(it)
-            vibrator.enhancedVibrateN(EnhancedVibrations.TICK)
+            if (!useNativeSlider) vibrator.enhancedVibrateN(EnhancedVibrations.TICK)
             if (getPlatform() == Platform.DESKTOP) nativeAlignmentHaptic?.invoke(Offset.Zero)
         }
     }
 
-    if (LocalNativeComponentsEnabled.current.value && nativeSlider != null) {
+    if (useNativeSlider) {
         nativeSlider(
             value - valueRange.first,
             { change(it + valueRange.first) },

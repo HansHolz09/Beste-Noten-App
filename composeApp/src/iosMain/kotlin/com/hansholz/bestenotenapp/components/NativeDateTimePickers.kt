@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrator
+import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -453,6 +456,7 @@ private class DatePickerTarget(
     fun valueChanged(sender: UIDatePicker) {
         val unixSeconds = sender.date.timeIntervalSinceReferenceDate + REFERENCE_DATE_UNIX_OFFSET_SECONDS
         val unixMillis = (unixSeconds * 1000.0).toLong()
+        EnhancedVibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
         onSelectedDateChanged(unixMillis.floorDiv(86_400_000L) * 86_400_000L)
     }
 }
@@ -467,7 +471,10 @@ private class CalendarSelectionTarget(
         selection: UICalendarSelectionSingleDate,
         didSelectDate: NSDateComponents?,
     ) {
-        didSelectDate?.let { onSelectedDateChanged(it.toUtcMillis()) }
+        didSelectDate?.let {
+            EnhancedVibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+            onSelectedDateChanged(it.toUtcMillis())
+        }
     }
 
     @ObjCSignatureOverride

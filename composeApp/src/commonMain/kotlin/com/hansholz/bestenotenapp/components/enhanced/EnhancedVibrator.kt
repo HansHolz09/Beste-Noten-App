@@ -43,7 +43,7 @@ internal object EnhancedVibrator : Vibrator {
     }
 
     override val isVibrationSupported: Boolean
-        get() = vibrator.value?.isVibrationSupported ?: false
+        get() = platformHaptics?.isSupported ?: vibrator.value?.isVibrationSupported ?: false
 
     override fun vibrate(effect: HapticEffect) {
         vibrator.value?.vibrate(effect)
@@ -98,16 +98,20 @@ private fun Vibrator.executeVibration(
     intensity: Float,
 ) {
     val strength = intensity.coerceIn(0f, 1f)
-    if (strength == 0f) return
+    if (strength == 0f || !systemHapticsEnabled()) return
+    platformHaptics?.let {
+        it.perform(vibration, strength)
+        return
+    }
     vibrate(
         HapticEffect {
             when (vibration) {
                 CLICK -> {
-                    predefined(PrimitiveType.Click, strength)
+                    predefined(PrimitiveType.Click, 0.7f * strength)
                 }
 
                 THUD -> {
-                    predefined(PrimitiveType.Thud, strength)
+                    predefined(PrimitiveType.Thud, 0.5f * strength)
                 }
 
                 SPIN -> {
@@ -177,4 +181,17 @@ private fun Vibrator.executeVibration(
     )
 }
 
+internal interface PlatformHaptics {
+    val isSupported: Boolean
+
+    fun perform(
+        vibration: EnhancedVibrations,
+        intensity: Float,
+    )
+}
+
+internal expect val platformHaptics: PlatformHaptics?
+
 expect fun hapticsEnabledByDefault(): Boolean
+
+expect fun systemHapticsEnabled(): Boolean

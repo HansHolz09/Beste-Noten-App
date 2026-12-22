@@ -32,6 +32,8 @@ public class NativeComponentBridge {
 
     public fun selectFragment(route: String): Unit = appBridge.selectFragment(route)
 
+    public fun performClickHaptic(): Unit = appBridge.performClickHaptic()
+
     public fun navigateBack(): Boolean = appBridge.navigateBack()
 
     public fun trackpadBackShouldBegin(): Boolean = appBridge.trackpadBackShouldBegin()

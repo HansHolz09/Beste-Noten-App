@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.hansholz.bestenotenapp.components.TrackpadBackController
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrator
+import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.showNativeSwitches
 import platform.UIKit.UIButton
@@ -90,6 +93,10 @@ class NativeComponentBridge {
             }
             restoreState = false
         }
+    }
+
+    fun performClickHaptic() {
+        EnhancedVibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
     }
 
     fun navigateBack(): Boolean = navController?.takeIf { it.previousBackStackEntry != null }?.popBackStack() ?: false

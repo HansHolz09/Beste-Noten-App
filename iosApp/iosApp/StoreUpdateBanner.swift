@@ -30,6 +30,7 @@ final class StoreUpdateBannerModel: ObservableObject {
 
 @available(iOS 26.0, *)
 struct StoreUpdateBanner: View {
+    let performHaptic: () -> Void
     @StateObject private var model = StoreUpdateBannerModel()
     @State private var dragOffset: CGFloat = 0
 
@@ -47,6 +48,7 @@ struct StoreUpdateBanner: View {
                         .foregroundStyle(.secondary)
                 }
                 Button {
+                    performHaptic()
                     model.dismiss()
                     UIApplication.shared.open(URL(string: "https://apps.apple.com/app/id6816709897")!)
                 } label: {

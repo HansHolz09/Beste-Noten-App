@@ -249,7 +249,7 @@ fun BasicEnhancedAlertDialog(
                         }
                     repeat(2) { withFrameNanos {} }
                     if (!currentVisible) {
-                        vibrator.enhancedVibrateN(EnhancedVibrations.QUICK_FALL)
+                        if (getPlatform() != Platform.IOS) vibrator.enhancedVibrateN(EnhancedVibrations.QUICK_FALL)
                         return@launch
                     }
                     exit.cancel()
