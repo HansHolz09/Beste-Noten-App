@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -69,6 +71,7 @@ import com.hansholz.bestenotenapp.components.gradeQualityColor
 import com.hansholz.bestenotenapp.components.onSecondaryClick
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.utils.roundToDecimals
+import kotlin.math.roundToInt
 
 @Composable
 fun AbiIntroCard(
@@ -214,6 +217,24 @@ fun AbiCoursesCard(
                                             "geplant".takeIf { course?.source == PointSource.PLANNED },
                                         ).joinToString()
                                 },
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Durchschnitt", Modifier.weight(1f), style = typography.labelLarge)
+            repeat(4) { slot ->
+                val courses = subjects.mapNotNull { it.courses[slot] }
+                val average = if (courses.isEmpty()) "–" else formatAbiAverage(courses.map { it.points }.average())
+                EnhancedAnimatedContent(average, Modifier.width(44.dp), contentAlignment = Alignment.Center) { average ->
+                    Text(
+                        text = average,
+                        modifier = Modifier.fillMaxWidth().alpha(if (courses.any { it.source == PointSource.ESTIMATED }) 0.5f else 1f),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        style = typography.labelLarge,
+                        fontFamily = FontFamilies.Sniglet,
                     )
                 }
             }
@@ -545,3 +566,5 @@ private fun formatAbiPoints(points: Float) =
         .toString()
         .removeSuffix(".0")
         .replace('.', ',')
+
+private fun formatAbiAverage(average: Double) = (average * 100).roundToInt().let { "${it / 100},${(it % 100).toString().padStart(2, '0')}" }
