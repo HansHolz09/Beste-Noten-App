@@ -14,3 +14,6 @@ val LocalDate.weekOfYear: Int
 
         return ((thursday.dayOfYear - firstThursday.dayOfYear) / 7) + 1
     }
+
+val LocalDate.weekNr: String
+    get() = "${plus(4 - dayOfWeek.isoDayNumber, DateTimeUnit.DAY).year}-$weekOfYear"

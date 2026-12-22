@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.hansholz.bestenotenapp.api.models.Year
+import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.data.AppSettings
 import com.hansholz.bestenotenapp.data.ExportData
 import com.hansholz.bestenotenapp.homework.HomeworkType
@@ -74,9 +75,9 @@ class SettingsViewModel : ViewModel() {
                             useCustomColorScheme = get("useCustomColorScheme", false),
                             animationsEnabled = get("animationsEnabled", true),
                             scrollZoomAnimationEnabled = get("scrollZoomAnimationEnabled", getPlatform() == Platform.ANDROID),
-                            blurEnabled = get("blurEnabled", HazeBlurDefaults.isBlurEnabledByDefault()),
+                            blurEnabled = get("blurEnabled", HazeBlurDefaults.isBlurEnabledByDefault() && getPlatform() != Platform.WEB),
                             backgroundEnabled = get("backgroundEnabled", true),
-                            hapticsEnabled = get("hapticsEnabled", false),
+                            hapticsEnabled = get("hapticsEnabled", hapticsEnabledByDefault()),
                             showGreetings = get("showGreetings", viewModel.user.value?.role == "student"),
                             showNewestGrades = get("showNewestGrades", true),
                             newestGradesCount = get("newestGradesCount", 5),
@@ -100,7 +101,7 @@ class SettingsViewModel : ViewModel() {
                             websiteDesignEnabled = get("websiteDesignEnabled", true),
                             websiteBackgroundEnabled = get("websiteBackgroundEnabled", true),
                             showTeachersWithFirstname = get("showTeachersWithFirstname", false),
-                            showOnlyRelevantData = get("showOnlyRelevantData", true),
+                            showOnlyRelevantData = get("showOnlyRelevantData", get("showOnlyGroupRelevantData", true)),
                             gradeNotificationsEnabled = get("gradeNotificationsEnabled", false),
                             gradeNotificationsIntervalMinutes = get("gradeNotificationsIntervalMinutes", 60L),
                             gradeNotificationsWifiOnly = get("gradeNotificationsWifiOnly", false),
@@ -126,7 +127,7 @@ class SettingsViewModel : ViewModel() {
                     if (viewModel.years.toList() == gradeYears && viewModel.allGradeCollectionsLoaded.value) {
                         viewModel.gradeCollections.toList()
                     } else if (!gradeYears.isNullOrEmpty()) {
-                        viewModel.getCollections(gradeYears)
+                        viewModel.getCollections(gradeYears) ?: error("Grades could not be loaded")
                     } else {
                         null
                     }
@@ -218,6 +219,7 @@ class SettingsViewModel : ViewModel() {
                 }
                 data.appSettings?.let { applySettings(it) }
                 data.gradeWeights?.let { gradeAverageCalculator.saveStore(viewModel.kSafe, it) }
+                gradeAverageCalculator.convertStoredSubjectWeightingsMode(viewModel.kSafe, kSafeProvider(viewModel.kSafe) { get("gradeAverageUseWeighting", false) })
                 abiConfig?.let(applyAbiConfig)
             }
         } catch (e: Exception) {

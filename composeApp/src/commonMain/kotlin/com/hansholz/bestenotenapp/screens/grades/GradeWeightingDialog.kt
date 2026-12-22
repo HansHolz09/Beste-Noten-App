@@ -7,12 +7,14 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -35,7 +37,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
@@ -84,7 +85,7 @@ internal fun GradeWeightingDialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(MaterialSymbols.Rounded.Balance, null) },
         title = { Text("Gewichtungen für $subjectTitle") },
-        modifier = Modifier.width(IntrinsicSize.Min),
+        modifier = Modifier.width(IntrinsicSize.Min).widthIn(min = 460.dp),
         text = {
             val scrollState = rememberScrollState()
             Column(
@@ -287,16 +288,14 @@ private fun TypeCategoryRow(
     selectedCategory: Int,
     onCategorySelected: (Int) -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = typeName,
-            modifier = Modifier.weight(1f).padding(end = 20.dp),
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp).padding(end = 20.dp),
             style = typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Row(
             modifier = Modifier.width(IntrinsicSize.Max),

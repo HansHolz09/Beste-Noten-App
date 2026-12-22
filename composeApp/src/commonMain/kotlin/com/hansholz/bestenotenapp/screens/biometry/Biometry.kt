@@ -60,7 +60,7 @@ fun Biometry(
                             },
                             modifier = Modifier.sizeIn(maxWidth = 300.dp).fillMaxWidth().padding(10.dp),
                         ) {
-                            Text("Erneut Versuchen")
+                            Text("Erneut versuchen")
                         }
                         EnhancedButton(
                             onClick = {

@@ -78,6 +78,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -120,6 +121,7 @@ import com.hansholz.bestenotenapp.api.models.JournalWeek
 import com.hansholz.bestenotenapp.components.AdaptiveDatePicker
 import com.hansholz.bestenotenapp.components.EmptyStateMessage
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
+import com.hansholz.bestenotenapp.components.UpdateOnNewDay
 import com.hansholz.bestenotenapp.components.capturable
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
@@ -152,7 +154,7 @@ import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.utils.captureAsyncAndSaveOrShare
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
-import com.hansholz.bestenotenapp.utils.weekOfYear
+import com.hansholz.bestenotenapp.utils.weekNr
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
@@ -163,7 +165,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
@@ -175,7 +177,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.imageResource
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -279,6 +280,10 @@ fun Timetable(
 
                 val lessonPopupShown = retain { mutableStateOf(false) }
                 val pagerState = rememberEnhancedPagerState(Int.MAX_VALUE, Int.MAX_VALUE / 2)
+                UpdateOnNewDay {
+                    timetableViewModel.startPageDate = currentSchoolDay()
+                    pagerState.scrollToPage(Int.MAX_VALUE / 2)
+                }
                 val pendingTimetableDate by AppShortcuts.pendingTimetableDate
                 LaunchedEffect(pendingTimetableDate) {
                     val date = pendingTimetableDate ?: return@LaunchedEffect
@@ -340,7 +345,7 @@ fun Timetable(
 
                     LaunchedEffect(weekDate, showAbsences, showOnlyRelevantData) {
                         snapshotFlow { viewModel.years.isEmpty() }.first { !it }
-                        val loadedWeek = loadWeek(getAbsences = showAbsences && pagerState.currentPage == currentPage)
+                        val loadedWeek = loadWeek()
                         if (!isCurrentPage) {
                             withTimeoutOrNull(if (currentPage > pagerState.currentPage) 150.milliseconds else 300.milliseconds) {
                                 snapshotFlow { pagerState.targetPage == currentPage }.first { it }
@@ -353,9 +358,14 @@ fun Timetable(
                         isLoading = false
                         if (week?.days?.all { it.lessons.isNullOrEmpty() } ?: true) isLoaded(false)
                     }
-                    val cachedWeek = viewModel.journalWeeks.firstOrNull { it.first == "${weekDate.year}-${weekDate.weekOfYear}" }?.second
+                    LaunchedEffect(weekDate, showAbsences, isCurrentPage) {
+                        if (!showAbsences || !isCurrentPage || viewModel.isDemoAccount.value) return@LaunchedEffect
+                        snapshotFlow { viewModel.years.isEmpty() }.first { !it }
+                        viewModel.getJournalWeek(weekDate, getAbsences = true)
+                    }
+                    val cachedWeek = viewModel.journalWeeks.firstOrNull { it.first == weekDate.weekNr }?.second
                     LaunchedEffect(cachedWeek) {
-                        if (week != null && cachedWeek != null) week = loadWeek()
+                        if (!isLoading && cachedWeek != null) week = loadWeek()
                     }
                     var isRefreshLoading by remember { mutableStateOf(false) }
                     LaunchedEffect(refreshTick) {
@@ -366,8 +376,11 @@ fun Timetable(
                                 isRefreshLoading = true
                                 try {
                                     delay(1.seconds)
-                                    week = loadWeek(false, showAbsences)
-                                    vibrator.enhancedVibrateN(EnhancedVibrations.QUICK_FALL)
+                                    viewModel.loadYears()
+                                    loadWeek(false, showAbsences)?.let {
+                                        week = it
+                                        vibrator.enhancedVibrateN(EnhancedVibrations.QUICK_FALL)
+                                    }
                                 } finally {
                                     isRefreshLoading = false
                                     if (refreshTick == currentRefreshTick) {
@@ -477,6 +490,7 @@ fun Timetable(
                                             } else {
                                                 if (captureOnly) {
                                                     LaunchedEffect(Unit) {
+                                                        repeat(2) { withFrameNanos {} }
                                                         isLoaded(true)
                                                     }
                                                 }
@@ -663,11 +677,10 @@ fun Timetable(
                                                                         scope.launch {
                                                                             try {
                                                                                 val formattedDate =
-                                                                                    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).format(
-                                                                                        LocalDateTime.Format {
-                                                                                            byUnicodePattern("dd.MM.yyyy")
-                                                                                        },
-                                                                                    )
+                                                                                    timetableViewModel.startPageDate
+                                                                                        .plus(pagerState.currentPage - (Int.MAX_VALUE / 2), DateTimeUnit.WEEK)
+                                                                                        .let { it.minus(it.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY) }
+                                                                                        .format(LocalDate.Format { byUnicodePattern("dd.MM.yyyy") })
                                                                                 captureController.captureAsyncAndSaveOrShare("Stundenplan vom $formattedDate")
                                                                             } catch (e: CancellationException) {
                                                                                 throw e
@@ -825,8 +838,7 @@ fun Timetable(
                                                 initialSelectedDateMillis =
                                                     timetableViewModel.startPageDate
                                                         .plus(pagerState.currentPage - (Int.MAX_VALUE / 2), DateTimeUnit.WEEK)
-                                                        .plus(1, DateTimeUnit.DAY)
-                                                        .atStartOfDayIn(TimeZone.currentSystemDefault())
+                                                        .atStartOfDayIn(TimeZone.UTC)
                                                         .toEpochMilliseconds(),
                                                 selectableDates =
                                                     object : SelectableDates {
@@ -894,7 +906,7 @@ fun Timetable(
                                                         val selectedDate =
                                                             Instant
                                                                 .fromEpochMilliseconds(datePickerState.selectedDateMillis!!)
-                                                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                                                .toLocalDateTime(TimeZone.UTC)
                                                                 .date
                                                         timetableViewModel.startPageDate = selectedDate
                                                         pagerState.scrollToPage(Int.MAX_VALUE / 2)

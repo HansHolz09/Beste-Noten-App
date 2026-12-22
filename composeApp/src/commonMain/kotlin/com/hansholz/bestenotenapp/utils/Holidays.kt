@@ -41,12 +41,12 @@ fun holidays(noSchoolDates: List<LocalDate>): List<Holidays> {
         .map { [from, to] ->
             Holidays(
                 name =
-                    when (from.month.number) {
-                        in 3..4 -> "Osterferien"
-                        in 5..6 -> "Pfingstferien"
-                        in 7..8 -> "Sommerferien"
-                        in 9..11 -> "Herbstferien"
-                        12 -> "Weihnachtsferien"
+                    when {
+                        from.month.number in 7..8 || to.month.number in 7..8 -> "Sommerferien"
+                        from.month.number in 3..4 -> "Osterferien"
+                        from.month.number in 5..6 -> "Pfingstferien"
+                        from.month.number in 9..11 -> "Herbstferien"
+                        from.month.number == 12 -> "Weihnachtsferien"
                         else -> "Winterferien"
                     },
                 from = from,

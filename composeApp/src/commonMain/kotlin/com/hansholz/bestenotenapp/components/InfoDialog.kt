@@ -25,7 +25,7 @@ fun InfoDialog(
                     visible.value = false
                 },
             ) {
-                Text("Ok")
+                Text("Verstanden")
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Info, null) },

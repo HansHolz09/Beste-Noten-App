@@ -84,7 +84,7 @@ fun PreferenceItem(
     textModifier: Modifier = Modifier,
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     iconTint: Color = LocalContentColor.current,
-    titleMaxLines: Int = 2,
+    titleMaxLines: Int = 4,
     position: PreferencePosition = PreferencePosition.Single,
     bottomContent: @Composable (() -> Unit)? = null,
     leadingContent: @Composable (() -> Unit)? = null,
@@ -112,7 +112,7 @@ fun PreferenceItem(
                 .clip(shape)
                 .then(
                     if (onClick != null) {
-                        Modifier.clickable { onClick() }
+                        Modifier.clickable(enabled = enabled) { onClick() }
                     } else {
                         Modifier
                     },

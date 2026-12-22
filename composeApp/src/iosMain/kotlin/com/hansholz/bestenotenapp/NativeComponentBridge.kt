@@ -92,7 +92,7 @@ class NativeComponentBridge {
         }
     }
 
-    fun navigateBack(): Boolean = navController?.popBackStack() ?: false
+    fun navigateBack(): Boolean = navController?.takeIf { it.previousBackStackEntry != null }?.popBackStack() ?: false
 
     fun trackpadBackShouldBegin(): Boolean = trackpadBack?.shouldBegin() == true
 
@@ -149,10 +149,12 @@ class NativeComponentBridge {
         replaceOwner: Boolean = true,
     ) {
         if (!replaceOwner && primaryTabsOwner != null && primaryTabsOwner != owner) return
+        val ownerChanged = primaryTabsOwner != owner
         primaryTabsOwner = owner
         primaryTabSelected = onSelected
         primaryTabsEnabled = enabled
         primaryTabsChanged?.invoke(labels.joinToString("\u001F"), selectedIndex, true)
+        if (ownerChanged) primaryTabsVisibilityChanged?.invoke(1.0)
     }
 
     internal fun primaryTabsVisibilityChanged(

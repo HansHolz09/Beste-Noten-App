@@ -21,7 +21,7 @@ fun translateHistoryBody(
             }
         }.let {
             teachers.fold(it) { str, [id, name] ->
-                str.replace(id.toString(), name)
+                if (str.startsWith("Updated Teacher_id")) str.replace(Regex("\\b$id\\b")) { name } else str
             }
         }.replace(Regex("""(\d{4})-(\d{2})-(\d{2}) 00:00:00"""), "$3.$2.$1")
         .replace(Regex("""(\d{4})-(\d{2})-(\d{2})"""), "$3.$2.$1")

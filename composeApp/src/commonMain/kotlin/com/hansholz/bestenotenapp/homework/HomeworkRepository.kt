@@ -4,6 +4,7 @@ import com.hansholz.bestenotenapp.security.kSafeProvider
 import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -257,10 +258,13 @@ private class HomeworkSyncManager(
                 settings.lastSyncError = e.message
                 e.printStackTrace()
             }
+        } catch (_: TimeoutCancellationException) {
+            settings.lastSyncError = "Zeitüberschreitung bei der Google-Kalender-Synchronisierung"
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            settings.lastSyncError = e.message ?: "Google-Kalender konnte nicht synchronisiert werden"
+            if (e is GoogleCalendarApiException && e.status == 404) settings.googleCalendarResolved = false
+            settings.lastSyncError = e.message ?: "Google Kalender konnte nicht synchronisiert werden"
             e.printStackTrace()
         }
     }

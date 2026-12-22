@@ -109,7 +109,8 @@ fun buildAbiSubjects(
     val years = sekTwoYears(viewModel).sortedBy { it.from }
     val qYears =
         if (years.any { gradeNumber(viewModel, it) != null }) {
-            years.filter { (gradeNumber(viewModel, it) ?: 0) >= rules.qStartGrade }.take(2)
+            val first = years.lastOrNull { gradeNumber(viewModel, it) == rules.qStartGrade }
+            listOf(first, years.lastOrNull { gradeNumber(viewModel, it) == rules.qStartGrade + 1 && (first == null || it.from > first.from) })
         } else {
             years.takeLast(2)
         }
@@ -164,7 +165,6 @@ fun buildAbiSubjects(
                                 calculator.loadSubjectWeighting(
                                     kSafe = viewModel.kSafe,
                                     subjectKey = calculator.subjectWeightingKey(subject.name, subjectCollections),
-                                    typeNames = calculator.subjectTypeNames(subjectCollections),
                                     useWeightingInsteadOfPercent = useWeighting,
                                     school = viewModel.user.value?.school,
                                 ),

@@ -8,6 +8,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.compose.NavHost
@@ -15,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.savedstate.SavedState
+import com.hansholz.bestenotenapp.components.enhanced.hasActiveEnhancedDialogs
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
 import com.hansholz.bestenotenapp.main.LocalRequireBiometricAuthentification
 import com.hansholz.bestenotenapp.main.ViewModel
@@ -60,7 +63,7 @@ fun AppNavigation(
             }
         }
     }
-    SharedTransitionLayout {
+    SharedTransitionLayout(if (hasActiveEnhancedDialogs) Modifier.clearAndSetSemantics {} else Modifier) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
@@ -129,7 +132,7 @@ fun AppNavigation(
                     animatedVisibilityScope = this,
                     isOpened = true,
                     navigateBack = {
-                        navController.popBackStack()
+                        navController.popBackStack(Screen.Grades.route, inclusive = true)
                     },
                 )
             }

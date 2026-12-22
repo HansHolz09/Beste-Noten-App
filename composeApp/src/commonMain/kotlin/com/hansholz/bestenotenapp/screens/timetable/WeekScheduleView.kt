@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -272,7 +273,7 @@ fun WeekScheduleView(
         Box(Modifier.fillMaxSize()) {
             EnhancedContentBlur(
                 blurRadius = animatedBlurRadius,
-                modifier = Modifier.padding(bottom = 10.dp).fillMaxHeight(),
+                modifier = Modifier.fillMaxHeight(),
             ) {
                 Row(
                     modifier =
@@ -288,7 +289,16 @@ fun WeekScheduleView(
                                 scaleX = scheduleScale
                                 scaleY = scheduleScale
                                 if (!blurEnabled.value) alpha = 30 * scheduleScale - 29
-                            }.padding(contentPadding),
+                            }.verticalScroll(rememberScrollState())
+                            .layout { measurable, constraints ->
+                                val minHeight =
+                                    contentPadding.calculateTopPadding() + contentPadding.calculateBottomPadding() + 74.dp +
+                                        0.65.dp * minTimeHour.minutesUntil(latestLessonEnd).toInt()
+                                val height = maxOf(constraints.minHeight, minHeight.roundToPx())
+                                val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                                layout(placeable.width, height) { placeable.place(0, 0) }
+                            }.padding(contentPadding)
+                            .padding(bottom = 10.dp),
                 ) {
                     preparedDays.take(composedDays).forEach { day ->
                         key(day.date) {
@@ -383,6 +393,16 @@ fun WeekScheduleView(
                 enter = fadeIn(animationSpec = tween(120)),
                 exit = fadeOut(animationSpec = tween(100)),
             ) {
+                val lessonAbsences =
+                    absences.filter { absence ->
+                        val from = parseDateOrNull(absence.from) ?: return@filter false
+                        val to = parseDateOrNull(absence.to) ?: return@filter false
+                        selectedDay in from..to &&
+                            selectedLessonSources.any {
+                                (from < selectedDay || SimpleTime.parse(absence.from.takeLast(8)) <= SimpleTime.parse(it.time?.from ?: "00:00")) &&
+                                    (to > selectedDay || SimpleTime.parse(absence.to.takeLast(8)) >= SimpleTime.parse(it.time?.to ?: "23:59"))
+                            }
+                    }
                 Box(
                     Modifier.fillMaxSize(),
                 ) {
@@ -435,13 +455,7 @@ fun WeekScheduleView(
                                 text = selectedLesson?.subject?.localId ?: "?",
                                 modifier = Modifier.align(Alignment.Center).skipToLookaheadSize(),
                                 color =
-                                    if (absences.any { absence ->
-                                            parseDateOrNull(absence.from)?.let { it <= selectedDay } == true &&
-                                                parseDateOrNull(absence.to)?.let { it >= selectedDay } == true &&
-                                                SimpleTime.parse(absence.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
-                                                SimpleTime.parse(absence.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
-                                        }
-                                    ) {
+                                    if (lessonAbsences.isNotEmpty()) {
                                         colorScheme.error
                                     } else {
                                         Color.Unspecified
@@ -475,7 +489,7 @@ fun WeekScheduleView(
                                     when (selectedLesson?.status) {
                                         "hold" -> "gehalten"
                                         "canceled" -> "abgesagt"
-                                        "initial" -> "initial"
+                                        "initial" -> "offen"
                                         "planned" -> "geplant"
                                         else -> "unbekannter Status"
                                     },
@@ -505,17 +519,7 @@ fun WeekScheduleView(
                                 selectedLesson
                                     ?.teachers
                                     ?.joinToString {
-                                        (
-                                            (
-                                                if (showTeachersWithFirstname) {
-                                                    it.forename
-                                                } else {
-                                                    it.forename?.take(
-                                                        1,
-                                                    ) + "."
-                                                }
-                                            ) + " " + it.name
-                                        )
+                                        listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ")
                                     }?.ifEmpty { "Unbekannt" }
                                     ?: "Unbekannt",
                             )
@@ -555,27 +559,21 @@ fun WeekScheduleView(
                                 )
                             }
                         }
-                        absences
-                            .filter { absence ->
-                                parseDateOrNull(absence.from)?.let { it <= selectedDay } == true &&
-                                    parseDateOrNull(absence.to)?.let { it >= selectedDay } == true &&
-                                    SimpleTime.parse(absence.from.takeLast(8)) <= SimpleTime.parse(selectedLesson?.time?.from ?: "00:00") &&
-                                    SimpleTime.parse(absence.to.takeLast(8)) >= SimpleTime.parse(selectedLesson?.time?.to ?: "23:59")
-                            }.forEach { absence ->
-                                val dialogShown = remember { mutableStateOf(false) }
-                                HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
-                                ListItem(
-                                    overlineContent = { Text("Abwesenheit durch") },
-                                    modifier =
-                                        Modifier
-                                            .clickable(viewModel.isAbsenceInfoAvailable.value) {
-                                                dialogShown.value = true
-                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                                            }.skipToLookaheadSize(),
-                                    colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-                                ) { Text(absence.type.name, color = colorScheme.error) }
-                                AbsenceInfoDialog(dialogShown, absence)
-                            }
+                        lessonAbsences.forEach { absence ->
+                            val dialogShown = remember { mutableStateOf(false) }
+                            HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
+                            ListItem(
+                                overlineContent = { Text("Abwesenheit durch") },
+                                modifier =
+                                    Modifier
+                                        .clickable(viewModel.isAbsenceInfoAvailable.value) {
+                                            dialogShown.value = true
+                                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                        }.skipToLookaheadSize(),
+                                colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
+                            ) { Text(absence.type.name, color = colorScheme.error) }
+                            AbsenceInfoDialog(dialogShown, absence)
+                        }
                     }
                 }
             }

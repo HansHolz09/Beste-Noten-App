@@ -37,7 +37,7 @@ fun EmptyStateMessage(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(32.dp),
+                .padding(horizontal = 32.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

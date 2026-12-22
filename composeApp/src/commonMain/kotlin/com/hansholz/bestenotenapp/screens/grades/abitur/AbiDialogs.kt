@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -130,6 +132,7 @@ fun AbiPointsDialog(
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(gradeQualityColor(points / 15f))
                                         .border(3.dp, borderColor, RoundedCornerShape(16.dp))
+                                        .semantics { selected = points == value }
                                         .clickable {
                                             onSelect(points)
                                             vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)

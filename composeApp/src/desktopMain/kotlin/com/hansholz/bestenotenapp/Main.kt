@@ -153,7 +153,7 @@ fun main() {
                     LocalContextMenuRepresentation provides if (isDark) DarkDefaultContextMenuRepresentation else LightDefaultContextMenuRepresentation,
                     LocalNavigationDrawerTopPadding provides
                         if (getExactPlatform() == ExactPlatform.MACOS && !window.isFullscreen) titleBarHeight.value else null,
-                    LocalBiometricAuthenticationAvailable provides runBlocking { KSafeBiometrics.biometricsAvailable() },
+                    LocalBiometricAuthenticationAvailable provides remember { runBlocking { KSafeBiometrics.biometricsAvailable() } },
                     LocalNativeAlignmentHaptic provides if (hostOs.isMacOS) ({ NativeAlignmentHaptics.alignmentOccurred() }) else null,
                 ) {
                     NativeTextContextMenuProvider(isDark) {
@@ -164,7 +164,7 @@ fun main() {
                             appName = NucleusApp.appId,
                             onSettingsClick = {
                                 scope.launch {
-                                    navController?.navigate(Fragment.Settings.route)
+                                    navController?.takeIf { it.graph.findNode(Fragment.Settings.route) != null }?.navigate(Fragment.Settings.route) { launchSingleTop = true }
                                 }
                             },
                             onHelpClick = {

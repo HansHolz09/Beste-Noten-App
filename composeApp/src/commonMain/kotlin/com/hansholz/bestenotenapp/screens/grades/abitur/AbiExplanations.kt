@@ -73,7 +73,15 @@ fun abiInfoSections(
                     "gesellschaftswissenschaftlich und mathematisch-naturwissenschaftlich." +
                     (if (rules.religionCoversSocial) " Religion oder Ethik zählt dabei für das gesellschaftswissenschaftliche Feld." else "") +
                     (if (rules.examRequirements.isNotEmpty()) " Außerdem Pflicht: ${rules.examRequirements.joinToString { it.first }}." else "") +
-                    (if (!rules.sportExam) " Sport ist kein Prüfungsfach." else "") +
+                    (
+                        if (rules.sportExam) {
+                            ""
+                        } else if (rules.id == "SN") {
+                            " Sport kann nur als Leistungskurs Prüfungsfach sein."
+                        } else {
+                            " Sport ist kein Prüfungsfach."
+                        }
+                    ) +
                     (rules.p3Groups?.let { groups -> " P3 muss aus ${groups.joinToString { it.label }} stammen." } ?: ""),
                 "Zusatzprüfung" to
                     "In schriftlichen Fächern kannst du dich freiwillig zusätzlich mündlich prüfen lassen. Die schriftliche Note zählt dann doppelt, die mündliche einfach. Das lohnt sich vor allem, wenn die schriftliche Prüfung schlechter als erwartet war.",

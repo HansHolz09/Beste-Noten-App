@@ -11,28 +11,25 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import com.hansholz.bestenotenapp.main.ViewModel as AppViewModel
+
+fun currentSchoolDay() =
+    Clock.System.todayIn(currentTimeZone).let {
+        when (it.dayOfWeek) {
+            DayOfWeek.SATURDAY -> it.plus(2, DateTimeUnit.DAY)
+            DayOfWeek.SUNDAY -> it.plus(1, DateTimeUnit.DAY)
+            else -> it
+        }
+    }
 
 class TimetableViewModel(
     viewModel: AppViewModel,
 ) : ViewModel() {
     var toolbarPadding by mutableStateOf(0.dp)
 
-    var startPageDate by mutableStateOf(
-        Clock.System
-            .now()
-            .toLocalDateTime(currentTimeZone)
-            .date
-            .let {
-                when (it.dayOfWeek) {
-                    DayOfWeek.SATURDAY -> it.plus(2, DateTimeUnit.DAY)
-                    DayOfWeek.SUNDAY -> it.plus(1, DateTimeUnit.DAY)
-                    else -> it
-                }
-            },
-    )
+    var startPageDate by mutableStateOf(currentSchoolDay())
     var userScrollEnabled by mutableStateOf(true)
     var contentBlurred by mutableStateOf(false)
 

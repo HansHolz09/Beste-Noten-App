@@ -57,8 +57,8 @@ data class GoogleCalendarEvent(
 
 @Serializable
 data class GoogleCalendarEventDateTime(
-    val date: String? = null,
-    val dateTime: String? = null,
+    @EncodeDefault val date: String? = null,
+    @EncodeDefault val dateTime: String? = null,
     val timeZone: String? = null,
 )
 

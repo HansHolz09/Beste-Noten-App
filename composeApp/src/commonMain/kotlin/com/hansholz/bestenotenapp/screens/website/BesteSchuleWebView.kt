@@ -107,11 +107,13 @@ internal class BesteSchuleWebBridge(
 
             "rendered" -> {
                 isRendered = true
+                unavailableReason = null
                 respond(BesteSchuleWebsite.resolveScript(id, null))
             }
 
             "ready" -> {
                 isRendered = true
+                unavailableReason = null
                 isReady = true
                 respond(BesteSchuleWebsite.resolveScript(id, null))
             }

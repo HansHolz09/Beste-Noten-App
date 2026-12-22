@@ -48,8 +48,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -63,6 +65,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -75,6 +79,7 @@ import com.composables.icons.materialsymbols.rounded.Login
 import com.composables.icons.materialsymbols.rounded.Visibility
 import com.composables.icons.materialsymbols.rounded.Visibility_off
 import com.hansholz.bestenotenapp.api.ManagedPersonalAccessToken
+import com.hansholz.bestenotenapp.api.PasswordLoginException
 import com.hansholz.bestenotenapp.api.PasswordLoginStep
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
@@ -113,7 +118,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun Login(
     viewModel: ViewModel,
@@ -144,7 +149,7 @@ fun Login(
     var demoOptionsVisible by remember { mutableStateOf(false) }
 
     val startDemo: (DemoOptions) -> Unit = { options ->
-        scope.launch {
+        if (!viewModel.isDemoAccount.value) {
             viewModel.loginDemo(
                 options = options,
                 isLoading = { loginViewModel.isLoading = it },
@@ -194,6 +199,7 @@ fun Login(
             applySettings = { timetableBlockViewEnabled = it },
             onNavigateHome = onNavigateHome,
             chooseStudent = { students, callback ->
+                loginViewModel.chosenStudent = null
                 loginViewModel.chooseStudentDialog = true to students
                 while (loginViewModel.chosenStudent == null) delay(100.milliseconds)
                 callback(loginViewModel.chosenStudent!!)
@@ -209,6 +215,7 @@ fun Login(
 
     fun submitNativeLogin() {
         if (loginViewModel.isSubmitting) return
+        if (if (loginViewModel.twoFactorRequired) code.text.length != 6 else identifier.text.isBlank() || password.text.isBlank()) return
         scope.launch {
             loginViewModel.isSubmitting = true
             loginViewModel.loginError = null
@@ -234,12 +241,15 @@ fun Login(
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                loginViewModel.loginError = "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
+                loginViewModel.loginError = (e as? PasswordLoginException)?.message ?: "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
             } finally {
                 loginViewModel.isSubmitting = false
             }
         }
     }
+
+    @Suppress("DEPRECATION")
+    BackHandler(enabled = otherOptions && !loginViewModel.isLoading && getPlatform() != Platform.WEB) { otherOptions = false }
 
     TopAppBarScaffold(
         title = "Login",
@@ -324,8 +334,8 @@ fun Login(
                                                     },
                                                     trailingIcon = {
                                                         EnhancedIconButton(
-                                                            onClick = { scope.launch { runLogin { viewModel.authToken.value = textFieldState.text.toString() } } },
-                                                            enabled = textFieldState.text.isNotEmpty(),
+                                                            onClick = { scope.launch { runLogin { viewModel.authToken.value = textFieldState.text.trim().toString() } } },
+                                                            enabled = textFieldState.text.isNotBlank(),
                                                         ) {
                                                             Icon(
                                                                 imageVector = MaterialSymbols.Rounded.Login,
@@ -337,7 +347,9 @@ fun Login(
                                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                                     onKeyboardAction =
                                                         KeyboardActionHandler {
-                                                            scope.launch { runLogin { viewModel.authToken.value = textFieldState.text.toString() } }
+                                                            if (textFieldState.text.isNotBlank()) {
+                                                                scope.launch { runLogin { viewModel.authToken.value = textFieldState.text.trim().toString() } }
+                                                            }
                                                         },
                                                     lineLimits = TextFieldLineLimits.SingleLine,
                                                     shape = RoundedCornerShape(18.dp),
@@ -564,6 +576,7 @@ fun Login(
                                         EnhancedCheckbox(
                                             checked = stayLoggedIn,
                                             onCheckedChange = { stayLoggedIn = it },
+                                            modifier = Modifier.semantics { contentDescription = "Angemeldet bleiben" },
                                         )
                                     }
                                     if (LocalBiometricAuthenticationAvailable.current) {
@@ -609,7 +622,8 @@ fun Login(
                                                 onCheckedChange = {
                                                     if (it) {
                                                         KSafeBiometrics.verifyBiometricDirect(
-                                                            "Bestätige, um die biometrische Authentifizierung beim Start zu aktiven.",
+                                                            (if (getExactPlatform() == ExactPlatform.MACOS) "eine Bestätigung" else "Bestätige") +
+                                                                ", um die biometrische Authentifizierung beim Start zu aktivieren",
                                                         ) { isSuccessful ->
                                                             if (isSuccessful) {
                                                                 requireBiometricAuthentification = it
@@ -621,6 +635,7 @@ fun Login(
                                                         putSecure("requireBiometricAuthentification", it)
                                                     }
                                                 },
+                                                modifier = Modifier.semantics { contentDescription = "Biometrische Authentifizierung erforderlich" },
                                             )
                                         }
                                     }

@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -230,10 +231,14 @@ internal actual fun BesteSchuleWebView(
                     loadUrl(url)
                 }
             },
-            modifier = modifier,
+            modifier = modifier.alpha(if (bridge.unavailableReason == null) 1f else 0f),
             onRelease = {
-                bridge.attach(null)
-                webView = null
+                if (webView === it) {
+                    bridge.attach(null)
+                    webView = null
+                    WebStorage.getInstance().deleteAllData()
+                    CookieManager.getInstance().removeAllCookies(null)
+                }
                 showAttachmentDialog = false
                 finishFileChooser(null)
                 attachmentDir.deleteRecursively()
@@ -247,8 +252,6 @@ internal actual fun BesteSchuleWebView(
                     it.clearCache(true)
                 }
                 it.destroy()
-                WebStorage.getInstance().deleteAllData()
-                CookieManager.getInstance().removeAllCookies(null)
             },
         )
     }

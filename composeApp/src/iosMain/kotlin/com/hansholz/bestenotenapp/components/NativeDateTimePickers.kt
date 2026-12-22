@@ -234,6 +234,8 @@ private fun UIView.applyCalendarTypography(): Boolean {
         if (label.font.fontName != APP_BODY_FONT_NAME) {
             UIFont.fontWithName(APP_BODY_FONT_NAME, label.font.pointSize)?.let {
                 label.font = it
+                label.adjustsFontSizeToFitWidth = true
+                label.minimumScaleFactor = 0.7
                 changed = true
             }
         }

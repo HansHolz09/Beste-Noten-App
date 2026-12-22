@@ -138,7 +138,7 @@ fun calculateAbi(
                         ?.roundPoints()
                         ?.toFloat()
                     ?: 0f
-            val written = enteredWritten?.toFloat() ?: estimate.takeIf { (isBell && enteredSecond != null) || (part != null && enteredPart != null) }
+            val written = enteredWritten?.toFloat() ?: estimate.takeIf { enteredSecond != null || (part != null && enteredPart != null) }
             val second = enteredSecond?.toFloat() ?: estimate.takeIf { isBell && enteredWritten != null }
             val examPoints =
                 written?.let { points ->
@@ -247,9 +247,12 @@ suspend fun evaluateAbi(
                 val result = calculateAbi(rules, subjects, config)
                 val hasOpenValues = result.exams.any { it.estimated } || subjects.any { subject -> subject.courses.any { it?.source == PointSource.ESTIMATED } }
                 val targets =
-                    if (withTargets && hasOpenValues) {
-                        val totals = (0..15).map { calculateAbi(rules, subjects, config, it).total }
-                        listOf(10, 15, 20, 25, 30).map { tenths -> tenths to (0..15).firstOrNull { totals[it] >= abiThreshold(tenths) } }
+                    if (withTargets && hasOpenValues && subjects.any { subject -> subject.courses.any { it != null } }) {
+                        val results = (0..15).map { calculateAbi(rules, subjects, config, it) }
+                        val minimum = if (rules.zeroInAnyCourse || result.exams.any { it.estimated }) 1 else 0
+                        listOf(10, 15, 20, 25, 30).map { tenths ->
+                            tenths to (minimum..15).firstOrNull { results[it].blockI >= 200 && results[it].blockII >= 100 && results[it].total >= abiThreshold(tenths) }
+                        }
                     } else {
                         emptyList()
                     }

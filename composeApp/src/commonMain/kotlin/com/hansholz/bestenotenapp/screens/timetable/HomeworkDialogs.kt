@@ -76,6 +76,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -271,9 +273,35 @@ fun HomeworkEditorDialog(
             }
         }
 
+    fun editedEntry(): HomeworkEntry {
+        val title =
+            titleState.text
+                .trim()
+                .ifEmpty { type.label }
+                .toString()
+        val description =
+            descriptionState.text
+                .trim()
+                .ifBlank { null }
+                ?.toString()
+        val savedReminders = reminders.filterNotNull().distinct().sorted()
+        return (initialEntry?.copy(title = title, description = description, type = type) ?: createEntry(title, description, type)).copy(
+            color = typeColorOf(type),
+            reminderAt = savedReminders.firstOrNull(),
+            additionalReminders = savedReminders.drop(1),
+        )
+    }
+
     EnhancedAlertDialog(
         visible = visible.value,
-        onDismissRequest = { if (!busy && !titleFocused && !descriptionFocused) visible.value = false },
+        onDismissRequest = {
+            if (titleFocused || descriptionFocused) {
+                focusRequester.requestFocus()
+                keyboardController?.hide()
+            } else if (!busy) {
+                visible.value = false
+            }
+        },
         icon = { Icon(if (initialEntry == null) MaterialSymbols.Rounded.Add_task else MaterialSymbols.Rounded.Task_alt, null) },
         title = { Text(if (initialEntry == null) "Eintrag hinzufügen" else "Eintrag bearbeiten") },
         text = {
@@ -297,7 +325,7 @@ fun HomeworkEditorDialog(
                     labelPosition = TextFieldLabelPosition.Cutout(isAlwaysMinimized = true),
                     label = { Text("Titel") },
                     placeholder = { Text(type.label) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     onKeyboardAction = { descriptionFocusRequester.requestFocus() },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !busy,
@@ -310,6 +338,7 @@ fun HomeworkEditorDialog(
                             .focusRequester(descriptionFocusRequester)
                             .onFocusChanged { descriptionFocused = it.isFocused },
                     label = { Text("Beschreibung") },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
                     enabled = !busy,
                 )
@@ -333,7 +362,7 @@ fun HomeworkEditorDialog(
                                 type = option
                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             },
-                            label = { Text(option.label) },
+                            label = { Text(option.label, Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             enabled = !busy,
                             colors =
                                 FilterChipDefaults.filterChipColors(
@@ -358,7 +387,7 @@ fun HomeworkEditorDialog(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Edit_note,
-                            contentDescription = "Hausaufgabentypen bearbeiten",
+                            contentDescription = "Eintragstypen bearbeiten",
                         )
                     }
                 }
@@ -427,39 +456,11 @@ fun HomeworkEditorDialog(
                     onClick = {
                         focusRequester.requestFocus()
                         keyboardController?.hide()
+                        if (saving || !visible.value) return@EnhancedButton
+                        saving = true
                         scope.launch {
-                            saving = true
                             try {
-                                val savedReminders = reminders.filterNotNull().distinct().sorted()
-                                val savedTitle =
-                                    titleState.text
-                                        .trim()
-                                        .ifEmpty { type.label }
-                                        .toString()
-                                val entry =
-                                    initialEntry?.copy(
-                                        title = savedTitle,
-                                        description =
-                                            descriptionState.text
-                                                .trim()
-                                                .ifBlank { null }
-                                                ?.toString(),
-                                        type = type,
-                                    ) ?: createEntry(
-                                        savedTitle,
-                                        descriptionState.text
-                                            .trim()
-                                            .ifBlank { null }
-                                            ?.toString(),
-                                        type,
-                                    )
-                                onSave(
-                                    entry.copy(
-                                        color = typeColorOf(type),
-                                        reminderAt = savedReminders.firstOrNull(),
-                                        additionalReminders = savedReminders.drop(1),
-                                    ),
-                                )
+                                onSave(editedEntry())
                                 visible.value = false
                             } finally {
                                 saving = false
@@ -499,7 +500,7 @@ fun HomeworkEditorDialog(
                         ) {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.Delete,
-                                contentDescription = "Hausaufgabe löschen",
+                                contentDescription = "Eintrag löschen",
                             )
                         }
                         this@Row.EnhancedAnimatedVisibility(deleting) {
@@ -518,7 +519,7 @@ fun HomeworkEditorDialog(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Move_down,
-                            contentDescription = "Hausaufgabe verschieben",
+                            contentDescription = "Eintrag verschieben",
                         )
                     }
                 }
@@ -611,7 +612,7 @@ fun HomeworkEditorDialog(
     if (initialEntry != null) {
         HomeworkMoveDialog(
             visible = moveDialogVisible,
-            entry = initialEntry,
+            entry = if (moveDialogVisible.value) editedEntry() else initialEntry,
             viewModel = viewModel,
             onMoved = { visible.value = false },
         )
@@ -649,7 +650,7 @@ private fun HomeworkDatePickerDialog(
             EnhancedButton(
                 onClick = {
                     datePickerState.selectedDateMillis?.let {
-                        onConfirm(Instant.fromEpochMilliseconds(it).toLocalDateTime(currentTimeZone).date)
+                        onConfirm(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date)
                     }
                 },
                 enabled = datePickerState.selectedDateMillis != null,
@@ -663,22 +664,25 @@ private fun HomeworkDatePickerDialog(
             }
         },
         text = {
-            AdaptiveDatePicker(
-                selectedDateMillis = datePickerState.selectedDateMillis,
-                onSelectedDateChanged = { datePickerState.selectedDateMillis = it },
-                modifier = Modifier.requiredHeight(370.dp).widthIn(max = 400.dp).fillMaxWidth(),
-                isSelectableDate = isSelectableDate,
-                isLoading = isLoading,
-            ) {
-                DatePicker(
-                    state = datePickerState,
-                    modifier =
-                        Modifier.widthIn(max = 400.dp).layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            layout(placeable.width, placeable.height - 24.dp.roundToPx()) { placeable.place(0, 0) }
-                        },
-                    title = null,
-                )
+            Box(Modifier.verticalScroll(rememberScrollState())) {
+                AdaptiveDatePicker(
+                    selectedDateMillis = datePickerState.selectedDateMillis,
+                    onSelectedDateChanged = { datePickerState.selectedDateMillis = it },
+                    modifier = Modifier.requiredHeight(370.dp).widthIn(max = 400.dp).fillMaxWidth(),
+                    isSelectableDate = isSelectableDate,
+                    isLoading = isLoading,
+                ) {
+                    DatePicker(
+                        state = datePickerState,
+                        modifier =
+                            Modifier.layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints.copy(maxWidth = minOf(constraints.maxWidth + 48.dp.roundToPx(), 400.dp.roundToPx())))
+                                val width = minOf(placeable.width, constraints.maxWidth)
+                                layout(width, placeable.height - 24.dp.roundToPx()) { placeable.place((width - placeable.width) / 2, 0) }
+                            },
+                        title = null,
+                    )
+                }
             }
         },
     )
@@ -715,7 +719,7 @@ private fun HomeworkMoveDialog(
                     .firstOrNull { it.status != "canceled" && entry.belongsToCurrentLessonSubject(it) }
                     ?.let { date to it }
             }
-        if (target == null) target = nextLesson
+        if (target == null && selectedDate == entry.dueDate) target = nextLesson
         nextLessonLoading = false
     }
 
@@ -863,6 +867,7 @@ private fun HomeworkMoveDialog(
         confirmText = "Übernehmen",
         onDismissRequest = { datePickerVisible = false },
         onConfirm = {
+            if (it != selectedDate) target = null
             selectedDate = it
             datePickerVisible = false
         },
@@ -910,6 +915,8 @@ private fun HomeworkTypeEditorDialog(
     var draftColors by remember(visible) { mutableStateOf(colors) }
     val listState = rememberLazyListState()
     val newType = remember(visible) { TextFieldState() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
     var draggedType by remember(visible) { mutableStateOf<HomeworkType?>(null) }
     var draggedOffset by remember(visible) { mutableFloatStateOf(0f) }
     var newTypeFocused by remember { mutableStateOf(false) }
@@ -928,13 +935,23 @@ private fun HomeworkTypeEditorDialog(
 
     EnhancedAlertDialog(
         visible = visible,
-        onDismissRequest = { if (!newTypeFocused && !colorPickerVisible) onDismissRequest() },
+        onDismissRequest = {
+            if (newTypeFocused) {
+                focusRequester.requestFocus()
+                keyboardController?.hide()
+            } else if (!colorPickerVisible) {
+                onDismissRequest()
+            }
+        },
         maxWidth = 400.dp,
         icon = { Icon(MaterialSymbols.Rounded.Edit_note, null) },
         title = { Text("Eintragstypen bearbeiten") },
         text = {
             val nativeAlignmentHaptic = LocalNativeAlignmentHaptic.current
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.focusRequester(focusRequester).focusable(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 LazyColumn(
                     state = listState,
                     modifier =
@@ -1050,7 +1067,7 @@ private fun HomeworkTypeEditorDialog(
                     modifier = Modifier.fillMaxWidth().onFocusChanged { newTypeFocused = it.isFocused },
                     label = { Text("Neuer Eintragstyp") },
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     onKeyboardAction = { addType() },
                     trailingIcon = {
                         IconButton(
@@ -1152,7 +1169,7 @@ fun newLessonHomeworkEntry(
         timetableId = timetableId,
         timetableTimeId = null,
         timetableTimeLessonId = lesson.homeworkLessonId(),
-        lessonNumber = lesson.nr.toIntOrNull(),
+        lessonNumber = lesson.nr.substringBefore('.').toIntOrNull(),
         weekday = date.dayOfWeek.ordinal + 1,
         sourceDate = date,
         source = HomeworkSource.USER,

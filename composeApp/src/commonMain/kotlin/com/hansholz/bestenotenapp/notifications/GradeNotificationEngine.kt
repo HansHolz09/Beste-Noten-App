@@ -114,7 +114,9 @@ internal object GradeNotificationEngine {
             val lastCheck = get(KEY_LAST_CHECK, 0L)
             val interval = getIntervalMinutes().coerceAtLeast(15L) * 60_000
             val tolerance = (interval / 10).coerceAtMost(5 * 60_000L)
-            if (now >= lastCheck && now - lastCheck < interval - tolerance && !(checkTimetable && TimetableNotificationEngine.needsBaseline())) {
+            if (now >= lastCheck && now - lastCheck < interval - tolerance && !(checkTimetable && TimetableNotificationEngine.needsBaseline()) &&
+                !(checkGrades && !hasBaseline())
+            ) {
                 return GradeNotificationOutcome.Success
             }
 
@@ -245,11 +247,11 @@ internal object GradeNotificationEngine {
             entries.map { [grade, collection] ->
                 val title = collection.subject?.name?.let { "Neue Note in $it" } ?: "Neue Note"
                 val isSecondaryTwo = collection.interval?.yearId?.let { levelsByYear[it]?.secondaryStage() } == SecondaryStage.TWO
-                val value = if (isSecondaryTwo) "${grade.value} Punkte" else "die Note ${grade.value}"
+                val value = if (isSecondaryTwo) "${grade.value} ${if (grade.value == "1") "Punkt" else "Punkte"}" else "die Note ${grade.value}"
                 val body =
                     if (showGrades) {
                         "Für " + (collection.name ?: "eine unbekannte Leistung") +
-                            if (showGreetings) " hast du $value erreicht" else " ${if (isSecondaryTwo) "wurden" else "wurde"} $value vergeben"
+                            if (showGreetings) " hast du $value erreicht" else " ${if (isSecondaryTwo && grade.value != "1") "wurden" else "wurde"} $value vergeben"
                     } else {
                         "Für " + (collection.name ?: "eine unbekannte Leistung") +
                             if (showGreetings) " hast du eine neue Note erhalten" else " wurde eine neue Note vergeben"

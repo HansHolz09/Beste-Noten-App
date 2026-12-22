@@ -66,7 +66,7 @@ import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseGradeValue
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import com.hansholz.bestenotenapp.utils.secondaryStage
-import com.hansholz.bestenotenapp.utils.weekOfYear
+import com.hansholz.bestenotenapp.utils.weekNr
 import dev.chrisbanes.haze.HazeState
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -95,6 +95,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -108,6 +109,7 @@ import org.publicvalue.multiplatform.oidc.OpenIdConnectException
 import org.publicvalue.multiplatform.oidc.types.remote.AccessTokenResponse
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import com.hansholz.bestenotenapp.data.readBesteSchuleCache as readStoredBesteSchuleCache
@@ -496,8 +498,10 @@ class ViewModel(
     suspend fun offlineCacheSize() = besteSchuleCacheSize()
 
     suspend fun getAccessToken(): Boolean {
+        // On web a closed popup never returns and cannot be canceled
+        val request = viewModelScope.async { authFlow.getAccessToken() }
         try {
-            besteSchuleAuth.setTokenResponse(authFlow.getAccessToken())
+            besteSchuleAuth.setTokenResponse(withTimeoutOrNull(5.minutes) { request.await() } ?: return false)
             return !authToken.value.isNullOrEmpty()
         } catch (e: OpenIdConnectException.UnsuccessfulTokenRequest) {
             try {
@@ -508,6 +512,8 @@ class ViewModel(
                 e.printStackTrace()
                 return false
             }
+        } finally {
+            request.cancel()
         }
     }
 
@@ -551,8 +557,8 @@ class ViewModel(
             isLoading(true)
             try {
                 handleToken()
-                val user = init()
-                if (user?.role !in listOf("student", "guardian")) {
+                val user = init() ?: error("User could not be loaded")
+                if (user.role !in listOf("student", "guardian")) {
                     toaster.show(
                         Toast(
                             message = "Es sind ausschließlich Schüler/Eltern-Accounts zulässig",
@@ -562,12 +568,11 @@ class ViewModel(
                     isLoading(false)
                     false
                 } else {
-                    user!!.students!!.size.let { studentCount ->
+                    user.students!!.size.let { studentCount ->
                         if (studentCount > 1) {
                             chooseStudent(user.students) {
                                 put("studentId", it)
                                 studentId.value = it
-                                GradeNotifications.onLogin()
                             }
                         } else {
                             put(
@@ -582,9 +587,10 @@ class ViewModel(
                                     .first()
                                     .id
                                     .toString()
-                            GradeNotifications.onLogin()
                         }
                     }
+                    setCurrentYear()
+                    writeBesteSchuleCache("user", user)
                     this@ViewModel.user.value = loadBesteSchuleData("user") { fetchUser() }
 
                     loadCurrentLevel()
@@ -597,12 +603,9 @@ class ViewModel(
                     put("timetableBlockViewEnabled", isSecondaryStage)
                     applySettings(isSecondaryStage)
 
-                    writeBesteSchuleCache("user", user)
-
-                    setCurrentYear()
-
                     if (stayLoggedIn) {
                         besteSchuleAuth.persist()
+                        GradeNotifications.onLogin()
                     }
 
                     onNavigateHome()
@@ -989,12 +992,7 @@ class ViewModel(
             return year?.let { demoDayStudentCountsByYear[it.id] } ?: demoTotalDayStudentCount
         }
         return loadBesteSchuleData("dayStudentCount_${year?.id ?: "all"}") {
-            year
-                ?.let {
-                    api.journalDayStudentStatisticsCount(filterRange = "${it.from},${it.to}").data.firstOrNull()
-                }
-                ?: api.journalDayStudentStatisticsCount().data.firstOrNull()
-                ?: return@loadBesteSchuleData null
+            api.journalDayStudentStatisticsCount(filterRange = year?.let { "${it.from},${it.to}" }).data.firstOrNull()
         }
     }
 
@@ -1004,12 +1002,7 @@ class ViewModel(
             return year?.let { demoLessonStudentCountsByYear[it.id] } ?: demoTotalLessonStudentCount
         }
         return loadBesteSchuleData("lessonStudentCount_${year?.id ?: "all"}") {
-            year
-                ?.let {
-                    api.journalLessonStudentStatisticsCount(filterYear = it.id.toString()).data.firstOrNull()
-                }
-                ?: api.journalLessonStudentStatisticsCount(filterYear = years.joinToString(",") { it.id.toString() }).data.firstOrNull()
-                ?: return@loadBesteSchuleData null
+            api.journalLessonStudentStatisticsCount(filterYear = year?.id?.toString() ?: years.joinToString(",") { it.id.toString() }).data.firstOrNull()
         }
     }
 
@@ -1089,7 +1082,8 @@ class ViewModel(
         filterYears: List<Year>? = null,
         replaces: (GradeCollection) -> Boolean = { true },
     ) = loadGradeCollectionsMutex.loadIf({ true }, { getCollections(filterYears) }) {
-        gradeCollections.removeAll(replaces)
+        val ids = it.mapTo(mutableSetOf()) { collection -> collection.id }
+        gradeCollections.removeAll { collection -> replaces(collection) || collection.id in ids }
         gradeCollections.addAll(it)
     }
 
@@ -1143,11 +1137,11 @@ class ViewModel(
                     DayOfWeek.SUNDAY -> today.plus(1, DateTimeUnit.DAY)
                     else -> today
                 }
-        val currentNr = "${today.year}-${today.weekOfYear}"
-        val nr = "${targetDate.year}-${targetDate.weekOfYear}"
+        val currentNr = today.weekNr
+        val nr = targetDate.weekNr
         if (isDemoAccount.value) {
             val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
-            val week = cachedWeek ?: DemoDataGenerator.generateJournalWeek(targetDate, demoWeekPlan)
+            val week = cachedWeek ?: DemoDataGenerator.generateJournalWeek(targetDate, demoWeekPlan, currentTimetable.value?.noSchoolDates.orEmpty())
             if (cachedWeek == null) {
                 delay(1.seconds)
                 journalWeeks.removeAll { it.first == nr }
@@ -1168,7 +1162,7 @@ class ViewModel(
             }
         val week =
             coroutineScope {
-                if (getAbsences && year != null) launch { loadAbsences(year) }
+                if (getAbsences && year != null) launch { loadAbsences(year, refresh = !useCached) }
                 val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
                 cachedWeek ?: loadJournalWeek(nr, year)
             } ?: return null
@@ -1226,14 +1220,10 @@ class ViewModel(
         if (isDemoAccount.value) delay(500.milliseconds)
         val timetable = getCurrentTimetable() ?: return null
         return timetable.lessons
-            ?.groupBy { it.teachers }
-            ?.map {
-                it.key?.firstOrNull() to
-                    it.value
-                        .map { lesson -> lesson.subject }
-                        .toSet()
-                        .toList()
-            }
+            ?.flatMap { lesson -> lesson.teachers.orEmpty().map { it to lesson.subject } }
+            ?.groupBy({ it.first }, { it.second })
+            ?.map { it.key to it.value.distinct() }
+            ?.sortedWith(compareBy({ it.first.name }, { it.first.forename }))
     }
 
     suspend fun getSubjects(): List<Subject>? {
@@ -1244,10 +1234,13 @@ class ViewModel(
         return loadBesteSchuleData("subjects") { api.subjectsIndex().data }
     }
 
-    suspend fun loadAbsences(yearId: String) =
-        loadAbsencesMutex.loadIf({ absences.none { it.first == yearId } }, { getAbsences(yearId) }) {
-            if (showAbsences.value) absences.add(yearId to it)
-        }
+    suspend fun loadAbsences(
+        yearId: String,
+        refresh: Boolean = false,
+    ) = loadAbsencesMutex.loadIf({ refresh || absences.none { it.first == yearId } }, { getAbsences(yearId) }) {
+        absences.removeAll { [id, _] -> id == yearId }
+        if (showAbsences.value) absences.add(yearId to it)
+    }
 
     suspend fun getAbsences(filterYear: String? = null): List<Absence>? {
         if (isDemoAccount.value) {
@@ -1268,7 +1261,7 @@ class ViewModel(
                 try {
                     api.absencesIndex(filterYear = filterYear).data
                 } catch (e: Exception) {
-                    if (e is CancellationException || e.isConnectionFailure()) throw e
+                    if (e !is ClientRequestException || e.response.status != HttpStatusCode.Forbidden) throw e
                     e.printStackTrace()
                     showAbsences.value = false
                     kSafeProvider(kSafe) { put("showAbsences", false) }
@@ -1330,6 +1323,7 @@ class ViewModel(
     suspend fun reload() {
         onCleared()
         init()
+        viewModelScope.launch { loadYears() }
     }
 
     init {
@@ -1370,6 +1364,8 @@ class ViewModel(
         super.onCleared()
         foregroundHomeworkSyncJob?.cancel()
         foregroundHomeworkSyncJob = null
+        besteSchuleRetryJob?.cancel()
+        besteSchuleRetryJob = null
         dataGeneration++
         journalWeekRequests.clear()
         user.value = null
@@ -1389,6 +1385,7 @@ class ViewModel(
         levelsByYear.clear()
         studentGroupsByYear.clear()
         intervals.clear()
+        times.clear()
         noSchoolDates.value = null
         dayStudentCount.value = null
         lessonStudentCount.value = null

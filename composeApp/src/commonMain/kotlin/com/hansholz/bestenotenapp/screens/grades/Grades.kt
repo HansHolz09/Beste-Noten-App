@@ -19,11 +19,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,6 +103,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,6 +193,7 @@ import com.nomanr.animate.compose.presets.zoomingextrances.ZoomIn
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -357,13 +357,17 @@ fun Grades(
                             .gradeCollections
                             .asSequence()
                             .distinctBy { it.id }
-                            .filter { gradesViewModel.isSelected(it, halfYearsByYear) }
+                            .filter { gradesViewModel.isSelected(viewModel, it, halfYearsByYear) }
                             .filter { showCollectionsWithoutGrades || !it.grades.isNullOrEmpty() }
                             .filter {
                                 query.isEmpty() ||
                                     it.name.orEmpty().contains(query, ignoreCase = true) ||
                                     it.subject
                                         ?.name
+                                        .orEmpty()
+                                        .contains(query, ignoreCase = true) ||
+                                    it.subject
+                                        ?.let(::shortSubjectName)
                                         .orEmpty()
                                         .contains(query, ignoreCase = true)
                             }.toList()
@@ -381,6 +385,14 @@ fun Grades(
                             .groupBy { it.subject?.name }
                             .toList()
                     }
+                }
+                LaunchedEffect(Unit) {
+                    snapshotFlow { Triple(gradesViewModel.selectedYears.toList(), gradesViewModel.selectedHalfYears.toList(), gradesViewModel.searchQuery.text.toString()) }
+                        .drop(1)
+                        .collect {
+                            firstLazyListState.requestScrollToItem(0)
+                            secondLazyListState.requestScrollToItem(0)
+                        }
                 }
                 var preloadedPages by remember { mutableIntStateOf(0) }
                 LaunchedEffect(Unit) {
@@ -440,7 +452,11 @@ fun Grades(
                                                     } else {
                                                         MaterialSymbols.Rounded.Search_off
                                                     },
-                                                modifier = Modifier.padding(overlayPadding).consumeWindowInsets(overlayPadding).imePadding(),
+                                                modifier =
+                                                    Modifier
+                                                        .padding(overlayPadding)
+                                                        .consumeWindowInsets(if (getPlatform() == Platform.IOS) toolbarContentPadding else overlayPadding)
+                                                        .imePadding(),
                                             )
                                         }
                                     }
@@ -480,7 +496,7 @@ fun Grades(
 
                                                                         val teachers =
                                                                             (collectionHistories + gradeHistories)
-                                                                                .map { (it.conductor?.id ?: 0) to (it.conductor?.name ?: "") }
+                                                                                .mapNotNull { it.conductor?.let { conductor -> conductor.id to conductor.name.orEmpty() } }
                                                                                 .distinct()
 
                                                                         if ((collectionHistories.isNotEmpty() || gradeHistories.isNotEmpty()) && showGradeHistory) {
@@ -488,29 +504,41 @@ fun Grades(
                                                                             Text("Historie:", textDecoration = TextDecoration.Underline)
                                                                             collectionHistories.filterHistory().forEach {
                                                                                 Row {
-                                                                                    Text(
-                                                                                        "${if (showTeachersWithFirstname) {
-                                                                                            it.conductor?.forename
-                                                                                        } else {
-                                                                                            it.conductor?.forename?.take(
-                                                                                                1,
-                                                                                            ) + "."
-                                                                                        }} ${it.conductor?.name}: ",
-                                                                                    )
+                                                                                    it.conductor?.let { conductor ->
+                                                                                        Text(
+                                                                                            listOfNotNull(
+                                                                                                if (showTeachersWithFirstname) {
+                                                                                                    conductor.forename
+                                                                                                } else {
+                                                                                                    conductor.forename
+                                                                                                        ?.take(1)
+                                                                                                        ?.plus(".")
+                                                                                                },
+                                                                                                conductor.name,
+                                                                                            ).joinToString(" ") +
+                                                                                                ": ",
+                                                                                        )
+                                                                                    }
                                                                                     Text(translateHistoryBody("Leistung", it.body, teachers))
                                                                                 }
                                                                             }
                                                                             gradeHistories.filterHistory().forEach {
                                                                                 Row {
-                                                                                    Text(
-                                                                                        "${if (showTeachersWithFirstname) {
-                                                                                            it.conductor?.forename
-                                                                                        } else {
-                                                                                            it.conductor?.forename?.take(
-                                                                                                1,
-                                                                                            ) + "."
-                                                                                        }} ${it.conductor?.name}: ",
-                                                                                    )
+                                                                                    it.conductor?.let { conductor ->
+                                                                                        Text(
+                                                                                            listOfNotNull(
+                                                                                                if (showTeachersWithFirstname) {
+                                                                                                    conductor.forename
+                                                                                                } else {
+                                                                                                    conductor.forename
+                                                                                                        ?.take(1)
+                                                                                                        ?.plus(".")
+                                                                                                },
+                                                                                                conductor.name,
+                                                                                            ).joinToString(" ") +
+                                                                                                ": ",
+                                                                                        )
+                                                                                    }
                                                                                     Text(translateHistoryBody("Note", it.body, teachers))
                                                                                 }
                                                                             }
@@ -532,7 +560,7 @@ fun Grades(
                                                                 },
                                                                 colors = ListItemDefaults.colors(Color.Transparent),
                                                             ) {
-                                                                Text("${collection.subject?.let(::shortSubjectName)}: ${collection.name}")
+                                                                Text(listOfNotNull(collection.subject?.let(::shortSubjectName), collection.name).joinToString(": "))
                                                             }
                                                             EnhancedAnimatedVisibility(notRead) {
                                                                 val isLoading = grade?.id in viewModel.gradesBeingMarkedAsRead
@@ -653,12 +681,10 @@ fun Grades(
                                                                     subjectLevel,
                                                                 ) {
                                                                     if (gradeAverageEnabled) {
-                                                                        val typeNames = gradeAverageCalculator.subjectTypeNames(subjectItems)
                                                                         val subjectWeighting =
                                                                             storedSubjectWeighting ?: gradeAverageCalculator.loadSubjectWeighting(
                                                                                 kSafe = kSafe,
                                                                                 subjectKey = subjectKey,
-                                                                                typeNames = typeNames,
                                                                                 useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                                                                                 school =
                                                                                     viewModel.user.value
@@ -677,7 +703,6 @@ fun Grades(
                                                                         null
                                                                     }
                                                                 }
-                                                            val interactionSource = remember { MutableInteractionSource() }
                                                             Column(
                                                                 Modifier
                                                                     .fillMaxWidth()
@@ -693,31 +718,20 @@ fun Grades(
                                                                         },
                                                                     ).then(
                                                                         if (gradeAverageEnabled && !isOpened) {
-                                                                            Modifier
-                                                                                .hoverable(interactionSource)
-                                                                                .indication(
-                                                                                    interactionSource,
-                                                                                    if (getPlatform() == Platform.ANDROID) ripple() else LocalIndication.current,
-                                                                                ).pointerInput(Unit) {
-                                                                                    detectTapGestures(
-                                                                                        onPress = { offset ->
-                                                                                            val press = PressInteraction.Press(offset)
-                                                                                            interactionSource.emit(press)
-                                                                                            tryAwaitRelease()
-                                                                                            interactionSource.emit(PressInteraction.Release(press))
-                                                                                        },
-                                                                                        onTap = {
-                                                                                            vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
-                                                                                            weightingDialogState =
-                                                                                                SubjectWeightingDialogState(
-                                                                                                    subjectTitle = subjectTitle,
-                                                                                                    subjectKey = subjectKey,
-                                                                                                    subjectCollections = subjectItems,
-                                                                                                )
-                                                                                            weightingDialogVisible = true
-                                                                                        },
+                                                                            Modifier.clickable(
+                                                                                interactionSource = null,
+                                                                                indication = if (getPlatform() == Platform.ANDROID) ripple() else LocalIndication.current,
+                                                                                onClickLabel = "Gewichtungen bearbeiten",
+                                                                            ) {
+                                                                                vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                                                                                weightingDialogState =
+                                                                                    SubjectWeightingDialogState(
+                                                                                        subjectTitle = subjectTitle,
+                                                                                        subjectKey = subjectKey,
+                                                                                        subjectCollections = subjectItems,
                                                                                     )
-                                                                                }
+                                                                                weightingDialogVisible = true
+                                                                            }
                                                                         } else {
                                                                             Modifier
                                                                         },
@@ -801,7 +815,7 @@ fun Grades(
 
                                                                             val teachers =
                                                                                 (collectionHistories + gradeHistories)
-                                                                                    .map { (it.conductor?.id ?: 0) to (it.conductor?.name ?: "") }
+                                                                                    .mapNotNull { it.conductor?.let { conductor -> conductor.id to conductor.name.orEmpty() } }
                                                                                     .distinct()
 
                                                                             if ((collectionHistories.isNotEmpty() || gradeHistories.isNotEmpty()) && showGradeHistory) {
@@ -809,29 +823,41 @@ fun Grades(
                                                                                 Text("Historie:", textDecoration = TextDecoration.Underline)
                                                                                 collectionHistories.filterHistory().forEach {
                                                                                     Row {
-                                                                                        Text(
-                                                                                            "${if (showTeachersWithFirstname) {
-                                                                                                it.conductor?.forename
-                                                                                            } else {
-                                                                                                it.conductor?.forename?.take(
-                                                                                                    1,
-                                                                                                ) + "."
-                                                                                            }} ${it.conductor?.name}: ",
-                                                                                        )
+                                                                                        it.conductor?.let { conductor ->
+                                                                                            Text(
+                                                                                                listOfNotNull(
+                                                                                                    if (showTeachersWithFirstname) {
+                                                                                                        conductor.forename
+                                                                                                    } else {
+                                                                                                        conductor.forename
+                                                                                                            ?.take(1)
+                                                                                                            ?.plus(".")
+                                                                                                    },
+                                                                                                    conductor.name,
+                                                                                                ).joinToString(" ") +
+                                                                                                    ": ",
+                                                                                            )
+                                                                                        }
                                                                                         Text(translateHistoryBody("Leistung", it.body, teachers))
                                                                                     }
                                                                                 }
                                                                                 gradeHistories.filterHistory().forEach {
                                                                                     Row {
-                                                                                        Text(
-                                                                                            "${if (showTeachersWithFirstname) {
-                                                                                                it.conductor?.forename
-                                                                                            } else {
-                                                                                                it.conductor?.forename?.take(
-                                                                                                    1,
-                                                                                                ) + "."
-                                                                                            }} ${it.conductor?.name}: ",
-                                                                                        )
+                                                                                        it.conductor?.let { conductor ->
+                                                                                            Text(
+                                                                                                listOfNotNull(
+                                                                                                    if (showTeachersWithFirstname) {
+                                                                                                        conductor.forename
+                                                                                                    } else {
+                                                                                                        conductor.forename
+                                                                                                            ?.take(1)
+                                                                                                            ?.plus(".")
+                                                                                                    },
+                                                                                                    conductor.name,
+                                                                                                ).joinToString(" ") +
+                                                                                                    ": ",
+                                                                                            )
+                                                                                        }
                                                                                         Text(translateHistoryBody("Note", it.body, teachers))
                                                                                     }
                                                                                 }
@@ -854,7 +880,7 @@ fun Grades(
                                                                     colors = ListItemDefaults.colors(Color.Transparent),
                                                                     modifier = Modifier.weight(1f).hazeSource(viewModel.hazeBackgroundState2),
                                                                 ) {
-                                                                    Text("${collection.name} - ${collection.type}")
+                                                                    Text(listOfNotNull(collection.name, collection.type).joinToString(" - "))
                                                                 }
                                                                 EnhancedAnimatedVisibility(notRead) {
                                                                     val isLoading = grade?.id in viewModel.gradesBeingMarkedAsRead
@@ -894,6 +920,7 @@ fun Grades(
                         }
                     }
                 }
+                if (gradesViewModel.contentBlurred) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} })
                 topAppBarBackground(effectiveTopPadding)
                 val tabLabels = listOfNotNull("Nach Datum", "Nach Fächern", "Abitur".takeIf { showAbitur })
                 val selectTab: (Int) -> Unit = { page ->
@@ -1094,18 +1121,16 @@ fun Grades(
                                                         if (isOpened) {
                                                             scope.launch {
                                                                 gradesViewModel.isLoading = true
-                                                                viewModel.clearOpenedGrades()
                                                                 viewModel.openGradesFromJson {
                                                                     gradesViewModel.selectDefault(viewModel, viewModel.years.lastOrNull())
                                                                 }
-                                                                if (viewModel.gradeCollections.isEmpty()) navigateBack()
                                                                 gradesViewModel.isLoading = false
                                                             }
                                                         } else {
                                                             gradesViewModel.refreshGrades(viewModel)
                                                         }
                                                     },
-                                                    enabled = viewModel.years.isNotEmpty() && !gradesViewModel.isLoading,
+                                                    enabled = !gradesViewModel.isLoading,
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Refresh,
@@ -1323,12 +1348,19 @@ fun Grades(
                                                             val halfYearsByYear = halfYearsByYear(viewModel)
                                                             items(halfYearsByYear.values.flatten()) { halfYear ->
                                                                 Row(
-                                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                                                                    modifier =
+                                                                        Modifier
+                                                                            .fillMaxWidth()
+                                                                            .clickable(enabled = !gradesViewModel.isLoading) {
+                                                                                gradesViewModel.toggleHalfYear(viewModel, halfYear)
+                                                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                                                            }.padding(horizontal = 15.dp),
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                 ) {
                                                                     EnhancedCheckbox(
                                                                         checked = gradesViewModel.selectedHalfYears.any { it.id == halfYear.id },
                                                                         onCheckedChange = { gradesViewModel.toggleHalfYear(viewModel, halfYear) },
+                                                                        modifier = Modifier.semantics { contentDescription = halfYear.name },
                                                                         enabled = !gradesViewModel.isLoading,
                                                                     )
                                                                     Text(
@@ -1344,18 +1376,21 @@ fun Grades(
                                                                 },
                                                             ) { year ->
                                                                 Row(
-                                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                                                                    modifier =
+                                                                        Modifier
+                                                                            .fillMaxWidth()
+                                                                            .clickable(enabled = !gradesViewModel.isLoading) {
+                                                                                if (!gradesViewModel.selectedYears.remove(year)) gradesViewModel.selectedYears.add(year)
+                                                                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                                                            }.padding(horizontal = 15.dp),
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                 ) {
                                                                     EnhancedCheckbox(
                                                                         checked = gradesViewModel.selectedYears.contains(year),
                                                                         onCheckedChange = {
-                                                                            if (gradesViewModel.selectedYears.contains(year)) {
-                                                                                gradesViewModel.selectedYears.remove(year)
-                                                                            } else {
-                                                                                gradesViewModel.selectedYears.add(year)
-                                                                            }
+                                                                            if (!gradesViewModel.selectedYears.remove(year)) gradesViewModel.selectedYears.add(year)
                                                                         },
+                                                                        modifier = Modifier.semantics { contentDescription = year.name },
                                                                         enabled = !gradesViewModel.isLoading,
                                                                     )
                                                                     Text(
@@ -1437,7 +1472,7 @@ fun Grades(
                                                                     weightingDialogVisible = false
                                                                 }
                                                             },
-                                                            text = "Durchschnittsberechnung aktiv",
+                                                            text = "Durchschnitte berechnen",
                                                             icon = MathAvg,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Top,
@@ -1577,7 +1612,6 @@ fun Grades(
         }
 
         weightingDialogState?.let { dialogState ->
-            val dialogTypeNames = gradeAverageCalculator.subjectTypeNames(dialogState.subjectCollections)
             val dialogLevel = dialogState.subjectCollections.firstNotNullOfOrNull { viewModel.levelFor(it) }
             val dialogSchool =
                 viewModel.user.value
@@ -1587,7 +1621,6 @@ fun Grades(
                 subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
                     kSafe = kSafe,
                     subjectKey = dialogState.subjectKey,
-                    typeNames = dialogTypeNames,
                     useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                     school = dialogSchool,
                 )
@@ -1611,7 +1644,6 @@ fun Grades(
                         subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
                             kSafe = kSafe,
                             subjectKey = dialogState.subjectKey,
-                            typeNames = dialogTypeNames,
                             useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                             school = dialogSchool,
                         )
@@ -1628,7 +1660,6 @@ fun Grades(
                         subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
                             kSafe = kSafe,
                             subjectKey = dialogState.subjectKey,
-                            typeNames = dialogTypeNames,
                             useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                             school = dialogSchool,
                         )

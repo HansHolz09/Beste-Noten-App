@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -106,8 +110,8 @@ fun AbiSummaryCard(
             Text(
                 text =
                     when {
-                        tenths == null -> "Noch ${300 - result.total} Punkte bis zum Bestehen"
-                        tenths > 10 -> "Noch ${abiThreshold(tenths - 1) - result.total} Punkte bis zur ${formatTenths(tenths - 1)}"
+                        tenths == null -> "Noch ${300 - result.total} ${if (result.total == 299) "Punkt" else "Punkte"} bis zum Bestehen"
+                        tenths > 10 -> (abiThreshold(tenths - 1) - result.total).let { "Noch $it ${if (it == 1) "Punkt" else "Punkte"} bis zur ${formatTenths(tenths - 1)}" }
                         else -> "Bestmögliche Note erreicht"
                     },
                 style = typography.bodyMedium,
@@ -196,7 +200,20 @@ fun AbiCoursesCard(
                             Modifier
                                 .onSecondaryClick { onPlan(key) }
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable(enabled = course != null) { onCourseClick(key) },
+                                .clickable { if (course != null) onCourseClick(key) else onPlan(key) }
+                                .semantics {
+                                    onLongClick("Punkte planen") {
+                                        onPlan(key)
+                                        true
+                                    }
+                                    stateDescription =
+                                        listOfNotNull(
+                                            if (key in result.included) "eingebracht" else "nicht eingebracht",
+                                            "Pflichtkurs".takeIf { key in result.mandatory },
+                                            "geschätzt".takeIf { course?.source == PointSource.ESTIMATED },
+                                            "geplant".takeIf { course?.source == PointSource.PLANNED },
+                                        ).joinToString()
+                                },
                     )
                 }
             }
@@ -362,6 +379,7 @@ fun AbiTargetsCard(
                             when (needed) {
                                 null -> "nicht erreichbar"
                                 0 -> "bereits sicher"
+                                1 -> "1 Punkt"
                                 else -> "$needed Punkte"
                             },
                         color = if (needed == null) colorScheme.error else colorScheme.primary,
@@ -465,7 +483,13 @@ private fun AbiValueChip(
 ) {
     val color by animateColorAsState(value?.let { gradeQualityColor(it / 15f) } ?: colorScheme.surfaceContainerHigh)
     val contentColor by animateColorAsState(if (value != null) Color.Black else colorScheme.onSurface)
-    Surface(onClick = onClick, shape = RoundedCornerShape(12.dp), color = color, contentColor = contentColor) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = color,
+        contentColor = contentColor,
+        border = if (value == null) BorderStroke(1.dp, colorScheme.outline) else null,
+    ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

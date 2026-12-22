@@ -426,7 +426,7 @@ fun Settings(
                         useCustomColorScheme = it
                         put("useCustomColorScheme", it)
                     },
-                    text = "Material-You",
+                    text = "Systemfarben",
                     icon = MaterialSymbols.Rounded.Invert_colors,
                     position = PreferencePosition.Middle,
                 )
@@ -805,7 +805,7 @@ fun Settings(
                     gradeAverageEnabled = it
                     put("gradeAverageEnabled", it)
                 },
-                text = "Durchschnittsberechnung aktiv",
+                text = "Durchschnitte berechnen",
                 icon = MathAvg,
                 position = PreferencePosition.Top,
             )
@@ -973,12 +973,8 @@ fun Settings(
 
                         scope.launch {
                             if (it && viewModel.absences.isEmpty()) {
-                                viewModel.loadAbsences(
-                                    viewModel.years
-                                        .last()
-                                        .id
-                                        .toString(),
-                                )
+                                viewModel.loadYears()
+                                viewModel.years.lastOrNull()?.let { year -> viewModel.loadAbsences(year.id.toString()) }
                             }
                         }
                     },
@@ -1285,8 +1281,8 @@ fun Settings(
                                 put("showAbiturCard", appSettings.showAbiturCard)
                                 put("showAbsences", appSettings.showAbsences)
                                 put("showNotes", appSettings.showNotes)
-                                put("timetableBlockViewEnabled", appSettings.timetableBlockViewEnabled)
-                                put("homeworkEnabled", appSettings.homeworkEnabled)
+                                put("timetableBlockViewEnabled", timetableBlockViewEnabled)
+                                put("homeworkEnabled", homeworkEnabled)
                                 put("showTeachersWithFirstname", appSettings.showTeachersWithFirstname)
                                 put("showWebsiteShortcuts", showWebsiteShortcuts)
                                 put("websiteDesignEnabled", websiteDesignEnabled)
@@ -1303,7 +1299,16 @@ fun Settings(
                                 put("timetableNotificationsDetailLimit", appSettings.timetableNotificationsDetailLimit)
                                 putSecure("requireBiometricAuthentification", appSettings.requireBiometricAuthentification)
                                 put("homeCardOrder", appSettings.homeCardOrder)
-                                GradeNotifications.onSettingsUpdated()
+                                scope.launch {
+                                    if ((notificationsEnabled || timetableNotificationsEnabled) && GradeNotifications.isSupported && !GradeNotifications.requestPermission()) {
+                                        notificationsEnabled = false
+                                        timetableNotificationsEnabled = false
+                                        put("gradeNotificationsEnabled", false)
+                                        put("timetableNotificationsEnabled", false)
+                                        showNotificationPermissionDialog.value = true
+                                    }
+                                    GradeNotifications.onSettingsUpdated()
+                                }
                             }
                         }
                     },
@@ -1358,7 +1363,7 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "App Bewerten",
+                        title = "App bewerten",
                         icon = MaterialSymbols.Rounded.Star,
                         onClick = {
                             storeReviewManager?.openReviewPage()
@@ -1452,7 +1457,7 @@ fun Settings(
         title = "Benachrichtigungen nicht erlaubt",
         message =
             buildAnnotatedString {
-                append("Benachrichtigungen sind für diese App derzeit nicht erlaubt. Um über neue Noten informiert zu werden, bitte die Berechtigung in den ")
+                append("Benachrichtigungen sind für diese App derzeit nicht erlaubt. Um Benachrichtigungen zu erhalten, bitte die Berechtigung in den ")
                 withLink(
                     LinkAnnotation.Clickable("open_notification_settings") {
                         vibrator.enhancedVibrate(EnhancedVibrations.CLICK)

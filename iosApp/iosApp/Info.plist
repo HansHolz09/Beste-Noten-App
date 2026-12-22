@@ -35,7 +35,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Die Kamera wird nur verwendet, wenn du auf der beste.schule-Webseite ein Foto als Anhang aufnimmst.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>$(PRODUCT_NAME) Authentication with TouchId or FaceID</string>
+	<string>Face ID wird verwendet, um die App zu entsperren, wenn du die biometrische Authentifizierung aktivierst.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

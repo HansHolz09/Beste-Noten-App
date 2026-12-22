@@ -27,6 +27,7 @@ import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.m3.libraryColors
 import com.mikepenz.aboutlibraries.ui.compose.m3.style.m3VariantColors
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
+import com.mikepenz.aboutlibraries.ui.compose.style.LibraryActionBadges
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryRow
 
@@ -55,6 +56,7 @@ fun LibrariesDialog(settingsViewModel: SettingsViewModel) {
                 libraries = libraries,
                 modifier = Modifier.scrollableEdgeFade(listState),
                 lazyListState = listState,
+                actionLabels = LibraryActionBadges(source = "Quellcode", website = "Webseite", sponsor = "Unterstützen", viewLicense = "Lizenz anzeigen"),
                 detailMode = LibraryDetailMode.Sheet,
                 colors =
                     LibraryDefaults.libraryColors(

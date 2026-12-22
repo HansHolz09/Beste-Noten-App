@@ -66,7 +66,7 @@ fun LessonHomeworkSection(
                 if (homework.value.isEmpty()) {
                     "Keine stundenspezifischen Einträge"
                 } else {
-                    "${homework.value.size} Eintrag/Einträge"
+                    homework.value.size.let { if (it == 1) "1 Eintrag" else "$it Einträge" }
                 },
             )
         },
@@ -80,7 +80,7 @@ fun LessonHomeworkSection(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Add,
-                    contentDescription = "Hausaufgabe hinzufügen",
+                    contentDescription = "Eintrag hinzufügen",
                 )
             }
         },

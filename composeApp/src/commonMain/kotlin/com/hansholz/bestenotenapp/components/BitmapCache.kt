@@ -92,7 +92,7 @@ private class CacheAsBitmapNode(
         captureJob?.cancel()
         captureJob =
             coroutineScope.launch {
-                withFrameNanos {}
+                repeat(2) { withFrameNanos {} }
                 val size = layer.size
                 val newBitmap = if (scale < 1f && getPlatform() != Platform.ANDROID) layer.toScaledImageBitmap(scale) else layer.toImageBitmap()
                 if (!dirty) {

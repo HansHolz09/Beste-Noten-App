@@ -67,7 +67,7 @@ fun FragmentNavigation(
                             }
                         },
                     onNavigateToScreen = {
-                        navController.navigate(it.route)
+                        navController.navigate(it.route) { launchSingleTop = true }
                     },
                 )
             }
@@ -79,7 +79,7 @@ fun FragmentNavigation(
                     animatedVisibilityScope = this,
                     onNavigateToAbiturSettings = {
                         viewModel.scrollToAbiturSettings.value = true
-                        navController.navigate(Fragment.Settings.route)
+                        navController.navigate(Fragment.Settings.route) { launchSingleTop = true }
                     },
                 )
             }
@@ -105,7 +105,7 @@ fun FragmentNavigation(
                     viewModel = viewModel,
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = this,
-                    onClose = { navController.popBackStack() },
+                    onClose = { navController.popBackStack(Fragment.Website.route, inclusive = true) },
                 )
             }
 

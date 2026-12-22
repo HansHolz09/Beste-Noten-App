@@ -255,6 +255,9 @@ fun Website(
                 if (showWebView && coverDrawn) {
                     LaunchedEffect(bridge) {
                         delay(15.seconds)
+                        if (!bridge.isRendered && bridge.unavailableReason == null) {
+                            bridge.unavailableReason = "beste.schule konnte nicht geladen werden. Bitte überprüfe deine Internetverbindung."
+                        }
                         bridge.isReady = true
                         bridge.isBackdropShown = true
                     }

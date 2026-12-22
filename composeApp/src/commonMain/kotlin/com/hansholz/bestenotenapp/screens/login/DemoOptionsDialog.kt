@@ -50,7 +50,7 @@ fun DemoOptionsDialog(
 
     EnhancedAlertDialog(
         visible = visible,
-        onDismissRequest = {},
+        onDismissRequest = onDismissRequest,
         maxWidth = 440.dp,
         icon = { Icon(MaterialSymbols.Rounded.Tune, null) },
         title = { Text("Demo-Account anpassen") },
@@ -104,7 +104,9 @@ fun DemoOptionsDialog(
                 )
                 PreferenceItem(
                     title = "Durchschnittliche Leistung",
-                    subtitle = "Ø ${options.averagePoints} Punkte · etwa Note ${((17 - options.averagePoints) / 3f).roundToInt().coerceIn(1, 6)}",
+                    subtitle =
+                        "Ø ${options.averagePoints} ${if (options.averagePoints == 1) "Punkt" else "Punkte"}" +
+                            " · etwa Note ${((17 - options.averagePoints) / 3f).roundToInt().coerceIn(1, 6)}",
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -113,14 +115,14 @@ fun DemoOptionsDialog(
                             onValueChange = { onOptionsChange(options.copy(averagePoints = it)) },
                             valueRange = 0..15,
                             contentDescription = "Durchschnittliche Leistung",
-                            stateDescription = "${options.averagePoints} Punkte",
+                            stateDescription = "${options.averagePoints} ${if (options.averagePoints == 1) "Punkt" else "Punkte"}",
                             modifier = sliderModifier,
                         )
                     },
                 )
                 PreferenceItem(
                     title = "Schwankung der Noten",
-                    subtitle = "± ${options.variation} Punkte",
+                    subtitle = "± ${options.variation} ${if (options.variation == 1) "Punkt" else "Punkte"}",
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -129,7 +131,7 @@ fun DemoOptionsDialog(
                             onValueChange = { onOptionsChange(options.copy(variation = it)) },
                             valueRange = 0..6,
                             contentDescription = "Schwankung der Noten",
-                            stateDescription = "${options.variation} Punkte",
+                            stateDescription = "${options.variation} ${if (options.variation == 1) "Punkt" else "Punkte"}",
                             modifier = sliderModifier,
                         )
                     },

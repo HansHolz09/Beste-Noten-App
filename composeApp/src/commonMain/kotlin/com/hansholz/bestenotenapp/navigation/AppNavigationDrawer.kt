@@ -88,7 +88,10 @@ fun AppNavigationDrawer(
                     onDestinationSelected = { screen ->
                         if (screen == Fragment.Grades) viewModel.gradesSharedKey.value = "grades-card"
                         scope.launch {
-                            navController.navigate(screen.route)
+                            navController.navigate(screen.route) {
+                                launchSingleTop = true
+                                popUpTo(screen.route)
+                            }
                             if (isCompactWindow) viewModel.closeOrOpenDrawer(isCompactWindow)
                         }
                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)

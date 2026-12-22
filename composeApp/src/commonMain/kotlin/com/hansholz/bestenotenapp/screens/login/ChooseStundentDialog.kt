@@ -28,7 +28,7 @@ import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
     val vibrator = rememberEnhancedVibrator()
 
-    var selectedStudent by remember { mutableStateOf("") }
+    var selectedStudent by remember(loginViewModel.chooseStudentDialog.second) { mutableStateOf("") }
     EnhancedAlertDialog(
         visible = loginViewModel.chooseStudentDialog.first && loginViewModel.chooseStudentDialog.second != null,
         onDismissRequest = {},

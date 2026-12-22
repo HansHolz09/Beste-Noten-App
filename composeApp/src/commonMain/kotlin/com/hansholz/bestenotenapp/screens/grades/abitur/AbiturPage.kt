@@ -79,7 +79,7 @@ fun AbiturPage(
     }
 
     LaunchedEffect(active) {
-        if (active && abiturViewModel.isLoading) abiturViewModel.loadData(viewModel, abiConfig)
+        if (active && (abiturViewModel.isLoading || !abiConfig.setupDone)) abiturViewModel.loadData(viewModel, abiConfig)
     }
     LaunchedEffect(abiturViewModel.isLoading, abiConfig, gradeAverageUseWeighting) {
         if (abiturViewModel.isLoading) return@LaunchedEffect

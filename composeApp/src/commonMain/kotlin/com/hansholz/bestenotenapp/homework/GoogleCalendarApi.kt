@@ -103,7 +103,7 @@ class GoogleCalendarApi(
                         authorize(forceRefresh)
                     }
                 }
-            if (!response.status.isSuccess() && response.status != HttpStatusCode.NotFound) {
+            if (!response.status.isSuccess() && response.status !in listOf(HttpStatusCode.NotFound, HttpStatusCode.Gone)) {
                 response.throwGoogleError()
             }
         }

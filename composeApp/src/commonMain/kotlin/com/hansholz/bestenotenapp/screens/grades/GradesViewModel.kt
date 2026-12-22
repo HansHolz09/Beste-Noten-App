@@ -73,13 +73,16 @@ class GradesViewModel(
     }
 
     fun isSelected(
+        viewModel: AppViewModel,
         collection: GradeCollection,
         halfYearsByYear: Map<Int, List<Interval>>,
     ): Boolean =
         if (selectedSecondaryStage == SecondaryStage.TWO && selectedHalfYears.isNotEmpty()) {
             halfYearOf(collection, halfYearsByYear)?.id.let { id -> selectedHalfYears.any { it.id == id } }
+        } else if (selectedYears.isEmpty()) {
+            viewModel.levelFor(collection)?.secondaryStage().let { it == null || selectedSecondaryStage == null || it == selectedSecondaryStage }
         } else {
-            selectedYears.isEmpty() || selectedYears.any { it.id == collection.interval?.yearId }
+            selectedYears.any { it.id == collection.interval?.yearId }
         }
 
     fun toggleHalfYear(

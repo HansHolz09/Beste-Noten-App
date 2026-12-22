@@ -58,7 +58,7 @@ fun AccountSchoolDialog(
                     ?.find { it.id.toString() == viewModel.studentId.value }
             val level = viewModel.level.value
             val school = viewModel.user.value?.school
-            val schoolAdress = "${school?.street} ${school?.streetNr} ${school?.city}"
+            val schoolAdress = listOfNotNull(school?.street, school?.streetNr, school?.postalCode, school?.city).joinToString(" ")
             val scrollState = rememberScrollState()
             Column(Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState)) {
                 SelectionContainer {
@@ -138,7 +138,7 @@ fun AccountSchoolDialog(
                                             append(school.email)
                                         }
                                     }
-                                    if (!schoolAdress.contains(" null ")) {
+                                    if (schoolAdress.isNotBlank()) {
                                         append("\n• Adresse: ")
                                         withLink(
                                             LinkAnnotation.Clickable("open_maps") {

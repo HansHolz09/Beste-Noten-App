@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.components.enhanced
 import androidx.compose.material3.Slider
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
@@ -47,19 +48,21 @@ fun EnhancedSlider(
             stateDescription,
         )
     } else {
-        Slider(
-            state =
-                rememberSliderState(
-                    steps = (valueRange.last - valueRange.first - 1).coerceAtLeast(0),
-                    trackRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
-                ).apply { this.value = value.toFloat() },
-            onValueChange = { change(it.roundToInt()) },
-            modifier =
-                modifier.semantics {
-                    this.contentDescription = contentDescription
-                    this.stateDescription = stateDescription
-                },
-            enabled = enabled,
-        )
+        key(valueRange) {
+            Slider(
+                state =
+                    rememberSliderState(
+                        steps = (valueRange.last - valueRange.first - 1).coerceAtLeast(0),
+                        trackRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
+                    ).apply { this.value = value.toFloat() },
+                onValueChange = { change(it.roundToInt()) },
+                modifier =
+                    modifier.semantics {
+                        this.contentDescription = contentDescription
+                        this.stateDescription = stateDescription
+                    },
+                enabled = enabled,
+            )
+        }
     }
 }

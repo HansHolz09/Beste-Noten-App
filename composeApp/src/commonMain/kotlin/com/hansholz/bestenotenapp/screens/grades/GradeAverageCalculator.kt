@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.screens.grades
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.api.models.Level
 import com.hansholz.bestenotenapp.api.models.School
+import com.hansholz.bestenotenapp.screens.grades.abitur.roundPoints
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.gradeScale
@@ -114,7 +115,7 @@ class GradeAverageCalculator {
         if (activeCategories.isEmpty()) {
             return SubjectAverageResult(
                 average = null,
-                hasError = true,
+                hasError = false,
                 weightsSum = 0,
                 ignoreWeightingValidation = true,
                 secondaryStage = secondaryStage,
@@ -166,9 +167,8 @@ class GradeAverageCalculator {
     }
 
     fun formatAverageLabel(result: SubjectAverageResult): String {
-        if (result.hasError || result.average == null || result.average.isNaN()) {
-            return "∅ Fehler"
-        }
+        if (result.hasError) return "∅ Fehler"
+        if (result.average == null) return "∅ –"
         return if (result.secondaryStage == SecondaryStage.TWO) {
             "∅ ${formatPoints(result.average)} P. (Note ${secondaryTwoGrade(result.average)})"
         } else {
@@ -202,7 +202,6 @@ class GradeAverageCalculator {
     fun loadSubjectWeighting(
         kSafe: KSafe,
         subjectKey: String,
-        typeNames: Collection<String>,
         useWeightingInsteadOfPercent: Boolean,
         school: School? = null,
     ): SubjectWeightingConfig {
@@ -213,7 +212,6 @@ class GradeAverageCalculator {
 
         val overrides =
             (stored?.typeCategoryOverrides ?: emptyMap())
-                .filterKeys { typeNames.contains(it) }
                 .mapNotNull { typeName ->
                     typeName.value
                         .takeIf { it == CATEGORY_EXAM || it == CATEGORY_OTHER }
@@ -299,7 +297,7 @@ class GradeAverageCalculator {
     }
 
     private fun secondaryTwoGrade(value: Float): String =
-        when (value.toInt().coerceIn(0, 15)) {
+        when (value.roundPoints().coerceIn(0, 15)) {
             15 -> "1+"
             14 -> "1"
             13 -> "1-"

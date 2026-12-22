@@ -63,6 +63,8 @@ fun YearSelectionDialog(
             EnhancedAnimatedContent(homeViewModel.isYearSelectionDialogLoading) { isLoading ->
                 if (isLoading) {
                     ContainedLoadingIndicator(Modifier.padding(100.dp))
+                } else if (viewModel.years.isEmpty()) {
+                    Text("Es sind keine Schuljahre verfügbar.")
                 } else {
                     val listState = rememberLazyListState()
                     LazyColumn(

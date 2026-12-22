@@ -312,8 +312,8 @@ fun BasicEnhancedAlertDialog(
         } else if (nativeComponentsEnabled) {
             delay(320.milliseconds)
             visibleAnimated = false
-        } else if (getPlatform() != Platform.ANDROID) {
-            delay(200.milliseconds)
+        } else {
+            delay(if (getPlatform() == Platform.ANDROID) 400.milliseconds else 200.milliseconds)
             visibleAnimated = false
         }
     }

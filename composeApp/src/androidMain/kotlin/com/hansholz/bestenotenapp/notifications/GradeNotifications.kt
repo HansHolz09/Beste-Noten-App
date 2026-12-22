@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.hansholz.bestenotenapp.security.kSafeProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,7 @@ actual object GradeNotifications {
     actual val isSupported: Boolean = true
 
     private const val ALARM_REQUEST_CODE = 1002
+    private const val KEY_NEXT_ALARM = "gradeNotificationsNextAlarm"
 
     private var applicationContext: Context? = null
     private var activityRef: WeakReference<Activity?> = WeakReference(null)
@@ -72,24 +74,26 @@ actual object GradeNotifications {
         refreshScheduling()
     }
 
-    actual fun refreshScheduling() {
+    actual fun refreshScheduling() = refreshScheduling(replace = false)
+
+    private fun refreshScheduling(replace: Boolean) {
         val context = applicationContext ?: return
         if (!GradeNotificationEngine.shouldSchedule()) {
             cancelScheduledAlarms()
             return
         }
         ensureNotificationServiceInitialized(context)
-        scheduleNextAlarm(context)
+        scheduleNextAlarm(context, replace)
     }
 
     actual fun onSettingsUpdated() {
-        refreshScheduling()
-        checkTimetableBaseline()
+        refreshScheduling(replace = true)
+        checkBaseline()
     }
 
     actual fun onLogin() {
         refreshScheduling()
-        checkTimetableBaseline()
+        checkBaseline()
     }
 
     actual fun onLogout() {
@@ -104,6 +108,7 @@ actual object GradeNotifications {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             ) {
+                if (!hasPermission()) return@withContext false
                 requestExactAlarmPermissionIfNeeded(activity)
                 return@withContext true
             }
@@ -164,12 +169,13 @@ actual object GradeNotifications {
     internal fun handleBootCompleted(context: Context) {
         setApplicationContext(context.applicationContext)
         ensureNotificationServiceInitialized(applicationContext)
-        refreshScheduling()
+        refreshScheduling(replace = true)
     }
 
-    private fun checkTimetableBaseline() {
+    private fun checkBaseline() {
         val context = applicationContext ?: return
-        if (TimetableNotificationEngine.needsBaseline() && GradeNotificationEngine.shouldSchedule()) scope.launch { runCheckIfPermitted(context) }
+        val needsBaseline = TimetableNotificationEngine.needsBaseline() || (GradeNotificationEngine.isEnabled() && !GradeNotificationEngine.hasBaseline())
+        if (needsBaseline && GradeNotificationEngine.shouldSchedule()) scope.launch { runCheckIfPermitted(context) }
     }
 
     private fun setApplicationContext(context: Context) {
@@ -179,8 +185,17 @@ actual object GradeNotifications {
         }
     }
 
-    private fun scheduleNextAlarm(context: Context) {
-        val triggerAtMillis = System.currentTimeMillis() + GradeNotificationEngine.getNextCheckDelayMillis()
+    private fun scheduleNextAlarm(
+        context: Context,
+        replace: Boolean = true,
+    ) {
+        val now = System.currentTimeMillis()
+        val nextCheck = now + GradeNotificationEngine.getNextCheckDelayMillis()
+        val triggerAtMillis =
+            kSafeProvider(GradeNotificationEngine.kSafe) {
+                val scheduled = get(KEY_NEXT_ALARM, 0L)
+                (if (!replace && scheduled in now..nextCheck) scheduled else nextCheck).also { put(KEY_NEXT_ALARM, it) }
+            }
         val manager =
             alarmManager ?: (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.also {
                 alarmManager = it
@@ -196,6 +211,7 @@ actual object GradeNotifications {
 
     private fun cancelScheduledAlarms() {
         val context = applicationContext ?: return
+        GradeNotificationEngine.kSafe.deleteDirect(KEY_NEXT_ALARM)
         val existingIntent =
             PendingIntent.getBroadcast(
                 context,

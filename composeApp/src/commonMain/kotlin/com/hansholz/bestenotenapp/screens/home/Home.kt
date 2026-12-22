@@ -524,7 +524,7 @@ fun Home(
                                                                     getGreeting(
                                                                         viewModel.user.value
                                                                             ?.students
-                                                                            ?.firstOrNull()
+                                                                            ?.find { it.id.toString() == viewModel.studentId.value }
                                                                             ?.forename ?: "du",
                                                                     )
                                                             }
@@ -636,7 +636,7 @@ fun Home(
                                                                     },
                                                                     colors = ListItemDefaults.colors(Color.Transparent),
                                                                 ) {
-                                                                    Text("${it.subject?.let(::shortSubjectName)}: ${it.name}")
+                                                                    Text(listOfNotNull(it.subject?.let(::shortSubjectName), it.name).joinToString(": "))
                                                                 }
                                                             }
                                                         }
@@ -1481,6 +1481,7 @@ fun Home(
                                             Text(
                                                 text = "Account- und Schuldaten",
                                                 modifier = Modifier.align(Alignment.Center),
+                                                textAlign = TextAlign.Center,
                                                 style = typography.headlineSmall,
                                             )
                                             EnhancedIconButton(
@@ -1517,7 +1518,12 @@ fun Home(
                                             homeViewModel.isYearSelectionDialogShown = true
                                         },
                                     ) {
-                                        Text("Schuljahr ${viewModel.user.value?.year?.name}")
+                                        Text(
+                                            viewModel.user.value
+                                                ?.year
+                                                ?.name
+                                                ?.let { "Schuljahr $it" } ?: "Schuljahr wählen",
+                                        )
                                     }
                                 }
                             }

@@ -91,11 +91,18 @@ fun abiRuleSet(
             AbiRuleSet(
                 id = id,
                 name = "Sachsen (Berufliches Gymnasium)",
-                exact = true,
                 qStartGrade = 12,
                 courses = 36,
                 underWeighted = true,
+                zeroInAnyCourse = true,
                 bellWrittenDouble = true,
+                requirements =
+                    listOf(
+                        AbiRequirement("Geschichte/Gemeinschaftskunde", setOf(SubjectGroup.HISTORY), 2),
+                        AbiRequirement("Naturwissenschaft", setOf(SubjectGroup.SCIENCE), 2),
+                        AbiRequirement("Religion oder Ethik", setOf(SubjectGroup.RELIGION), 2),
+                    ),
+                oneFromEachSubject = true,
                 religionCoversSocial = false,
                 sportExam = false,
                 p3Groups = setOf(SubjectGroup.GERMAN, SubjectGroup.MATH, SubjectGroup.SCIENCE),
@@ -200,7 +207,7 @@ fun abiRuleSet(
                         AbiRequirement("Fremdsprache", setOf(SubjectGroup.LANGUAGE), 4),
                         AbiRequirement("Kunst oder Musik", setOf(SubjectGroup.ARTS), 2),
                         AbiRequirement("Geschichte", setOf(SubjectGroup.HISTORY), 4),
-                        AbiRequirement("zwei Naturwissenschaften", setOf(SubjectGroup.SCIENCE), 4, subjects = 2),
+                        AbiRequirement("in jeder von zwei Naturwissenschaften", setOf(SubjectGroup.SCIENCE), 4, subjects = 2),
                         AbiRequirement("Geographie oder GRW", setOf(SubjectGroup.SOCIAL), 2),
                         AbiRequirement("Religion oder Ethik", setOf(SubjectGroup.RELIGION), 2),
                     ),

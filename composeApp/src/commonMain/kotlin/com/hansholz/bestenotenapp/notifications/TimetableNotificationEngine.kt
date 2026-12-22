@@ -18,6 +18,7 @@ import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.isRelevant
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
+import com.hansholz.bestenotenapp.utils.weekNr
 import com.hansholz.bestenotenapp.utils.weekOfYear
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -335,8 +336,6 @@ internal object TimetableNotificationEngine {
             runIgnoringErrors { writeBesteSchuleCache(studentId, "journalWeek_$nr", GradeNotificationEngine.cacheJson.encodeToString(week)) }
         }
     }
-
-    private val LocalDate.weekNr get() = "${plus(3, DateTimeUnit.DAY).year}-$weekOfYear"
 
     private fun TimetableNotificationItem.payload(
         id: Int,

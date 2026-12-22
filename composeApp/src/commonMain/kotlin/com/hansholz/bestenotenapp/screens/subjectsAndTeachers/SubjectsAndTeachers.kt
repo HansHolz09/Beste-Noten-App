@@ -214,16 +214,9 @@ fun SubjectsAndTeachers(
                                                         Text(
                                                             text =
                                                                 "${subject?.name ?: "Unbekanntes Fach"} " +
-                                                                    "(${teachers?.joinToString {
-                                                                        (
-                                                                            if (showTeachersWithFirstname) {
-                                                                                it.forename
-                                                                            } else {
-                                                                                it.forename?.take(
-                                                                                    1,
-                                                                                ) + "."
-                                                                            }
-                                                                        ) + " " + it.name
+                                                                    "(${teachers?.ifEmpty { null }?.joinToString {
+                                                                        listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name)
+                                                                            .joinToString(" ")
                                                                     }
                                                                         ?: "Kein Lehrer"})",
                                                         )
@@ -275,8 +268,11 @@ fun SubjectsAndTeachers(
                                                         colors = ListItemDefaults.colors(Color.Transparent),
                                                     ) {
                                                         Text(
-                                                            (if (showTeachersWithFirstname) teacher?.forename else teacher?.forename?.take(1) + ".") + " " +
-                                                                teacher?.name + " (" + subjects.joinToString { it?.name ?: "unbekanntes Fach" } + ")",
+                                                            listOfNotNull(
+                                                                if (showTeachersWithFirstname) teacher?.forename else teacher?.forename?.take(1)?.plus("."),
+                                                                teacher?.name,
+                                                            ).joinToString(" ") +
+                                                                " (" + subjects.joinToString { it?.name ?: "unbekanntes Fach" } + ")",
                                                         )
                                                     }
                                                 }

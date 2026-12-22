@@ -90,6 +90,8 @@ private fun JournalLesson.canJoinBlockWith(next: JournalLesson): Boolean {
     val nextLessonNumber = next.nr.toIntOrNull()
     return (lessonNumber == null || nextLessonNumber == null || nextLessonNumber == lessonNumber + 1) &&
         group?.id == next.group?.id &&
+        subject?.id == next.subject?.id &&
+        (status == "canceled") == (next.status == "canceled") &&
         teachers
             .orEmpty()
             .map { it.id?.let { id -> "id:$id" } ?: it.localId?.let { localId -> "local:$localId" } ?: "name:${it.forename}:${it.name}" }
@@ -117,7 +119,7 @@ private fun List<JournalLesson>.toBlockLesson(): JournalLesson {
         }
 
     return first.copy(
-        nr = "${first.nr}–${last().nr}",
+        nr = "${first.nr}.–${last().nr}",
         nrs = joinToString(",") { it.nr },
         times = flatMap { it.times ?: listOfNotNull(it.time) },
         time = firstTime.copy(to = firstStart.plusMinutes(teachingMinutes).toString()),

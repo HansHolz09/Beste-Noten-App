@@ -64,16 +64,14 @@ fun AbsenceInfoDialog(
                             append("\nErstellt: ")
                         }
                         append(
-                            "am ${absence.recordedAt?.let { formateDate(it.take(10)) }} " +
-                                "um ${absence.recordedAt?.takeLast(8)?.take(5)}",
+                            absence.recordedAt?.let { "am ${formateDate(it.take(10))} um ${it.takeLast(8).take(5)}" } ?: "unbekannt",
                         )
                         if (absence.teacher != null) {
                             append(
-                                " von ${if (showTeachersWithFirstname) {
-                                    absence.teacher.forename
-                                } else {
-                                    absence.teacher.forename?.take(1) + "."
-                                }} ${absence.teacher.name}",
+                                " von " +
+                                    absence.teacher.let {
+                                        listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ")
+                                    },
                             )
                         }
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {

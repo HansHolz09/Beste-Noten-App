@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -83,7 +82,10 @@ fun StatsDialog(
                 viewModel.intervals.isEmpty() ||
                     viewModel.noSchoolDates.value == null ||
                     viewModel.dayStudentCount.value == null ||
-                    viewModel.lessonStudentBySlot.isEmpty()
+                    viewModel.lessonStudentCount.value == null ||
+                    viewModel.lessonStudentBySlot.isEmpty() ||
+                    viewModel.currentDayStudentCount.value == null ||
+                    viewModel.currentLessonStudentCount.value == null
             )
         ) {
             homeViewModel.isStatsDialogLoading = true
@@ -112,8 +114,8 @@ fun StatsDialog(
                     launch { viewModel.getLessonStudentBySlot(viewModel.user.value?.year)?.let { viewModel.currentLessonStudentBySlot.addAll(it) } }
                 }
             }
-            homeViewModel.isStatsDialogLoading = false
         }
+        homeViewModel.isStatsDialogLoading = false
     }
 
     EnhancedAlertDialog(
@@ -159,7 +161,7 @@ fun StatsDialog(
                         }
                     },
                 ) {
-                    Icon(MaterialSymbols.Rounded.Refresh, null)
+                    Icon(MaterialSymbols.Rounded.Refresh, "Statistiken aktualisieren")
                 }
             }
         },
@@ -306,7 +308,7 @@ fun StatsDialog(
                                             "Unterrichtsstunden: ${currentLessonData?.count}",
                                             "Abwesende Stunden: ${currentLessonData?.notPresentCount} (davon ${currentLessonData?.notPresentWithAbsenceCount}" +
                                                 " entschuldigt, $currentLessonsNotPresentWithoutAbsenceCount nicht)",
-                                        ).forEach { withStyle(bulletStyle) { append("• $it") } }
+                                        ).forEach { withStyle(bulletStyle) { append("• ${it.replace("null", "–")}") } }
                                         withStyle(arrowStyle) {
                                             append("➜ Durchschnittlich ${currentAverage ?: "–"} Stunden/Tag, ${currentPresence ?: "–"}% Anwesenheit")
                                         }
@@ -320,7 +322,7 @@ fun StatsDialog(
                                             "Unterrichtsstunden: ${lessonData?.count}",
                                             "Abwesende Stunden: ${lessonData?.notPresentCount} (davon ${lessonData?.notPresentWithAbsenceCount} entschuldigt," +
                                                 " $lessonsNotPresentWithoutAbsenceCount nicht)",
-                                        ).forEach { withStyle(bulletStyle) { append("• $it") } }
+                                        ).forEach { withStyle(bulletStyle) { append("• ${it.replace("null", "–")}") } }
                                         withStyle(arrowStyle) {
                                             append("➜ Durchschnittlich ${average ?: "–"} Stunden/Tag, ${presence ?: "–"}% Anwesenheit")
                                         }
@@ -445,7 +447,7 @@ fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
                         Text(
                             text = "${lesson.presentCount}/${lesson.count}",
                             modifier = Modifier.padding(5.dp).height(20.dp).align(Alignment.CenterHorizontally),
-                            autoSize = TextAutoSize.StepBased(stepSize = 5.sp),
+                            fontSize = 12.sp,
                             maxLines = 1,
                         )
                     }

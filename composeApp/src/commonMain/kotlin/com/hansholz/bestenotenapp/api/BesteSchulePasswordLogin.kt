@@ -108,7 +108,7 @@ class BesteSchulePasswordLogin {
         rejectedMessage: String,
     ): PasswordLoginStep {
         if (response.status == HttpStatusCode.Found) {
-            requireRedirectToHome(response)
+            requireRedirectToHome(response, rejectedMessage)
         } else if (response.status != HttpStatusCode.OK) {
             throw PasswordLoginException(rejectedMessage)
         }
@@ -233,9 +233,13 @@ class BesteSchulePasswordLogin {
         return form.attr("method").equals("post", ignoreCase = true) && sameOrigin(action) && Url(action).encodedPath == path
     }
 
-    private fun requireRedirectToHome(response: HttpResponse) {
+    private fun requireRedirectToHome(
+        response: HttpResponse,
+        rejectedMessage: String,
+    ) {
         val location = response.headers[HttpHeaders.Location].orEmpty()
         val url = if (location.startsWith("/")) "$BASE$location" else location
+        if (sameOrigin(url) && Url(url).encodedPath in listOf("/login", "/2fa")) throw PasswordLoginException(rejectedMessage)
         if (!sameOrigin(url) || Url(url).encodedPath != "/home") {
             throw PasswordLoginException("beste.schule hat die Anmeldung anders weitergeleitet.")
         }

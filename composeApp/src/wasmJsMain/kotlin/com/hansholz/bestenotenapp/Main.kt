@@ -34,7 +34,8 @@ fun main() {
             preloadFont(it)
         }
         preloadImageBitmap(Res.drawable.logo)
-        if (!Url(window.location.href).parameters.isEmpty()) {
+        val parameters = Url(window.location.href).parameters
+        if ("code" in parameters || "error" in parameters) {
             LaunchedEffect(Unit) {
                 PlatformCodeAuthFlow.handleRedirect()
             }

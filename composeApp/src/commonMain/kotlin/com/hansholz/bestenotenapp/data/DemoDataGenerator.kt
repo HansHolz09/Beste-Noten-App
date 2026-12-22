@@ -29,6 +29,7 @@ import com.hansholz.bestenotenapp.api.models.TimeTableTime
 import com.hansholz.bestenotenapp.api.models.TimeTableTimeLesson
 import com.hansholz.bestenotenapp.api.models.User
 import com.hansholz.bestenotenapp.api.models.Year
+import com.hansholz.bestenotenapp.utils.weekNr
 import com.hansholz.bestenotenapp.utils.weekOfYear
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -373,7 +374,7 @@ object DemoDataGenerator {
                     List(listOf(15..30, 30..100, 100..150)[options.gradeAmount].random()) {
                         Triple(
                             gradeSubjects.random().let { subjectMap.getValue(it.first) },
-                            from.plus(Random.nextInt(from.daysUntil(to)), DateTimeUnit.DAY),
+                            from.plus(Random.nextInt(from.daysUntil(minOf(to, now)).coerceAtLeast(0) + 1), DateTimeUnit.DAY),
                             listOf("Klassenarbeit", "Test", "Mündlich", "Sonstige").random(),
                         )
                     }
@@ -447,7 +448,9 @@ object DemoDataGenerator {
                 validFrom = "?",
                 validTo = "?",
                 weeks = null,
-                noSchoolDates = years.flatMap(::generateNoSchoolDatesForYear),
+                noSchoolDates =
+                    years.flatMap(::generateNoSchoolDatesForYear) -
+                        now.plus(2, DateTimeUnit.DAY).let { day -> List(7) { day.plus(it + 1 - day.dayOfWeek.isoDayNumber, DateTimeUnit.DAY).toString() }.toSet() },
                 lessons =
                     generateJournalWeek(
                         Clock.System
@@ -606,6 +609,7 @@ object DemoDataGenerator {
     fun generateJournalWeek(
         date: LocalDate,
         weekPlan: List<List<Subject>>,
+        noSchoolDates: List<String> = emptyList(),
     ): JournalWeek {
         val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
         val nowDate =
@@ -769,12 +773,12 @@ object DemoDataGenerator {
                 JournalDay(
                     id = "day-$dayIndex",
                     date = dayDate.toString(),
-                    lessons = lessons,
-                    notes = dayNotes,
+                    lessons = lessons.takeUnless { dayDate.toString() in noSchoolDates }.orEmpty(),
+                    notes = dayNotes.takeUnless { dayDate.toString() in noSchoolDates }.orEmpty(),
                 ),
             )
         }
-        val weekId = "${monday.year}-${monday.weekOfYear}"
+        val weekId = monday.weekNr
         return JournalWeek(
             id = weekId,
             calendarYear = monday.year,
@@ -800,7 +804,7 @@ object DemoDataGenerator {
         return listOf(
             Interval(
                 id = firstId,
-                name = "1.HJ ${year.name}",
+                name = "1. HJ ${year.name}",
                 type = "half_year",
                 from = year.from,
                 to = firstHalfEnd.toString(),
@@ -810,7 +814,7 @@ object DemoDataGenerator {
             ),
             Interval(
                 id = secondId,
-                name = "2.HJ ${year.name}",
+                name = "2. HJ ${year.name}",
                 type = "half_year",
                 from = secondHalfStart.toString(),
                 to = year.to,

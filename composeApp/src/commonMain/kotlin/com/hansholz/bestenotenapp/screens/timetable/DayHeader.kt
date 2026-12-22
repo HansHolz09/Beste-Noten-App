@@ -54,6 +54,7 @@ fun DayHeader(
     val vibrator = rememberEnhancedVibrator()
     val showNotes by LocalShowNotes.current
     val homeworkEnabled by LocalHomeworkEnabled.current
+    val visibleNotes = notes.takeIf { showNotes }
     val homeworkRevision = viewModel.homeworkRevision.intValue
     var homework by remember(date) { mutableStateOf(emptyList<HomeworkEntry>()) }
 
@@ -93,7 +94,7 @@ fun DayHeader(
     val errorColor = colorScheme.error
     val colors =
         buildList {
-            notes.orEmpty().forEach { note ->
+            visibleNotes.orEmpty().forEach { note ->
                 add(
                     note.type
                         ?.color
@@ -112,7 +113,7 @@ fun DayHeader(
         modifier =
             Modifier
                 .padding(vertical = 8.dp)
-                .clickable(null, null, homeworkEnabled || (showNotes && !notes.isNullOrEmpty())) {
+                .clickable(null, null, homeworkEnabled || !visibleNotes.isNullOrEmpty()) {
                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                     isNotesDialogUsed = true
                     isNotesDialogShown.value = true
@@ -122,7 +123,7 @@ fun DayHeader(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = dayAbbreviation, color = color ?: Color.Unspecified, fontWeight = FontWeight.Bold)
-            if (showNotes && !captureOnly && (!notes.isNullOrEmpty() || homework.isNotEmpty())) {
+            if (!captureOnly && (!visibleNotes.isNullOrEmpty() || homework.isNotEmpty())) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Article,
                     contentDescription = "Notizen oder Hausaufgaben vorhanden",
@@ -148,7 +149,7 @@ fun DayHeader(
     if (isNotesDialogUsed) {
         NotesDialog(
             visible = isNotesDialogShown,
-            notes = notes,
+            notes = visibleNotes,
             dateLabel = formattedDate,
             date = date,
             homework = homework,

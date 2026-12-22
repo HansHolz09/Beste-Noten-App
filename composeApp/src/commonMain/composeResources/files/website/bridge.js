@@ -154,6 +154,7 @@
   var backdropShown = Promise.resolve();
   function keepLast() {
     var head = document.head || document.documentElement;
+    if (themeStyle && head.lastElementChild === themeStyle && (!fontStyle || themeStyle.previousElementSibling === fontStyle)) return;
     [fontStyle, themeStyle].forEach(function (style) { if (style) head.appendChild(style); });
   }
   var appDark = false;

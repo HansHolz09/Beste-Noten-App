@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.app.MultiWindowModeChangedInfo
@@ -42,7 +43,7 @@ internal actual fun SystemAppearance(
         onDispose { provider?.removeOnMultiWindowModeChangedListener(listener) }
     }
 
-    LaunchedEffect(isDark, isInMultiWindowMode) {
+    LaunchedEffect(isDark, isInMultiWindowMode, LocalConfiguration.current) {
         val window = activity.window
 
         WindowInsetsControllerCompat(window, window.decorView).apply {

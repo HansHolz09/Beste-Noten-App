@@ -122,8 +122,10 @@ internal fun DailyScheduleLayout(
                             parsedAbsences.any { absence ->
                                 absence.fromDate <= date &&
                                     absence.toDate >= date &&
-                                    absence.fromTime <= prepared.start &&
-                                    absence.toTime >= prepared.end
+                                    prepared.block.sourceLessons.any {
+                                        (absence.fromDate < date || absence.fromTime <= SimpleTime.parse(it.time?.from ?: "00:00")) &&
+                                            (absence.toDate > date || absence.toTime >= SimpleTime.parse(it.time?.to ?: "00:00"))
+                                    }
                             }
                         }
                     }.toSet()
@@ -186,7 +188,7 @@ internal fun DailyScheduleLayout(
                                         }
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Text_snippet,
-                                        contentDescription = if (homeworkDone) "Hausaufgabe erledigt" else "Hausaufgabe",
+                                        contentDescription = if (homeworkDone) "Eintrag erledigt" else "Eintrag",
                                         modifier =
                                             Modifier
                                                 .graphicsLayer { scaleX = -1f }

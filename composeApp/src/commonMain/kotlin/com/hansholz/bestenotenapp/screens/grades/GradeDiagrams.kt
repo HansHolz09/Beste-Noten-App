@@ -5,6 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,8 +17,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -33,21 +36,25 @@ import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Remove
@@ -58,7 +65,10 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedCheckbox
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedFilterChip
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
+import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
+import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.utils.SecondaryStage
@@ -101,7 +111,6 @@ import io.github.koalaplot.core.xygraph.DefaultPoint
 import io.github.koalaplot.core.xygraph.FloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
-import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -111,8 +120,19 @@ fun GradeDiagrams(
     viewModel: ViewModel,
     gradesViewModel: GradesViewModel,
 ) {
-    val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val vibrator = rememberEnhancedVibrator()
+
+    LaunchedEffect(gradesViewModel.analyzeYears) {
+        if (gradesViewModel.analyzeYears && !viewModel.allGradeCollectionsLoaded.value) {
+            gradesViewModel.isLoading = true
+            try {
+                viewModel.loadAllGradeCollections()
+            } finally {
+                gradesViewModel.isLoading = false
+            }
+        }
+    }
 
     val hazeState = rememberHazeState()
 
@@ -135,7 +155,7 @@ fun GradeDiagrams(
                 viewModel.gradeCollections
                     .asSequence()
                     .distinctBy { it.id }
-                    .filter { gradesViewModel.isSelected(it, halfYearsByYear) }
+                    .filter { gradesViewModel.isSelected(viewModel, it, halfYearsByYear) }
                     .filter {
                         val value = parseGradeValue(it.grades?.firstOrNull()?.value)
                         value != null && viewModel.levelFor(it)?.gradeScale()?.contains(value) != false
@@ -174,7 +194,7 @@ fun GradeDiagrams(
         val diagramGrades by remember {
             derivedStateOf {
                 visibleFilteredGrades
-                    .mapNotNull { parseGradeValue(it.grades?.firstOrNull()?.value)?.toInt() }
+                    .mapNotNull { parseGradeValue(it.grades?.firstOrNull()?.value) }
                     .sorted()
             }
         }
@@ -199,7 +219,7 @@ fun GradeDiagrams(
                         item {
                             if (!chartsFit) return@item
                             if (diagramGrades.isNotEmpty()) {
-                                val counts: Map<Int, Int> = diagramGrades.groupingBy { it }.eachCount()
+                                val counts: Map<Int, Int> = diagramGrades.groupingBy { it.roundToInt() }.eachCount()
 
                                 val selectedScale =
                                     gradesViewModel.selectedYears.firstNotNullOfOrNull {
@@ -229,7 +249,7 @@ fun GradeDiagrams(
                                         FloatLinearAxisModel(
                                             (minX - 1).toFloat()..(maxX + 1).toFloat(),
                                             minimumMajorTickIncrement = 1f,
-                                            minimumMajorTickSpacing = 10.dp,
+                                            minimumMajorTickSpacing = with(density) { 14.sp.toDp() },
                                             minorTickCount = 0,
                                         ),
                                     yAxisModel =
@@ -600,8 +620,9 @@ fun GradeDiagrams(
                                                                         .ifEmpty { yearId.toString() }
                                                                 },
                                                         ),
-                                                    radialAxisLabels = { Text(it.toInt().toString()) },
+                                                    radialAxisLabels = { Text(it.toInt().toString(), Modifier.wrapContentHeight(unbounded = true)) },
                                                     angularAxisLabels = { Text(it) },
+                                                    modifier = Modifier.requiredSizeIn(minWidth = 100.dp, minHeight = 100.dp),
                                                 ) {
                                                     polarData.forEachIndexed { index, series ->
                                                         PolarPlotSeries(
@@ -651,47 +672,47 @@ fun GradeDiagrams(
 
             EnhancedAnimatedVisibility(chartsFit) {
                 Column(Modifier.onGloballyPositioned { optionsHeight = with(density) { it.size.height.toDp() } }) {
+                    val canAnalyzeYears = viewModel.levelsByYear.values.count { it.secondaryStage() == SecondaryStage.ONE } > 1
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !gradesViewModel.isLoading && canAnalyzeYears) {
+                                    gradesViewModel.analyzeYears = !gradesViewModel.analyzeYears
+                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                }.padding(horizontal = 15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         EnhancedCheckbox(
                             checked = gradesViewModel.analyzeYears,
-                            onCheckedChange = {
-                                scope.launch {
-                                    gradesViewModel.analyzeYears = it
-                                    if (it) {
-                                        if (!viewModel.allGradeCollectionsLoaded.value) {
-                                            gradesViewModel.isLoading = true
-                                            try {
-                                                viewModel.loadAllGradeCollections()
-                                            } finally {
-                                                gradesViewModel.isLoading = false
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                            enabled =
-                                !gradesViewModel.isLoading &&
-                                    viewModel.levelsByYear.values.count { it.secondaryStage() == SecondaryStage.ONE } > 1,
+                            onCheckedChange = { gradesViewModel.analyzeYears = it },
+                            modifier = Modifier.semantics { contentDescription = "Jahre analysieren/vergleichen" },
+                            enabled = !gradesViewModel.isLoading && canAnalyzeYears,
                         )
                         Text(
                             text =
                                 "Jahre analysieren/vergleichen" +
                                     if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) " (Sek. 1)" else "",
+                            modifier = Modifier.alpha(if (canAnalyzeYears) 1f else 0.5f),
                             style = typography.bodyLarge,
                         )
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !gradesViewModel.isLoading) {
+                                    gradesViewModel.filterSubjects = !gradesViewModel.filterSubjects
+                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                }.padding(horizontal = 15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         EnhancedCheckbox(
                             checked = gradesViewModel.filterSubjects,
                             onCheckedChange = { gradesViewModel.filterSubjects = it },
-                            enabled = !gradesViewModel.isLoading && viewModel.years.size > 1,
+                            modifier = Modifier.semantics { contentDescription = "Fächer filtern" },
+                            enabled = !gradesViewModel.isLoading,
                         )
                         Text(
                             text = "Fächer filtern",

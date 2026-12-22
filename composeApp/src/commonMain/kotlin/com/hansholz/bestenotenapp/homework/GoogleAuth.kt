@@ -5,11 +5,19 @@ import com.hansholz.bestenotenapp.api.codeAuthFlowFactory
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import org.publicvalue.multiplatform.oidc.OpenIdConnectClient
+import org.publicvalue.multiplatform.oidc.OpenIdConnectException
 import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.types.CodeChallengeMethod
 import org.publicvalue.multiplatform.oidc.types.remote.AccessTokenResponse
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 
 interface GoogleAuthProvider {
     suspend fun signIn()
@@ -20,7 +28,7 @@ interface GoogleAuthProvider {
 }
 
 class MissingGoogleAuthException(
-    message: String = "Google-Kalender ist nicht verbunden.",
+    message: String = "Google Kalender ist nicht verbunden.",
 ) : IllegalStateException(message)
 
 class KSafeGoogleAuthProvider(
@@ -48,8 +56,8 @@ class KSafeGoogleAuthProvider(
 
     override suspend fun signIn() {
         val flow = factory.createAuthFlow(googleClient)
-        return try {
-            val response =
+        val request =
+            CoroutineScope(Dispatchers.Main).async {
                 flow.getAccessToken(
                     configureAuthUrl = {
                         parameters.append("access_type", "offline")
@@ -58,6 +66,9 @@ class KSafeGoogleAuthProvider(
                     },
                     configureTokenExchange = null,
                 )
+            }
+        return try {
+            val response = withTimeoutOrNull(5.minutes) { request.await() } ?: error("Zeitüberschreitung bei der Anmeldung.")
             val grantedScopes =
                 response.scope
                     .orEmpty()
@@ -71,7 +82,9 @@ class KSafeGoogleAuthProvider(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw MissingGoogleAuthException("Google-Kalender konnte nicht verbunden werden: ${e.message}")
+            throw MissingGoogleAuthException("Google Kalender konnte nicht verbunden werden: ${e.message}")
+        } finally {
+            request.cancel()
         }
     }
 
@@ -89,6 +102,11 @@ class KSafeGoogleAuthProvider(
             val response = googleClient.refreshToken(refreshToken)
             save(response, refreshToken)
             response.access_token
+        } catch (_: OpenIdConnectException.TechnicalFailure) {
+            currentCoroutineContext().ensureActive()
+            error("Google ist gerade nicht erreichbar.")
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             null
         }

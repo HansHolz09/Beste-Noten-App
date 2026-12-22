@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +31,7 @@ import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
 import com.hansholz.bestenotenapp.homework.HomeworkStatus
+import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import kotlinx.coroutines.launch
@@ -46,6 +48,7 @@ fun NotesDialog(
 ) {
     val scope = rememberCoroutineScope()
     val vibrator = rememberEnhancedVibrator()
+    val homeworkEnabled by LocalHomeworkEnabled.current
     val editorVisible = remember { mutableStateOf(false) }
     val editedHomework = remember { mutableStateOf<HomeworkEntry?>(null) }
     val busyEntryId = remember { mutableStateOf<String?>(null) }
@@ -102,56 +105,58 @@ fun NotesDialog(
                         backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     )
                 }
-                item {
-                    PreferenceCategory("Hausaufgaben", reduceTopPadding = notes.isNullOrEmpty())
-                }
-                if (homework.isEmpty()) {
+                if (homeworkEnabled) {
+                    item {
+                        PreferenceCategory("Hausaufgaben", reduceTopPadding = notes.isNullOrEmpty())
+                    }
+                    if (homework.isEmpty()) {
+                        item {
+                            PreferenceItem(
+                                title = "Keine Einträge",
+                                icon = MaterialSymbols.Rounded.Article,
+                                enabled = busyEntryId.value == null,
+                                position = PreferencePosition.Top,
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            )
+                        }
+                    } else {
+                        homeworkItems(
+                            homework = homework,
+                            onEdit = {
+                                editedHomework.value = it
+                                editorVisible.value = true
+                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                            },
+                            onDone = { entry ->
+                                scope.launch {
+                                    busyEntryId.value = entry.localId
+                                    try {
+                                        viewModel.markHomeworkDone(entry.localId, entry.status != HomeworkStatus.DONE)
+                                    } finally {
+                                        busyEntryId.value = null
+                                    }
+                                }
+                            },
+                            enabled = busyEntryId.value == null,
+                            loadingId = busyEntryId.value,
+                            followingItems = 1,
+                        )
+                    }
                     item {
                         PreferenceItem(
-                            title = "Keine Einträge",
-                            icon = MaterialSymbols.Rounded.Article,
+                            title = "Eintrag hinzufügen",
+                            icon = MaterialSymbols.Rounded.Add,
+                            onClick =
+                                {
+                                    editedHomework.value = null
+                                    editorVisible.value = true
+                                    vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                                }.takeIf { busyEntryId.value == null },
                             enabled = busyEntryId.value == null,
-                            position = PreferencePosition.Top,
+                            position = PreferencePosition.Bottom,
                             backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         )
                     }
-                } else {
-                    homeworkItems(
-                        homework = homework,
-                        onEdit = {
-                            editedHomework.value = it
-                            editorVisible.value = true
-                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                        },
-                        onDone = { entry ->
-                            scope.launch {
-                                busyEntryId.value = entry.localId
-                                try {
-                                    viewModel.markHomeworkDone(entry.localId, entry.status != HomeworkStatus.DONE)
-                                } finally {
-                                    busyEntryId.value = null
-                                }
-                            }
-                        },
-                        enabled = busyEntryId.value == null,
-                        loadingId = busyEntryId.value,
-                        followingItems = 1,
-                    )
-                }
-                item {
-                    PreferenceItem(
-                        title = "Eintrag hinzufügen",
-                        icon = MaterialSymbols.Rounded.Add,
-                        onClick =
-                            {
-                                editedHomework.value = null
-                                editorVisible.value = true
-                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                            }.takeIf { busyEntryId.value == null },
-                        enabled = busyEntryId.value == null,
-                        position = PreferencePosition.Bottom,
-                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    )
                 }
             }
         },
