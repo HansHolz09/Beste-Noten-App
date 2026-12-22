@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.screens.settings
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -16,6 +17,7 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +92,7 @@ import com.composables.icons.materialsymbols.rounded.Update
 import com.composables.icons.materialsymbols.rounded.Vibration
 import com.composables.icons.materialsymbols.rounded.Visibility
 import com.composables.icons.materialsymbols.rounded.Wallpaper
+import com.composables.icons.materialsymbols.rounded.Warning
 import com.composables.icons.materialsymbols.rounded.Waving_hand
 import com.composables.icons.materialsymbols.rounded.Wifi
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
@@ -99,6 +102,7 @@ import com.hansholz.bestenotenapp.components.PreferenceCategory
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedSlider
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
@@ -272,6 +276,8 @@ fun Settings(
     val authToken by secureMutableStateOf("", "authToken")
     val showReminderInfoDialog = remember { mutableStateOf(false) }
     val showNotificationPermissionDialog = remember { mutableStateOf(false) }
+    val showIosNotificationInfoDialog = remember { mutableStateOf(false) }
+    var iosNotificationInfoSeen by remember { mutableStateOf(get("iosNotificationInfoSeen", false)) }
     var offlineCacheSize by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(Unit) {
@@ -505,6 +511,7 @@ fun Settings(
                             val enabled = it && GradeNotifications.requestPermission()
                             notificationsEnabled = enabled
                             if (it && !enabled) showNotificationPermissionDialog.value = true
+                            if (enabled && getPlatform() == Platform.IOS) showIosNotificationInfoDialog.value = true
                             if (!viewModel.isDemoAccount.value) {
                                 put("gradeNotificationsEnabled", enabled)
                                 GradeNotifications.onSettingsUpdated()
@@ -539,6 +546,7 @@ fun Settings(
                                 val enabled = it && GradeNotifications.requestPermission()
                                 timetableNotificationsEnabled = enabled
                                 if (it && !enabled) showNotificationPermissionDialog.value = true
+                                if (enabled && getPlatform() == Platform.IOS) showIosNotificationInfoDialog.value = true
                                 if (!viewModel.isDemoAccount.value) {
                                     put("timetableNotificationsEnabled", enabled)
                                     if (!enabled) TimetableNotificationEngine.clear()
@@ -642,16 +650,28 @@ fun Settings(
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         title = "Überprüfungsintervall",
-                        subtitle =
-                            "Aktuell: ${formateInterval(notificationIntervalMinutes)}" +
-                                if (getPlatform() == Platform.IOS) {
-                                    " (${if (getExactPlatform() == ExactPlatform.IPADOS) "iPadOS" else "iOS"} bestimmt den exakten Zeitpunkt, daher sind Verzögerungen möglich)"
-                                } else {
-                                    ""
-                                },
+                        subtitle = "Aktuell: ${formateInterval(notificationIntervalMinutes)}",
                         icon = MaterialSymbols.Rounded.Update,
                         enabled = notificationsEnabled || timetableNotificationsEnabled,
                         position = PreferencePosition.Bottom,
+                        trailingContent = {
+                            val warningColor by animateColorAsState(if (iosNotificationInfoSeen) colorScheme.onSurfaceVariant else colorScheme.error)
+                            EnhancedAnimatedVisibility(getPlatform() == Platform.IOS && (notificationsEnabled || timetableNotificationsEnabled)) {
+                                EnhancedIconButton(
+                                    onClick = {
+                                        showIosNotificationInfoDialog.value = true
+                                        iosNotificationInfoSeen = true
+                                        put("iosNotificationInfoSeen", true)
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = MaterialSymbols.Rounded.Warning,
+                                        contentDescription = "Hinweis zu Benachrichtigungen",
+                                        tint = warningColor,
+                                    )
+                                }
+                            }
+                        },
                         bottomContent = {
                             EnhancedSlider(
                                 value = intervalOptions.indexOf(notificationIntervalMinutes).coerceAtLeast(0),
@@ -1450,6 +1470,16 @@ fun Settings(
                     append("Um Benachrichtigungen für Hausaufgaben zu erhalten, bitte die Google-Kalender-App")
                     append(" mit dem verknüpften Google-Konto auf einem mobilen Gerät installiert haben.")
                 }
+            },
+    )
+    InfoDialog(
+        visible = showIosNotificationInfoDialog,
+        title = "Benachrichtigungen können sich verzögern",
+        message =
+            buildAnnotatedString {
+                append("${if (getExactPlatform() == ExactPlatform.IPADOS) "iPadOS" else "iOS"} bestimmt selbst, wann die App im Hintergrund nach Neuigkeiten sucht. ")
+                append("Das eingestellte Intervall ist daher nur ein Richtwert.\n\n")
+                append("Damit Benachrichtigungen ankommen, darf die App im Hintergrund nicht geschlossen, also nicht in der App-Übersicht nach oben weggewischt werden.")
             },
     )
     InfoDialog(
