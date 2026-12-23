@@ -1185,6 +1185,7 @@ jobs:
           fi
 
       - name: Build RPM
+        if: ${{ !inputs.quick_build }}
         run: |
           set -e
           ./gradlew :${MODULE_PATH}:packageGraalvmRpm
@@ -1193,6 +1194,7 @@ jobs:
           cp "$RPM" "artifacts/linux-x64.rpm"
 
       - name: Build AppImage
+        if: ${{ !inputs.quick_build }}
         run: |
           set -e
           ./gradlew :${MODULE_PATH}:packageGraalvmAppImage
@@ -1207,12 +1209,14 @@ jobs:
           path: artifacts/*.deb
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.quick_build }}
         continue-on-error: ${{ inputs.ignore_artifact_upload_errors }}
         with:
           name: linux-x64-rpm
           path: artifacts/*.rpm
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.quick_build }}
         continue-on-error: ${{ inputs.ignore_artifact_upload_errors }}
         with:
           name: linux-x64-appimage
@@ -1353,6 +1357,7 @@ jobs:
           fi
 
       - name: Build RPM
+        if: ${{ !inputs.quick_build }}
         run: |
           set -e
           ./gradlew :${MODULE_PATH}:packageGraalvmRpm
@@ -1361,6 +1366,7 @@ jobs:
           cp "$RPM" "artifacts/linux-arm64.rpm"
 
       - name: Build AppImage
+        if: ${{ !inputs.quick_build }}
         run: |
           set -e
           ./gradlew :${MODULE_PATH}:packageGraalvmAppImage
@@ -1375,12 +1381,14 @@ jobs:
           path: artifacts/*.deb
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.quick_build }}
         continue-on-error: ${{ inputs.ignore_artifact_upload_errors }}
         with:
           name: linux-arm64-rpm
           path: artifacts/*.rpm
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.quick_build }}
         continue-on-error: ${{ inputs.ignore_artifact_upload_errors }}
         with:
           name: linux-arm64-appimage
