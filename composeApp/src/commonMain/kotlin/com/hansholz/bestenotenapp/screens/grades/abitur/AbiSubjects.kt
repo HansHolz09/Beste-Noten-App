@@ -102,7 +102,7 @@ fun buildAbiSubjects(
     viewModel: ViewModel,
     rules: AbiRuleSet,
     config: AbiConfig,
-    useWeighting: Boolean,
+    gradeWeightings: GradeAverageCalculator.GradeWeightingStore,
 ): List<AbiSubject> {
     val calculator = GradeAverageCalculator()
     val halfYearsByYear = halfYearsByYear(viewModel)
@@ -163,12 +163,11 @@ fun buildAbiSubjects(
                             collections = subjectCollections,
                             weighting =
                                 calculator.loadSubjectWeighting(
-                                    kSafe = viewModel.kSafe,
+                                    store = gradeWeightings,
                                     subjectKey = calculator.subjectWeightingKey(subject.name, subjectCollections),
-                                    useWeightingInsteadOfPercent = useWeighting,
                                     school = viewModel.user.value?.school,
                                 ),
-                            useWeightingInsteadOfPercent = useWeighting,
+                            useWeightingInsteadOfPercent = gradeWeightings.useWeighting == true,
                             level = level,
                         ).average
                         ?.takeIf { !it.isNaN() }

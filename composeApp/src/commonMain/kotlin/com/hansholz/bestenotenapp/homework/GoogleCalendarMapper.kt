@@ -1,5 +1,10 @@
 package com.hansholz.bestenotenapp.homework
 
+import com.hansholz.bestenotenapp.google.GoogleCalendarEvent
+import com.hansholz.bestenotenapp.google.GoogleCalendarEventDateTime
+import com.hansholz.bestenotenapp.google.GoogleCalendarExtendedProperties
+import com.hansholz.bestenotenapp.google.GoogleCalendarReminderOverride
+import com.hansholz.bestenotenapp.google.GoogleCalendarReminders
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

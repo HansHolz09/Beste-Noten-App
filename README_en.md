@@ -32,6 +32,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 - Dialogs for viewing lesson times as well as account and school data
 - Direct support for changing the school year
 - Import/export of app settings, homework entry types and grade weightings as well as grades with the option to view them later without a beste.schule account
+- Optional synchronization of app settings, grade weightings, entry types and the Abitur calculator between multiple devices via Google Drive
 - Full offline mode thanks to caching with automatic switching during server outages
 - Adaptive Material 3 Expressive design on all platforms with dynamically generated background images
 - Native controls with Liquid Glass on iOS/iPadOS 26+

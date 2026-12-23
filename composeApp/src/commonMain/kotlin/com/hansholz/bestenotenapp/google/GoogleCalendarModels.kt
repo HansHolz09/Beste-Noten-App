@@ -1,4 +1,4 @@
-package com.hansholz.bestenotenapp.homework
+package com.hansholz.bestenotenapp.google
 
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName

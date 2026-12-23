@@ -93,7 +93,6 @@ fun HomeCard(
                         if (state.draggedKey == key) {
                             state.draggedKey = null
                             vibrator.enhancedVibrateN(EnhancedVibrations.TICK)
-                            put("homeCardOrder", homeCardOrder)
                         }
                     }
                     detectDragGesturesAfterLongPress(
@@ -131,6 +130,7 @@ fun HomeCard(
                                                 remove(key)
                                                 add(targetIndex, key)
                                             }
+                                        put("homeCardOrder", homeCardOrder)
                                         swapBounds = bounds
                                         vibrator.enhancedVibrateN(EnhancedVibrations.LOW_TICK)
                                         coordinates?.let { nativeAlignmentHaptic?.invoke(it.localToRoot(Offset(it.size.width / 2f, state.grabOffset))) }

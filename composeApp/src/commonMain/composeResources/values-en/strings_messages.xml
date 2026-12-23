@@ -27,12 +27,17 @@
     <string name="message_google_sync_failed">Google Calendar couldn't be synced</string>
     <string name="message_google_sync_timeout">Google Calendar sync timed out</string>
     <string name="message_google_sync_token_invalid">The Google Calendar sync token is invalid.</string>
-    <string name="message_google_not_connected">Google Calendar isn't connected.</string>
+    <string name="message_google_not_connected">Google isn't connected.</string>
     <string name="message_google_unreachable">Google can't be reached right now.</string>
-    <string name="message_google_connect_failed">Google Calendar couldn't be connected</string>
-    <string name="message_google_connect_failed_reason">Google Calendar couldn't be connected: %1$s</string>
+    <string name="message_google_connect_failed">Google couldn't be connected</string>
+    <string name="message_google_connect_failed_reason">Google couldn't be connected: %1$s</string>
     <string name="message_google_login_timeout">The login timed out.</string>
     <string name="message_google_permissions_missing">Not all required permissions were granted.</string>
+    <string name="message_google_account_mismatch">The app is already connected to a different Google account. Choose the same account or turn off the other Google sync first.</string>
+    <string name="message_google_connection_expired">The existing Google connection has expired. Turn off the other Google sync first, then try again.</string>
+    <string name="message_device_synced">Devices synced</string>
+    <string name="message_device_sync_failed">Devices couldn't be synced</string>
+    <string name="message_device_sync_deleted">Synced data deleted</string>
 
     <string name="message_update_available">Update available</string>
     <string name="message_update_versions">from %1$s to %2$s\n%3$s MB</string>

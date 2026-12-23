@@ -214,7 +214,7 @@ import com.hansholz.bestenotenapp.homework.displayTitle
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
-import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.LocalHomeCardOrder
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalMergeSchoolDayLessons
@@ -325,7 +325,7 @@ fun Home(
         val abiturEnabled by LocalAbiturEnabled.current
         val showAbiturCard by LocalShowAbiturCard.current
         val abiConfig by LocalAbiConfig.current
-        val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+        val gradeWeightings by LocalGradeWeightings.current
         val homeCardOrder by LocalHomeCardOrder.current
         val homeworkRevision = viewModel.homeworkRevision.intValue
         var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
@@ -708,11 +708,11 @@ fun Home(
                         }
                         if (showAbiturCard && abiturEnabled && hasSecondaryTwo(viewModel)) {
                             HomeCard("abitur-card", masonryState, masonryScrollState, masonryContentPadding) {
-                                LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeAverageUseWeighting) {
+                                LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeWeightings) {
                                     if (homeViewModel.isAbiturLoading) return@LaunchedEffect
-                                    snapshotFlow { viewModel.gradeCollections.toList() }.collectLatest {
+                                    snapshotFlow { viewModel.gradeCollections.toList() to viewModel.years.toList() }.collectLatest {
                                         homeViewModel.abiturTotal =
-                                            evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false).result.total
+                                            evaluateAbi(viewModel, abiConfig, gradeWeightings, withTargets = false).result.total
                                     }
                                 }
                                 val abiTotal = homeViewModel.abiturTotal

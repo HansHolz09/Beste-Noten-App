@@ -32,6 +32,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 - Dialoge zum Einsehen der Unterrichtszeiten sowie Account- und Schuldaten
 - Direkte Unterstützung zum Wechsel des Schuljahres
 - Import/Export von App-Einstellungen, Hausaufgaben-Eintragstypen und Noten-Gewichtungen sowie der Noten mit Möglichkeit zur späteren Ansicht ohne beste.schule-Account
+- Optionale Synchronisierung von App-Einstellungen, Noten-Gewichtungen, Eintragstypen und Abiturrechner zwischen mehreren Geräten über Google Drive
 - Vollständiger Offline-Modus dank Caching mit automatischem Wechsel bei Serverausfällen
 - Adaptives Material-3-Expressive-Design auf allen Plattformen mit dynamisch generierten Hintergrundbildern
 - Native Bedienelemente mit Liquid Glass auf iOS/iPadOS 26+

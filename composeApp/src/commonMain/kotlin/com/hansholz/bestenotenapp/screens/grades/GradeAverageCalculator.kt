@@ -24,6 +24,7 @@ class GradeAverageCalculator {
     @Serializable
     data class GradeWeightingStore(
         val subjects: Map<String, StoredSubjectWeightingConfig> = emptyMap(),
+        val useWeighting: Boolean? = null,
     )
 
     @Serializable
@@ -209,13 +210,12 @@ class GradeAverageCalculator {
             .sorted()
 
     fun loadSubjectWeighting(
-        kSafe: KSafe,
+        store: GradeWeightingStore,
         subjectKey: String,
-        useWeightingInsteadOfPercent: Boolean,
         school: School? = null,
     ): SubjectWeightingConfig {
-        val stored = loadStore(kSafe).subjects[subjectKey]
-        val defaultWeighting = defaultSubjectWeightingConfig(useWeightingInsteadOfPercent, school)
+        val stored = store.subjects[subjectKey]
+        val defaultWeighting = defaultSubjectWeightingConfig(store.useWeighting == true, school)
         val examWeight = (stored?.examWeight ?: defaultWeighting.examWeight).coerceIn(0, MAX_WEIGHT)
         val otherWeight = (stored?.otherWeight ?: defaultWeighting.otherWeight).coerceIn(0, MAX_WEIGHT)
 
@@ -235,60 +235,30 @@ class GradeAverageCalculator {
         )
     }
 
-    fun persistSubjectWeighting(
-        kSafe: KSafe,
+    fun withSubjectWeighting(
+        store: GradeWeightingStore,
         subjectKey: String,
         weighting: SubjectWeightingConfig,
-    ) {
-        val store = loadStore(kSafe)
-        saveStore(
-            kSafe = kSafe,
-            store =
-                store.copy(
-                    subjects = store.subjects + (subjectKey to weighting.normalize().toStored()),
-                ),
-        )
-    }
+    ): GradeWeightingStore = store.copy(subjects = store.subjects + (subjectKey to weighting.normalize().toStored()))
 
-    fun clearSubjectWeighting(
-        kSafe: KSafe,
-        subjectKey: String,
-    ) {
-        val store = loadStore(kSafe)
-        if (!store.subjects.contains(subjectKey)) return
-        saveStore(
-            kSafe = kSafe,
-            store = store.copy(subjects = store.subjects - subjectKey),
-        )
-    }
-
-    fun convertStoredSubjectWeightingsMode(
-        kSafe: KSafe,
+    fun convertMode(
+        store: GradeWeightingStore,
         useWeightingInsteadOfPercent: Boolean,
-    ) {
-        val store = loadStore(kSafe)
-        if (store.subjects.isEmpty()) return
-
-        val convertedSubjects =
-            store.subjects.mapValues { [_, config] ->
-                val convertedWeights =
-                    if (useWeightingInsteadOfPercent) {
-                        convertPercentToWeight(config.examWeight, config.otherWeight)
-                    } else {
-                        convertWeightToPercent(config.examWeight, config.otherWeight)
-                    }
-                config.copy(
-                    examWeight = convertedWeights.first,
-                    otherWeight = convertedWeights.second,
-                )
-            }
-
-        if (convertedSubjects != store.subjects) {
-            saveStore(
-                kSafe = kSafe,
-                store = store.copy(subjects = convertedSubjects),
-            )
-        }
+    ): GradeWeightingStore {
+        if ((store.useWeighting == true) == useWeightingInsteadOfPercent) return store.copy(useWeighting = useWeightingInsteadOfPercent)
+        return GradeWeightingStore(
+            subjects =
+                store.subjects.mapValues { [_, config] ->
+                    val [examWeight, otherWeight] =
+                        if (useWeightingInsteadOfPercent) {
+                            convertPercentToWeight(config.examWeight, config.otherWeight)
+                        } else {
+                            convertWeightToPercent(config.examWeight, config.otherWeight)
+                        }
+                    config.copy(examWeight = examWeight, otherWeight = otherWeight)
+                },
+            useWeighting = useWeightingInsteadOfPercent,
+        )
     }
 
     private fun formatAverage(value: Float): String {
@@ -325,7 +295,15 @@ class GradeAverageCalculator {
             else -> "6"
         }
 
-    private fun loadStore(kSafe: KSafe): GradeWeightingStore = kSafeProvider(kSafe) { get(WEIGHTING_STORAGE_KEY, GradeWeightingStore()) }
+    fun loadStore(kSafe: KSafe): GradeWeightingStore =
+        kSafeProvider(kSafe) {
+            val store = get(WEIGHTING_STORAGE_KEY, GradeWeightingStore())
+            if (kSafe.getKeyInfo("gradeAverageUseWeighting") == null) return store.copy(useWeighting = store.useWeighting == true)
+            val migratedStore = store.copy(useWeighting = store.useWeighting ?: get("gradeAverageUseWeighting", false))
+            saveStore(kSafe, migratedStore)
+            kSafe.deleteDirect("gradeAverageUseWeighting")
+            migratedStore
+        }
 
     fun saveStore(
         kSafe: KSafe,

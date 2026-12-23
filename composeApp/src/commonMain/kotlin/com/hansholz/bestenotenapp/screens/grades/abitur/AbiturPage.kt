@@ -65,9 +65,8 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
-import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.ViewModel
-import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.utils.joinToText
@@ -81,7 +80,6 @@ import kotlin.math.roundToInt
 @Composable
 fun AbiturPage(
     viewModel: ViewModel,
-    subjectWeightings: Map<String, GradeAverageCalculator.SubjectWeightingConfig>,
     scrollState: ScrollState,
     contentPadding: PaddingValues,
     userScrollEnabled: Boolean,
@@ -93,7 +91,7 @@ fun AbiturPage(
     val abiturViewModel = viewModel { AbiturViewModel() }
     val vibrator = rememberEnhancedVibrator()
     var abiConfig by LocalAbiConfig.current
-    val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+    val gradeWeightings by LocalGradeWeightings.current
     val animationsEnabled by LocalAnimationsEnabled.current
     val masonryState = remember { StableMasonryState() }
 
@@ -105,10 +103,10 @@ fun AbiturPage(
     LaunchedEffect(active) {
         if (active && (abiturViewModel.isLoading || !abiConfig.setupDone)) abiturViewModel.loadData(viewModel, abiConfig)
     }
-    LaunchedEffect(abiturViewModel.isLoading, abiConfig, gradeAverageUseWeighting) {
+    LaunchedEffect(abiturViewModel.isLoading, abiConfig, gradeWeightings) {
         if (abiturViewModel.isLoading) return@LaunchedEffect
-        snapshotFlow { Triple(viewModel.gradeCollections.toList(), viewModel.currentTimetable.value, subjectWeightings.toMap()) }.collectLatest {
-            abiturViewModel.evaluation = evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting)
+        snapshotFlow { viewModel.gradeCollections.toList() to viewModel.currentTimetable.value }.collectLatest {
+            abiturViewModel.evaluation = evaluateAbi(viewModel, abiConfig, gradeWeightings)
         }
     }
 

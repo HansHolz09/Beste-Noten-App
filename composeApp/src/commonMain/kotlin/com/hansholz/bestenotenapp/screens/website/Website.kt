@@ -209,6 +209,7 @@ fun Website(
                 }
                 LaunchedEffect(bridge.problem) {
                     if (bridge.problem != null && designEnabledState.value) {
+                        viewModel.deviceSync.setAutomaticValue("websiteDesignEnabled", false)
                         designEnabledState.value = false
                         kSafeProvider(viewModel.kSafe) { put("websiteDesignEnabled", false) }
                         viewModel.toaster.show(

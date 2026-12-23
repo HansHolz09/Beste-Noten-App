@@ -27,12 +27,17 @@
     <string name="message_google_sync_failed">Google Kalender konnte nicht synchronisiert werden</string>
     <string name="message_google_sync_timeout">Zeitüberschreitung bei der Google-Kalender-Synchronisierung</string>
     <string name="message_google_sync_token_invalid">Der Sync-Token von Google Kalender ist ungültig.</string>
-    <string name="message_google_not_connected">Google Kalender ist nicht verbunden.</string>
+    <string name="message_google_not_connected">Google ist nicht verbunden.</string>
     <string name="message_google_unreachable">Google ist gerade nicht erreichbar.</string>
-    <string name="message_google_connect_failed">Google Kalender konnte nicht verbunden werden</string>
-    <string name="message_google_connect_failed_reason">Google Kalender konnte nicht verbunden werden: %1$s</string>
+    <string name="message_google_connect_failed">Google konnte nicht verbunden werden</string>
+    <string name="message_google_connect_failed_reason">Google konnte nicht verbunden werden: %1$s</string>
     <string name="message_google_login_timeout">Zeitüberschreitung bei der Anmeldung.</string>
     <string name="message_google_permissions_missing">Nicht alle benötigten Berechtigungen erteilt.</string>
+    <string name="message_google_account_mismatch">Die App ist bereits mit einem anderen Google-Konto verbunden. Wähle dasselbe Konto oder deaktiviere zuerst die andere Google-Synchronisierung.</string>
+    <string name="message_google_connection_expired">Die bestehende Google-Verbindung ist abgelaufen. Deaktiviere zuerst die andere Google-Synchronisierung und versuche es dann erneut.</string>
+    <string name="message_device_synced">Geräte wurden synchronisiert</string>
+    <string name="message_device_sync_failed">Geräte konnten nicht synchronisiert werden</string>
+    <string name="message_device_sync_deleted">Synchronisierte Daten wurden gelöscht</string>
 
     <string name="message_update_available">Update verfügbar</string>
     <string name="message_update_versions">von %1$s auf %2$s\n%3$s MB</string>

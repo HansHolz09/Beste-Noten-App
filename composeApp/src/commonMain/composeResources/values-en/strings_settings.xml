@@ -97,7 +97,7 @@
     <string name="settings_enable_homework">Enable homework planner</string>
     <string name="settings_google_calendar_sync">Sync your entries with Google Calendar</string>
     <string name="settings_google_calendar_open">Open Google Calendar</string>
-    <string name="settings_google_calendar_sync_now">Sync now</string>
+    <string name="settings_sync_now">Sync now</string>
 
     <string name="settings_website_design">Match the app design</string>
     <string name="settings_website_background">Let the app background show through</string>
@@ -113,6 +113,15 @@
 
     <string name="settings_export">Export data as JSON</string>
     <string name="settings_import">Restore data from JSON</string>
+    <string name="settings_device_sync">Sync between devices using Google Drive</string>
+    <string name="settings_device_sync_categories">Data to sync</string>
+    <string name="settings_device_sync_delete">Delete synced data</string>
+    <string name="settings_device_sync_delete_text">The synced data will be deleted from your Google account and syncing will be turned off on this device. The data on your devices is kept.\n\nDevices that still have syncing turned on will upload their data again.</string>
+    <string name="settings_device_sync_delete_confirm">Delete</string>
+    <string name="settings_device_sync_conflict_title">Synced data found</string>
+    <string name="settings_device_sync_conflict_text">Your Google account already contains data that differs from this device (%1$s). Which should be used?</string>
+    <string name="settings_device_sync_conflict_synced">Synced data</string>
+    <string name="settings_device_sync_conflict_device">This device</string>
     <string name="settings_export_app_settings">App settings</string>
     <string name="settings_export_grade_weightings">Grade weightings per subject</string>
     <string name="settings_export_entry_types">Types for your own entries</string>
@@ -124,6 +133,10 @@
     <string name="settings_import_other_account">Abitur data from another account won't be imported</string>
     <string name="settings_import_nothing_found">The JSON file doesn't contain any settings, weightings, entry types, or Abitur data</string>
     <string name="settings_import_failed">Something went wrong while restoring</string>
+    <string name="settings_import_weighting_mode_title">Percentages or weightings?</string>
+    <string name="settings_import_weighting_mode_text">The file doesn't say whether the values per subject are percentages or weightings. How should they be imported?</string>
+    <string name="settings_import_weighting_mode_percent">Percentages</string>
+    <string name="settings_import_weighting_mode_weightings">Weightings</string>
 
     <string name="settings_logged_in_as">Logged in as %1$s</string>
     <string name="settings_logged_in_as_unknown">Logged in as unknown user</string>

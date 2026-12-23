@@ -25,6 +25,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_
 import bestenotenapp.composeapp.generated.resources.abitur_zero_course
 import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.utils.LocalizedFormats
 import com.hansholz.bestenotenapp.utils.LocalizedText
 import com.hansholz.bestenotenapp.utils.localizedPlural
@@ -278,7 +279,7 @@ data class AbiEvaluation(
 suspend fun evaluateAbi(
     viewModel: ViewModel,
     config: AbiConfig,
-    useWeighting: Boolean,
+    gradeWeightings: GradeAverageCalculator.GradeWeightingStore,
     withTargets: Boolean = true,
 ): AbiEvaluation =
     withContext(Dispatchers.Default) {
@@ -286,7 +287,7 @@ suspend fun evaluateAbi(
         try {
             snapshot.enter {
                 val rules = currentAbiRuleSet(viewModel, config)
-                val subjects = buildAbiSubjects(viewModel, rules, config, useWeighting)
+                val subjects = buildAbiSubjects(viewModel, rules, config, gradeWeightings)
                 val result = calculateAbi(rules, subjects, config)
                 val hasOpenValues = result.exams.any { it.estimated } || subjects.any { subject -> subject.courses.any { it?.source == PointSource.ESTIMATED } }
                 val targets =

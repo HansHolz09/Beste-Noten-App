@@ -3,6 +3,8 @@ package com.hansholz.bestenotenapp.homework
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.message_google_sync_failed
 import bestenotenapp.composeapp.generated.resources.message_google_sync_timeout
+import com.hansholz.bestenotenapp.google.GoogleApiException
+import com.hansholz.bestenotenapp.google.InvalidGoogleCalendarSyncTokenException
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.CancellationException
@@ -267,7 +269,7 @@ private class HomeworkSyncManager(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (e is GoogleCalendarApiException && e.status == 404) settings.googleCalendarResolved = false
+            if (e is GoogleApiException && e.status == 404) settings.googleCalendarResolved = false
             settings.lastSyncError = e.message ?: getString(Res.string.message_google_sync_failed)
             e.printStackTrace()
         }

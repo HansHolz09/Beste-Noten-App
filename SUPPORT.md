@@ -30,6 +30,12 @@ Das Hausaufgabenheft funktioniert auch ohne Google-Verbindung. Eine optionale Sy
 
 Erinnerungen an Hausaufgaben laufen über Google Kalender. Auf dem mobilen Gerät muss dafür die Google-Kalender-App mit dem verbundenen Konto eingerichtet sein und Benachrichtigungen senden dürfen. Das Trennen der Verbindung in der Beste-Noten-App löscht keine bereits synchronisierten Termine bei Google.
 
+## Synchronisierung zwischen Geräten
+
+App-Einstellungen, Notengewichtungen, Eintragstypen und Angaben im Abiturrechner lassen sich über Google Drive zwischen mehreren Geräten synchronisieren. Dafür in den Einstellungen unter „Datensicherung“ auf jedem Gerät die Synchronisierung mit demselben Google-Konto aktivieren und die gewünschten Daten auswählen. Weichen bereits synchronisierte Daten dabei von eigenen Änderungen auf dem Gerät ab, fragt die App, welche gelten sollen. Danach gilt jeweils die neueste Änderung.
+
+Synchronisiert wird beim Öffnen der App, kurz nach Änderungen und über „Jetzt synchronisieren“. Einstellungen, die es auf einem Gerät nicht gibt, bleiben dort unberücksichtigt. Ob Benachrichtigungen und die biometrische Sperre aktiviert sind, wird auf jedem Gerät einzeln festgelegt. „Synchronisierte Daten löschen“ entfernt die Daten aus dem Google-Konto und deaktiviert die Synchronisierung auf diesem Gerät. Andere Geräte mit aktiver Synchronisierung laden ihre Daten wieder hoch.
+
 ## Offline-Nutzung und Datenschutz
 
 Bereits zwischengespeicherte Schuldaten können auch ohne Internetverbindung angezeigt werden. Neue Daten und Änderungen sind erst nach einer erfolgreichen Aktualisierung verfügbar.

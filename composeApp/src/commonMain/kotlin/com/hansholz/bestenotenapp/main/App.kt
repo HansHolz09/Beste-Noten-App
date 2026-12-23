@@ -55,6 +55,7 @@ import com.hansholz.bestenotenapp.components.rememberCaptureController
 import com.hansholz.bestenotenapp.components.rememberScatterColors
 import com.hansholz.bestenotenapp.navigation.AppNavigation
 import com.hansholz.bestenotenapp.reviews.StoreReviewHost
+import com.hansholz.bestenotenapp.sync.DeviceSyncHost
 import com.hansholz.bestenotenapp.theme.AppTheme
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
@@ -169,6 +170,8 @@ fun App(
                             )
                         }
                     }
+
+                    DeviceSyncHost(viewModel)
 
                     if (isStoreDistribution()) StoreUpdateHost(viewModel.toaster) else UpdateDialogHost()
 

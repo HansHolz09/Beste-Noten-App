@@ -4,7 +4,12 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,13 +81,15 @@ import bestenotenapp.composeapp.generated.resources.settings_dark_mode
 import bestenotenapp.composeapp.generated.resources.settings_dark_mode_dark
 import bestenotenapp.composeapp.generated.resources.settings_dark_mode_light
 import bestenotenapp.composeapp.generated.resources.settings_dark_mode_system
+import bestenotenapp.composeapp.generated.resources.settings_device_sync
+import bestenotenapp.composeapp.generated.resources.settings_device_sync_categories
+import bestenotenapp.composeapp.generated.resources.settings_device_sync_delete
 import bestenotenapp.composeapp.generated.resources.settings_disabled_in_system_settings
 import bestenotenapp.composeapp.generated.resources.settings_enable_homework
 import bestenotenapp.composeapp.generated.resources.settings_export
 import bestenotenapp.composeapp.generated.resources.settings_google_calendar_app
 import bestenotenapp.composeapp.generated.resources.settings_google_calendar_open
 import bestenotenapp.composeapp.generated.resources.settings_google_calendar_sync
-import bestenotenapp.composeapp.generated.resources.settings_google_calendar_sync_now
 import bestenotenapp.composeapp.generated.resources.settings_grade_notifications
 import bestenotenapp.composeapp.generated.resources.settings_haptic_feedback
 import bestenotenapp.composeapp.generated.resources.settings_import
@@ -130,6 +137,7 @@ import bestenotenapp.composeapp.generated.resources.settings_show_usage_hints
 import bestenotenapp.composeapp.generated.resources.settings_show_website_shortcuts
 import bestenotenapp.composeapp.generated.resources.settings_show_year_progress
 import bestenotenapp.composeapp.generated.resources.settings_source_code
+import bestenotenapp.composeapp.generated.resources.settings_sync_now
 import bestenotenapp.composeapp.generated.resources.settings_system_colors
 import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit
 import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit_all
@@ -163,9 +171,12 @@ import com.composables.icons.materialsymbols.rounded.Brightness_4
 import com.composables.icons.materialsymbols.rounded.Brightness_auto
 import com.composables.icons.materialsymbols.rounded.Calculate
 import com.composables.icons.materialsymbols.rounded.Category
+import com.composables.icons.materialsymbols.rounded.Checklist
 import com.composables.icons.materialsymbols.rounded.Dark_mode
+import com.composables.icons.materialsymbols.rounded.Delete
 import com.composables.icons.materialsymbols.rounded.Delete_sweep
 import com.composables.icons.materialsymbols.rounded.Density_small
+import com.composables.icons.materialsymbols.rounded.Devices
 import com.composables.icons.materialsymbols.rounded.Disabled_visible
 import com.composables.icons.materialsymbols.rounded.Done_all
 import com.composables.icons.materialsymbols.rounded.Edit_notifications
@@ -238,11 +249,11 @@ import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
 import com.hansholz.bestenotenapp.main.LocalGlobalEasterEgg
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
-import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
 import com.hansholz.bestenotenapp.main.LocalGradeNotificationIntervalMinutes
 import com.hansholz.bestenotenapp.main.LocalGradeNotificationsEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeNotificationsShowGrades
 import com.hansholz.bestenotenapp.main.LocalGradeNotificationsWifiOnly
+import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.LocalHapticsEnabled
 import com.hansholz.bestenotenapp.main.LocalHideNativeInterop
 import com.hansholz.bestenotenapp.main.LocalHomeCardOrder
@@ -296,6 +307,7 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.sync.title
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalIsDark
@@ -371,7 +383,7 @@ fun Settings(
     var showGradeHistory by LocalShowGradeHistory.current
     var showReadMarking by LocalShowReadMarking.current
     var gradeAverageEnabled by LocalGradeAverageEnabled.current
-    var gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+    var gradeWeightings by LocalGradeWeightings.current
     var showAllSubjects by LocalShowAllSubjects.current
     var showCollectionsWithoutGrades by LocalShowCollectionsWithoutGrades.current
     var abiturEnabled by LocalAbiturEnabled.current
@@ -391,9 +403,11 @@ fun Settings(
     var showOnlyRelevantData by LocalShowOnlyRelevantData.current
     var requireBiometricAuthentification by LocalRequireBiometricAuthentification.current
     var homeCardOrder by LocalHomeCardOrder.current
+    val deviceSyncEnabled = viewModel.deviceSync.state.enabled
     val nativeComponentsEnabled = LocalNativeComponentsEnabled.current.value
     val biometricAuthentificationAvailable = LocalBiometricAuthenticationAvailable.current
     val authToken by secureMutableStateOf("", "authToken")
+    val gradeAverageCalculator = remember { GradeAverageCalculator() }
     val showReminderInfoDialog = remember { mutableStateOf(false) }
     val showNotificationPermissionDialog = remember { mutableStateOf(false) }
     val showIosNotificationInfoDialog = remember { mutableStateOf(false) }
@@ -975,16 +989,10 @@ fun Settings(
                 position = PreferencePosition.Top,
             )
             settingsToggleItem(
-                checked = gradeAverageUseWeighting,
+                checked = gradeWeightings.useWeighting == true,
                 onCheckedChange = {
-                    if (gradeAverageUseWeighting != it) {
-                        gradeAverageUseWeighting = it
-                        put("gradeAverageUseWeighting", it)
-                        GradeAverageCalculator().convertStoredSubjectWeightingsMode(
-                            kSafe = kSafe,
-                            useWeightingInsteadOfPercent = it,
-                        )
-                    }
+                    gradeWeightings = gradeAverageCalculator.convertMode(gradeWeightings, it)
+                    gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
                 },
                 text = Res.string.settings_use_weightings,
                 icon = MaterialSymbols.Rounded.Balance,
@@ -1188,8 +1196,8 @@ fun Settings(
                                     viewModel.syncHomeworkNow()
                                 }
                             } else {
-                                viewModel.disconnectGoogleCalendarForHomework()
                                 homeworkGoogleSyncEnabled = false
+                                viewModel.disconnectGoogleCalendarForHomework()
                             }
                             put("homeworkGoogleSyncEnabled", homeworkGoogleSyncEnabled)
                         } finally {
@@ -1201,14 +1209,18 @@ fun Settings(
                 icon = GoogleCalendar,
                 onIconClick = { openGoogleCalendar() },
                 iconContentDescription = Res.string.settings_google_calendar_open,
-                enabled = homeworkEnabled,
+                enabled = homeworkEnabled || homeworkGoogleSyncEnabled,
                 position = if (homeworkGoogleSyncEnabled) PreferencePosition.Middle else PreferencePosition.Bottom,
             )
-            if (homeworkGoogleSyncEnabled) {
-                item {
+            item {
+                EnhancedAnimatedVisibility(
+                    visible = homeworkGoogleSyncEnabled,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = stringResource(Res.string.settings_google_calendar_sync_now),
+                        title = stringResource(Res.string.settings_sync_now),
                         icon = MaterialSymbols.Rounded.Sync,
                         enabled = homeworkEnabled && !settingsViewModel.homeworkSyncInProgress,
                         onClick = {
@@ -1380,6 +1392,16 @@ fun Settings(
                                     abiConfig = it
                                     if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", it)
                                 },
+                                applyGradeWeights = { gradeWeights, useWeighting ->
+                                    if (gradeWeights != null && useWeighting == null && gradeWeights.subjects.isNotEmpty()) {
+                                        settingsViewModel.importedGradeWeights = gradeWeights
+                                    } else {
+                                        gradeWeightings =
+                                            gradeWeights?.copy(useWeighting = useWeighting ?: gradeWeightings.useWeighting)
+                                                ?: gradeAverageCalculator.convertMode(gradeWeightings, useWeighting == true)
+                                        gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
+                                    }
+                                },
                             ) { appSettings ->
                                 useSystemIsDark = appSettings.useSystemIsDark
                                 isDark = appSettings.isDark
@@ -1399,7 +1421,6 @@ fun Settings(
                                 showGradeHistory = appSettings.showGradeHistory
                                 showReadMarking = appSettings.showReadMarking
                                 gradeAverageEnabled = appSettings.gradeAverageEnabled
-                                gradeAverageUseWeighting = appSettings.gradeAverageUseWeighting
                                 showAllSubjects = appSettings.showAllSubjects
                                 showCollectionsWithoutGrades = appSettings.showCollectionsWithoutGrades
                                 abiturEnabled = appSettings.abiturEnabled
@@ -1443,7 +1464,6 @@ fun Settings(
                                 put("showGradeHistory", appSettings.showGradeHistory)
                                 put("showReadMarking", appSettings.showReadMarking)
                                 put("gradeAverageEnabled", appSettings.gradeAverageEnabled)
-                                put("gradeAverageUseWeighting", appSettings.gradeAverageUseWeighting)
                                 put("showAllSubjects", appSettings.showAllSubjects)
                                 put("showCollectionsWithoutGrades", appSettings.showCollectionsWithoutGrades)
                                 put("abiturEnabled", appSettings.abiturEnabled)
@@ -1479,10 +1499,86 @@ fun Settings(
                                     GradeNotifications.onSettingsUpdated()
                                 }
                             }
+                            viewModel.deviceSync.trackChanges()
                         }
                     },
-                    position = PreferencePosition.Bottom,
+                    position = if (viewModel.isDemoAccount.value) PreferencePosition.Bottom else PreferencePosition.Middle,
                 )
+            }
+            if (!viewModel.isDemoAccount.value) {
+                settingsToggleItem(
+                    checked = deviceSyncEnabled,
+                    onCheckedChange = {
+                        if (it) {
+                            settingsViewModel.showDeviceSyncCategoriesDialog = true
+                        } else {
+                            scope.launch { viewModel.disconnectDeviceSync() }
+                        }
+                    },
+                    text = Res.string.settings_device_sync,
+                    icon = MaterialSymbols.Rounded.Devices,
+                    position = if (deviceSyncEnabled) PreferencePosition.Middle else PreferencePosition.Bottom,
+                )
+                item {
+                    EnhancedAnimatedVisibility(
+                        visible = deviceSyncEnabled,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PreferenceItem(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                title = stringResource(Res.string.settings_device_sync_categories),
+                                subtitle =
+                                    viewModel.deviceSync.state.categories
+                                        .sorted()
+                                        .map { stringResource(it.title) }
+                                        .joinToString(", "),
+                                icon = MaterialSymbols.Rounded.Checklist,
+                                onClick = {
+                                    settingsViewModel.showDeviceSyncCategoriesDialog = true
+                                    vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                                },
+                                position = PreferencePosition.Middle,
+                            )
+                            PreferenceItem(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                title = stringResource(Res.string.settings_sync_now),
+                                icon = MaterialSymbols.Rounded.Sync,
+                                enabled = !settingsViewModel.deviceSyncInProgress,
+                                onClick = {
+                                    viewModel.viewModelScope.launch {
+                                        settingsViewModel.deviceSyncInProgress = true
+                                        try {
+                                            viewModel.syncDevices(ask = true, showToast = true)
+                                        } finally {
+                                            settingsViewModel.deviceSyncInProgress = false
+                                        }
+                                    }
+                                    vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                                },
+                                position = PreferencePosition.Middle,
+                                trailingContent =
+                                    if (settingsViewModel.deviceSyncInProgress) {
+                                        { CircularWavyProgressIndicator(Modifier.size(32.dp)) }
+                                    } else {
+                                        null
+                                    },
+                            )
+                            PreferenceItem(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                title = stringResource(Res.string.settings_device_sync_delete),
+                                icon = MaterialSymbols.Rounded.Delete,
+                                enabled = !settingsViewModel.deviceSyncInProgress,
+                                onClick = {
+                                    settingsViewModel.showDeviceSyncDeleteDialog = true
+                                    vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
+                                },
+                                position = PreferencePosition.Bottom,
+                            )
+                        }
+                    }
+                }
             }
             item {
                 PreferenceCategory(stringResource(Res.string.settings_category_account), Modifier.padding(horizontal = 15.dp))
@@ -1599,6 +1695,7 @@ fun Settings(
 
     ExportConfigDialog(settingsViewModel, viewModel)
     AbiturSettingsDialogs(settingsViewModel, viewModel)
+    BackupDialogs(settingsViewModel, viewModel)
     LibrariesDialog(settingsViewModel)
     TimetableNotificationTypesDialog(settingsViewModel, viewModel)
     if (globalEasterEgg == null) ConfettiEasterEgg(settingsViewModel)

@@ -15,6 +15,9 @@ import bestenotenapp.composeapp.generated.resources.message_change_year_failed
 import bestenotenapp.composeapp.generated.resources.message_choose_grades_json
 import bestenotenapp.composeapp.generated.resources.message_data_load_failed
 import bestenotenapp.composeapp.generated.resources.message_demo_account_activated
+import bestenotenapp.composeapp.generated.resources.message_device_sync_deleted
+import bestenotenapp.composeapp.generated.resources.message_device_sync_failed
+import bestenotenapp.composeapp.generated.resources.message_device_synced
 import bestenotenapp.composeapp.generated.resources.message_google_connect_failed
 import bestenotenapp.composeapp.generated.resources.message_google_synced
 import bestenotenapp.composeapp.generated.resources.message_initialization_failed
@@ -68,10 +71,14 @@ import com.hansholz.bestenotenapp.data.DemoOptions
 import com.hansholz.bestenotenapp.data.ExportData
 import com.hansholz.bestenotenapp.data.besteSchuleCacheSize
 import com.hansholz.bestenotenapp.data.clearBesteSchuleCache
-import com.hansholz.bestenotenapp.homework.GoogleCalendarApi
+import com.hansholz.bestenotenapp.google.GoogleApiException
+import com.hansholz.bestenotenapp.google.GoogleCalendarApi
+import com.hansholz.bestenotenapp.google.GoogleDriveApi
+import com.hansholz.bestenotenapp.google.GoogleFeature
+import com.hansholz.bestenotenapp.google.KSafeGoogleAuthProvider
+import com.hansholz.bestenotenapp.google.MissingGoogleAuthException
 import com.hansholz.bestenotenapp.homework.GoogleCalendarHomeworkSyncDataSource
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
-import com.hansholz.bestenotenapp.homework.KSafeGoogleAuthProvider
 import com.hansholz.bestenotenapp.homework.KSafeHomeworkRepository
 import com.hansholz.bestenotenapp.homework.KSafeHomeworkSyncSettings
 import com.hansholz.bestenotenapp.notifications.GradeNotificationEngine
@@ -79,6 +86,7 @@ import com.hansholz.bestenotenapp.notifications.GradeNotifications
 import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
 import com.hansholz.bestenotenapp.security.kSafeProvider
+import com.hansholz.bestenotenapp.sync.DeviceSync
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.currentTimeZone
@@ -107,10 +115,10 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -170,7 +178,8 @@ class ViewModel : ViewModel() {
     private val api = BesteSchuleApi(httpClient, authToken, studentId, besteSchuleAuth::getValidAccessToken)
     val homeworkSyncSettings = KSafeHomeworkSyncSettings(kSafe)
     val homeworkRevision = mutableIntStateOf(0)
-    private val googleAuthProvider = KSafeGoogleAuthProvider(kSafe)
+    private val googleAuthProvider = KSafeGoogleAuthProvider(kSafe, httpClient)
+    val deviceSync = DeviceSync(kSafe, GoogleDriveApi(httpClient, googleAuthProvider))
     private val homeworkRepository =
         KSafeHomeworkRepository(
             kSafe,
@@ -273,6 +282,7 @@ class ViewModel : ViewModel() {
     private var foregroundHomeworkSyncJob: Job? = null
 
     fun onForeground() {
+        viewModelScope.launch { syncDevices() }
         if (isDemoAccount.value || studentId.value == null ||
             !homeworkSyncSettings.homeworkEnabled || !homeworkSyncSettings.googleSyncEnabled ||
             foregroundHomeworkSyncJob?.isActive == true
@@ -318,17 +328,25 @@ class ViewModel : ViewModel() {
         }
     }
 
-    suspend fun connectGoogleCalendarForHomework(): Boolean {
+    private var googleConnection: Job? = null
+
+    private suspend fun connectGoogle(feature: GoogleFeature): Boolean {
+        while (googleConnection?.isCompleted == false) googleConnection?.cancelAndJoin()
         try {
-            googleAuthProvider.signIn()
-            homeworkSyncSettings.lastSyncError = null
-            homeworkSyncSettings.googleSyncEnabled = true
-            return true
-        } catch (e: Exception) {
-            withContext(NonCancellable) {
-                disconnectGoogleCalendarForHomework()
+            coroutineScope {
+                val otherActiveFeature =
+                    when (feature) {
+                        GoogleFeature.CALENDAR -> GoogleFeature.DEVICE_SYNC.takeIf { deviceSync.state.enabled }
+                        GoogleFeature.DEVICE_SYNC -> GoogleFeature.CALENDAR.takeIf { homeworkSyncSettings.googleSyncEnabled }
+                    }
+                val connection = async { googleAuthProvider.connect(feature, otherActiveFeature) }
+                googleConnection = connection
+                connection.await()
             }
-            if (e is CancellationException) throw e
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             toaster.show(
                 Toast(
                     message = e.message ?: localizedText(Res.string.message_google_connect_failed),
@@ -340,13 +358,80 @@ class ViewModel : ViewModel() {
         }
     }
 
+    suspend fun connectGoogleCalendarForHomework(): Boolean {
+        if (!connectGoogle(GoogleFeature.CALENDAR)) return false
+        homeworkSyncSettings.lastSyncError = null
+        homeworkSyncSettings.googleSyncEnabled = true
+        return true
+    }
+
     suspend fun disconnectGoogleCalendarForHomework() {
-        googleAuthProvider.signOut()
+        googleConnection?.cancel()
         homeworkSyncSettings.googleSyncEnabled = false
         homeworkSyncSettings.googleCalendarId = null
         homeworkSyncSettings.googleCalendarResolved = false
         homeworkSyncSettings.nextSyncToken = null
         homeworkSyncSettings.lastSyncError = null
+        if (!deviceSync.state.enabled) googleAuthProvider.signOut()
+    }
+
+    suspend fun connectDeviceSync() {
+        if (connectGoogle(GoogleFeature.DEVICE_SYNC)) deviceSync.setEnabled(true)
+    }
+
+    suspend fun disconnectDeviceSync() {
+        googleConnection?.cancel()
+        deviceSync.setEnabled(false)
+        if (!homeworkSyncSettings.googleSyncEnabled) googleAuthProvider.signOut()
+    }
+
+    suspend fun syncDevices(
+        ask: Boolean = false,
+        showToast: Boolean = false,
+    ) {
+        if (user.value == null || isDemoAccount.value) return
+        try {
+            deviceSync.sync(ask)
+            if (showToast && !deviceSync.showConflictDialog) {
+                toaster.show(
+                    Toast(
+                        message = localizedText(Res.string.message_device_synced),
+                        type = ToastType.Success,
+                    ),
+                )
+            }
+        } catch (e: Exception) {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
+            e.printStackTrace()
+            if (showToast || (ask && e is MissingGoogleAuthException)) showDeviceSyncError(e)
+        }
+    }
+
+    suspend fun deleteSyncedData() {
+        try {
+            deviceSync.deleteAll()
+            disconnectDeviceSync()
+            toaster.show(
+                Toast(
+                    message = localizedText(Res.string.message_device_sync_deleted),
+                    type = ToastType.Success,
+                ),
+            )
+        } catch (e: Exception) {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
+            e.printStackTrace()
+            showDeviceSyncError(e)
+        }
+    }
+
+    private fun showDeviceSyncError(e: Exception) {
+        toaster.show(
+            Toast(
+                message = e.message?.takeIf { e is MissingGoogleAuthException || e is GoogleApiException } ?: localizedText(Res.string.message_device_sync_failed),
+                type = ToastType.Error,
+                duration = ToasterDefaults.DurationLong,
+            ),
+        )
     }
 
     private fun couldReachBesteSchule() {
@@ -618,7 +703,7 @@ class ViewModel : ViewModel() {
                     loadCurrentLevel()
                     val isSecondaryStage =
                         if (kSafe.getKeyInfo("timetableBlockViewEnabled") == null) {
-                            level.value?.secondaryStage() == SecondaryStage.TWO
+                            (level.value?.secondaryStage() == SecondaryStage.TWO).also { deviceSync.setAutomaticValue("timetableBlockViewEnabled", it) }
                         } else {
                             get("timetableBlockViewEnabled", false)
                         }
@@ -759,6 +844,7 @@ class ViewModel : ViewModel() {
             }
         studentId.value = null
         kSafe.deleteDirect("studentId")
+        deviceSync.discardConflict()
         besteSchuleAuth.clear()
         isDemoAccount.value = false
         GradeNotifications.onLogout()
@@ -1285,6 +1371,7 @@ class ViewModel : ViewModel() {
                 } catch (e: Exception) {
                     if (e !is ClientRequestException || e.response.status != HttpStatusCode.Forbidden) throw e
                     e.printStackTrace()
+                    deviceSync.setAutomaticValue("showAbsences", false)
                     showAbsences.value = false
                     kSafeProvider(kSafe) { put("showAbsences", false) }
                     absences.clear()

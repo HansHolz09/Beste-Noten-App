@@ -25,7 +25,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
-import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiEvaluation
@@ -46,7 +46,7 @@ fun AbiturSettingsDialogs(
     viewModel: ViewModel,
 ) = kSafeProviderCompose(viewModel.kSafe) {
     var abiConfig by LocalAbiConfig.current
-    val gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+    val gradeWeightings by LocalGradeWeightings.current
 
     val update: (AbiConfig) -> Unit = {
         abiConfig = it
@@ -57,7 +57,7 @@ fun AbiturSettingsDialogs(
     val evaluation by produceState<AbiEvaluation?>(null, subjectsNeeded, abiConfig) {
         if (!subjectsNeeded) return@produceState
         loadAbiData(viewModel)
-        value = evaluateAbi(viewModel, abiConfig, gradeAverageUseWeighting, withTargets = false)
+        value = evaluateAbi(viewModel, abiConfig, gradeWeightings, withTargets = false)
     }
 
     ListDialog(

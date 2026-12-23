@@ -97,7 +97,7 @@
     <string name="settings_enable_homework">Hausaufgabenheft aktivieren</string>
     <string name="settings_google_calendar_sync">Einträge mit Google Kalender synchronisieren</string>
     <string name="settings_google_calendar_open">Google Kalender öffnen</string>
-    <string name="settings_google_calendar_sync_now">Jetzt synchronisieren</string>
+    <string name="settings_sync_now">Jetzt synchronisieren</string>
 
     <string name="settings_website_design">An das App-Design anpassen</string>
     <string name="settings_website_background">App-Hintergrund durchscheinen lassen</string>
@@ -113,6 +113,15 @@
 
     <string name="settings_export">Daten als JSON exportieren</string>
     <string name="settings_import">Daten aus JSON wiederherstellen</string>
+    <string name="settings_device_sync">Zwischen Geräten über Google Drive synchronisieren</string>
+    <string name="settings_device_sync_categories">Zu synchronisierende Daten</string>
+    <string name="settings_device_sync_delete">Synchronisierte Daten löschen</string>
+    <string name="settings_device_sync_delete_text">Die synchronisierten Daten werden aus deinem Google-Konto gelöscht und die Synchronisierung wird auf diesem Gerät deaktiviert. Die Daten auf deinen Geräten bleiben erhalten.\n\nGeräte, auf denen die Synchronisierung noch aktiv ist, laden ihre Daten wieder hoch.</string>
+    <string name="settings_device_sync_delete_confirm">Löschen</string>
+    <string name="settings_device_sync_conflict_title">Synchronisierte Daten gefunden</string>
+    <string name="settings_device_sync_conflict_text">In deinem Google-Konto sind bereits Daten gespeichert, die von diesem Gerät abweichen (%1$s). Welche sollen gelten?</string>
+    <string name="settings_device_sync_conflict_synced">Synchronisierte</string>
+    <string name="settings_device_sync_conflict_device">Dieses Gerät</string>
     <string name="settings_export_app_settings">App-Einstellungen</string>
     <string name="settings_export_grade_weightings">Gewichtungen der Noten pro Fach</string>
     <string name="settings_export_entry_types">Typen für eigene Einträge</string>
@@ -124,6 +133,10 @@
     <string name="settings_import_other_account">Abiturdaten eines anderen Accounts werden nicht übernommen</string>
     <string name="settings_import_nothing_found">JSON-Datei enthält keine Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten</string>
     <string name="settings_import_failed">Beim Wiederherstellen ist ein Fehler aufgetreten</string>
+    <string name="settings_import_weighting_mode_title">Prozente oder Gewichtungen?</string>
+    <string name="settings_import_weighting_mode_text">In der Datei fehlt die Angabe, ob die Werte pro Fach Prozente oder Gewichtungen sind. Wie sollen sie übernommen werden?</string>
+    <string name="settings_import_weighting_mode_percent">Prozente</string>
+    <string name="settings_import_weighting_mode_weightings">Gewichtungen</string>
 
     <string name="settings_logged_in_as">Angemeldet als %1$s</string>
     <string name="settings_logged_in_as_unknown">Angemeldet als Unbekannt</string>

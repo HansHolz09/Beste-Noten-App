@@ -7,6 +7,7 @@ import bestenotenapp.composeapp.generated.resources.login_browser_success_title
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respondText
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -18,6 +19,8 @@ import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.appsupport.JvmCodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.appsupport.webserver.SimpleKtorWebserver
 import org.publicvalue.multiplatform.oidc.appsupport.webserver.Webserver
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalOpenIdConnect::class)
@@ -46,17 +49,24 @@ private class TimeoutWebserver(
 ) : Webserver by server {
     override suspend fun startAndWaitForRedirect(redirectPath: String) =
         coroutineScope {
+            val finished = AtomicBoolean()
             val timeout =
-                launch {
+                launch(start = CoroutineStart.UNDISPATCHED) {
                     try {
                         delay(5.minutes)
                     } finally {
-                        withContext(NonCancellable) { server.stop() }
+                        withContext(NonCancellable) {
+                            while (!finished.get()) {
+                                server.stop()
+                                delay(100.milliseconds)
+                            }
+                        }
                     }
                 }
             try {
                 server.startAndWaitForRedirect(redirectPath)
             } finally {
+                finished.set(true)
                 timeout.cancel()
             }
         }

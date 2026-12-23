@@ -9,6 +9,7 @@ import androidx.compose.runtime.retain.retain
 import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
+import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.screens.home.HomeCardOrder
 import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
@@ -30,7 +31,7 @@ internal val LocalShowUsageHints = compositionLocalOf { mutableStateOf(true) }
 internal val LocalShowGradeHistory = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowReadMarking = compositionLocalOf { mutableStateOf(true) }
 internal val LocalGradeAverageEnabled = compositionLocalOf { mutableStateOf(true) }
-internal val LocalGradeAverageUseWeighting = compositionLocalOf { mutableStateOf(false) }
+internal val LocalGradeWeightings = compositionLocalOf { mutableStateOf(GradeAverageCalculator.GradeWeightingStore()) }
 internal val LocalShowAllSubjects = compositionLocalOf { mutableStateOf(false) }
 internal val LocalShowCollectionsWithoutGrades = compositionLocalOf { mutableStateOf(false) }
 internal val LocalAbiturEnabled = compositionLocalOf { mutableStateOf(true) }
@@ -86,7 +87,7 @@ fun SettingsProvider(
     val showGradeHistoryState = remember { mutableStateOf(get("showGradeHistory", false)) }
     val showReadMarkingState = remember { mutableStateOf(get("showReadMarking", true)) }
     val gradeAverageEnabledState = remember { mutableStateOf(get("gradeAverageEnabled", true)) }
-    val gradeAverageUseWeightingState = remember { mutableStateOf(get("gradeAverageUseWeighting", false)) }
+    val gradeWeightingsState = remember { mutableStateOf(GradeAverageCalculator().loadStore(kSafe)) }
     val showAllSubjectsState = remember { mutableStateOf(get("showAllSubjects", false)) }
     val showCollectionsWithoutGradesState = remember { mutableStateOf(get("showCollectionsWithoutGrades", false)) }
     val abiturEnabledState = remember { mutableStateOf(get("abiturEnabled", true)) }
@@ -106,15 +107,15 @@ fun SettingsProvider(
     val websiteBackgroundEnabledState = remember { mutableStateOf(get("websiteBackgroundEnabled", true)) }
     val showTeachersWithFirstnameState = remember { mutableStateOf(get("showTeachersWithFirstname", false)) }
     val showOnlyRelevantDataState = remember { mutableStateOf(get("showOnlyRelevantData", get("showOnlyGroupRelevantData", true))) }
-    val gradeNotificationsEnabledState = remember { mutableStateOf(get("gradeNotificationsEnabled", false)) }
-    val gradeNotificationIntervalState = remember { mutableStateOf(get("gradeNotificationsIntervalMinutes", 60L)) }
-    val gradeNotificationsWifiOnlyState = remember { mutableStateOf(get("gradeNotificationsWifiOnly", false)) }
-    val gradeNotificationsShowGradesState = remember { mutableStateOf(get("gradeNotificationsShowGrades", false)) }
-    val timetableNotificationsEnabledState = remember { mutableStateOf(get("timetableNotificationsEnabled", false)) }
-    val timetableNotificationsLookaheadState = remember { mutableStateOf(get("timetableNotificationsLookahead", 5)) }
-    val timetableNotificationsNextWeekFromState = remember { mutableStateOf(get("timetableNotificationsNextWeekFrom", 5)) }
-    val timetableNotificationsTypesState = remember { mutableStateOf(get("timetableNotificationsTypes", TimetableNotificationEngine.defaultTypes)) }
-    val timetableNotificationsDetailLimitState = remember { mutableStateOf(get("timetableNotificationsDetailLimit", 3)) }
+    val gradeNotificationsEnabledState = remember(isDemoAccount) { mutableStateOf(get("gradeNotificationsEnabled", false)) }
+    val gradeNotificationIntervalState = remember(isDemoAccount) { mutableStateOf(get("gradeNotificationsIntervalMinutes", 60L)) }
+    val gradeNotificationsWifiOnlyState = remember(isDemoAccount) { mutableStateOf(get("gradeNotificationsWifiOnly", false)) }
+    val gradeNotificationsShowGradesState = remember(isDemoAccount) { mutableStateOf(get("gradeNotificationsShowGrades", false)) }
+    val timetableNotificationsEnabledState = remember(isDemoAccount) { mutableStateOf(get("timetableNotificationsEnabled", false)) }
+    val timetableNotificationsLookaheadState = remember(isDemoAccount) { mutableStateOf(get("timetableNotificationsLookahead", 5)) }
+    val timetableNotificationsNextWeekFromState = remember(isDemoAccount) { mutableStateOf(get("timetableNotificationsNextWeekFrom", 5)) }
+    val timetableNotificationsTypesState = remember(isDemoAccount) { mutableStateOf(get("timetableNotificationsTypes", TimetableNotificationEngine.defaultTypes)) }
+    val timetableNotificationsDetailLimitState = remember(isDemoAccount) { mutableStateOf(get("timetableNotificationsDetailLimit", 3)) }
     val requireBiometricAuthentificationState = remember { mutableStateOf(get("requireBiometricAuthentification", false)) }
     CompositionLocalProvider(
         LocalFormats provides rememberLocalizedFormats(),
@@ -131,7 +132,7 @@ fun SettingsProvider(
         LocalShowGradeHistory provides showGradeHistoryState,
         LocalShowReadMarking provides showReadMarkingState,
         LocalGradeAverageEnabled provides gradeAverageEnabledState,
-        LocalGradeAverageUseWeighting provides gradeAverageUseWeightingState,
+        LocalGradeWeightings provides gradeWeightingsState,
         LocalShowAllSubjects provides showAllSubjectsState,
         LocalShowCollectionsWithoutGrades provides showCollectionsWithoutGradesState,
         LocalAbiturEnabled provides abiturEnabledState,

@@ -60,10 +60,14 @@ class SettingsViewModel : ViewModel() {
     var showAbiResetDialog by mutableStateOf(false)
     var showLicenseDialog by mutableStateOf(false)
     var showTimetableNotificationTypesDialog by mutableStateOf(false)
+    var showDeviceSyncCategoriesDialog by mutableStateOf(false)
+    var showDeviceSyncDeleteDialog by mutableStateOf(false)
+    var importedGradeWeights by mutableStateOf<GradeAverageCalculator.GradeWeightingStore?>(null)
     var showConfetti by mutableStateOf(false)
 
     var isExporting by mutableStateOf(false)
     var homeworkSyncInProgress by mutableStateOf(false)
+    var deviceSyncInProgress by mutableStateOf(false)
     var cacheClearInProgress by mutableStateOf(false)
 
     suspend fun exportAsJson(
@@ -97,7 +101,6 @@ class SettingsViewModel : ViewModel() {
                             showGradeHistory = get("showGradeHistory", false),
                             showReadMarking = get("showReadMarking", true),
                             gradeAverageEnabled = get("gradeAverageEnabled", true),
-                            gradeAverageUseWeighting = get("gradeAverageUseWeighting", false),
                             showAllSubjects = get("showAllSubjects", false),
                             showCollectionsWithoutGrades = get("showCollectionsWithoutGrades", false),
                             abiturEnabled = get("abiturEnabled", true),
@@ -128,7 +131,7 @@ class SettingsViewModel : ViewModel() {
                     }
                 val gradeWeightsData =
                     if (gradeWeights) {
-                        get("gradeWeightingData", GradeAverageCalculator.GradeWeightingStore())
+                        gradeAverageCalculator.loadStore(viewModel.kSafe)
                     } else {
                         null
                     }
@@ -199,6 +202,7 @@ class SettingsViewModel : ViewModel() {
         viewModel: AppViewModel,
         applyHomeworkTypes: (List<HomeworkType>, Map<String, Int>) -> Unit,
         applyAbiConfig: (AbiConfig) -> Unit,
+        applyGradeWeights: (GradeAverageCalculator.GradeWeightingStore?, useWeighting: Boolean?) -> Unit,
         applySettings: (AppSettings) -> Unit,
     ) = withContext(Dispatchers.IO) {
         try {
@@ -234,8 +238,8 @@ class SettingsViewModel : ViewModel() {
                     data.homeworkTypes?.let { applyHomeworkTypes(it, data.homeworkTypeColors.orEmpty()) }
                 }
                 data.appSettings?.let { applySettings(it) }
-                data.gradeWeights?.let { gradeAverageCalculator.saveStore(viewModel.kSafe, it) }
-                gradeAverageCalculator.convertStoredSubjectWeightingsMode(viewModel.kSafe, kSafeProvider(viewModel.kSafe) { get("gradeAverageUseWeighting", false) })
+                val useWeighting = data.gradeWeights?.useWeighting ?: data.appSettings?.gradeAverageUseWeighting
+                if (data.gradeWeights != null || useWeighting != null) applyGradeWeights(data.gradeWeights, useWeighting)
                 abiConfig?.let(applyAbiConfig)
             }
         } catch (e: Exception) {

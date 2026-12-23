@@ -79,7 +79,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -197,7 +196,7 @@ import com.hansholz.bestenotenapp.components.settingsToggleItem
 import com.hansholz.bestenotenapp.components.stagedHeight
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
-import com.hansholz.bestenotenapp.main.LocalGradeAverageUseWeighting
+import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
@@ -276,7 +275,7 @@ fun Grades(
         val nativePrimaryTabRow = LocalNativePrimaryTabRow.current
         val usesNativePrimaryTabs = nativeComponentsEnabled && nativePrimaryTabRow != null
         var gradeAverageEnabled by LocalGradeAverageEnabled.current
-        var gradeAverageUseWeighting by LocalGradeAverageUseWeighting.current
+        var gradeWeightings by LocalGradeWeightings.current
         var showGradeHistory by LocalShowGradeHistory.current
         var showReadMarking by LocalShowReadMarking.current
         var showCollectionsWithoutGrades by LocalShowCollectionsWithoutGrades.current
@@ -286,7 +285,6 @@ fun Grades(
             abiturEnabled && !isOpened && hasSecondaryTwo(viewModel)
 
         val gradeAverageCalculator = remember { GradeAverageCalculator() }
-        val subjectWeightings = remember { mutableStateMapOf<String, GradeAverageCalculator.SubjectWeightingConfig>() }
         var weightingDialogState by remember { mutableStateOf<SubjectWeightingDialogState?>(null) }
         var weightingDialogVisible by remember { mutableStateOf(false) }
 
@@ -455,7 +453,6 @@ fun Grades(
                         if (currentPage == 2) {
                             AbiturPage(
                                 viewModel = viewModel,
-                                subjectWeightings = subjectWeightings,
                                 scrollState = abiturScrollState,
                                 contentPadding =
                                     PaddingValues(
@@ -716,24 +713,21 @@ fun Grades(
                                                             val subjectTitle =
                                                                 subjectItems.firstNotNullOfOrNull { it.subject }?.let(::shortSubjectName)
                                                                     ?: stringResource(Res.string.grades_no_subject)
-                                                            val storedSubjectWeighting = subjectWeightings[subjectKey]
                                                             val subjectLevel = subjectItems.firstNotNullOfOrNull { viewModel.levelFor(it) }
                                                             val averageText =
                                                                 remember(
                                                                     gradeAverageEnabled,
                                                                     subjectKey,
                                                                     subjectItems,
-                                                                    storedSubjectWeighting,
-                                                                    gradeAverageUseWeighting,
+                                                                    gradeWeightings,
                                                                     subjectLevel,
                                                                     formats,
                                                                 ) {
                                                                     if (gradeAverageEnabled) {
                                                                         val subjectWeighting =
-                                                                            storedSubjectWeighting ?: gradeAverageCalculator.loadSubjectWeighting(
-                                                                                kSafe = kSafe,
+                                                                            gradeAverageCalculator.loadSubjectWeighting(
+                                                                                store = gradeWeightings,
                                                                                 subjectKey = subjectKey,
-                                                                                useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                                                                                 school =
                                                                                     viewModel.user.value
                                                                                         ?.school
@@ -743,7 +737,7 @@ fun Grades(
                                                                             gradeAverageCalculator.calculateSubjectAverage(
                                                                                 collections = subjectItems,
                                                                                 weighting = subjectWeighting,
-                                                                                useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                                                                                useWeightingInsteadOfPercent = gradeWeightings.useWeighting == true,
                                                                                 level = subjectLevel,
                                                                             ),
                                                                             formats,
@@ -1546,17 +1540,10 @@ fun Grades(
                                                             nativeControlFadeIn = true,
                                                         )
                                                         settingsToggleItem(
-                                                            checked = gradeAverageUseWeighting,
+                                                            checked = gradeWeightings.useWeighting == true,
                                                             onCheckedChange = {
-                                                                if (gradeAverageUseWeighting != it) {
-                                                                    gradeAverageUseWeighting = it
-                                                                    put("gradeAverageUseWeighting", it)
-                                                                    gradeAverageCalculator.convertStoredSubjectWeightingsMode(
-                                                                        kSafe = kSafe,
-                                                                        useWeightingInsteadOfPercent = it,
-                                                                    )
-                                                                    subjectWeightings.clear()
-                                                                }
+                                                                gradeWeightings = gradeAverageCalculator.convertMode(gradeWeightings, it)
+                                                                gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
                                                             },
                                                             text = Res.string.grades_setting_use_weightings,
                                                             icon = MaterialSymbols.Rounded.Balance,
@@ -1683,13 +1670,7 @@ fun Grades(
                 viewModel.user.value
                     ?.school
                     .takeIf { dialogLevel?.secondaryStage() == SecondaryStage.TWO }
-            val currentWeighting =
-                subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
-                    kSafe = kSafe,
-                    subjectKey = dialogState.subjectKey,
-                    useWeightingInsteadOfPercent = gradeAverageUseWeighting,
-                    school = dialogSchool,
-                )
+            val currentWeighting = gradeAverageCalculator.loadSubjectWeighting(gradeWeightings, dialogState.subjectKey, dialogSchool)
 
             GradeWeightingDialog(
                 visible = weightingDialogVisible && gradeAverageEnabled,
@@ -1697,7 +1678,7 @@ fun Grades(
                 collections = dialogState.subjectCollections,
                 level = dialogLevel,
                 weighting = currentWeighting,
-                useWeightingInsteadOfPercent = gradeAverageUseWeighting,
+                useWeightingInsteadOfPercent = gradeWeightings.useWeighting == true,
                 onDismissRequest = {
                     scope.launch {
                         weightingDialogVisible = false
@@ -1706,43 +1687,22 @@ fun Grades(
                     }
                 },
                 onCategoryWeightChanged = { categoryId, weight ->
-                    val latestWeighting =
-                        subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
-                            kSafe = kSafe,
-                            subjectKey = dialogState.subjectKey,
-                            useWeightingInsteadOfPercent = gradeAverageUseWeighting,
-                            school = dialogSchool,
-                        )
-                    val updatedWeighting = latestWeighting.withCategoryWeight(categoryId, weight)
-                    subjectWeightings[dialogState.subjectKey] = updatedWeighting
-                    gradeAverageCalculator.persistSubjectWeighting(
-                        kSafe = kSafe,
-                        subjectKey = dialogState.subjectKey,
-                        weighting = updatedWeighting,
-                    )
+                    val latestWeighting = gradeAverageCalculator.loadSubjectWeighting(gradeWeightings, dialogState.subjectKey, dialogSchool)
+                    gradeWeightings =
+                        gradeAverageCalculator.withSubjectWeighting(gradeWeightings, dialogState.subjectKey, latestWeighting.withCategoryWeight(categoryId, weight))
+                    gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
                 },
                 onTypeCategoryChanged = { typeName, categoryId ->
-                    val latestWeighting =
-                        subjectWeightings[dialogState.subjectKey] ?: gradeAverageCalculator.loadSubjectWeighting(
-                            kSafe = kSafe,
-                            subjectKey = dialogState.subjectKey,
-                            useWeightingInsteadOfPercent = gradeAverageUseWeighting,
-                            school = dialogSchool,
-                        )
-                    val updatedWeighting = latestWeighting.withTypeCategory(typeName, categoryId)
-                    subjectWeightings[dialogState.subjectKey] = updatedWeighting
-                    gradeAverageCalculator.persistSubjectWeighting(
-                        kSafe = kSafe,
-                        subjectKey = dialogState.subjectKey,
-                        weighting = updatedWeighting,
-                    )
+                    val latestWeighting = gradeAverageCalculator.loadSubjectWeighting(gradeWeightings, dialogState.subjectKey, dialogSchool)
+                    gradeWeightings =
+                        gradeAverageCalculator.withSubjectWeighting(gradeWeightings, dialogState.subjectKey, latestWeighting.withTypeCategory(typeName, categoryId))
+                    gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
                 },
                 onResetToDefault = {
-                    subjectWeightings[dialogState.subjectKey] = gradeAverageCalculator.defaultSubjectWeightingConfig(gradeAverageUseWeighting, dialogSchool)
-                    gradeAverageCalculator.clearSubjectWeighting(
-                        kSafe = kSafe,
-                        subjectKey = dialogState.subjectKey,
-                    )
+                    if (dialogState.subjectKey in gradeWeightings.subjects) {
+                        gradeWeightings = gradeWeightings.copy(subjects = gradeWeightings.subjects - dialogState.subjectKey)
+                        gradeAverageCalculator.saveStore(kSafe, gradeWeightings)
+                    }
                 },
             )
         }

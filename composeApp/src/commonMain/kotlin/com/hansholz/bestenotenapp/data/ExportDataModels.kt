@@ -9,6 +9,7 @@ import com.hansholz.bestenotenapp.main.Platform
 import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -49,7 +50,9 @@ data class AppSettings(
     val showGradeHistory: Boolean = false,
     val showReadMarking: Boolean = true,
     val gradeAverageEnabled: Boolean = true,
-    val gradeAverageUseWeighting: Boolean = false,
+    // Only read from old exports, now part of gradeWeights
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val gradeAverageUseWeighting: Boolean? = null,
     val showAllSubjects: Boolean = false,
     val showCollectionsWithoutGrades: Boolean = false,
     val abiturEnabled: Boolean = true,
