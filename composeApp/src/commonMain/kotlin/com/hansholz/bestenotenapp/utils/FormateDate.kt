@@ -1,8 +1,11 @@
 package com.hansholz.bestenotenapp.utils
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.number
 
 fun parseDateOrNull(date: String?): LocalDate? = date?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
 
-fun formateDate(date: String): String = parseDateOrNull(date)?.let { "${it.day}.${it.month.number}.${it.year}" } ?: "Unbekanntes Datum"
+@Composable
+@ReadOnlyComposable
+fun formateDate(date: String): String = LocalFormats.current.date(date)

@@ -1,8 +1,30 @@
 package com.hansholz.bestenotenapp.api
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.login_error_code_format
+import bestenotenapp.composeapp.generated.resources.login_error_code_rejected
+import bestenotenapp.composeapp.generated.resources.login_error_credentials_rejected
+import bestenotenapp.composeapp.generated.resources.login_error_csrf_missing
+import bestenotenapp.composeapp.generated.resources.login_error_form_changed
+import bestenotenapp.composeapp.generated.resources.login_error_form_unreadable
+import bestenotenapp.composeapp.generated.resources.login_error_page_too_large
+import bestenotenapp.composeapp.generated.resources.login_error_page_unexpected
+import bestenotenapp.composeapp.generated.resources.login_error_redirect_unexpected
+import bestenotenapp.composeapp.generated.resources.login_error_restart
+import bestenotenapp.composeapp.generated.resources.login_error_token_ambiguous
+import bestenotenapp.composeapp.generated.resources.login_error_token_list_format
+import bestenotenapp.composeapp.generated.resources.login_error_token_list_unreadable
+import bestenotenapp.composeapp.generated.resources.login_error_token_management_csrf_missing
+import bestenotenapp.composeapp.generated.resources.login_error_token_management_logged_out
+import bestenotenapp.composeapp.generated.resources.login_error_token_not_created
+import bestenotenapp.composeapp.generated.resources.login_error_token_rejected
+import bestenotenapp.composeapp.generated.resources.login_error_token_response_incomplete
+import bestenotenapp.composeapp.generated.resources.login_error_two_factor_csrf_missing
+import bestenotenapp.composeapp.generated.resources.login_error_unconfirmed
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
+import com.hansholz.bestenotenapp.utils.localizedText
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.cookies.cookies
@@ -27,6 +49,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.compose.resources.StringResource
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -61,10 +84,10 @@ class BesteSchulePasswordLogin {
         val document = html(page)
         val form =
             document.select("form").firstOrNull { it.select("input[name=identifier]").isNotEmpty() && it.select("input[name=password]").isNotEmpty() }
-                ?: throw PasswordLoginException("Das Anmeldeformular von beste.schule konnte nicht gelesen werden.")
+                ?: throw PasswordLoginException(Res.string.login_error_form_unreadable)
         val csrf =
             form.selectFirst("input[name=_token]")?.attr("value")?.takeIf { it.isNotBlank() }
-                ?: throw PasswordLoginException("Der Anmeldeschutz von beste.schule fehlt.")
+                ?: throw PasswordLoginException(Res.string.login_error_csrf_missing)
         requireForm(form, "/login")
 
         val response =
@@ -80,12 +103,12 @@ class BesteSchulePasswordLogin {
                 header(HttpHeaders.Accept, "text/html")
                 header(HttpHeaders.Origin, BASE)
             }
-        return afterPost(response, "Die Zugangsdaten wurden nicht akzeptiert.")
+        return afterPost(response, Res.string.login_error_credentials_rejected)
     }
 
     suspend fun submitCode(code: String): PasswordLoginStep {
-        val csrf = challengeToken ?: throw PasswordLoginException("Bitte beginne die Anmeldung erneut.")
-        if (code.length != 6 || !code.all(Char::isDigit)) throw PasswordLoginException("Bitte gib den sechsstelligen Code ein.")
+        val csrf = challengeToken ?: throw PasswordLoginException(Res.string.login_error_restart)
+        if (code.length != 6 || !code.all(Char::isDigit)) throw PasswordLoginException(Res.string.login_error_code_format)
         val response =
             client.submitForm(
                 url = "$BASE/2fa",
@@ -98,14 +121,14 @@ class BesteSchulePasswordLogin {
                 header(HttpHeaders.Accept, "text/html")
                 header(HttpHeaders.Origin, BASE)
             }
-        return afterPost(response, "Der Code wurde nicht akzeptiert.")
+        return afterPost(response, Res.string.login_error_code_rejected)
     }
 
     fun close() = client.close()
 
     private suspend fun afterPost(
         response: HttpResponse,
-        rejectedMessage: String,
+        rejectedMessage: StringResource,
     ): PasswordLoginStep {
         if (response.status == HttpStatusCode.Found) {
             requireRedirectToHome(response, rejectedMessage)
@@ -120,7 +143,7 @@ class BesteSchulePasswordLogin {
             }
         if (challenge != null) {
             challengeToken = challenge.selectFirst("input[name=_token]")?.attr("value")?.takeIf { it.isNotBlank() }
-                ?: throw PasswordLoginException("Der 2FA-Anmeldeschutz fehlt.")
+                ?: throw PasswordLoginException(Res.string.login_error_two_factor_csrf_missing)
             return PasswordLoginStep.TwoFactorRequired
         }
         if (document.select("input[name=password]").isNotEmpty()) throw PasswordLoginException(rejectedMessage)
@@ -130,7 +153,7 @@ class BesteSchulePasswordLogin {
                 sameOrigin(source) && Url(source).encodedPath.matches(Regex("/build/assets/app-[A-Za-z0-9_-]+\\.js"))
             }
         if (home.status != HttpStatusCode.OK || document.selectFirst("#app") == null || !hasAppModule) {
-            throw PasswordLoginException("Die Anmeldung konnte nicht eindeutig bestätigt werden.")
+            throw PasswordLoginException(Res.string.login_error_unconfirmed)
         }
         challengeToken = null
         return PasswordLoginStep.Complete(createPersonalAccessToken())
@@ -150,7 +173,7 @@ class BesteSchulePasswordLogin {
                 setBody("""{"name":${Json.encodeToString(name)},"scopes":["api:read","api:write"]}""")
             }
         if (response.status != HttpStatusCode.OK && response.status != HttpStatusCode.Created) {
-            throw PasswordLoginException("Der Zugriffstoken konnte nicht erstellt werden.")
+            throw PasswordLoginException(Res.string.login_error_token_not_created)
         }
         val token =
             runCatching {
@@ -161,10 +184,10 @@ class BesteSchulePasswordLogin {
                     ?.content
             }.getOrNull()
                 ?.takeIf { it.isNotBlank() }
-                ?: throw PasswordLoginException("Die Token-Antwort von beste.schule war unvollständig.")
+                ?: throw PasswordLoginException(Res.string.login_error_token_response_incomplete)
         val after = tokenList(client).filter { it.id !in before && it.name == name }
         if (after.size != 1) {
-            throw PasswordLoginException("Der neue Token konnte nicht eindeutig zugeordnet werden. Bitte prüfe ‚$name‘ in der Tokenverwaltung.")
+            throw PasswordLoginException(Res.string.login_error_token_ambiguous, name)
         }
         val id = after.single().id
         try {
@@ -178,7 +201,7 @@ class BesteSchulePasswordLogin {
                 val valid =
                     check.status == HttpStatusCode.OK &&
                         runCatching { json.parseToJsonElement(check.bodyAsText()).jsonObject["data"] is JsonObject }.getOrDefault(false)
-                if (!valid) throw PasswordLoginException("Der neue Token wurde von der API nicht akzeptiert.")
+                if (!valid) throw PasswordLoginException(Res.string.login_error_token_rejected)
             } finally {
                 apiClient.close()
             }
@@ -193,23 +216,23 @@ class BesteSchulePasswordLogin {
 
     private suspend fun tokenList(client: HttpClient): List<TokenRow> {
         val response = client.get("$BASE/oauth/personal-access-tokens") { header(HttpHeaders.Accept, "application/json") }
-        if (response.status != HttpStatusCode.OK) throw PasswordLoginException("Die Tokenliste konnte nicht gelesen werden.")
+        if (response.status != HttpStatusCode.OK) throw PasswordLoginException(Res.string.login_error_token_list_unreadable)
         val items =
             runCatching { json.parseToJsonElement(response.bodyAsText()) as JsonArray }.getOrNull()
-                ?: throw PasswordLoginException("Die Tokenliste hatte ein unerwartetes Format.")
+                ?: throw PasswordLoginException(Res.string.login_error_token_list_format)
         return items.map {
-            val row = it as? JsonObject ?: throw PasswordLoginException("Die Tokenliste hatte ein unerwartetes Format.")
+            val row = it as? JsonObject ?: throw PasswordLoginException(Res.string.login_error_token_list_format)
             TokenRow(row["id"]?.jsonPrimitive?.content.orEmpty(), row["name"]?.jsonPrimitive?.content.orEmpty())
-                .also { token -> if (token.id.isBlank()) throw PasswordLoginException("Die Tokenliste hatte ein unerwartetes Format.") }
+                .also { token -> if (token.id.isBlank()) throw PasswordLoginException(Res.string.login_error_token_list_format) }
         }
     }
 
     private suspend fun html(response: HttpResponse): Document {
         if (response.status != HttpStatusCode.OK || response.headers[HttpHeaders.ContentLength]?.toLongOrNull()?.let { it > MAX_HTML_BYTES } == true) {
-            throw PasswordLoginException("beste.schule hat eine unerwartete Anmeldeseite geliefert.")
+            throw PasswordLoginException(Res.string.login_error_page_unexpected)
         }
         val body = response.bodyAsText()
-        if (body.length > MAX_HTML_BYTES) throw PasswordLoginException("Die Anmeldeseite ist unerwartet groß.")
+        if (body.length > MAX_HTML_BYTES) throw PasswordLoginException(Res.string.login_error_page_too_large)
         return Ksoup.parse(
             body,
             response.call.request.url
@@ -222,7 +245,7 @@ class BesteSchulePasswordLogin {
         form: Element,
         path: String,
     ) {
-        if (!isForm(form, path)) throw PasswordLoginException("Das Anmeldeformular hat sich geändert.")
+        if (!isForm(form, path)) throw PasswordLoginException(Res.string.login_error_form_changed)
     }
 
     private fun isForm(
@@ -235,13 +258,13 @@ class BesteSchulePasswordLogin {
 
     private fun requireRedirectToHome(
         response: HttpResponse,
-        rejectedMessage: String,
+        rejectedMessage: StringResource,
     ) {
         val location = response.headers[HttpHeaders.Location].orEmpty()
         val url = if (location.startsWith("/")) "$BASE$location" else location
         if (sameOrigin(url) && Url(url).encodedPath in listOf("/login", "/2fa")) throw PasswordLoginException(rejectedMessage)
         if (!sameOrigin(url) || Url(url).encodedPath != "/home") {
-            throw PasswordLoginException("beste.schule hat die Anmeldung anders weitergeleitet.")
+            throw PasswordLoginException(Res.string.login_error_redirect_unexpected)
         }
     }
 
@@ -266,13 +289,13 @@ class BesteSchulePasswordLogin {
                     header(HttpHeaders.Accept, "text/html")
                     if (cookieHeader != null) header(HttpHeaders.Cookie, cookieHeader)
                 }
-            if (response.status != HttpStatusCode.OK) throw PasswordLoginException("Die Tokenverwaltung ist nicht mehr angemeldet.")
+            if (response.status != HttpStatusCode.OK) throw PasswordLoginException(Res.string.login_error_token_management_logged_out)
             return Ksoup
                 .parse(response.bodyAsText())
                 .selectFirst("meta[name=csrf-token]")
                 ?.attr("content")
                 ?.takeIf { it.isNotBlank() }
-                ?: throw PasswordLoginException("Der Anmeldeschutz der Tokenverwaltung fehlt.")
+                ?: throw PasswordLoginException(Res.string.login_error_token_management_csrf_missing)
         }
 
         suspend fun revoke(
@@ -299,5 +322,8 @@ class BesteSchulePasswordLogin {
 }
 
 class PasswordLoginException(
-    message: String,
-) : Exception(message)
+    message: StringResource,
+    vararg args: Any,
+) : Exception(message.key) {
+    val text = localizedText(message, *args)
+}

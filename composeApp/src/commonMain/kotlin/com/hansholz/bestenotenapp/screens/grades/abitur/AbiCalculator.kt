@@ -1,7 +1,34 @@
 package com.hansholz.bestenotenapp.screens.grades.abitur
 
 import androidx.compose.runtime.snapshots.Snapshot
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_check_area_languages
+import bestenotenapp.composeapp.generated.resources.abitur_check_area_science
+import bestenotenapp.composeapp.generated.resources.abitur_check_area_social
+import bestenotenapp.composeapp.generated.resources.abitur_check_core_subjects
+import bestenotenapp.composeapp.generated.resources.abitur_check_exam_subject
+import bestenotenapp.composeapp.generated.resources.abitur_requirement
+import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one
+import bestenotenapp.composeapp.generated.resources.abitur_warning_block_two
+import bestenotenapp.composeapp.generated.resources.abitur_warning_choose_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_exam_subject_not_allowed
+import bestenotenapp.composeapp.generated.resources.abitur_warning_exam_subjects_invalid
+import bestenotenapp.composeapp.generated.resources.abitur_warning_exam_subjects_missing
+import bestenotenapp.composeapp.generated.resources.abitur_warning_good_advanced_exams
+import bestenotenapp.composeapp.generated.resources.abitur_warning_good_exams
+import bestenotenapp.composeapp.generated.resources.abitur_warning_required_courses_missing
+import bestenotenapp.composeapp.generated.resources.abitur_warning_subject_missing
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_few_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_courses
+import bestenotenapp.composeapp.generated.resources.abitur_zero_course
+import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.utils.LocalizedFormats
+import com.hansholz.bestenotenapp.utils.LocalizedText
+import com.hansholz.bestenotenapp.utils.localizedPlural
+import com.hansholz.bestenotenapp.utils.localizedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.floor
@@ -14,16 +41,16 @@ fun courseKey(
 fun abiExamChecks(
     rules: AbiRuleSet,
     groups: List<SubjectGroup>,
-): List<Pair<String, Boolean>> {
+): List<Pair<LocalizedText, Boolean>> {
     val core = setOf(SubjectGroup.GERMAN, SubjectGroup.MATH, SubjectGroup.LANGUAGE)
     val coreRequired = rules.examRequirements.count { [_, required] -> required.size == 1 && required.first() in core }
     val socialGroups = setOfNotNull(SubjectGroup.HISTORY, SubjectGroup.SOCIAL, SubjectGroup.RELIGION.takeIf { rules.religionCoversSocial })
-    return rules.examRequirements.map { [label, required] -> "$label als Prüfungsfach" to groups.any { it in required } } +
+    return rules.examRequirements.map { [label, required] -> localizedText(Res.string.abitur_check_exam_subject, label) to groups.any { it in required } } +
         listOfNotNull(
-            ("Zwei aus Deutsch, Mathematik und Fremdsprache" to (groups.count { it in core } >= 2)).takeIf { coreRequired < 2 },
-            "Sprachlich-literarisch-künstlerisches Aufgabenfeld" to groups.any { it == SubjectGroup.GERMAN || it == SubjectGroup.LANGUAGE || it == SubjectGroup.ARTS },
-            "Gesellschaftswissenschaftliches Aufgabenfeld" to groups.any { it in socialGroups },
-            "Mathematisch-naturwissenschaftliches Aufgabenfeld" to groups.any { it == SubjectGroup.MATH || it == SubjectGroup.SCIENCE || it == SubjectGroup.COMPUTER },
+            (localizedText(Res.string.abitur_check_core_subjects) to (groups.count { it in core } >= 2)).takeIf { coreRequired < 2 },
+            localizedText(Res.string.abitur_check_area_languages) to groups.any { it == SubjectGroup.GERMAN || it == SubjectGroup.LANGUAGE || it == SubjectGroup.ARTS },
+            localizedText(Res.string.abitur_check_area_social) to groups.any { it in socialGroups },
+            localizedText(Res.string.abitur_check_area_science) to groups.any { it == SubjectGroup.MATH || it == SubjectGroup.SCIENCE || it == SubjectGroup.COMPUTER },
         )
 }
 
@@ -31,7 +58,10 @@ fun Float.roundPoints(): Int = floor(this + 0.5f + 1e-4f).toInt()
 
 fun abiTenths(total: Int): Int? = if (total < 300) null else maxOf(10, (3060 - 3 * total) / 54)
 
-fun formatTenths(tenths: Int) = "${tenths / 10},${tenths % 10}"
+fun formatTenths(
+    tenths: Int,
+    formats: LocalizedFormats,
+): String = formats.decimal("${tenths / 10}.${tenths % 10}")
 
 fun abiThreshold(tenths: Int): Int = maxOf(300, (3060 - 54 * (tenths + 1)) / 3 + 1)
 
@@ -169,19 +199,23 @@ fun calculateAbi(
 
     val warnings =
         buildList {
-            if (lks.size < rules.lkCount) add("Bitte ${rules.lkCount} Leistungskurse festlegen.")
-            if ((rules.lkCount until activeExams).any { examSubjectIds[it] == null && !(config.bell && it == 4) }) add("Noch nicht alle Prüfungsfächer gewählt.")
-            if (included.size > rules.courses) add("Mehr als ${rules.courses} Kurse eingebracht.")
-            if (included.size < rules.minCourses) add("Weniger als ${rules.minCourses} Kurse vorhanden.")
+            if (lks.size < rules.lkCount) add(localizedText(Res.string.abitur_warning_choose_advanced_courses, rules.lkCount))
+            if ((rules.lkCount until activeExams).any { examSubjectIds[it] == null && !(config.bell && it == 4) }) {
+                add(localizedText(Res.string.abitur_warning_exam_subjects_missing))
+            }
+            if (included.size > rules.courses) add(localizedText(Res.string.abitur_warning_too_many_courses, rules.courses))
+            if (included.size < rules.minCourses) add(localizedText(Res.string.abitur_warning_too_few_courses, rules.minCourses))
             val under = included.filter { points.getValue(it).roundPoints() < 5 }
             val underCount = if (rules.underWeighted) under.sumOf { if (it.substringBefore("|").toInt() in doubled) 2 else 1 } else under.size
             val maxUnder = rules.maxUnder(included.size)
-            if (underCount > maxUnder) add("Mehr als $maxUnder Kurse unter 5 Punkten eingebracht.")
+            if (underCount > maxUnder) add(localizedText(Res.string.abitur_warning_too_many_low_courses, maxUnder))
             rules.maxUnderLk?.let { max ->
-                if (under.count { subjectById[it.substringBefore("|").toInt()]?.isLk == true } > max) add("Mehr als $max Leistungskurse unter 5 Punkten eingebracht.")
+                if (under.count { subjectById[it.substringBefore("|").toInt()]?.isLk == true } > max) {
+                    add(localizedText(Res.string.abitur_warning_too_many_low_advanced_courses, max))
+                }
             }
-            if ((if (rules.zeroInAnyCourse) points.keys else included).any { points.getValue(it).roundPoints() == 0 }) add("Ein Kurs mit 0 Punkten verhindert die Zulassung.")
-            if (blockI < 200) add("Block I: mindestens 200 Punkte nötig.")
+            if ((if (rules.zeroInAnyCourse) points.keys else included).any { points.getValue(it).roundPoints() == 0 }) add(localizedText(Res.string.abitur_zero_course))
+            if (blockI < 200) add(localizedText(Res.string.abitur_warning_block_one))
             rules.requirements.forEach { requirement ->
                 val fulfilled =
                     included
@@ -190,26 +224,35 @@ fun calculateAbi(
                         .groupingBy { it.id }
                         .eachCount()
                         .count { it.value >= requirement.courses } >= requirement.subjects
-                if (!fulfilled && courses.any { it.first.group in requirement.groups }) add("Pflichtkurse fehlen: ${requirement.courses} Kurse ${requirement.label}.")
+                if (!fulfilled && courses.any { it.first.group in requirement.groups }) {
+                    add(
+                        localizedText(
+                            Res.string.abitur_warning_required_courses_missing,
+                            localizedPlural(Res.plurals.abitur_requirement, requirement.courses, requirement.courses, requirement.label),
+                        ),
+                    )
+                }
             }
-            if (blockII < 100) add("Block II: mindestens 100 Punkte nötig.")
+            if (blockII < 100) add(localizedText(Res.string.abitur_warning_block_two))
             val goodExams = exams.filter { it.points.roundPoints() >= 5 }
-            if (goodExams.size < rules.minGoodExams) add("Mindestens ${rules.minGoodExams} Prüfungen mit 5 Punkten nötig.")
+            if (goodExams.size < rules.minGoodExams) add(localizedText(Res.string.abitur_warning_good_exams, rules.minGoodExams))
             if (goodExams.count { exam -> exam.subjectId?.let(subjectById::get)?.isLk == true } < rules.goodExamsLk) {
-                add("Mindestens ${rules.goodExamsLk} Leistungskursprüfung(en) mit 5 Punkten nötig.")
+                add(localizedText(Res.string.abitur_warning_good_advanced_exams, rules.goodExamsLk))
             }
-            if (exams.any { !it.estimated && it.points.roundPoints() == 0 }) add("Eine Prüfung mit 0 Punkten führt zum Nichtbestehen.")
+            if (exams.any { !it.estimated && it.points.roundPoints() == 0 }) add(localizedText(Res.string.abitur_zero_exam))
             (rules.lkCount until rules.examCount).forEach { i ->
                 val subject = config.examSubjects[i]?.let(subjectById::get)
-                if (subject != null && examSubjectIds[i] == null && !(config.bell && i == 4)) add("${subject.name} ist als P${i + 1} nicht zulässig.")
+                if (subject != null && examSubjectIds[i] == null && !(config.bell && i == 4)) {
+                    add(localizedText(Res.string.abitur_warning_exam_subject_not_allowed, subject.name, i + 1))
+                }
             }
             if (rules.oneFromEachSubject) {
                 subjects
                     .filter { subject -> subject.courses.any { it != null } && included.none { it.substringBefore("|").toInt() == subject.id } }
-                    .forEach { add("Aus ${it.name} muss mindestens ein Kurs eingebracht werden.") }
+                    .forEach { add(localizedText(Res.string.abitur_warning_subject_missing, it.name)) }
             }
             if ((0 until activeExams).none { examSubjectIds[it] == null && !(config.bell && it == 4) } && examChecks.any { !it.second }) {
-                add("Die Prüfungsfächer erfüllen nicht alle Vorgaben.")
+                add(localizedText(Res.string.abitur_warning_exam_subjects_invalid))
             }
         }
 

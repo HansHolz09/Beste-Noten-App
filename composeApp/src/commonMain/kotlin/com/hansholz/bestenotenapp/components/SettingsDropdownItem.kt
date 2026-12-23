@@ -2,6 +2,7 @@ package com.hansholz.bestenotenapp.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,13 +14,15 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedDropdownMenu
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 fun <T> LazyListScope.settingsDropdownItem(
     selected: T,
     options: List<T>,
     onSelect: (T) -> Unit,
-    optionLabel: (T) -> String,
-    text: String,
+    optionLabel: @Composable (T) -> String,
+    text: StringResource,
     icon: ImageVector? = null,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
@@ -31,7 +34,7 @@ fun <T> LazyListScope.settingsDropdownItem(
         var expanded by remember { mutableStateOf(false) }
         PreferenceItem(
             modifier = modifier.padding(horizontal = 16.dp),
-            title = text,
+            title = stringResource(text),
             subtitle = listOfNotNull(optionLabel(selected), subtitle).joinToString(" "),
             icon = icon,
             enabled = enabled,
@@ -46,7 +49,7 @@ fun <T> LazyListScope.settingsDropdownItem(
                 EnhancedDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
-                    options = options.map(optionLabel),
+                    options = options.map { optionLabel(it) },
                     selectedIndex = options.indexOf(selected).takeIf { it >= 0 },
                     onSelect = { onSelect(options[it]) },
                 )

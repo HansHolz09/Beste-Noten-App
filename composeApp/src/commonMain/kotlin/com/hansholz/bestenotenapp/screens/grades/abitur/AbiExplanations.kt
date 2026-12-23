@@ -1,9 +1,82 @@
 package com.hansholz.bestenotenapp.screens.grades.abitur
 
+import androidx.compose.runtime.Composable
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_additional_exam
+import bestenotenapp.composeapp.generated.resources.abitur_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_bell
+import bestenotenapp.composeapp.generated.resources.abitur_courses
+import bestenotenapp.composeapp.generated.resources.abitur_exams
+import bestenotenapp.composeapp.generated.resources.abitur_forecast
+import bestenotenapp.composeapp.generated.resources.abitur_info_additional_exam_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_advanced_courses_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_advanced_courses_text_optional
+import bestenotenapp.composeapp.generated.resources.abitur_info_bell_colloquium_doubled
+import bestenotenapp.composeapp.generated.resources.abitur_info_bell_paper_doubled
+import bestenotenapp.composeapp.generated.resources.abitur_info_block_one
+import bestenotenapp.composeapp.generated.resources.abitur_info_block_one_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_exam_parts
+import bestenotenapp.composeapp.generated.resources.abitur_info_exam_parts_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_exam_subjects
+import bestenotenapp.composeapp.generated.resources.abitur_info_exam_subjects_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_fifth_exam_optional
+import bestenotenapp.composeapp.generated.resources.abitur_info_forecast
+import bestenotenapp.composeapp.generated.resources.abitur_info_forecast_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_grade_from
+import bestenotenapp.composeapp.generated.resources.abitur_info_grades
+import bestenotenapp.composeapp.generated.resources.abitur_info_including
+import bestenotenapp.composeapp.generated.resources.abitur_info_including_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_including_text_range
+import bestenotenapp.composeapp.generated.resources.abitur_info_last_grade_from
+import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses
+import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_text_advanced
+import bestenotenapp.composeapp.generated.resources.abitur_info_needed_average
+import bestenotenapp.composeapp.generated.resources.abitur_info_needed_average_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_passing
+import bestenotenapp.composeapp.generated.resources.abitur_info_passing_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_planning
+import bestenotenapp.composeapp.generated.resources.abitur_info_planning_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_religion_covers_social
+import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses
+import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses_additional
+import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_required_exam_subjects
+import bestenotenapp.composeapp.generated.resources.abitur_info_requirements
+import bestenotenapp.composeapp.generated.resources.abitur_info_requirements_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_rules
+import bestenotenapp.composeapp.generated.resources.abitur_info_rules_exact
+import bestenotenapp.composeapp.generated.resources.abitur_info_rules_simplified
+import bestenotenapp.composeapp.generated.resources.abitur_info_scoring
+import bestenotenapp.composeapp.generated.resources.abitur_info_scoring_factor
+import bestenotenapp.composeapp.generated.resources.abitur_info_scoring_good_exams
+import bestenotenapp.composeapp.generated.resources.abitur_info_scoring_good_exams_advanced
+import bestenotenapp.composeapp.generated.resources.abitur_info_secured
+import bestenotenapp.composeapp.generated.resources.abitur_info_secured_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_semesters
+import bestenotenapp.composeapp.generated.resources.abitur_info_semesters_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_sport_never
+import bestenotenapp.composeapp.generated.resources.abitur_info_sport_only_advanced
+import bestenotenapp.composeapp.generated.resources.abitur_info_third_exam_groups
+import bestenotenapp.composeapp.generated.resources.abitur_info_total_points
+import bestenotenapp.composeapp.generated.resources.abitur_info_total_points_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_unreachable
+import bestenotenapp.composeapp.generated.resources.abitur_info_unreachable_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_written_and_oral
+import bestenotenapp.composeapp.generated.resources.abitur_info_written_and_oral_text
+import bestenotenapp.composeapp.generated.resources.abitur_requirement
+import bestenotenapp.composeapp.generated.resources.abitur_targets
+import bestenotenapp.composeapp.generated.resources.abitur_zero_course
+import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
+import com.hansholz.bestenotenapp.utils.LocalFormats
+import com.hansholz.bestenotenapp.utils.resolve
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-val abiInfoTitles = listOf("Abitur-Prognose", "Kurse", "Prüfungen", "Zielrechner")
+val abiInfoTitles = listOf(Res.string.abitur_forecast, Res.string.abitur_courses, Res.string.abitur_exams, Res.string.abitur_targets)
 
+@Composable
 fun abiInfoSections(
     index: Int,
     rules: AbiRuleSet,
@@ -12,87 +85,108 @@ fun abiInfoSections(
     when (index) {
         0 -> {
             listOf(
-                "Gesamtpunkte" to "Die Abiturnote ergibt sich aus höchstens 900 Punkten: Block I aus deinen Kursen (bis 600) und Block II aus den Prüfungen (bis 300).",
-                "Bestehen" to
-                    "Du brauchst mindestens 300 Punkte, davon mindestens 200 in Block I und 100 in Block II. Dazu kommen Regeln für Kurse unter 5 Punkten, die unter „Hinweise“ geprüft werden.",
-                "Notenstufen" to listOf(10, 15, 20, 25, 30, 35).joinToString(" · ") { "${formatTenths(it)} ab ${abiThreshold(it)}" } + " · 4,0 ab 300 Punkten",
-                "Prognose" to "Halbjahre und Prüfungen ohne Noten werden aus deinem bisherigen Schnitt geschätzt, bis du eigene Werte einträgst oder planst.",
-                "Regeln" to
-                    "${rules.name}: " +
-                    if (rules.exact) {
-                        "Die Regeln sind vollständig umgesetzt."
-                    } else {
-                        "Es werden vereinfachte Regeln verwendet, das Ergebnis ist eine Orientierung. Das Bundesland lässt sich in den Einstellungen ändern."
-                    },
+                stringResource(Res.string.abitur_info_total_points) to stringResource(Res.string.abitur_info_total_points_text),
+                stringResource(Res.string.abitur_info_passing) to stringResource(Res.string.abitur_info_passing_text),
+                stringResource(Res.string.abitur_info_grades) to
+                    listOf(10, 15, 20, 25, 30, 35)
+                        .map { stringResource(Res.string.abitur_info_grade_from, formatTenths(it, LocalFormats.current), abiThreshold(it)) }
+                        .joinToString(" · ") + " · " + stringResource(Res.string.abitur_info_last_grade_from, formatTenths(40, LocalFormats.current), 300),
+                stringResource(Res.string.abitur_info_forecast) to stringResource(Res.string.abitur_info_forecast_text),
+                stringResource(Res.string.abitur_info_rules) to
+                    stringResource(if (rules.exact) Res.string.abitur_info_rules_exact else Res.string.abitur_info_rules_simplified, rules.name.resolve()),
             )
         }
 
         1 -> {
             listOfNotNull(
-                "Halbjahre" to "Q1 bis Q4 sind die vier Halbjahre der Qualifikationsphase. Die Punkte sind deine Halbjahresergebnisse aus den eingetragenen Noten.",
-                "Einbringen" to
-                    "Für Block I werden ${if (rules.minCourses == rules.courses) "${rules.courses}" else "${rules.minCourses} bis ${rules.courses}"} Kurse eingebracht. " +
-                    "Der Rechner wählt die Kombination mit dem besten Ergebnis. Tippe einen Kurs an, um ihn selbst ein- oder auszuschließen.",
-                "Pflichtkurse" to
-                    "Alle Kurse deiner Prüfungsfächer müssen eingebracht werden." +
-                    if (rules.requirements.isNotEmpty()) " Außerdem: " + rules.requirements.joinToString { "${it.courses} Kurse ${it.label}" } + "." else "",
+                stringResource(Res.string.abitur_info_semesters) to stringResource(Res.string.abitur_info_semesters_text),
+                stringResource(Res.string.abitur_info_including) to
+                    if (rules.minCourses == rules.courses) {
+                        stringResource(Res.string.abitur_info_including_text, rules.courses)
+                    } else {
+                        stringResource(Res.string.abitur_info_including_text_range, rules.minCourses, rules.courses)
+                    },
+                stringResource(Res.string.abitur_info_required_courses) to
+                    stringResource(Res.string.abitur_info_required_courses_text) +
+                    if (rules.requirements.isNotEmpty()) {
+                        val requirements = rules.requirements.map { pluralStringResource(Res.plurals.abitur_requirement, it.courses, it.courses, stringResource(it.label)) }
+                        " " + stringResource(Res.string.abitur_info_required_courses_additional, requirements.joinToString())
+                    } else {
+                        ""
+                    },
                 if (rules.doubledLks > 0) {
-                    "Leistungskurse" to
-                        "Die Kurse von ${rules.doubledLks} Leistungskursen zählen doppelt und sind mit „2×“ markiert" +
-                        if (rules.lkDoubleOptional) ", sofern das dein Ergebnis verbessert." else "."
+                    stringResource(Res.string.abitur_advanced_courses) to
+                        stringResource(
+                            if (rules.lkDoubleOptional) Res.string.abitur_info_advanced_courses_text_optional else Res.string.abitur_info_advanced_courses_text,
+                            rules.doubledLks,
+                        )
                 } else {
                     null
                 },
-                "Unterkurse" to
-                    "Höchstens ${rules.maxUnder(rules.courses)} eingebrachte Kurse dürfen unter 5 Punkten liegen" +
-                    (rules.maxUnderLk?.let { ", davon höchstens $it in Leistungskursen" } ?: "") +
-                    ". Ein Kurs mit 0 Punkten verhindert die Zulassung.",
-                "Block I" to "Eingebrachte Punkte × 40 ÷ Anzahl der Kurse, doppelt gewertete Kurse zählen dabei zweimal.",
-                "Planen" to "Halte einen Kurs gedrückt oder klicke ihn mit rechts an, um Punkte für ein offenes Halbjahr einzuplanen.",
+                stringResource(Res.string.abitur_info_low_courses) to
+                    (
+                        rules.maxUnderLk?.let { stringResource(Res.string.abitur_info_low_courses_text_advanced, rules.maxUnder(rules.courses), it) }
+                            ?: stringResource(Res.string.abitur_info_low_courses_text, rules.maxUnder(rules.courses))
+                    ) + " " + stringResource(Res.string.abitur_zero_course),
+                stringResource(Res.string.abitur_info_block_one) to stringResource(Res.string.abitur_info_block_one_text),
+                stringResource(Res.string.abitur_info_planning) to stringResource(Res.string.abitur_info_planning_text),
             )
         }
 
         2 -> {
             listOfNotNull(
-                "Prüfungsfächer" to
-                    "Du legst ${rules.examCount} Prüfungen ab. P1 bis P${rules.lkCount} sind deine Leistungskurse, die übrigen wählst du selbst." +
-                    if (rules.fifthOptional) " Die fünfte Prüfung ist freiwillig." else "",
-                "Schriftlich und mündlich" to
-                    "P1 bis P${rules.writtenExams} werden schriftlich geprüft, die übrigen mündlich. Ein Fach kann nur einmal Prüfungsfach sein.",
+                stringResource(Res.string.abitur_info_exam_subjects) to
+                    stringResource(Res.string.abitur_info_exam_subjects_text, rules.examCount, rules.lkCount) +
+                    if (rules.fifthOptional) " " + stringResource(Res.string.abitur_info_fifth_exam_optional) else "",
+                stringResource(Res.string.abitur_info_written_and_oral) to stringResource(Res.string.abitur_info_written_and_oral_text, rules.writtenExams),
                 exams
                     .filter { it.part != null }
                     .takeIf { it.isNotEmpty() }
                     ?.let { partExams ->
-                        "Prüfungsteile" to
-                            partExams.joinToString(" ") { exam ->
-                                "${exam.label}: schriftlicher Teil und ${exam.part!!.first} (${(exam.part.second * 100).roundToInt()} %)."
-                            }
+                        stringResource(Res.string.abitur_info_exam_parts) to
+                            partExams
+                                .map { exam ->
+                                    val [part, weight] = exam.part!!
+                                    stringResource(Res.string.abitur_info_exam_parts_text, exam.label, stringResource(part.inlineLabel), (weight * 100).roundToInt())
+                                }.joinToString(" ")
                     },
-                "Vorgaben" to
-                    "Deine Prüfungsfächer müssen zusammen alle drei Aufgabenfelder abdecken: sprachlich-künstlerisch, " +
-                    "gesellschaftswissenschaftlich und mathematisch-naturwissenschaftlich." +
-                    (if (rules.religionCoversSocial) " Religion oder Ethik zählt dabei für das gesellschaftswissenschaftliche Feld." else "") +
-                    (if (rules.examRequirements.isNotEmpty()) " Außerdem Pflicht: ${rules.examRequirements.joinToString { it.first }}." else "") +
+                stringResource(Res.string.abitur_info_requirements) to
+                    stringResource(Res.string.abitur_info_requirements_text) +
+                    (if (rules.religionCoversSocial) " " + stringResource(Res.string.abitur_info_religion_covers_social) else "") +
+                    (
+                        if (rules.examRequirements.isNotEmpty()) {
+                            " " + stringResource(Res.string.abitur_info_required_exam_subjects, rules.examRequirements.map { stringResource(it.first) }.joinToString())
+                        } else {
+                            ""
+                        }
+                    ) +
                     (
                         if (rules.sportExam) {
                             ""
                         } else if (rules.id == "SN") {
-                            " Sport kann nur als Leistungskurs Prüfungsfach sein."
+                            " " + stringResource(Res.string.abitur_info_sport_only_advanced)
                         } else {
-                            " Sport ist kein Prüfungsfach."
+                            " " + stringResource(Res.string.abitur_info_sport_never)
                         }
                     ) +
-                    (rules.p3Groups?.let { groups -> " P3 muss aus ${groups.joinToString { it.label }} stammen." } ?: ""),
-                "Zusatzprüfung" to
-                    "In schriftlichen Fächern kannst du dich freiwillig zusätzlich mündlich prüfen lassen. Die schriftliche Note zählt dann doppelt, die mündliche einfach. Das lohnt sich vor allem, wenn die schriftliche Prüfung schlechter als erwartet war.",
-                "Wertung" to
-                    "Jede Prüfung zählt ${300 / (exams.size * 15)}-fach. Mindestens ${rules.minGoodExams} Prüfungen müssen 5 Punkte erreichen" +
-                    (if (rules.goodExamsLk > 0) ", davon ${rules.goodExamsLk} in einem Leistungskurs" else "") +
-                    ". Eine Prüfung mit 0 Punkten führt zum Nichtbestehen.",
+                    (
+                        rules.p3Groups?.let { groups ->
+                            " " + stringResource(Res.string.abitur_info_third_exam_groups, groups.map { stringResource(it.label) }.joinToString())
+                        } ?: ""
+                    ),
+                stringResource(Res.string.abitur_additional_exam) to stringResource(Res.string.abitur_info_additional_exam_text),
+                stringResource(Res.string.abitur_info_scoring) to
+                    stringResource(Res.string.abitur_info_scoring_factor, 300 / (exams.size * 15)) + " " +
+                    (
+                        if (rules.goodExamsLk > 0) {
+                            pluralStringResource(Res.plurals.abitur_info_scoring_good_exams_advanced, rules.goodExamsLk, rules.minGoodExams, rules.goodExamsLk)
+                        } else {
+                            stringResource(Res.string.abitur_info_scoring_good_exams, rules.minGoodExams)
+                        }
+                    ) + " " + stringResource(Res.string.abitur_zero_exam),
                 if (rules.examCount == 5) {
-                    "Besondere Lernleistung" to
-                        "Statt P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. " +
-                        if (rules.bellWrittenDouble) "Die Arbeit zählt doppelt, das Kolloquium einfach." else "Das Kolloquium zählt doppelt, die Arbeit einfach."
+                    stringResource(Res.string.abitur_bell) to
+                        stringResource(if (rules.bellWrittenDouble) Res.string.abitur_info_bell_paper_doubled else Res.string.abitur_info_bell_colloquium_doubled)
                 } else {
                     null
                 },
@@ -101,10 +195,9 @@ fun abiInfoSections(
 
         else -> {
             listOf(
-                "Benötigter Schnitt" to
-                    "Für jede Note siehst du, welchen Punkteschnitt du in allen noch offenen Halbjahren und Prüfungen erreichen musst. Eingetragene und geplante Werte bleiben dabei fest.",
-                "Bereits sicher" to "Die Note erreichst du selbst dann, wenn alle offenen Werte 0 Punkte wären.",
-                "Nicht erreichbar" to "Auch mit 15 Punkten in allen offenen Werten reicht es nicht mehr.",
+                stringResource(Res.string.abitur_info_needed_average) to stringResource(Res.string.abitur_info_needed_average_text),
+                stringResource(Res.string.abitur_info_secured) to stringResource(Res.string.abitur_info_secured_text),
+                stringResource(Res.string.abitur_info_unreachable) to stringResource(Res.string.abitur_info_unreachable_text),
             )
         }
     }

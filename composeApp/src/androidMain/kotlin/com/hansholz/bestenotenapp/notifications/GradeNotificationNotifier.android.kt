@@ -35,13 +35,18 @@ internal actual object GradeNotificationNotifier {
         private set
 
     actual fun ensureInitialized(platformContext: Any?) {
-        if (applicationContext != null) return
         val context = (platformContext as? Context)?.applicationContext ?: return
         NotificationManagerCompat.from(context).apply {
             createNotificationChannelsCompat(
                 listOf(
-                    NotificationChannelCompat.Builder(GRADE_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT).setName("Neue Noten").build(),
-                    NotificationChannelCompat.Builder(TIMETABLE_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT).setName("Stundenplanänderungen").build(),
+                    NotificationChannelCompat
+                        .Builder(GRADE_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                        .setName(context.getString(R.string.notification_channel_grades))
+                        .build(),
+                    NotificationChannelCompat
+                        .Builder(TIMETABLE_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                        .setName(context.getString(R.string.notification_channel_timetable))
+                        .build(),
                 ),
             )
             deleteNotificationChannel("defaultNotificationChannelId")

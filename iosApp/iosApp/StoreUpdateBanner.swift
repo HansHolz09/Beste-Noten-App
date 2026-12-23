@@ -41,9 +41,9 @@ struct StoreUpdateBanner: View {
                     .font(.title2)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Update verfügbar")
+                    Text("update_available")
                         .font(.headline)
-                    Text("Version \(version)")
+                    Text("update_version \(version)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -52,7 +52,7 @@ struct StoreUpdateBanner: View {
                     model.dismiss()
                     UIApplication.shared.open(URL(string: "https://apps.apple.com/app/id6816709897")!)
                 } label: {
-                    Text("Aktualisieren")
+                    Text("update_action")
                         .foregroundStyle(.black)
                 }
                 .buttonStyle(.glassProminent)

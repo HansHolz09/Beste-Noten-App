@@ -1,12 +1,18 @@
 package com.hansholz.bestenotenapp.screens.grades
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.grades_average_error
+import bestenotenapp.composeapp.generated.resources.grades_average_points
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.api.models.Level
 import com.hansholz.bestenotenapp.api.models.School
 import com.hansholz.bestenotenapp.screens.grades.abitur.roundPoints
 import com.hansholz.bestenotenapp.security.kSafeProvider
+import com.hansholz.bestenotenapp.utils.LocalizedFormats
+import com.hansholz.bestenotenapp.utils.LocalizedText
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.gradeScale
+import com.hansholz.bestenotenapp.utils.localizedText
 import com.hansholz.bestenotenapp.utils.parseGradeValue
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import eu.anifantakis.lib.ksafe.KSafe
@@ -166,13 +172,16 @@ class GradeAverageCalculator {
         )
     }
 
-    fun formatAverageLabel(result: SubjectAverageResult): String {
-        if (result.hasError) return "∅ Fehler"
-        if (result.average == null) return "∅ –"
+    fun formatAverageLabel(
+        result: SubjectAverageResult,
+        formats: LocalizedFormats,
+    ): LocalizedText {
+        if (result.hasError) return localizedText(Res.string.grades_average_error)
+        if (result.average == null) return LocalizedText.Raw("∅ -")
         return if (result.secondaryStage == SecondaryStage.TWO) {
-            "∅ ${formatPoints(result.average)} P. (Note ${secondaryTwoGrade(result.average)})"
+            localizedText(Res.string.grades_average_points, formats.decimal(formatPoints(result.average)), secondaryTwoGrade(result.average))
         } else {
-            "∅ ${formatGermanDecimal(result.average)}"
+            LocalizedText.Raw("∅ ${formats.decimal(formatAverage(result.average))}")
         }
     }
 
@@ -282,18 +291,18 @@ class GradeAverageCalculator {
         }
     }
 
-    private fun formatGermanDecimal(value: Float): String {
+    private fun formatAverage(value: Float): String {
         val scaled = (value * 100).roundToInt()
         val integerPart = scaled / 100
         val decimalPart = abs(scaled % 100).toString().padStart(2, '0')
-        return "$integerPart,$decimalPart"
+        return "$integerPart.$decimalPart"
     }
 
     private fun formatPoints(value: Float): String {
         val scaled = (value * 10).roundToInt()
         val integerPart = (scaled / 10).toString().padStart(2, '0')
         val decimalPart = abs(scaled % 10)
-        return "$integerPart,$decimalPart"
+        return "$integerPart.$decimalPart"
     }
 
     private fun secondaryTwoGrade(value: Float): String =

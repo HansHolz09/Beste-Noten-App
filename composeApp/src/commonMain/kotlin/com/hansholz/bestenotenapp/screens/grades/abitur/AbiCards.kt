@@ -50,6 +50,62 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_additional_exam
+import bestenotenapp.composeapp.generated.resources.abitur_advanced_course
+import bestenotenapp.composeapp.generated.resources.abitur_average
+import bestenotenapp.composeapp.generated.resources.abitur_bell
+import bestenotenapp.composeapp.generated.resources.abitur_bell_colloquium
+import bestenotenapp.composeapp.generated.resources.abitur_bell_instead_of_fifth
+import bestenotenapp.composeapp.generated.resources.abitur_bell_paper
+import bestenotenapp.composeapp.generated.resources.abitur_best_grade_reached
+import bestenotenapp.composeapp.generated.resources.abitur_block_one_courses
+import bestenotenapp.composeapp.generated.resources.abitur_block_two_exams
+import bestenotenapp.composeapp.generated.resources.abitur_choose_optional_subject
+import bestenotenapp.composeapp.generated.resources.abitur_choose_subject
+import bestenotenapp.composeapp.generated.resources.abitur_courses
+import bestenotenapp.composeapp.generated.resources.abitur_exam
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_requirements
+import bestenotenapp.composeapp.generated.resources.abitur_exam_summary
+import bestenotenapp.composeapp.generated.resources.abitur_exam_summary_estimated
+import bestenotenapp.composeapp.generated.resources.abitur_exams
+import bestenotenapp.composeapp.generated.resources.abitur_explanation
+import bestenotenapp.composeapp.generated.resources.abitur_forecast
+import bestenotenapp.composeapp.generated.resources.abitur_form_bell
+import bestenotenapp.composeapp.generated.resources.abitur_form_oral
+import bestenotenapp.composeapp.generated.resources.abitur_form_written
+import bestenotenapp.composeapp.generated.resources.abitur_form_written_and_part
+import bestenotenapp.composeapp.generated.resources.abitur_intro_text
+import bestenotenapp.composeapp.generated.resources.abitur_intro_title
+import bestenotenapp.composeapp.generated.resources.abitur_legend_doubled
+import bestenotenapp.composeapp.generated.resources.abitur_legend_estimated
+import bestenotenapp.composeapp.generated.resources.abitur_legend_included
+import bestenotenapp.composeapp.generated.resources.abitur_legend_long_press
+import bestenotenapp.composeapp.generated.resources.abitur_legend_mandatory
+import bestenotenapp.composeapp.generated.resources.abitur_legend_not_included
+import bestenotenapp.composeapp.generated.resources.abitur_legend_planned
+import bestenotenapp.composeapp.generated.resources.abitur_legend_tap
+import bestenotenapp.composeapp.generated.resources.abitur_not_passed
+import bestenotenapp.composeapp.generated.resources.abitur_plan_points
+import bestenotenapp.composeapp.generated.resources.abitur_points_to_grade
+import bestenotenapp.composeapp.generated.resources.abitur_points_to_pass
+import bestenotenapp.composeapp.generated.resources.abitur_simplified_rule_set
+import bestenotenapp.composeapp.generated.resources.abitur_state_estimated
+import bestenotenapp.composeapp.generated.resources.abitur_state_included
+import bestenotenapp.composeapp.generated.resources.abitur_state_mandatory
+import bestenotenapp.composeapp.generated.resources.abitur_state_not_included
+import bestenotenapp.composeapp.generated.resources.abitur_state_planned
+import bestenotenapp.composeapp.generated.resources.abitur_subject
+import bestenotenapp.composeapp.generated.resources.abitur_target_grade
+import bestenotenapp.composeapp.generated.resources.abitur_target_secured
+import bestenotenapp.composeapp.generated.resources.abitur_target_unreachable
+import bestenotenapp.composeapp.generated.resources.abitur_targets
+import bestenotenapp.composeapp.generated.resources.abitur_targets_text
+import bestenotenapp.composeapp.generated.resources.abitur_total_points
+import bestenotenapp.composeapp.generated.resources.abitur_warnings
+import bestenotenapp.composeapp.generated.resources.abitur_written
+import bestenotenapp.composeapp.generated.resources.action_got_it
+import bestenotenapp.composeapp.generated.resources.points
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Arrow_drop_down
 import com.composables.icons.materialsymbols.rounded.Cancel
@@ -70,7 +126,12 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedSwitch
 import com.hansholz.bestenotenapp.components.gradeQualityColor
 import com.hansholz.bestenotenapp.components.onSecondaryClick
 import com.hansholz.bestenotenapp.theme.FontFamilies
+import com.hansholz.bestenotenapp.utils.LocalFormats
+import com.hansholz.bestenotenapp.utils.LocalizedText
+import com.hansholz.bestenotenapp.utils.resolve
 import com.hansholz.bestenotenapp.utils.roundToDecimals
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,14 +139,14 @@ fun AbiIntroCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AbiCard("So funktioniert der Abiturrechner", MaterialSymbols.Rounded.Lightbulb, modifier, color = colorScheme.secondaryContainer.copy(0.7f)) {
+    AbiCard(stringResource(Res.string.abitur_intro_title), MaterialSymbols.Rounded.Lightbulb, modifier, color = colorScheme.secondaryContainer.copy(0.7f)) {
         Text(
-            text = "Aus deinen Halbjahresergebnissen und Prüfungen wird deine Abiturnote berechnet. Fehlende Werte werden geschätzt, bis du sie einträgst.",
+            text = stringResource(Res.string.abitur_intro_text),
             style = typography.bodyMedium,
         )
         AbiLegend()
         EnhancedButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
-            Text("Verstanden")
+            Text(stringResource(Res.string.action_got_it))
         }
     }
 }
@@ -97,36 +158,47 @@ fun AbiSummaryCard(
     onInfo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val formats = LocalFormats.current
     val tenths = abiTenths(result.total)
     val total by animateIntAsState(result.total)
-    AbiCard("Abitur-Prognose", MaterialSymbols.Rounded.Workspace_premium, modifier, onInfo) {
+    AbiCard(stringResource(Res.string.abitur_forecast), MaterialSymbols.Rounded.Workspace_premium, modifier, onInfo) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             EnhancedAnimatedContent(tenths, contentAlignment = Alignment.Center) { tenths ->
                 Text(
-                    text = tenths?.let(::formatTenths) ?: "Nicht bestanden",
+                    text = tenths?.let { formatTenths(it, formats) } ?: stringResource(Res.string.abitur_not_passed),
                     fontFamily = FontFamilies.Sniglet,
                     fontSize = if (tenths != null) 56.sp else 32.sp,
                     color = colorScheme.primary,
                 )
             }
-            Text("$total von 900 Punkten", style = typography.titleSmall)
+            Text(stringResource(Res.string.abitur_total_points, total), style = typography.titleSmall)
             Text(
                 text =
                     when {
-                        tenths == null -> "Noch ${300 - result.total} ${if (result.total == 299) "Punkt" else "Punkte"} bis zum Bestehen"
-                        tenths > 10 -> (abiThreshold(tenths - 1) - result.total).let { "Noch $it ${if (it == 1) "Punkt" else "Punkte"} bis zur ${formatTenths(tenths - 1)}" }
-                        else -> "Bestmögliche Note erreicht"
+                        tenths == null -> {
+                            (300 - result.total).let { pluralStringResource(Res.plurals.abitur_points_to_pass, it, it) }
+                        }
+
+                        tenths > 10 -> {
+                            (abiThreshold(tenths - 1) - result.total).let {
+                                pluralStringResource(Res.plurals.abitur_points_to_grade, it, it, formatTenths(tenths - 1, formats))
+                            }
+                        }
+
+                        else -> {
+                            stringResource(Res.string.abitur_best_grade_reached)
+                        }
                     },
                 style = typography.bodyMedium,
                 color = colorScheme.onSurfaceVariant,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 4.dp)) {
-            AbiBlockProgress("Block I · Kurse", result.blockI, 600, Modifier.weight(1f))
-            AbiBlockProgress("Block II · Prüfungen", result.blockII, 300, Modifier.weight(1f))
+            AbiBlockProgress(stringResource(Res.string.abitur_block_one_courses), result.blockI, 600, Modifier.weight(1f))
+            AbiBlockProgress(stringResource(Res.string.abitur_block_two_exams), result.blockII, 300, Modifier.weight(1f))
         }
         Text(
-            text = rules.name + if (rules.exact) "" else " · vereinfachte Regeln",
+            text = rules.name.resolve().let { if (rules.exact) it else stringResource(Res.string.abitur_simplified_rule_set, it) },
             style = typography.bodySmall,
             color = colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
@@ -152,14 +224,14 @@ private fun AbiBlockProgress(
 
 @Composable
 fun AbiWarningsCard(
-    warnings: List<String>,
+    warnings: List<LocalizedText>,
     modifier: Modifier = Modifier,
 ) {
-    AbiCard("Hinweise", MaterialSymbols.Rounded.Warning, modifier, color = colorScheme.errorContainer.copy(0.7f)) {
+    AbiCard(stringResource(Res.string.abitur_warnings), MaterialSymbols.Rounded.Warning, modifier, color = colorScheme.errorContainer.copy(0.7f)) {
         warnings.forEach { warning ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(MaterialSymbols.Rounded.Warning, null, Modifier.size(20.dp), tint = colorScheme.onErrorContainer)
-                Text(warning, style = typography.bodyMedium, color = colorScheme.onErrorContainer)
+                Text(warning.resolve(), style = typography.bodyMedium, color = colorScheme.onErrorContainer)
             }
         }
     }
@@ -175,9 +247,15 @@ fun AbiCoursesCard(
     onInfo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AbiCard("Kurse", MaterialSymbols.Rounded.Edit_calendar, modifier, onInfo) {
+    val planPoints = stringResource(Res.string.abitur_plan_points)
+    val includedState = stringResource(Res.string.abitur_state_included)
+    val notIncludedState = stringResource(Res.string.abitur_state_not_included)
+    val mandatoryState = stringResource(Res.string.abitur_state_mandatory)
+    val estimatedState = stringResource(Res.string.abitur_state_estimated)
+    val plannedState = stringResource(Res.string.abitur_state_planned)
+    AbiCard(stringResource(Res.string.abitur_courses), MaterialSymbols.Rounded.Edit_calendar, modifier, onInfo) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Fach", Modifier.weight(1f), style = typography.labelLarge)
+            Text(stringResource(Res.string.abitur_subject), Modifier.weight(1f), style = typography.labelLarge)
             repeat(4) { Text("Q${it + 1}", Modifier.width(44.dp), textAlign = TextAlign.Center, style = typography.labelLarge) }
         }
         subjects.forEach { subject ->
@@ -185,7 +263,7 @@ fun AbiCoursesCard(
                 Column(Modifier.weight(1f)) {
                     Text(subject.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        text = if (subject.isLk) "Leistungskurs" else subject.group.label,
+                        text = stringResource(if (subject.isLk) Res.string.abitur_advanced_course else subject.group.label),
                         style = typography.bodySmall,
                         color = if (subject.isLk) colorScheme.primary else colorScheme.onSurfaceVariant,
                     )
@@ -193,7 +271,7 @@ fun AbiCoursesCard(
                 subject.courses.forEachIndexed { slot, course ->
                     val key = courseKey(subject.id, slot)
                     AbiCell(
-                        text = course?.points?.let(::formatAbiPoints) ?: "–",
+                        text = course?.points?.let { formatAbiPoints(it) } ?: "-",
                         included = key in result.included,
                         mandatory = key in result.mandatory,
                         estimated = course?.source == PointSource.ESTIMATED,
@@ -205,16 +283,16 @@ fun AbiCoursesCard(
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { if (course != null) onCourseClick(key) else onPlan(key) }
                                 .semantics {
-                                    onLongClick("Punkte planen") {
+                                    onLongClick(planPoints) {
                                         onPlan(key)
                                         true
                                     }
                                     stateDescription =
                                         listOfNotNull(
-                                            if (key in result.included) "eingebracht" else "nicht eingebracht",
-                                            "Pflichtkurs".takeIf { key in result.mandatory },
-                                            "geschätzt".takeIf { course?.source == PointSource.ESTIMATED },
-                                            "geplant".takeIf { course?.source == PointSource.PLANNED },
+                                            if (key in result.included) includedState else notIncludedState,
+                                            mandatoryState.takeIf { key in result.mandatory },
+                                            estimatedState.takeIf { course?.source == PointSource.ESTIMATED },
+                                            plannedState.takeIf { course?.source == PointSource.PLANNED },
                                         ).joinToString()
                                 },
                     )
@@ -223,10 +301,10 @@ fun AbiCoursesCard(
         }
         Spacer(Modifier.height(3.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Durchschnitt", Modifier.weight(1f), style = typography.labelLarge)
+            Text(stringResource(Res.string.abitur_average), Modifier.weight(1f), style = typography.labelLarge)
             repeat(4) { slot ->
                 val courses = subjects.mapNotNull { it.courses[slot] }
-                val average = if (courses.isEmpty()) "–" else formatAbiAverage(courses.map { it.points }.average())
+                val average = if (courses.isEmpty()) "-" else formatAbiAverage(courses.map { it.points }.average())
                 EnhancedAnimatedContent(average, Modifier.width(44.dp), contentAlignment = Alignment.Center) { average ->
                     Text(
                         text = average,
@@ -256,7 +334,7 @@ fun AbiExamsCard(
     modifier: Modifier = Modifier,
 ) {
     val factor = 300 / (result.exams.size * 15)
-    AbiCard("Prüfungen", MaterialSymbols.Rounded.Gavel, modifier, onInfo) {
+    AbiCard(stringResource(Res.string.abitur_exams), MaterialSymbols.Rounded.Gavel, modifier, onInfo) {
         val lastExams = remember(rules.examCount) { arrayOfNulls<AbiExam>(rules.examCount) }
         repeat(rules.examCount) { index ->
             val currentExam = result.exams.getOrNull(index)
@@ -275,11 +353,11 @@ fun AbiExamsCard(
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !isBell) { onSubjectClick(index) },
                             ) {
                                 EnhancedAnimatedContent(
-                                    targetState = if (isBell) "Besondere Lernleistung" else exam.subjectId?.let { id -> subjects.find { it.id == id }?.name },
+                                    targetState = if (isBell) stringResource(Res.string.abitur_bell) else exam.subjectId?.let { id -> subjects.find { it.id == id }?.name },
                                     modifier = Modifier.weight(1f, fill = false),
                                 ) { name ->
                                     Text(
-                                        text = name ?: "Fach wählen",
+                                        text = name ?: stringResource(Res.string.abitur_choose_subject),
                                         color = if (name == null) colorScheme.primary else colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -291,14 +369,20 @@ fun AbiExamsCard(
                             }
                             val form =
                                 when {
-                                    isBell -> "Arbeit und Kolloquium"
-                                    exam.part != null -> "schriftlich + ${exam.part.first}"
-                                    exam.written -> "schriftlich"
-                                    else -> "mündlich"
+                                    isBell -> stringResource(Res.string.abitur_form_bell)
+                                    exam.part != null -> stringResource(Res.string.abitur_form_written_and_part, stringResource(exam.part.first.inlineLabel))
+                                    exam.written -> stringResource(Res.string.abitur_form_written)
+                                    else -> stringResource(Res.string.abitur_form_oral)
                                 }
                             EnhancedAnimatedContent(form) { form ->
                                 Text(
-                                    text = "$form · ${if (exam.estimated) "≈ " else ""}${formatAbiPoints(exam.points)} P. × $factor",
+                                    text =
+                                        stringResource(
+                                            if (exam.estimated) Res.string.abitur_exam_summary_estimated else Res.string.abitur_exam_summary,
+                                            form,
+                                            formatAbiPoints(exam.points),
+                                            factor,
+                                        ),
                                     style = typography.bodySmall,
                                     color = colorScheme.onSurfaceVariant,
                                 )
@@ -308,14 +392,14 @@ fun AbiExamsCard(
                     }
                     val chips =
                         if (isBell) {
-                            listOf(Triple("Arbeit", config.bellWritten, 0), Triple("Kolloquium", config.bellColloquium, 1))
+                            listOf(Triple(Res.string.abitur_bell_paper, config.bellWritten, 0), Triple(Res.string.abitur_bell_colloquium, config.bellColloquium, 1))
                         } else {
                             exam.subjectId
                                 ?.let { id ->
                                     listOfNotNull(
-                                        Triple(if (exam.part != null) "Schriftlich" else "Prüfung", config.examPoints[id], 0),
-                                        exam.part?.let { Triple(it.first, config.partPoints[id], 2) },
-                                        Triple("Zusatzprüfung", config.extraPoints[id], 1).takeIf { exam.written },
+                                        Triple(if (exam.part != null) Res.string.abitur_written else Res.string.abitur_exam, config.examPoints[id], 0),
+                                        exam.part?.let { Triple(it.first.label, config.partPoints[id], 2) },
+                                        Triple(Res.string.abitur_additional_exam, config.extraPoints[id], 1).takeIf { exam.written },
                                     )
                                 }.orEmpty()
                         }
@@ -326,7 +410,7 @@ fun AbiExamsCard(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             chips.forEach { [label, points, part] ->
-                                AbiValueChip(label, points) { onPointsClick(index, part) }
+                                AbiValueChip(stringResource(label), points) { onPointsClick(index, part) }
                             }
                         }
                     }
@@ -339,7 +423,7 @@ fun AbiExamsCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSubjectClick(index) },
                     ) {
-                        Text("Freiwillig · Fach wählen", color = colorScheme.primary)
+                        Text(stringResource(Res.string.abitur_choose_optional_subject), color = colorScheme.primary)
                         Icon(MaterialSymbols.Rounded.Arrow_drop_down, null)
                     }
                 }
@@ -347,17 +431,17 @@ fun AbiExamsCard(
         }
         if (rules.examCount == 5) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Besondere Lernleistung statt P5", Modifier.weight(1f))
+                Text(stringResource(Res.string.abitur_bell_instead_of_fifth), Modifier.weight(1f))
                 EnhancedSwitch(
                     checked = config.bell,
                     onCheckedChange = onBellChange,
-                    contentDescription = "Besondere Lernleistung statt P5",
+                    contentDescription = stringResource(Res.string.abitur_bell_instead_of_fifth),
                     nativeFadeIn = true,
                     nativeVisible = controlsVisible,
                 )
             }
         }
-        Text("Vorgaben für die Prüfungsfächer", style = typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(Res.string.abitur_exam_subject_requirements), style = typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
         val complete = result.exams.none { it.subjectId == null && it.label != "BeLL" }
         result.examChecks.forEach { [label, fulfilled] ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -377,7 +461,7 @@ fun AbiExamsCard(
                         tint = listOf(colorScheme.primary, colorScheme.error, colorScheme.onSurfaceVariant)[state],
                     )
                 }
-                Text(label, style = typography.bodyMedium)
+                Text(label.resolve(), style = typography.bodyMedium)
             }
         }
     }
@@ -389,19 +473,19 @@ fun AbiTargetsCard(
     onInfo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AbiCard("Zielrechner", MaterialSymbols.Rounded.Target, modifier, onInfo) {
-        Text("Benötigter Schnitt in allen noch offenen Kursen und Prüfungen", style = typography.bodySmall, color = colorScheme.onSurfaceVariant)
+    val formats = LocalFormats.current
+    AbiCard(stringResource(Res.string.abitur_targets), MaterialSymbols.Rounded.Target, modifier, onInfo) {
+        Text(stringResource(Res.string.abitur_targets_text), style = typography.bodySmall, color = colorScheme.onSurfaceVariant)
         targets.forEach { [tenths, needed] ->
             Row {
-                Text("Note ${formatTenths(tenths)}", Modifier.weight(1f))
+                Text(stringResource(Res.string.abitur_target_grade, formatTenths(tenths, formats)), Modifier.weight(1f))
                 EnhancedAnimatedContent(needed) { needed ->
                     Text(
                         text =
                             when (needed) {
-                                null -> "nicht erreichbar"
-                                0 -> "bereits sicher"
-                                1 -> "1 Punkt"
-                                else -> "$needed Punkte"
+                                null -> stringResource(Res.string.abitur_target_unreachable)
+                                0 -> stringResource(Res.string.abitur_target_secured)
+                                else -> pluralStringResource(Res.plurals.points, needed, needed)
                             },
                         color = if (needed == null) colorScheme.error else colorScheme.primary,
                     )
@@ -415,12 +499,12 @@ fun AbiTargetsCard(
 fun AbiLegend() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(
-            "Eingebracht, zählt für Block I",
-            "Pflichtkurs eines Prüfungsfachs",
-            "Nicht eingebracht",
-            "Geschätzt aus deinem Schnitt",
-            "Von dir geplant",
-            "Doppelt gewertet",
+            Res.string.abitur_legend_included,
+            Res.string.abitur_legend_mandatory,
+            Res.string.abitur_legend_not_included,
+            Res.string.abitur_legend_estimated,
+            Res.string.abitur_legend_planned,
+            Res.string.abitur_legend_doubled,
         ).forEachIndexed { index, label ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AbiCell(
@@ -431,11 +515,11 @@ fun AbiLegend() {
                     planned = index == 4,
                     doubled = index == 5,
                 )
-                Text(label, style = typography.bodyMedium)
+                Text(stringResource(label), style = typography.bodyMedium)
             }
         }
-        Text("Tippen: Kurs einbringen oder streichen", style = typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-        Text("Gedrückt halten oder Rechtsklick: Punkte planen", style = typography.bodyMedium)
+        Text(stringResource(Res.string.abitur_legend_tap), style = typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+        Text(stringResource(Res.string.abitur_legend_long_press), style = typography.bodyMedium)
     }
 }
 
@@ -518,7 +602,7 @@ private fun AbiValueChip(
         ) {
             Text(label, style = typography.labelLarge)
             EnhancedAnimatedContent(value) { value ->
-                Text(value?.toString() ?: "–", fontFamily = FontFamilies.Sniglet)
+                Text(value?.toString() ?: "-", fontFamily = FontFamilies.Sniglet)
             }
         }
     }
@@ -551,7 +635,7 @@ private fun AbiCard(
                 Text(title, style = typography.titleMedium, modifier = Modifier.weight(1f))
                 if (onInfo != null) {
                     EnhancedIconButton(onClick = onInfo, modifier = Modifier.size(32.dp)) {
-                        Icon(MaterialSymbols.Rounded.Info, "Erklärung", tint = colorScheme.onSurfaceVariant)
+                        Icon(MaterialSymbols.Rounded.Info, stringResource(Res.string.abitur_explanation), tint = colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -560,11 +644,8 @@ private fun AbiCard(
     }
 }
 
-private fun formatAbiPoints(points: Float) =
-    points
-        .roundToDecimals(1)
-        .toString()
-        .removeSuffix(".0")
-        .replace('.', ',')
+@Composable
+private fun formatAbiPoints(points: Float) = LocalFormats.current.decimal(points.roundToDecimals(1).toString().removeSuffix(".0"))
 
-private fun formatAbiAverage(average: Double) = (average * 100).roundToInt().let { "${it / 100},${(it % 100).toString().padStart(2, '0')}" }
+@Composable
+private fun formatAbiAverage(average: Double) = (average * 100).roundToInt().let { LocalFormats.current.decimal("${it / 100}.${(it % 100).toString().padStart(2, '0')}") }

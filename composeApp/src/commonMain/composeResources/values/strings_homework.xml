@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homework_type_homework">Hausaufgabe</string>
+    <string name="homework_type_test">Test</string>
+    <string name="homework_type_appointment">Termin</string>
+    <string name="homework_type_note">Notiz</string>
+    <string name="homework_untitled_note">Notiz</string>
+
+    <string name="homework_section_title">Hausaufgaben und Notizen</string>
+    <string name="homework_day_section_title">Hausaufgaben</string>
+    <string name="homework_no_lesson_entries">Keine stundenspezifischen Einträge</string>
+    <string name="homework_no_entries">Keine Einträge</string>
+    <plurals name="homework_entries">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <string name="homework_done">erledigt</string>
+    <string name="homework_mark_done">Als erledigt markieren</string>
+    <string name="homework_mark_not_done">Als nicht erledigt markieren</string>
+    <string name="homework_reminder">Erinnerung: %1$s.%2$s.%3$s um %4$s</string>
+
+    <string name="homework_add_entry">Eintrag hinzufügen</string>
+    <string name="homework_edit_entry">Eintrag bearbeiten</string>
+    <string name="homework_delete_entry">Eintrag löschen</string>
+    <string name="homework_title">Titel</string>
+    <string name="homework_description">Beschreibung</string>
+    <string name="homework_add_reminder">Erinnerung einrichten</string>
+    <string name="homework_add_another_reminder">Weitere Erinnerung einrichten</string>
+    <string name="homework_remove_reminder">Erinnerung entfernen</string>
+    <string name="homework_reminder_error_same_day">Alle Erinnerungen müssen vor dem Tag der Fälligkeit liegen.</string>
+    <string name="homework_reminder_error_past">Neue Erinnerungen müssen in der Zukunft liegen.</string>
+    <string name="homework_reminder_error_too_early">Alle Erinnerungen dürfen höchstens 4 Wochen vor der Fälligkeit liegen.</string>
+    <string name="homework_select_date">Datum wählen</string>
+    <string name="homework_select_time">Uhrzeit wählen</string>
+
+    <string name="homework_move_entry">Eintrag verschieben</string>
+    <string name="homework_move">Verschieben</string>
+    <string name="homework_next_lesson">Nächste %1$s-Stunde</string>
+    <string name="homework_next_lesson_unknown_subject">Nächste Stunde in diesem Fach</string>
+    <string name="homework_next_lesson_searching">Wird gesucht …</string>
+    <string name="homework_next_lesson_not_found">Keine in den nächsten 4 Wochen gefunden</string>
+    <string name="homework_date">Datum: %1$s</string>
+    <string name="homework_whole_day">Ganzer Tag</string>
+    <string name="homework_whole_day_description">Als Tagesnotiz</string>
+    <string name="homework_move_removes_reminders">Erinnerungen werden beim Verschieben entfernt.</string>
+
+    <string name="homework_edit_types">Eintragstypen bearbeiten</string>
+    <string name="homework_new_type">Neuer Eintragstyp</string>
+    <string name="homework_add_type">Typ hinzufügen</string>
+    <string name="homework_delete_type">%1$s löschen</string>
+</resources>

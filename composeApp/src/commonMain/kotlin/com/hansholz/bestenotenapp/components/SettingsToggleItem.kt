@@ -15,14 +15,16 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedSwitch
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 fun LazyListScope.settingsToggleItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    text: String,
+    text: StringResource,
     icon: ImageVector? = null,
     onIconClick: (() -> Unit)? = null,
-    iconContentDescription: String? = null,
+    iconContentDescription: StringResource? = null,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
     textModifier: Modifier = Modifier,
@@ -40,10 +42,10 @@ fun LazyListScope.settingsToggleItem(
         PreferenceItem(
             modifier = modifier.padding(horizontal = 16.dp),
             textModifier = textModifier,
-            title = text,
+            title = stringResource(text),
             subtitle = subtitle,
             icon = icon,
-            iconContentDescription = iconContentDescription,
+            iconContentDescription = iconContentDescription?.let { stringResource(it) },
             onIconClick =
                 if (onIconClick != null) {
                     {
@@ -61,7 +63,7 @@ fun LazyListScope.settingsToggleItem(
                 EnhancedSwitch(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
-                    contentDescription = text,
+                    contentDescription = stringResource(text),
                     enabled = enabled,
                     checkedIcon = checkedIcon,
                     uncheckedIcon = uncheckedIcon,

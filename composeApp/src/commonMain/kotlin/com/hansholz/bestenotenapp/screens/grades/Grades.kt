@@ -113,6 +113,41 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_back
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.grades_charts
+import bestenotenapp.composeapp.generated.resources.grades_close_search
+import bestenotenapp.composeapp.generated.resources.grades_edit_weightings
+import bestenotenapp.composeapp.generated.resources.grades_empty
+import bestenotenapp.composeapp.generated.resources.grades_given_on
+import bestenotenapp.composeapp.generated.resources.grades_history
+import bestenotenapp.composeapp.generated.resources.grades_lower_secondary
+import bestenotenapp.composeapp.generated.resources.grades_mark_as_read
+import bestenotenapp.composeapp.generated.resources.grades_no_search_results
+import bestenotenapp.composeapp.generated.resources.grades_no_subject
+import bestenotenapp.composeapp.generated.resources.grades_open_menu
+import bestenotenapp.composeapp.generated.resources.grades_period
+import bestenotenapp.composeapp.generated.resources.grades_refresh
+import bestenotenapp.composeapp.generated.resources.grades_search
+import bestenotenapp.composeapp.generated.resources.grades_select_years
+import bestenotenapp.composeapp.generated.resources.grades_semester_name
+import bestenotenapp.composeapp.generated.resources.grades_semesters
+import bestenotenapp.composeapp.generated.resources.grades_setting_assessments_without_grades
+import bestenotenapp.composeapp.generated.resources.grades_setting_averages
+import bestenotenapp.composeapp.generated.resources.grades_setting_history
+import bestenotenapp.composeapp.generated.resources.grades_setting_read_marking
+import bestenotenapp.composeapp.generated.resources.grades_setting_teacher_first_names
+import bestenotenapp.composeapp.generated.resources.grades_setting_use_weightings
+import bestenotenapp.composeapp.generated.resources.grades_tab_abitur
+import bestenotenapp.composeapp.generated.resources.grades_tab_by_date
+import bestenotenapp.composeapp.generated.resources.grades_tab_by_subject
+import bestenotenapp.composeapp.generated.resources.grades_type_and_date
+import bestenotenapp.composeapp.generated.resources.grades_unread_badge
+import bestenotenapp.composeapp.generated.resources.grades_upper_secondary
+import bestenotenapp.composeapp.generated.resources.grades_years
+import bestenotenapp.composeapp.generated.resources.nav_grades
+import bestenotenapp.composeapp.generated.resources.nav_settings
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Arrow_back
 import com.composables.icons.materialsymbols.rounded.Arrow_back_ios_new
@@ -182,10 +217,13 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import com.hansholz.bestenotenapp.utils.HistoryObject
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.filterHistory
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.isScrollingUp
+import com.hansholz.bestenotenapp.utils.resolve
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import com.hansholz.bestenotenapp.utils.shortSubjectName
 import com.hansholz.bestenotenapp.utils.translateHistoryBody
@@ -196,6 +234,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -222,6 +261,7 @@ fun Grades(
         val vibrator = rememberEnhancedVibrator()
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
+        val formats = LocalFormats.current
         val softwareKeyboardController = LocalSoftwareKeyboardController.current
 
         val isCompactWindow =
@@ -264,7 +304,7 @@ fun Grades(
                     sharedContentState = rememberSharedContentState(key = viewModel.gradesSharedKey.value),
                     animatedVisibilityScope = animatedVisibilityScope,
                 ),
-            title = "Noten",
+            title = stringResource(Res.string.nav_grades),
             nativePrimaryTabs = usesNativePrimaryTabs,
             titleModifier =
                 Modifier
@@ -285,7 +325,7 @@ fun Grades(
                                 } else {
                                     MaterialSymbols.Rounded.Arrow_back
                                 },
-                            contentDescription = "Zurück",
+                            contentDescription = stringResource(Res.string.action_back),
                         )
                     }
                 } else {
@@ -298,7 +338,7 @@ fun Grades(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Menu,
-                            contentDescription = "Menü",
+                            contentDescription = stringResource(Res.string.grades_open_menu),
                         )
                     }
                 }
@@ -445,7 +485,12 @@ fun Grades(
                                             }
                                         } else {
                                             EmptyStateMessage(
-                                                title = if (gradesViewModel.searchQuery.text.isEmpty()) "Keine Noten vorhanden" else "Keine Noten gefunden",
+                                                title =
+                                                    if (gradesViewModel.searchQuery.text.isEmpty()) {
+                                                        stringResource(Res.string.grades_empty)
+                                                    } else {
+                                                        stringResource(Res.string.grades_no_search_results)
+                                                    },
                                                 icon =
                                                     if (gradesViewModel.searchQuery.text.isEmpty()) {
                                                         MaterialSymbols.Rounded.Playlist_remove
@@ -489,7 +534,7 @@ fun Grades(
                                                                 modifier = Modifier.weight(1f),
                                                                 supportingContent = {
                                                                     Column {
-                                                                        Text("${collection.type} vom ${formateDate(collection.givenAt)}")
+                                                                        Text(stringResource(Res.string.grades_type_and_date, collection.type, formateDate(collection.givenAt)))
 
                                                                         val collectionHistories = collection.histories ?: emptyList()
                                                                         val gradeHistories = grade?.histories ?: emptyList()
@@ -501,7 +546,7 @@ fun Grades(
 
                                                                         if ((collectionHistories.isNotEmpty() || gradeHistories.isNotEmpty()) && showGradeHistory) {
                                                                             Spacer(Modifier.height(10.dp))
-                                                                            Text("Historie:", textDecoration = TextDecoration.Underline)
+                                                                            Text(stringResource(Res.string.grades_history), textDecoration = TextDecoration.Underline)
                                                                             collectionHistories.filterHistory().forEach {
                                                                                 Row {
                                                                                     it.conductor?.let { conductor ->
@@ -519,7 +564,7 @@ fun Grades(
                                                                                                 ": ",
                                                                                         )
                                                                                     }
-                                                                                    Text(translateHistoryBody("Leistung", it.body, teachers))
+                                                                                    Text(translateHistoryBody(HistoryObject.ASSESSMENT, it.body, teachers, formats).resolve())
                                                                                 }
                                                                             }
                                                                             gradeHistories.filterHistory().forEach {
@@ -539,7 +584,7 @@ fun Grades(
                                                                                                 ": ",
                                                                                         )
                                                                                     }
-                                                                                    Text(translateHistoryBody("Note", it.body, teachers))
+                                                                                    Text(translateHistoryBody(HistoryObject.GRADE, it.body, teachers, formats).resolve())
                                                                                 }
                                                                             }
                                                                         }
@@ -550,7 +595,7 @@ fun Grades(
                                                                         badge = {
                                                                             if (notRead) {
                                                                                 Badge {
-                                                                                    Text("N")
+                                                                                    Text(stringResource(Res.string.grades_unread_badge))
                                                                                 }
                                                                             }
                                                                         },
@@ -580,7 +625,7 @@ fun Grades(
                                                                     ) {
                                                                         Icon(
                                                                             imageVector = MaterialSymbols.Rounded.Check,
-                                                                            contentDescription = "Als gelesen markieren",
+                                                                            contentDescription = stringResource(Res.string.grades_mark_as_read),
                                                                         )
                                                                     }
                                                                     this@Row.EnhancedAnimatedVisibility(isLoading) {
@@ -668,7 +713,9 @@ fun Grades(
                                                                 }
                                                             }
                                                             val subjectKey = remember(title, subjectItems) { gradeAverageCalculator.subjectWeightingKey(title, subjectItems) }
-                                                            val subjectTitle = subjectItems.firstNotNullOfOrNull { it.subject }?.let(::shortSubjectName) ?: "Kein Fach"
+                                                            val subjectTitle =
+                                                                subjectItems.firstNotNullOfOrNull { it.subject }?.let(::shortSubjectName)
+                                                                    ?: stringResource(Res.string.grades_no_subject)
                                                             val storedSubjectWeighting = subjectWeightings[subjectKey]
                                                             val subjectLevel = subjectItems.firstNotNullOfOrNull { viewModel.levelFor(it) }
                                                             val averageText =
@@ -679,6 +726,7 @@ fun Grades(
                                                                     storedSubjectWeighting,
                                                                     gradeAverageUseWeighting,
                                                                     subjectLevel,
+                                                                    formats,
                                                                 ) {
                                                                     if (gradeAverageEnabled) {
                                                                         val subjectWeighting =
@@ -698,6 +746,7 @@ fun Grades(
                                                                                 useWeightingInsteadOfPercent = gradeAverageUseWeighting,
                                                                                 level = subjectLevel,
                                                                             ),
+                                                                            formats,
                                                                         )
                                                                     } else {
                                                                         null
@@ -721,7 +770,7 @@ fun Grades(
                                                                             Modifier.clickable(
                                                                                 interactionSource = null,
                                                                                 indication = if (getPlatform() == Platform.ANDROID) ripple() else LocalIndication.current,
-                                                                                onClickLabel = "Gewichtungen bearbeiten",
+                                                                                onClickLabel = stringResource(Res.string.grades_edit_weightings),
                                                                             ) {
                                                                                 vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                                                                                 weightingDialogState =
@@ -777,7 +826,7 @@ fun Grades(
                                                                         )
                                                                         if (averageText != null && !isOpened) {
                                                                             Text(
-                                                                                text = averageText,
+                                                                                text = averageText.resolve(),
                                                                                 style = typography.titleMedium,
                                                                                 fontFamily = FontFamilies.Sniglet,
                                                                                 maxLines = 1,
@@ -808,7 +857,7 @@ fun Grades(
                                                                 ListItem(
                                                                     supportingContent = {
                                                                         Column {
-                                                                            Text("Gegeben am ${formateDate(collection.givenAt)}")
+                                                                            Text(stringResource(Res.string.grades_given_on, formateDate(collection.givenAt)))
 
                                                                             val collectionHistories = collection.histories ?: emptyList()
                                                                             val gradeHistories = grade?.histories ?: emptyList()
@@ -820,7 +869,7 @@ fun Grades(
 
                                                                             if ((collectionHistories.isNotEmpty() || gradeHistories.isNotEmpty()) && showGradeHistory) {
                                                                                 Spacer(Modifier.height(10.dp))
-                                                                                Text("Historie:", textDecoration = TextDecoration.Underline)
+                                                                                Text(stringResource(Res.string.grades_history), textDecoration = TextDecoration.Underline)
                                                                                 collectionHistories.filterHistory().forEach {
                                                                                     Row {
                                                                                         it.conductor?.let { conductor ->
@@ -838,7 +887,7 @@ fun Grades(
                                                                                                     ": ",
                                                                                             )
                                                                                         }
-                                                                                        Text(translateHistoryBody("Leistung", it.body, teachers))
+                                                                                        Text(translateHistoryBody(HistoryObject.ASSESSMENT, it.body, teachers, formats).resolve())
                                                                                     }
                                                                                 }
                                                                                 gradeHistories.filterHistory().forEach {
@@ -858,7 +907,7 @@ fun Grades(
                                                                                                     ": ",
                                                                                             )
                                                                                         }
-                                                                                        Text(translateHistoryBody("Note", it.body, teachers))
+                                                                                        Text(translateHistoryBody(HistoryObject.GRADE, it.body, teachers, formats).resolve())
                                                                                     }
                                                                                 }
                                                                             }
@@ -869,7 +918,7 @@ fun Grades(
                                                                             badge = {
                                                                                 if (notRead) {
                                                                                     Badge {
-                                                                                        Text("N")
+                                                                                        Text(stringResource(Res.string.grades_unread_badge))
                                                                                     }
                                                                                 }
                                                                             },
@@ -900,7 +949,7 @@ fun Grades(
                                                                         ) {
                                                                             Icon(
                                                                                 imageVector = MaterialSymbols.Rounded.Check,
-                                                                                contentDescription = "Als gelesen markieren",
+                                                                                contentDescription = stringResource(Res.string.grades_mark_as_read),
                                                                             )
                                                                         }
                                                                         this@Row.EnhancedAnimatedVisibility(isLoading) {
@@ -922,7 +971,12 @@ fun Grades(
                 }
                 if (gradesViewModel.contentBlurred) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} })
                 topAppBarBackground(effectiveTopPadding)
-                val tabLabels = listOfNotNull("Nach Datum", "Nach Fächern", "Abitur".takeIf { showAbitur })
+                val tabLabels =
+                    listOfNotNull(
+                        stringResource(Res.string.grades_tab_by_date),
+                        stringResource(Res.string.grades_tab_by_subject),
+                        stringResource(Res.string.grades_tab_abitur).takeIf { showAbitur },
+                    )
                 val selectTab: (Int) -> Unit = { page ->
                     if (gradesViewModel.userScrollEnabled) scope.launch { pagerState.animateScrollToPage(page) }
                 }
@@ -1094,7 +1148,7 @@ fun Grades(
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Search,
-                                                        contentDescription = "Suchen",
+                                                        contentDescription = stringResource(Res.string.grades_search),
                                                         tint = hazeContentColor,
                                                     )
                                                 }
@@ -1110,7 +1164,7 @@ fun Grades(
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Calendar_month,
-                                                        contentDescription = "Jahre auswählen",
+                                                        contentDescription = stringResource(Res.string.grades_select_years),
                                                         tint = hazeContentColor,
                                                     )
                                                 }
@@ -1134,7 +1188,7 @@ fun Grades(
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Refresh,
-                                                        contentDescription = "Noten aktualisieren",
+                                                        contentDescription = stringResource(Res.string.grades_refresh),
                                                         tint = hazeContentColor,
                                                     )
                                                 }
@@ -1151,7 +1205,7 @@ fun Grades(
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Settings,
-                                                        contentDescription = "Einstellungen",
+                                                        contentDescription = stringResource(Res.string.nav_settings),
                                                         tint = hazeContentColor,
                                                     )
                                                 }
@@ -1178,7 +1232,7 @@ fun Grades(
                                             ) { enabled ->
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Bar_chart,
-                                                    contentDescription = "Diagramme",
+                                                    contentDescription = stringResource(Res.string.grades_charts),
                                                     tint = if (enabled) colorScheme.onPrimary else hazeContentColor,
                                                 )
                                             }
@@ -1258,7 +1312,7 @@ fun Grades(
                                                 ) {
                                                     Icon(
                                                         imageVector = MaterialSymbols.Rounded.Close,
-                                                        contentDescription = "Suche schließen",
+                                                        contentDescription = stringResource(Res.string.grades_close_search),
                                                         tint = hazeContentColor,
                                                     )
                                                 }
@@ -1309,7 +1363,7 @@ fun Grades(
                                                     ?.takeIf { it in availableStages }
                                                     ?: availableStages.lastOrNull()
                                             Text(
-                                                text = if (selectedStage == SecondaryStage.TWO) "Halbjahre" else "Jahre",
+                                                text = stringResource(if (selectedStage == SecondaryStage.TWO) Res.string.grades_semesters else Res.string.grades_years),
                                                 modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
                                                 color = hazeContentColor,
                                                 style = typography.headlineSmall,
@@ -1324,7 +1378,15 @@ fun Grades(
                                                         availableStages.forEach { stage ->
                                                             Tab(
                                                                 selected = selectedStage == stage,
-                                                                text = { Text("Sek. ${stage.value}") },
+                                                                text = {
+                                                                    Text(
+                                                                        if (stage == SecondaryStage.TWO) {
+                                                                            stringResource(Res.string.grades_upper_secondary)
+                                                                        } else {
+                                                                            stringResource(Res.string.grades_lower_secondary)
+                                                                        },
+                                                                    )
+                                                                },
                                                                 onClick = {
                                                                     gradesViewModel.selectDefault(
                                                                         viewModel,
@@ -1347,6 +1409,10 @@ fun Grades(
                                                         if (stage == SecondaryStage.TWO) {
                                                             val halfYearsByYear = halfYearsByYear(viewModel)
                                                             items(halfYearsByYear.values.flatten()) { halfYear ->
+                                                                val name =
+                                                                    Regex("""(.)\. ?(?:HJ|Halbjahr)(.*)""").matchEntire(halfYear.name)?.destructured?.let { [number, year] ->
+                                                                        stringResource(Res.string.grades_semester_name, halfYear.name, number, year.replaceFirst(" ", ", "))
+                                                                    } ?: halfYear.name
                                                                 Row(
                                                                     modifier =
                                                                         Modifier
@@ -1360,11 +1426,11 @@ fun Grades(
                                                                     EnhancedCheckbox(
                                                                         checked = gradesViewModel.selectedHalfYears.any { it.id == halfYear.id },
                                                                         onCheckedChange = { gradesViewModel.toggleHalfYear(viewModel, halfYear) },
-                                                                        modifier = Modifier.semantics { contentDescription = halfYear.name },
+                                                                        modifier = Modifier.semantics { contentDescription = name },
                                                                         enabled = !gradesViewModel.isLoading,
                                                                     )
                                                                     Text(
-                                                                        text = "${halfYear.name} (${formateDate(halfYear.from)} - ${formateDate(halfYear.to)})",
+                                                                        text = stringResource(Res.string.grades_period, name, formateDate(halfYear.from), formateDate(halfYear.to)),
                                                                         style = typography.bodyLarge,
                                                                     )
                                                                 }
@@ -1394,7 +1460,7 @@ fun Grades(
                                                                         enabled = !gradesViewModel.isLoading,
                                                                     )
                                                                     Text(
-                                                                        text = "${year.name} (${formateDate(year.from)} - ${formateDate(year.to)})",
+                                                                        text = stringResource(Res.string.grades_period, year.name, formateDate(year.from), formateDate(year.to)),
                                                                         style = typography.bodyLarge,
                                                                     )
                                                                 }
@@ -1414,7 +1480,7 @@ fun Grades(
                                                     if (it) {
                                                         CircularWavyProgressIndicator()
                                                     } else {
-                                                        Text("Schließen")
+                                                        Text(stringResource(Res.string.action_close))
                                                     }
                                                 }
                                             }
@@ -1452,7 +1518,7 @@ fun Grades(
                                             colors = CardDefaults.cardColors(Color.Transparent),
                                         ) {
                                             Text(
-                                                text = "Einstellungen",
+                                                text = stringResource(Res.string.nav_settings),
                                                 modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
                                                 color = hazeContentColor,
                                                 style = typography.headlineSmall,
@@ -1472,7 +1538,7 @@ fun Grades(
                                                                     weightingDialogVisible = false
                                                                 }
                                                             },
-                                                            text = "Durchschnitte berechnen",
+                                                            text = Res.string.grades_setting_averages,
                                                             icon = MathAvg,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Top,
@@ -1492,7 +1558,7 @@ fun Grades(
                                                                     subjectWeightings.clear()
                                                                 }
                                                             },
-                                                            text = "Mit Gewichtungen statt Prozenten rechnen",
+                                                            text = Res.string.grades_setting_use_weightings,
                                                             icon = MaterialSymbols.Rounded.Balance,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Middle,
@@ -1506,7 +1572,7 @@ fun Grades(
                                                             showGradeHistory = it
                                                             put("showGradeHistory", it)
                                                         },
-                                                        text = "Noten-Historien anzeigen",
+                                                        text = Res.string.grades_setting_history,
                                                         icon = MaterialSymbols.Rounded.History,
                                                         textModifier = Modifier.skipToLookaheadSize(),
                                                         position =
@@ -1527,7 +1593,7 @@ fun Grades(
                                                                 showCollectionsWithoutGrades = it
                                                                 put("showCollectionsWithoutGrades", it)
                                                             },
-                                                            text = "Leistungen ohne Noten anzeigen",
+                                                            text = Res.string.grades_setting_assessments_without_grades,
                                                             icon = MaterialSymbols.Rounded.Disabled_visible,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Middle,
@@ -1541,7 +1607,7 @@ fun Grades(
                                                                     showReadMarking = it
                                                                     put("showReadMarking", it)
                                                                 },
-                                                                text = "Gelesen-Markierung anzeigen",
+                                                                text = Res.string.grades_setting_read_marking,
                                                                 icon = MaterialSymbols.Rounded.Done_all,
                                                                 textModifier = Modifier.skipToLookaheadSize(),
                                                                 position = PreferencePosition.Middle,
@@ -1555,7 +1621,7 @@ fun Grades(
                                                                 showTeachersWithFirstname = it
                                                                 put("showTeachersWithFirstname", it)
                                                             },
-                                                            text = "Lehrer mit Vornamen anzeigen",
+                                                            text = Res.string.grades_setting_teacher_first_names,
                                                             icon = MaterialSymbols.Rounded.Title,
                                                             textModifier = Modifier.skipToLookaheadSize(),
                                                             position = PreferencePosition.Bottom,
@@ -1571,7 +1637,7 @@ fun Grades(
                                                 },
                                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.End),
                                             ) {
-                                                Text("Schließen")
+                                                Text(stringResource(Res.string.action_close))
                                             }
                                         }
                                     }

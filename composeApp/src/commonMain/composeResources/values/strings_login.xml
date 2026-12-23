@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Login</string>
+    <string name="login_welcome">Willkommen bei der Beste-Noten-App</string>
+    <string name="login_welcome_replay">Begrüßung erneut abspielen</string>
+    <string name="login_headline">Melde dich mit deinem Account von beste.schule an</string>
+
+    <string name="login_identifier">E-Mail oder Nutzername</string>
+    <string name="login_password">Passwort</string>
+    <string name="login_show_password">Passwort anzeigen</string>
+    <string name="login_hide_password">Passwort verbergen</string>
+    <string name="login_two_factor_code">Code aus deiner Authenticator-App</string>
+    <string name="login_paste_code">Code einfügen</string>
+    <string name="login_submit">Anmelden</string>
+    <string name="login_confirm_code">Bestätigen</string>
+    <string name="login_please_wait">Bitte warten …</string>
+    <string name="login_forgot_password">Passwort vergessen?</string>
+
+    <string name="login_direct">Direkte Anmeldung</string>
+    <string name="login_more_options">Weitere Optionen</string>
+    <string name="login_access_token">Private-Access-Token</string>
+    <string name="login_paste_from_clipboard">Aus Zwischenablage einfügen</string>
+    <string name="login_or">oder</string>
+    <string name="login_with_beste_schule">Login über beste.schule</string>
+    <string name="login_open_grades_from_json">Noten aus JSON öffnen</string>
+    <string name="login_use_demo_account">Demo-Account nutzen</string>
+
+    <string name="login_stay_logged_in">Angemeldet bleiben</string>
+    <string name="login_require_biometry">Biometrische Authentifizierung erforderlich</string>
+    <string name="login_biometry_reason">Bestätige, um die biometrische Authentifizierung beim Start zu aktivieren</string>
+    <string name="login_biometry_reason_macos">eine Bestätigung, um die biometrische Authentifizierung beim Start zu aktivieren</string>
+    <string name="login_privacy_policy">Datenschutzerklärung</string>
+
+    <string name="login_choose_student_title">Schüler wählen</string>
+    <string name="login_choose_student_confirm">Wählen</string>
+
+    <string name="login_demo_title">Demo-Account anpassen</string>
+    <string name="login_demo_grade_level">Klassenstufe</string>
+    <string name="login_demo_grade">Klasse %1$s</string>
+    <string name="login_demo_grade_lower_secondary">Klasse %1$s · Sek. 1</string>
+    <string name="login_demo_grade_upper_secondary">Klasse %1$s · Sek. 2</string>
+    <string name="login_demo_current_semester">Aktuelles Halbjahr</string>
+    <string name="login_demo_first_semester">1. Halbjahr</string>
+    <string name="login_demo_second_semester">2. Halbjahr</string>
+    <string name="login_demo_previous_years">Vorjahre mit Noten</string>
+    <plurals name="login_demo_years">
+        <item quantity="one">%1$s Jahr</item>
+        <item quantity="other">%1$s Jahre</item>
+    </plurals>
+    <string name="login_demo_average">Durchschnittliche Leistung</string>
+    <string name="login_demo_average_summary">Ø %1$s · etwa Note %2$s</string>
+    <string name="login_demo_variation">Schwankung der Noten</string>
+    <string name="login_demo_grade_count">Anzahl der Noten</string>
+    <string name="login_demo_grade_count_few">Wenige</string>
+    <string name="login_demo_grade_count_normal">Normal</string>
+    <string name="login_demo_grade_count_many">Viele</string>
+    <string name="login_demo_state">Bundesland</string>
+    <string name="login_demo_vocational_gymnasium">Berufliches Gymnasium</string>
+    <string name="login_demo_start">Starten</string>
+
+    <string name="login_browser_success_title">Anmeldung erfolgreich</string>
+    <string name="login_browser_success_message">Du kannst nun zur Beste-Noten-App zurückkehren</string>
+
+    <string name="login_error_failed">Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
+    <string name="login_error_credentials_rejected">Die Zugangsdaten wurden nicht akzeptiert.</string>
+    <string name="login_error_code_rejected">Der Code wurde nicht akzeptiert.</string>
+    <string name="login_error_code_format">Bitte gib den sechsstelligen Code ein.</string>
+    <string name="login_error_no_code_in_clipboard">Die Zwischenablage enthält keinen sechsstelligen Code.</string>
+    <string name="login_error_restart">Bitte beginne die Anmeldung erneut.</string>
+    <string name="login_error_unconfirmed">Die Anmeldung konnte nicht eindeutig bestätigt werden.</string>
+    <string name="login_error_form_unreadable">Das Anmeldeformular von beste.schule konnte nicht gelesen werden.</string>
+    <string name="login_error_form_changed">Das Anmeldeformular hat sich geändert.</string>
+    <string name="login_error_page_unexpected">beste.schule hat eine unerwartete Anmeldeseite geliefert.</string>
+    <string name="login_error_page_too_large">Die Anmeldeseite ist unerwartet groß.</string>
+    <string name="login_error_redirect_unexpected">beste.schule hat die Anmeldung unerwartet weitergeleitet.</string>
+    <string name="login_error_csrf_missing">Der Anmeldeschutz von beste.schule fehlt.</string>
+    <string name="login_error_two_factor_csrf_missing">Der 2FA-Anmeldeschutz fehlt.</string>
+    <string name="login_error_token_management_csrf_missing">Der Anmeldeschutz der Tokenverwaltung fehlt.</string>
+    <string name="login_error_token_management_logged_out">Die Anmeldung bei der Tokenverwaltung ist abgelaufen.</string>
+    <string name="login_error_token_not_created">Der Zugriffstoken konnte nicht erstellt werden.</string>
+    <string name="login_error_token_response_incomplete">Die Token-Antwort von beste.schule war unvollständig.</string>
+    <string name="login_error_token_rejected">Der neue Token wurde von der API nicht akzeptiert.</string>
+    <string name="login_error_token_ambiguous">Der neue Token konnte nicht eindeutig zugeordnet werden. Bitte prüfe „%1$s“ in der Tokenverwaltung.</string>
+    <string name="login_error_token_list_unreadable">Die Tokenliste konnte nicht gelesen werden.</string>
+    <string name="login_error_token_list_format">Die Tokenliste hatte ein unerwartetes Format.</string>
+</resources>

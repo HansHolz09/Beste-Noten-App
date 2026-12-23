@@ -1,5 +1,64 @@
 package com.hansholz.bestenotenapp.notifications
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.notifications_added_count
+import bestenotenapp.composeapp.generated.resources.notifications_added_description
+import bestenotenapp.composeapp.generated.resources.notifications_added_label
+import bestenotenapp.composeapp.generated.resources.notifications_added_title
+import bestenotenapp.composeapp.generated.resources.notifications_canceled_count
+import bestenotenapp.composeapp.generated.resources.notifications_canceled_description
+import bestenotenapp.composeapp.generated.resources.notifications_canceled_label
+import bestenotenapp.composeapp.generated.resources.notifications_canceled_title
+import bestenotenapp.composeapp.generated.resources.notifications_change_added
+import bestenotenapp.composeapp.generated.resources.notifications_change_canceled
+import bestenotenapp.composeapp.generated.resources.notifications_change_restored
+import bestenotenapp.composeapp.generated.resources.notifications_change_restored_canceled
+import bestenotenapp.composeapp.generated.resources.notifications_change_room
+import bestenotenapp.composeapp.generated.resources.notifications_change_subject
+import bestenotenapp.composeapp.generated.resources.notifications_change_subject_room
+import bestenotenapp.composeapp.generated.resources.notifications_change_subject_teacher
+import bestenotenapp.composeapp.generated.resources.notifications_change_subject_teacher_room
+import bestenotenapp.composeapp.generated.resources.notifications_change_teacher
+import bestenotenapp.composeapp.generated.resources.notifications_change_teacher_room
+import bestenotenapp.composeapp.generated.resources.notifications_lesson_count
+import bestenotenapp.composeapp.generated.resources.notifications_lesson_label
+import bestenotenapp.composeapp.generated.resources.notifications_lesson_number
+import bestenotenapp.composeapp.generated.resources.notifications_lesson_numbers
+import bestenotenapp.composeapp.generated.resources.notifications_lesson_title
+import bestenotenapp.composeapp.generated.resources.notifications_line_lesson
+import bestenotenapp.composeapp.generated.resources.notifications_line_lessons
+import bestenotenapp.composeapp.generated.resources.notifications_next_week
+import bestenotenapp.composeapp.generated.resources.notifications_next_week_day
+import bestenotenapp.composeapp.generated.resources.notifications_note_count
+import bestenotenapp.composeapp.generated.resources.notifications_note_description
+import bestenotenapp.composeapp.generated.resources.notifications_note_label
+import bestenotenapp.composeapp.generated.resources.notifications_note_title
+import bestenotenapp.composeapp.generated.resources.notifications_restored_count
+import bestenotenapp.composeapp.generated.resources.notifications_restored_description
+import bestenotenapp.composeapp.generated.resources.notifications_restored_label
+import bestenotenapp.composeapp.generated.resources.notifications_restored_title
+import bestenotenapp.composeapp.generated.resources.notifications_room_count
+import bestenotenapp.composeapp.generated.resources.notifications_room_description
+import bestenotenapp.composeapp.generated.resources.notifications_room_label
+import bestenotenapp.composeapp.generated.resources.notifications_room_title
+import bestenotenapp.composeapp.generated.resources.notifications_subject_count
+import bestenotenapp.composeapp.generated.resources.notifications_subject_description
+import bestenotenapp.composeapp.generated.resources.notifications_subject_label
+import bestenotenapp.composeapp.generated.resources.notifications_subject_title
+import bestenotenapp.composeapp.generated.resources.notifications_teacher_count
+import bestenotenapp.composeapp.generated.resources.notifications_teacher_description
+import bestenotenapp.composeapp.generated.resources.notifications_teacher_label
+import bestenotenapp.composeapp.generated.resources.notifications_teacher_title
+import bestenotenapp.composeapp.generated.resources.notifications_this_week
+import bestenotenapp.composeapp.generated.resources.notifications_today
+import bestenotenapp.composeapp.generated.resources.notifications_tomorrow
+import bestenotenapp.composeapp.generated.resources.notifications_unknown_room
+import bestenotenapp.composeapp.generated.resources.notifications_unknown_subject
+import bestenotenapp.composeapp.generated.resources.notifications_unknown_teacher
+import bestenotenapp.composeapp.generated.resources.notifications_week_changes
+import bestenotenapp.composeapp.generated.resources.notifications_week_of
+import bestenotenapp.composeapp.generated.resources.unknown_subject
+import bestenotenapp.composeapp.generated.resources.weekdays_short
 import com.hansholz.bestenotenapp.api.BesteSchuleApi
 import com.hansholz.bestenotenapp.api.models.Group
 import com.hansholz.bestenotenapp.api.models.JournalDay
@@ -16,6 +75,7 @@ import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
 import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.isRelevant
+import com.hansholz.bestenotenapp.utils.loadLocalizedFormats
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import com.hansholz.bestenotenapp.utils.weekNr
@@ -30,26 +90,70 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
-import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getStringArray
 import kotlin.time.Clock
 
 internal enum class TimetableChangeType(
-    val singular: String,
-    val plural: String,
-    val description: String,
+    val title: StringResource,
+    val label: StringResource,
+    val count: PluralStringResource,
+    val description: StringResource? = null,
 ) {
-    Canceled("Ausfall", "Ausfälle", "Eine Stunde entfällt"),
-    Teacher("Lehreränderung", "Lehreränderungen", "Eine Stunde wird von einer anderen Lehrkraft gehalten"),
-    Subject("Fachänderung", "Fachänderungen", "Statt des regulären Fachs findet ein anderes statt"),
-    Room("Raumänderung", "Raumänderungen", "Eine Stunde findet in einem anderen Raum statt"),
-    Lesson("Stundenänderung", "Stundenänderungen", ""),
-    Added("zusätzliche Stunde", "zusätzliche Stunden", "Eine Stunde findet zusätzlich zum regulären Stundenplan statt"),
-    Restored("Rücknahme", "Rücknahmen", "Eine bereits gemeldete Änderung wird zurückgenommen"),
-    Note("Notiz", "Notizen", "Eine Stunde erhält eine neue Notiz, z. B. zu Aufgaben oder Material"),
+    Canceled(
+        Res.string.notifications_canceled_title,
+        Res.string.notifications_canceled_label,
+        Res.plurals.notifications_canceled_count,
+        Res.string.notifications_canceled_description,
+    ),
+    Teacher(
+        Res.string.notifications_teacher_title,
+        Res.string.notifications_teacher_label,
+        Res.plurals.notifications_teacher_count,
+        Res.string.notifications_teacher_description,
+    ),
+    Subject(
+        Res.string.notifications_subject_title,
+        Res.string.notifications_subject_label,
+        Res.plurals.notifications_subject_count,
+        Res.string.notifications_subject_description,
+    ),
+    Room(
+        Res.string.notifications_room_title,
+        Res.string.notifications_room_label,
+        Res.plurals.notifications_room_count,
+        Res.string.notifications_room_description,
+    ),
+    Lesson(
+        Res.string.notifications_lesson_title,
+        Res.string.notifications_lesson_label,
+        Res.plurals.notifications_lesson_count,
+    ),
+    Added(
+        Res.string.notifications_added_title,
+        Res.string.notifications_added_label,
+        Res.plurals.notifications_added_count,
+        Res.string.notifications_added_description,
+    ),
+    Restored(
+        Res.string.notifications_restored_title,
+        Res.string.notifications_restored_label,
+        Res.plurals.notifications_restored_count,
+        Res.string.notifications_restored_description,
+    ),
+    Note(
+        Res.string.notifications_note_title,
+        Res.string.notifications_note_label,
+        Res.plurals.notifications_note_count,
+        Res.string.notifications_note_description,
+    ),
 }
 
 internal object TimetableNotificationEngine {
@@ -73,7 +177,6 @@ internal object TimetableNotificationEngine {
     private val json = Json { ignoreUnknownKeys = true }
     private val kSafe get() = GradeNotificationEngine.kSafe
     private val mutex = Mutex()
-    private val weekdays = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
     val freshWeeks = MutableSharedFlow<Pair<String, Map<String, JournalWeek>>>(extraBufferCapacity = 1)
 
     fun isEnabled(): Boolean = TimetableNotificationNotifier.isSupported && kSafeProvider(kSafe) { get("timetableNotificationsEnabled", false) }
@@ -187,7 +290,7 @@ internal object TimetableNotificationEngine {
                         }
                     val newItems =
                         weekDays.filter { it.first in allowedDays }.sortedBy { it.first }.flatMap { [date, lessons] ->
-                            val changes = mutableMapOf<String, Pair<List<TimetableChangeType>, String>>()
+                            val changes = mutableMapOf<String, Pair<List<TimetableChangeType>, TimetableChangeText>>()
                             detect(date, lessons, timetables, groups, types, firstname)
                                 .filter { it.lesson.isAfter(date, now) }
                                 .forEach { result ->
@@ -203,7 +306,14 @@ internal object TimetableNotificationEngine {
                                         if (TimetableChangeType.Restored in types && previousTypes.any { it != TimetableChangeType.Note.name }) {
                                             changes[result.key] =
                                                 listOf(TimetableChangeType.Restored) to
-                                                "${result.lesson.subject.label()} findet ${if (TimetableChangeType.Canceled.name in previousTypes) "doch" else "wieder regulär"} statt"
+                                                TimetableChangeText(
+                                                    if (TimetableChangeType.Canceled.name in previousTypes) {
+                                                        TimetableChangeSentence.RestoredCanceled
+                                                    } else {
+                                                        TimetableChangeSentence.Restored
+                                                    },
+                                                    listOf(result.lesson.subject.label()),
+                                                )
                                         }
                                     }
                                 }
@@ -273,7 +383,7 @@ internal object TimetableNotificationEngine {
         }
     }
 
-    private fun post(
+    private suspend fun post(
         monday: LocalDate,
         items: List<TimetableNotificationItem>,
         newItems: List<TimetableNotificationItem>,
@@ -291,7 +401,7 @@ internal object TimetableNotificationEngine {
             }
         TimetableNotificationNotifier.cancel(tag, shownIds - keptIds)
         val update = newItems.isNotEmpty() || 0 in shownIds
-        val title = "${weekLabel(monday, today)}: ${items.size} ${if (items.size == 1) "Änderung" else "Änderungen"}"
+        val title = getPluralString(Res.plurals.notifications_week_changes, items.size, weekLabel(monday, today), items.size)
         val payloads =
             if (separate) {
                 newItems.map { it.payload(it.id, today) } +
@@ -314,9 +424,17 @@ internal object TimetableNotificationEngine {
                                 body = items.counts(),
                                 bigText =
                                     if (items.size <= limit) {
-                                        items.joinToString("\n") { "${dayLabel(it.localDate, today, false)} ${it.nrs}: ${it.text}" }
+                                        items
+                                            .map {
+                                                val day = dayLabel(it.localDate, today, false)
+                                                if (it.firstNr == it.lastNr) {
+                                                    getString(Res.string.notifications_line_lesson, day, it.firstNr, it.loadText())
+                                                } else {
+                                                    getString(Res.string.notifications_line_lessons, day, it.firstNr, it.lastNr, it.loadText())
+                                                }
+                                            }.joinToString("\n")
                                     } else {
-                                        items.groupBy { it.localDate }.entries.joinToString("\n") { [date, dayItems] -> "${dayLabel(date, today, false)}: ${dayItems.counts()}" }
+                                        items.groupBy { it.localDate }.map { [date, dayItems] -> "${dayLabel(date, today, false)}: ${dayItems.counts()}" }.joinToString("\n")
                                     },
                             )
                         }
@@ -337,47 +455,76 @@ internal object TimetableNotificationEngine {
         }
     }
 
-    private fun TimetableNotificationItem.payload(
+    private suspend fun TimetableNotificationItem.payload(
         id: Int,
         today: LocalDate,
     ) = TimetableNotificationPayload(
         id = id,
-        title = "${types.min().singular.replaceFirstChar(Char::uppercase)} · ${dayLabel(localDate, today, true)}",
-        body = "$nrs Std.${from?.let { from -> to?.let { " ($from–$it)" } }.orEmpty()}: $text",
+        title = "${getString(types.min().title)} · ${dayLabel(localDate, today, true)}",
+        body =
+            getString(if (firstNr == lastNr) Res.string.notifications_lesson_number else Res.string.notifications_lesson_numbers, firstNr, lastNr) +
+                "${from?.let { from -> to?.let { " ($from-$it)" } }.orEmpty()}: ${loadText()}",
     )
 
-    private fun List<TimetableNotificationItem>.counts() =
-        groupingBy { it.types.min() }.eachCount().entries.sortedBy { it.key }.joinToString(", ") { [type, count] ->
-            "$count ${if (count == 1) type.singular else type.plural}"
-        }
+    private suspend fun TimetableNotificationItem.loadText(): String {
+        if (change == null) return text.orEmpty()
+        val unknown =
+            listOf(
+                Res.string.unknown_subject,
+                Res.string.notifications_unknown_teacher,
+                Res.string.notifications_unknown_room,
+                Res.string.notifications_unknown_subject,
+                Res.string.notifications_unknown_teacher,
+                Res.string.notifications_unknown_room,
+            )
+        val args = change.args.mapIndexed { index, arg -> arg ?: getString(unknown[index]) }
+        return listOfNotNull(change.sentence?.let { getString(it.resource, *args.toTypedArray()) } ?: args.first(), change.notes).joinToString(": ")
+    }
 
-    private fun dayLabel(
+    private suspend fun List<TimetableNotificationItem>.counts() =
+        groupingBy { it.types.min() }
+            .eachCount()
+            .entries
+            .sortedBy { it.key }
+            .map { [type, count] -> getPluralString(type.count, count, count) }
+            .joinToString(", ")
+
+    private suspend fun dayLabel(
         date: LocalDate,
         today: LocalDate,
         withWeek: Boolean,
     ) = when (date) {
-        today -> "Heute"
-        today.plus(1, DateTimeUnit.DAY) -> "Morgen"
-        else -> (if (withWeek && date.monday != today.monday) "Nächste Woche " else "") + weekdays[date.dayOfWeek.isoDayNumber - 1]
+        today -> {
+            getString(Res.string.notifications_today)
+        }
+
+        today.plus(1, DateTimeUnit.DAY) -> {
+            getString(Res.string.notifications_tomorrow)
+        }
+
+        else -> {
+            val weekday = getStringArray(Res.array.weekdays_short)[date.dayOfWeek.isoDayNumber - 1]
+            if (withWeek && date.monday != today.monday) getString(Res.string.notifications_next_week_day, weekday) else weekday
+        }
     }
 
-    private fun weekLabel(
+    private suspend fun weekLabel(
         monday: LocalDate,
         today: LocalDate,
     ) = when (monday) {
-        today.monday -> "Diese Woche"
-        today.monday.plus(7, DateTimeUnit.DAY) -> "Nächste Woche"
-        else -> "Woche ab ${monday.day}.${monday.month.number}."
+        today.monday -> getString(Res.string.notifications_this_week)
+        today.monday.plus(7, DateTimeUnit.DAY) -> getString(Res.string.notifications_next_week)
+        else -> getString(Res.string.notifications_week_of, loadLocalizedFormats().shortDate(monday))
     }
 
     private fun items(
         date: LocalDate,
         lessons: List<JournalLesson>,
-        changes: Map<String, Pair<List<TimetableChangeType>, String>>,
+        changes: Map<String, Pair<List<TimetableChangeType>, TimetableChangeText>>,
     ): List<TimetableNotificationItem> =
         createTimetableLessonBlocks(lessons, true).flatMap { block ->
             val groups = mutableListOf<MutableList<JournalLesson>>()
-            var previous: Pair<List<TimetableChangeType>, String>? = null
+            var previous: Pair<List<TimetableChangeType>, TimetableChangeText>? = null
             block.sourceLessons.forEach { lesson ->
                 val change = changes[lesson.key(date)]
                 if (change != null && change == previous) {
@@ -393,11 +540,11 @@ internal object TimetableNotificationEngine {
                 val lastTime = group.last().time
                 TimetableNotificationItem(
                     date = date.toString(),
-                    nrs = if (group.size == 1) "${group.first().nr}." else "${group.first().nr}.–${group.last().nr}.",
+                    nrs = if (group.size == 1) "${group.first().nr}." else "${group.first().nr}.-${group.last().nr}.",
                     from = firstTime?.from?.take(5),
                     to = lastTime?.to?.take(5),
                     types = types,
-                    text = text,
+                    change = text,
                     keys = group.map { it.key(date) },
                 )
             }
@@ -448,47 +595,36 @@ internal object TimetableNotificationEngine {
             val changes = allTypes intersect enabledTypes
             val lessonChanges = changes.filter { it == TimetableChangeType.Teacher || it == TimetableChangeType.Subject || it == TimetableChangeType.Room }
             val types = (if (lessonChanges.size > 1) changes - lessonChanges.toSet() + TimetableChangeType.Lesson else changes).sorted()
-            val subject = lesson.subject.label()
+            val subjectChanged = TimetableChangeType.Subject in lessonChanges
+            val teacherChanged = TimetableChangeType.Teacher in lessonChanges
+            val roomChanged = TimetableChangeType.Room in lessonChanges
+            val added = TimetableChangeType.Added in types
             val text =
-                when {
-                    TimetableChangeType.Canceled in types -> {
-                        "$subject fällt aus"
-                    }
-
-                    TimetableChangeType.Added in types -> {
-                        "Zusätzlich $subject bei ${lesson.teachers.teachersLabel(firstname)} in ${lesson.rooms.roomsLabel()}"
-                    }
-
-                    TimetableChangeType.Lesson in types -> {
-                        listOfNotNull(
-                            subject,
-                            "bei ${lesson.teachers.teachersLabel(firstname)}".takeIf { TimetableChangeType.Teacher in lessonChanges },
-                            "in ${lesson.rooms.roomsLabel()}".takeIf { TimetableChangeType.Room in lessonChanges },
-                            "statt",
-                            regular?.subject.label().takeIf { TimetableChangeType.Subject in lessonChanges },
-                            "bei ${regular?.teachers.teachersLabel(firstname)}".takeIf { TimetableChangeType.Teacher in lessonChanges },
-                            "in ${regular?.rooms.roomsLabel()}".takeIf { TimetableChangeType.Room in lessonChanges },
-                        ).joinToString(" ")
-                    }
-
-                    TimetableChangeType.Teacher in types -> {
-                        "$subject bei ${lesson.teachers.teachersLabel(firstname)} statt ${regular?.teachers.teachersLabel(firstname)}"
-                    }
-
-                    TimetableChangeType.Subject in types -> {
-                        "$subject statt ${regular?.subject.label()}"
-                    }
-
-                    TimetableChangeType.Room in types -> {
-                        "$subject in ${lesson.rooms.roomsLabel()} statt ${regular?.rooms.roomsLabel()}"
-                    }
-
-                    else -> {
-                        null
-                    }
-                }.let { change ->
-                    if (TimetableChangeType.Note in types) listOfNotNull(change ?: subject, notes.joinToString(" · ")).joinToString(": ") else change.orEmpty()
-                }
+                TimetableChangeText(
+                    sentence =
+                        when {
+                            TimetableChangeType.Canceled in types -> TimetableChangeSentence.Canceled
+                            added -> TimetableChangeSentence.Added
+                            subjectChanged && teacherChanged && roomChanged -> TimetableChangeSentence.SubjectTeacherRoom
+                            subjectChanged && teacherChanged -> TimetableChangeSentence.SubjectTeacher
+                            subjectChanged && roomChanged -> TimetableChangeSentence.SubjectRoom
+                            teacherChanged && roomChanged -> TimetableChangeSentence.TeacherRoom
+                            subjectChanged -> TimetableChangeSentence.Subject
+                            teacherChanged -> TimetableChangeSentence.Teacher
+                            roomChanged -> TimetableChangeSentence.Room
+                            else -> null
+                        },
+                    args =
+                        listOf(
+                            lesson.subject.label(),
+                            lesson.teachers.teachersLabel(firstname).takeIf { teacherChanged || added },
+                            lesson.rooms.roomsLabel().takeIf { roomChanged || added },
+                            regular?.subject.label().takeIf { subjectChanged },
+                            regular?.teachers.teachersLabel(firstname).takeIf { teacherChanged },
+                            regular?.rooms.roomsLabel().takeIf { roomChanged },
+                        ),
+                    notes = notes.joinToString(" · ").takeIf { TimetableChangeType.Note in types },
+                )
             TimetableLessonChange(
                 key = lesson.key(date),
                 lesson = lesson,
@@ -558,15 +694,15 @@ internal object TimetableNotificationEngine {
 
     private fun List<Room>?.roomIds() = orEmpty().map { it.id }.toSet()
 
-    private fun Subject?.label() = this?.name ?: this?.localId ?: "Unbekanntes Fach"
+    private fun Subject?.label() = this?.name ?: this?.localId
 
     private fun List<Teacher>?.teachersLabel(firstname: Boolean) =
         orEmpty()
             .joinToString {
                 listOfNotNull(if (firstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ").ifEmpty { it.localId ?: "?" }
-            }.ifEmpty { "unbekannt" }
+            }.ifEmpty { null }
 
-    private fun List<Room>?.roomsLabel() = orEmpty().joinToString { it.localId }.ifEmpty { "unbekannt" }
+    private fun List<Room>?.roomsLabel() = orEmpty().joinToString { it.localId }.ifEmpty { null }
 
     private fun types() =
         kSafeProvider(kSafe) {
@@ -586,7 +722,30 @@ internal object TimetableNotificationEngine {
         val types: List<TimetableChangeType>,
         val fingerprint: String?,
         val changed: Boolean,
-        val text: String,
+        val text: TimetableChangeText,
+    )
+
+    private enum class TimetableChangeSentence(
+        val resource: StringResource,
+    ) {
+        Canceled(Res.string.notifications_change_canceled),
+        Added(Res.string.notifications_change_added),
+        Subject(Res.string.notifications_change_subject),
+        Teacher(Res.string.notifications_change_teacher),
+        Room(Res.string.notifications_change_room),
+        SubjectTeacher(Res.string.notifications_change_subject_teacher),
+        SubjectRoom(Res.string.notifications_change_subject_room),
+        TeacherRoom(Res.string.notifications_change_teacher_room),
+        SubjectTeacherRoom(Res.string.notifications_change_subject_teacher_room),
+        RestoredCanceled(Res.string.notifications_change_restored_canceled),
+        Restored(Res.string.notifications_change_restored),
+    }
+
+    @Serializable
+    private data class TimetableChangeText(
+        val sentence: TimetableChangeSentence?,
+        val args: List<String?>,
+        val notes: String? = null,
     )
 
     @Serializable
@@ -602,9 +761,12 @@ internal object TimetableNotificationEngine {
         val from: String?,
         val to: String?,
         val types: List<TimetableChangeType>,
-        val text: String,
+        val change: TimetableChangeText? = null,
         val keys: List<String>,
+        val text: String? = null, // Only set by older versions
     ) {
+        val firstNr get() = nrs.substringBefore("-").removeSuffix(".")
+        val lastNr get() = nrs.substringAfter("-").removeSuffix(".")
         val id get() = keys.first().hashCode().takeIf { it != 0 } ?: 1
         val localDate get() = LocalDate.parse(date)
     }

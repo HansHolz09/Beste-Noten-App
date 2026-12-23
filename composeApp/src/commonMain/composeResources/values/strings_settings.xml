@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_personalization">Personalisierung</string>
+    <string name="settings_category_notifications">Benachrichtigungen</string>
+    <string name="settings_category_abitur">Abitur</string>
+    <string name="settings_category_website">beste.schule-Webseite</string>
+    <string name="settings_category_general">Allgemein</string>
+    <string name="settings_category_security">Sicherheit</string>
+    <string name="settings_category_storage">Speicher</string>
+    <string name="settings_category_backup">Datensicherung</string>
+    <string name="settings_category_account">Account</string>
+    <string name="settings_category_about">Über</string>
+
+    <string name="settings_menu">Menü</string>
+    <string name="settings_disabled_in_system_settings">In den Systemeinstellungen deaktiviert</string>
+
+    <string name="settings_dark_mode">Nachtmodus</string>
+    <string name="settings_dark_mode_system">Wie System</string>
+    <string name="settings_dark_mode_light">Hell</string>
+    <string name="settings_dark_mode_dark">Dunkel</string>
+    <string name="settings_system_colors">Systemfarben</string>
+    <string name="settings_animations">Animationen</string>
+    <string name="settings_scroll_zoom_animation">Scroll-Zoom-Animation</string>
+    <string name="settings_blur_effect">Unschärfe-Effekt</string>
+    <string name="settings_background_graphics">Hintergrundgrafiken</string>
+    <string name="settings_haptic_feedback">Haptisches Feedback</string>
+
+    <string name="settings_grade_notifications">Benachrichtigungen über neue Noten</string>
+    <string name="settings_notifications_show_grades">Noten in Benachrichtigungen anzeigen</string>
+    <string name="settings_notifications_show_points">Punkte in Benachrichtigungen anzeigen</string>
+    <string name="settings_timetable_notifications">Benachrichtigungen über Stundenplanänderungen</string>
+    <string name="settings_timetable_notification_types">Benachrichtigen über</string>
+    <string name="settings_timetable_notification_types_none">Keine Änderungen ausgewählt</string>
+    <string name="settings_timetable_lookahead">Vorausschau in dieser Woche</string>
+    <string name="settings_timetable_lookahead_today">Nur heute</string>
+    <string name="settings_timetable_lookahead_tomorrow">Bis morgen</string>
+    <plurals name="settings_timetable_lookahead_days">
+        <item quantity="one">%1$d Schultag</item>
+        <item quantity="other">%1$d Schultage</item>
+    </plurals>
+    <string name="settings_timetable_lookahead_week">Ganze Woche</string>
+    <string name="settings_timetable_next_week">Nächste Woche prüfen</string>
+    <string name="settings_timetable_next_week_never">Nie</string>
+    <string name="settings_timetable_next_week_from">Ab %1$s</string>
+    <string name="settings_timetable_detail_limit">Darstellung</string>
+    <string name="settings_timetable_detail_limit_separate">Einzelne Benachrichtigungen</string>
+    <string name="settings_timetable_detail_limit_summary">Immer zusammengefasst</string>
+    <plurals name="settings_timetable_detail_limit_changes">
+        <item quantity="one">Details bis %1$d Änderung</item>
+        <item quantity="other">Details bis %1$d Änderungen</item>
+    </plurals>
+    <string name="settings_timetable_detail_limit_all">Immer alle Details</string>
+    <string name="settings_notifications_wifi_only">Nur mit WLAN überprüfen</string>
+    <string name="settings_check_interval">Überprüfungsintervall</string>
+    <string name="settings_check_interval_current">Aktuell: %1$s</string>
+    <plurals name="settings_interval_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <plurals name="settings_interval_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <string name="settings_notification_delay_info">Hinweis zu Benachrichtigungen</string>
+
+    <string name="settings_show_greetings">Schüler persönlich begrüßen</string>
+    <string name="settings_show_newest_grades">Neuste Noten anzeigen</string>
+    <string name="settings_newest_grades_count">Anzahl: %1$d</string>
+    <string name="settings_newest_grades_count_slider">Anzahl neuster Noten</string>
+    <string name="settings_show_abitur_card">Abitur-Prognose anzeigen</string>
+    <string name="settings_show_current_school_day">Aktuellen Schultag anzeigen</string>
+    <string name="settings_merge_school_day_lessons">Stunden im Schultag zusammenfassen</string>
+    <string name="settings_show_year_progress">Schuljahres-Fortschritt anzeigen</string>
+    <string name="settings_show_website_shortcuts">Direktlinks zur Webseite anzeigen</string>
+    <string name="settings_show_usage_hints">Bedienhinweise anzeigen</string>
+
+    <string name="settings_calculate_averages">Durchschnitte berechnen</string>
+    <string name="settings_use_weightings">Mit Gewichtungen statt Prozenten rechnen</string>
+    <string name="settings_show_grade_history">Noten-Historien anzeigen</string>
+    <string name="settings_show_read_marking">Gelesen-Markierung anzeigen</string>
+    <string name="settings_show_collections_without_grades">Leistungen ohne Noten anzeigen</string>
+
+    <string name="settings_show_abitur_calculator">Abiturrechner anzeigen</string>
+    <string name="settings_abitur_rule_set">Regelwerk</string>
+    <string name="settings_abitur_rule_set_automatic">%1$s (automatisch)</string>
+    <string name="settings_abitur_advanced_courses">Leistungskurse</string>
+    <string name="settings_abitur_advanced_courses_none">Nicht festgelegt</string>
+    <string name="settings_abitur_round_semesters">Halbjahrespunkte runden</string>
+    <string name="settings_abitur_assign_subjects">Fächer zuordnen</string>
+    <string name="settings_abitur_assign_subjects_description">Fachgruppen für die Belegungsregeln</string>
+    <string name="settings_abitur_reset">Abiturrechner zurücksetzen</string>
+
+    <string name="settings_use_block_view">Blockansicht verwenden</string>
+    <string name="settings_show_only_relevant_data">Nur relevante Daten anzeigen</string>
+    <string name="settings_show_absences">Abwesenheits-Einträge anzeigen</string>
+    <string name="settings_show_notes">Tagesnotizen anzeigen</string>
+    <string name="settings_enable_homework">Hausaufgabenheft aktivieren</string>
+    <string name="settings_google_calendar_sync">Einträge mit Google Kalender synchronisieren</string>
+    <string name="settings_google_calendar_open">Google Kalender öffnen</string>
+    <string name="settings_google_calendar_sync_now">Jetzt synchronisieren</string>
+
+    <string name="settings_website_design">An das App-Design anpassen</string>
+    <string name="settings_website_background">App-Hintergrund durchscheinen lassen</string>
+
+    <string name="settings_show_teacher_first_names">Lehrer mit Vornamen anzeigen</string>
+    <string name="settings_require_biometrics">Biometrische Authentifizierung erforderlich</string>
+    <string name="settings_biometrics_reason">Bestätige, um die biometrische Authentifizierung beim Start zu aktivieren</string>
+    <string name="settings_biometrics_reason_macos">eine Bestätigung, um die biometrische Authentifizierung beim Start zu aktivieren</string>
+
+    <string name="settings_clear_offline_data">Offline-Daten löschen</string>
+    <string name="settings_offline_data_size">%1$s MB an zuletzt geladenen beste.schule-Daten</string>
+    <string name="settings_offline_data_size_loading">Größe der zuletzt geladenen beste.schule-Daten wird ermittelt</string>
+
+    <string name="settings_export">Daten als JSON exportieren</string>
+    <string name="settings_import">Daten aus JSON wiederherstellen</string>
+    <string name="settings_export_app_settings">App-Einstellungen</string>
+    <string name="settings_export_grade_weightings">Gewichtungen der Noten pro Fach</string>
+    <string name="settings_export_entry_types">Typen für eigene Einträge</string>
+    <string name="settings_export_abitur_calculator">Abiturrechner</string>
+    <string name="settings_export_grades_from_years">Noten aus den Jahren …</string>
+    <string name="settings_export_file_name">BNA_Export_vom_%1$s.%2$s.%3$s</string>
+    <string name="settings_export_failed">Beim Exportieren ist ein Fehler aufgetreten</string>
+    <string name="settings_import_choose_file">JSON mit Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten wählen</string>
+    <string name="settings_import_other_account">Abiturdaten eines anderen Accounts werden nicht übernommen</string>
+    <string name="settings_import_nothing_found">JSON-Datei enthält keine Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten</string>
+    <string name="settings_import_failed">Beim Wiederherstellen ist ein Fehler aufgetreten</string>
+
+    <string name="settings_logged_in_as">Angemeldet als %1$s</string>
+    <string name="settings_logged_in_as_unknown">Angemeldet als Unbekannt</string>
+    <string name="settings_login_temporary">(Temporär angemeldet)</string>
+    <string name="settings_login_saved">(Anmeldung gespeichert)</string>
+
+    <string name="settings_source_code">Quellcode auf GitHub</string>
+    <string name="settings_rate_app">App bewerten</string>
+    <string name="settings_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_licenses_source">Quellcode</string>
+    <string name="settings_licenses_website">Webseite</string>
+    <string name="settings_licenses_sponsor">Unterstützen</string>
+    <string name="settings_licenses_view">Lizenz anzeigen</string>
+    <string name="settings_privacy_policy">Datenschutzerklärung</string>
+    <string name="settings_version">Version %1$s (%2$s)</string>
+
+    <string name="settings_reminder_info_title">Erinnerungen laufen über Google Kalender</string>
+    <string name="settings_reminder_info_mobile">Erinnerungen werden nicht über diese App gesendet. Um Benachrichtigungen für Hausaufgaben zu erhalten, installiere bitte die %1$s, verwende sie mit dem verknüpften Google-Konto und erlaube ihr, Benachrichtigungen zu senden.</string>
+    <string name="settings_reminder_info_other">Erinnerungen werden nicht über diese App gesendet. Um Benachrichtigungen für Hausaufgaben zu erhalten, installiere bitte die Google-Kalender-App auf einem mobilen Gerät und verwende sie mit dem verknüpften Google-Konto.</string>
+    <string name="settings_google_calendar_app">Google-Kalender-App</string>
+    <string name="settings_notification_delay_title">Benachrichtigungen können sich verzögern</string>
+    <string name="settings_notification_delay_message_ios">iOS bestimmt selbst, wann die App im Hintergrund nach Neuigkeiten sucht. Das eingestellte Intervall ist daher nur ein Richtwert.\n\nDamit Benachrichtigungen ankommen, darf die App im Hintergrund nicht geschlossen, also nicht in der App-Übersicht nach oben weggewischt werden.</string>
+    <string name="settings_notification_delay_message_ipados">iPadOS bestimmt selbst, wann die App im Hintergrund nach Neuigkeiten sucht. Das eingestellte Intervall ist daher nur ein Richtwert.\n\nDamit Benachrichtigungen ankommen, darf die App im Hintergrund nicht geschlossen, also nicht in der App-Übersicht nach oben weggewischt werden.</string>
+    <string name="settings_notification_permission_title">Benachrichtigungen nicht erlaubt</string>
+    <string name="settings_notification_permission_message">Benachrichtigungen sind für diese App derzeit nicht erlaubt. Um Benachrichtigungen zu erhalten, erteile bitte die Berechtigung in den %1$s und aktiviere die Option anschließend erneut.</string>
+    <string name="settings_notification_permission_link">Systemeinstellungen</string>
+</resources>

@@ -49,12 +49,15 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.login_welcome
+import bestenotenapp.composeapp.generated.resources.login_welcome_replay
 import bestenotenapp.composeapp.generated.resources.logo
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -84,10 +87,11 @@ internal fun LoginWelcome(
     var headerCenter by remember { mutableStateOf<Offset?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
-    var flights by remember { mutableStateOf(newLetterFlights()) }
+    val welcomeText = stringResource(Res.string.login_welcome)
+    var flights by remember(welcomeText) { mutableStateOf(newLetterFlights(welcomeText)) }
     val textMeasurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface)
-    val glyphs = remember(textMeasurer, style) { WELCOME_TEXT.map { textMeasurer.measure(it.toString(), style) } }
+    val glyphs = remember(textMeasurer, style, welcomeText) { welcomeText.map { textMeasurer.measure(it.toString(), style) } }
     val textWidth = remember(glyphs) { glyphs.sumOf { it.size.width }.toFloat() }
     val safeDrawing = WindowInsets.safeDrawing
     val sentenceWidth =
@@ -96,19 +100,19 @@ internal fun LoginWelcome(
             (viewportSize.width - 2 * sideInset).coerceAtLeast(1)
         }
     val sentenceLayout =
-        remember(textMeasurer, style, sentenceWidth) {
+        remember(textMeasurer, style, sentenceWidth, welcomeText) {
             val sentence =
                 when {
-                    textMeasurer.measure(WELCOME_TEXT, style).size.width <= sentenceWidth -> {
-                        WELCOME_TEXT
+                    textMeasurer.measure(welcomeText, style).size.width <= sentenceWidth -> {
+                        welcomeText
                     }
 
-                    textMeasurer.measure("Willkommen bei der", style).size.width <= sentenceWidth -> {
-                        WELCOME_TEXT.replace(" Beste", "\nBeste")
+                    textMeasurer.measure(welcomeText.substringBefore(" Beste"), style).size.width <= sentenceWidth -> {
+                        welcomeText.replace(" Beste", "\nBeste")
                     }
 
                     else -> {
-                        WELCOME_TEXT.replace("Willkommen ", "Willkommen\n").replace(" Beste", "\nBeste")
+                        welcomeText.replaceFirst(" ", "\n").replace(" Beste", "\nBeste")
                     }
                 }
             textMeasurer.measure(
@@ -119,7 +123,7 @@ internal fun LoginWelcome(
         }
     val sentencePositions =
         remember(sentenceLayout) {
-            WELCOME_TEXT.indices.map { index ->
+            welcomeText.indices.map { index ->
                 sentenceLayout.getBoundingBox(index).center - Offset(sentenceLayout.size.width / 2f, 0f)
             }
         }
@@ -152,7 +156,7 @@ internal fun LoginWelcome(
                     if (next >= RETURN_DURATION) {
                         elapsed = 0f
                         returnElapsed = null
-                        flights = newLetterFlights()
+                        flights = newLetterFlights(welcomeText)
                         lastMotionHaptic = Float.NEGATIVE_INFINITY
                     } else {
                         returnElapsed = next
@@ -164,7 +168,7 @@ internal fun LoginWelcome(
                 val flyingLetters =
                     flights.indices.count { index ->
                         val start = 0.12f + flights[index].delay
-                        !WELCOME_TEXT[index].isWhitespace() && elapsed >= start && elapsed < start + flights[index].duration
+                        !welcomeText[index].isWhitespace() && elapsed >= start && elapsed < start + flights[index].duration
                     }
                 val flightStart = 0.12f + flights.minOf { it.delay }
                 val flightEnd = 0.12f + flights.maxOf { it.delay + it.duration }
@@ -318,7 +322,7 @@ internal fun LoginWelcome(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             enabled = completed && animationsEnabled,
-                            onClickLabel = "Begrüßung erneut abspielen",
+                            onClickLabel = stringResource(Res.string.login_welcome_replay),
                         ) {
                             vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             focusManager.clearFocus(force = true)
@@ -333,7 +337,7 @@ internal fun LoginWelcome(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = WELCOME_TEXT }
+                    .semantics { contentDescription = welcomeText }
                     .pointerInput(Unit) {
                         var taps = 0
                         awaitPointerEventScope {
@@ -361,8 +365,8 @@ private data class LetterFlight(
     val outsideScreen: Boolean,
 )
 
-private fun newLetterFlights(): List<LetterFlight> =
-    List(WELCOME_TEXT.length) { index ->
+private fun newLetterFlights(text: String): List<LetterFlight> =
+    List(text.length) { index ->
         LetterFlight(
             direction = Random.nextFloat() * 2f * PI.toFloat(),
             distance = Random.nextFloat(),
@@ -391,7 +395,6 @@ private fun mix(
     progress: Float,
 ): Float = from + (to - from) * progress
 
-private const val WELCOME_TEXT = "Willkommen bei der Beste-Noten-App"
 private const val INTRO_DURATION = 6.3f
 private const val MORPH_START = 3.2f
 private const val DOCK_START = 4.95f

@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.login_choose_student_confirm
+import bestenotenapp.composeapp.generated.resources.login_choose_student_title
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
@@ -23,6 +26,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
@@ -40,12 +44,12 @@ fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
                 },
                 enabled = selectedStudent.isNotEmpty(),
             ) {
-                Text("Wählen")
+                Text(stringResource(Res.string.login_choose_student_confirm))
             }
         },
         title = {
             Text(
-                text = "Schüler wählen",
+                text = stringResource(Res.string.login_choose_student_title),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )

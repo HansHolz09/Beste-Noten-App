@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.timetable_day_date
+import bestenotenapp.composeapp.generated.resources.timetable_day_has_notes
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Article
 import com.hansholz.bestenotenapp.api.models.JournalNote
@@ -37,11 +40,12 @@ import com.hansholz.bestenotenapp.homework.HomeworkStatus
 import com.hansholz.bestenotenapp.main.LocalHomeworkEnabled
 import com.hansholz.bestenotenapp.main.LocalShowNotes
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.currentTimeZone
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 @Composable
@@ -76,17 +80,16 @@ fun DayHeader(
     )
     val color = if (isCurrentDate) colorScheme.primary else null
 
-    val dayAbbreviation =
-        when (date.dayOfWeek) {
-            DayOfWeek.MONDAY -> "Mo"
-            DayOfWeek.TUESDAY -> "Di"
-            DayOfWeek.WEDNESDAY -> "Mi"
-            DayOfWeek.THURSDAY -> "Do"
-            DayOfWeek.FRIDAY -> "Fr"
-            DayOfWeek.SATURDAY -> "Sa"
-            DayOfWeek.SUNDAY -> "So"
-        }
-    val formattedDate = "${date.day.toString().padStart(2, '0')}.${date.month.number.toString().padStart(2, '0')}."
+    val dayAbbreviation = LocalFormats.current.shortWeekday(date.dayOfWeek)
+    val formattedDate =
+        stringResource(
+            Res.string.timetable_day_date,
+            date.day.toString().padStart(2, '0'),
+            date.month.number
+                .toString()
+                .padStart(2, '0'),
+            LocalFormats.current.shortDate(date),
+        )
 
     val isNotesDialogShown = remember { mutableStateOf(false) }
     var isNotesDialogUsed by remember { mutableStateOf(false) }
@@ -126,7 +129,7 @@ fun DayHeader(
             if (!captureOnly && (!visibleNotes.isNullOrEmpty() || homework.isNotEmpty())) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Article,
-                    contentDescription = "Notizen oder Hausaufgaben vorhanden",
+                    contentDescription = stringResource(Res.string.timetable_day_has_notes),
                     modifier =
                         Modifier
                             .padding(start = 5.dp)

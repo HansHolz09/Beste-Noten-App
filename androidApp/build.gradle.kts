@@ -51,6 +51,11 @@ android {
         compose = true
     }
 
+    androidResources {
+        @Suppress("UnstableApiUsage")
+        localeFilters += listOf("de", "en")
+    }
+
     flavorDimensions += "distribution"
     productFlavors {
         create("github") {

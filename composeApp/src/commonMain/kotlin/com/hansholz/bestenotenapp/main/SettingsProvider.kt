@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import com.hansholz.bestenotenapp.components.enhanced.hapticsEnabledByDefault
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
@@ -12,6 +13,8 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.screens.home.HomeCardOrder
 import com.hansholz.bestenotenapp.screens.home.resolveHomeCardOrder
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.utils.LocalFormats
+import com.hansholz.bestenotenapp.utils.rememberLocalizedFormats
 import dev.chrisbanes.haze.HazeState
 
 internal val LocalBackgroundEnabled = compositionLocalOf { mutableStateOf(false) }
@@ -92,7 +95,7 @@ fun SettingsProvider(
     val isDemoAccount = viewModel.isDemoAccount.value
     val abiConfigState = remember(studentId, isDemoAccount) { mutableStateOf(if (isDemoAccount) AbiConfig() else get("abiConfig_$studentId", AbiConfig())) }
     val showNotes = remember { mutableStateOf(get("showNotes", true)) }
-    val timetableBlockViewEnabled = remember { mutableStateOf(get("timetableBlockViewEnabled", false)) }
+    val timetableBlockViewEnabled = retain { mutableStateOf(get("timetableBlockViewEnabled", false)) }
     val homeworkEnabled = remember { mutableStateOf(get("homeworkEnabled", true)) }
     val homeworkGoogleSyncEnabled = remember { mutableStateOf(get("homeworkGoogleSyncEnabled", false)) }
     val homeworkTypeColors = remember { mutableStateOf(get("homeworkTypeColors", emptyMap<String, Int>())) }
@@ -114,6 +117,7 @@ fun SettingsProvider(
     val timetableNotificationsDetailLimitState = remember { mutableStateOf(get("timetableNotificationsDetailLimit", 3)) }
     val requireBiometricAuthentificationState = remember { mutableStateOf(get("requireBiometricAuthentification", false)) }
     CompositionLocalProvider(
+        LocalFormats provides rememberLocalizedFormats(),
         LocalBackgroundEnabled provides backgroundEnabledState,
         LocalScrollZoomAnimationEnabled provides scrollZoomAnimationEnabledState,
         LocalHapticsEnabled provides hapticsEnabledState,

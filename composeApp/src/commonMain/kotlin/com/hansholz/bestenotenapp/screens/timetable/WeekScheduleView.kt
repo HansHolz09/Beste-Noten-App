@@ -63,6 +63,22 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.timetable_absent_due_to
+import bestenotenapp.composeapp.generated.resources.timetable_empty_note
+import bestenotenapp.composeapp.generated.resources.timetable_group
+import bestenotenapp.composeapp.generated.resources.timetable_rooms
+import bestenotenapp.composeapp.generated.resources.timetable_status_canceled
+import bestenotenapp.composeapp.generated.resources.timetable_status_held
+import bestenotenapp.composeapp.generated.resources.timetable_status_open
+import bestenotenapp.composeapp.generated.resources.timetable_status_planned
+import bestenotenapp.composeapp.generated.resources.timetable_status_unknown
+import bestenotenapp.composeapp.generated.resources.timetable_substitution_plan
+import bestenotenapp.composeapp.generated.resources.timetable_teachers
+import bestenotenapp.composeapp.generated.resources.timetable_unknown
+import bestenotenapp.composeapp.generated.resources.timetable_untitled_note
+import bestenotenapp.composeapp.generated.resources.unknown_subject
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Close
 import com.hansholz.bestenotenapp.api.models.Absence
@@ -83,6 +99,7 @@ import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
@@ -94,9 +111,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -448,7 +465,7 @@ fun WeekScheduleView(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Close,
-                                    contentDescription = "Schließen",
+                                    contentDescription = stringResource(Res.string.action_close),
                                 )
                             }
                             Text(
@@ -464,19 +481,13 @@ fun WeekScheduleView(
                             )
                         }
                         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
+                        val unknownText = stringResource(Res.string.timetable_unknown)
                         ListItem(
                             overlineContent = {
                                 Text(
                                     text =
-                                        "${when (selectedDay.dayOfWeek) {
-                                            DayOfWeek.MONDAY -> "Montag"
-                                            DayOfWeek.TUESDAY -> "Dienstag"
-                                            DayOfWeek.WEDNESDAY -> "Mittwoch"
-                                            DayOfWeek.THURSDAY -> "Donnerstag"
-                                            DayOfWeek.FRIDAY -> "Freitag"
-                                            DayOfWeek.SATURDAY -> "Samstag"
-                                            DayOfWeek.SUNDAY -> "Sonntag"
-                                        }}, ${formateDate(selectedDay.toString())}\n${selectedLesson?.nr ?: "?"}. Stunde" +
+                                        "${LocalFormats.current.weekday(selectedDay.dayOfWeek)}, ${formateDate(selectedDay.toString())}\n" +
+                                            lessonNumberText(selectedLesson?.nr ?: "?") +
                                             if (selectedLesson?.time?.from != null) {
                                                 " (${selectedLesson?.time?.from} - ${selectedLesson?.time?.to})"
                                             } else {
@@ -486,32 +497,34 @@ fun WeekScheduleView(
                             },
                             supportingContent = {
                                 Text(
-                                    when (selectedLesson?.status) {
-                                        "hold" -> "gehalten"
-                                        "canceled" -> "abgesagt"
-                                        "initial" -> "offen"
-                                        "planned" -> "geplant"
-                                        else -> "unbekannter Status"
-                                    },
+                                    stringResource(
+                                        when (selectedLesson?.status) {
+                                            "hold" -> Res.string.timetable_status_held
+                                            "canceled" -> Res.string.timetable_status_canceled
+                                            "initial" -> Res.string.timetable_status_open
+                                            "planned" -> Res.string.timetable_status_planned
+                                            else -> Res.string.timetable_status_unknown
+                                        },
+                                    ),
                                 )
                             },
                             modifier = Modifier.skipToLookaheadSize(),
                             colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
                         ) {
                             Text(
-                                text = selectedLesson?.subject?.name ?: "Unbekanntes Fach",
+                                text = selectedLesson?.subject?.name ?: stringResource(Res.string.unknown_subject),
                                 style = typography.headlineSmall,
                             )
                         }
                         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
                         ListItem(
-                            overlineContent = { Text("Klasse/Gruppe") },
+                            overlineContent = { Text(stringResource(Res.string.timetable_group)) },
                             modifier = Modifier.skipToLookaheadSize(),
                             colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-                        ) { Text(selectedLesson?.group?.name?.ifEmpty { "Unbekannt" } ?: "Unbekannt") }
+                        ) { Text(selectedLesson?.group?.name?.ifEmpty { unknownText } ?: unknownText) }
                         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
                         ListItem(
-                            overlineContent = { Text("Lehrer/-in(nen)") },
+                            overlineContent = { Text(stringResource(Res.string.timetable_teachers)) },
                             modifier = Modifier.skipToLookaheadSize(),
                             colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
                         ) {
@@ -520,20 +533,25 @@ fun WeekScheduleView(
                                     ?.teachers
                                     ?.joinToString {
                                         listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ")
-                                    }?.ifEmpty { "Unbekannt" }
-                                    ?: "Unbekannt",
+                                    }?.ifEmpty { unknownText }
+                                    ?: unknownText,
                             )
                         }
                         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
                         ListItem(
-                            overlineContent = { Text("Raum/Räume") },
+                            overlineContent = { Text(stringResource(Res.string.timetable_rooms)) },
                             modifier = Modifier.skipToLookaheadSize(),
                             colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-                        ) { Text(selectedLesson?.rooms?.joinToString { it.localId }?.ifEmpty { "Unbekannt" } ?: "Unbekannt") }
+                        ) { Text(selectedLesson?.rooms?.joinToString { it.localId }?.ifEmpty { unknownText } ?: unknownText) }
                         selectedLesson?.notes?.forEach { note ->
                             HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
                             ListItem(
-                                overlineContent = { Text(note.type?.name?.replace("Substitution Plan", "Vertretungsplan") ?: "Unbenannte Notiz") },
+                                overlineContent = {
+                                    Text(
+                                        note.type?.name?.replace("Substitution Plan", stringResource(Res.string.timetable_substitution_plan))
+                                            ?: stringResource(Res.string.timetable_untitled_note),
+                                    )
+                                },
                                 trailingContent = {
                                     note.type?.color?.let {
                                         Box(
@@ -547,7 +565,7 @@ fun WeekScheduleView(
                                 },
                                 modifier = Modifier.skipToLookaheadSize(),
                                 colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-                            ) { Text(note.description?.parseMarkdown() ?: AnnotatedString("Leer")) }
+                            ) { Text(note.description?.parseMarkdown() ?: AnnotatedString(stringResource(Res.string.timetable_empty_note))) }
                         }
                         if (homeworkEnabled) {
                             selectedLesson?.let { lesson ->
@@ -563,7 +581,7 @@ fun WeekScheduleView(
                             val dialogShown = remember { mutableStateOf(false) }
                             HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
                             ListItem(
-                                overlineContent = { Text("Abwesenheit durch") },
+                                overlineContent = { Text(stringResource(Res.string.timetable_absent_due_to)) },
                                 modifier =
                                     Modifier
                                         .clickable(viewModel.isAbsenceInfoAvailable.value) {

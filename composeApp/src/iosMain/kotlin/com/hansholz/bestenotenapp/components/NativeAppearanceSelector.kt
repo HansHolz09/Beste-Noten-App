@@ -9,10 +9,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_dark
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_light
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_system
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCAction
 import kotlinx.cinterop.useContents
+import org.jetbrains.compose.resources.stringResource
 import platform.CoreGraphics.CGRectInset
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSSelectorFromString
@@ -66,6 +71,12 @@ internal fun NativeAppearanceSelector(
 ) {
     val target = remember { AppearanceSelectorTarget(onSelected) }
     target.onSelected = onSelected
+    val accessibilityLabels =
+        listOf(
+            stringResource(Res.string.settings_dark_mode_system),
+            stringResource(Res.string.settings_dark_mode_light),
+            stringResource(Res.string.settings_dark_mode_dark),
+        )
     UIKitView(
         factory = {
             AppearanceSelectorView(target).also {
@@ -75,6 +86,7 @@ internal fun NativeAppearanceSelector(
         },
         modifier = modifier.size(width = 142.dp, height = 44.dp),
         update = { selector ->
+            selector.updateAccessibilityLabels(accessibilityLabels)
             selector.updateSelection(selectedIndex)
             selector.hidden = nativeIosAppearanceSelectorsSuppressed
         },
@@ -104,7 +116,6 @@ private class AppearanceSelectorView(
         addSubview(container)
 
         val imageNames = listOf("material-brightness-auto", "material-light-mode", "material-dark-mode")
-        val accessibilityLabels = listOf("Wie System", "Hell", "Dunkel")
         imageNames.forEachIndexed { index, imageName ->
             val glass = makeGlassView(selected = false)
             glass.setFrame(CGRectMake(1.0 + index * 50.0, 2.0, 40.0, 40.0))
@@ -118,7 +129,6 @@ private class AppearanceSelectorView(
             button.layer.cornerRadius = 20.0
             button.clipsToBounds = true
             button.setTag(index.toLong())
-            button.setAccessibilityLabel(accessibilityLabels[index])
             button.setPointerInteractionEnabled(true)
             button.setPointerStyleProvider { btn, _, _ ->
                 val boundsRect = btn!!.bounds
@@ -152,6 +162,8 @@ private class AppearanceSelectorView(
             buttons += button
         }
     }
+
+    fun updateAccessibilityLabels(labels: List<String>) = buttons.forEachIndexed { index, button -> button.setAccessibilityLabel(labels[index]) }
 
     fun updateSelection(selectedIndex: Int) {
         if (selectedIndex == currentSelection) return

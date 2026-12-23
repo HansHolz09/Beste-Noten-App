@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_grade_title">Neue Note</string>
+    <string name="notifications_grade_title_subject">Neue Note in %1$s</string>
+    <string name="notifications_grade_unknown_assessment">eine unbekannte Leistung</string>
+    <string name="notifications_grade_received">Für %1$s hast du eine neue Note erhalten</string>
+    <string name="notifications_grade_given">Für %1$s wurde eine neue Note vergeben</string>
+    <string name="notifications_grade_value_received">Für %1$s hast du die Note %2$s erreicht</string>
+    <string name="notifications_grade_value_given">Für %1$s wurde die Note %2$s vergeben</string>
+    <plurals name="notifications_grade_points_received">
+        <item quantity="one">Für %1$s hast du %2$s Punkt erreicht</item>
+        <item quantity="other">Für %1$s hast du %2$s Punkte erreicht</item>
+    </plurals>
+    <plurals name="notifications_grade_points_given">
+        <item quantity="one">Für %1$s wurde %2$s Punkt vergeben</item>
+        <item quantity="other">Für %1$s wurden %2$s Punkte vergeben</item>
+    </plurals>
+
+    <string name="notifications_canceled_title">Ausfall</string>
+    <string name="notifications_canceled_label">Ausfälle</string>
+    <string name="notifications_canceled_description">Eine Stunde entfällt</string>
+    <plurals name="notifications_canceled_count">
+        <item quantity="one">%1$d Ausfall</item>
+        <item quantity="other">%1$d Ausfälle</item>
+    </plurals>
+    <string name="notifications_teacher_title">Lehreränderung</string>
+    <string name="notifications_teacher_label">Lehreränderungen</string>
+    <string name="notifications_teacher_description">Eine Stunde wird von einer anderen Lehrkraft gehalten</string>
+    <plurals name="notifications_teacher_count">
+        <item quantity="one">%1$d Lehreränderung</item>
+        <item quantity="other">%1$d Lehreränderungen</item>
+    </plurals>
+    <string name="notifications_subject_title">Fachänderung</string>
+    <string name="notifications_subject_label">Fachänderungen</string>
+    <string name="notifications_subject_description">Statt des regulären Fachs findet ein anderes statt</string>
+    <plurals name="notifications_subject_count">
+        <item quantity="one">%1$d Fachänderung</item>
+        <item quantity="other">%1$d Fachänderungen</item>
+    </plurals>
+    <string name="notifications_room_title">Raumänderung</string>
+    <string name="notifications_room_label">Raumänderungen</string>
+    <string name="notifications_room_description">Eine Stunde findet in einem anderen Raum statt</string>
+    <plurals name="notifications_room_count">
+        <item quantity="one">%1$d Raumänderung</item>
+        <item quantity="other">%1$d Raumänderungen</item>
+    </plurals>
+    <string name="notifications_lesson_title">Stundenänderung</string>
+    <string name="notifications_lesson_label">Stundenänderungen</string>
+    <plurals name="notifications_lesson_count">
+        <item quantity="one">%1$d Stundenänderung</item>
+        <item quantity="other">%1$d Stundenänderungen</item>
+    </plurals>
+    <string name="notifications_added_title">Zusätzliche Stunde</string>
+    <string name="notifications_added_label">Zusätzliche Stunden</string>
+    <string name="notifications_added_description">Eine Stunde findet zusätzlich zum regulären Stundenplan statt</string>
+    <plurals name="notifications_added_count">
+        <item quantity="one">%1$d zusätzliche Stunde</item>
+        <item quantity="other">%1$d zusätzliche Stunden</item>
+    </plurals>
+    <string name="notifications_restored_title">Rücknahme</string>
+    <string name="notifications_restored_label">Rücknahmen</string>
+    <string name="notifications_restored_description">Eine bereits gemeldete Änderung wird zurückgenommen</string>
+    <plurals name="notifications_restored_count">
+        <item quantity="one">%1$d Rücknahme</item>
+        <item quantity="other">%1$d Rücknahmen</item>
+    </plurals>
+    <string name="notifications_note_title">Notiz</string>
+    <string name="notifications_note_label">Notizen</string>
+    <string name="notifications_note_description">Eine Stunde erhält eine neue Notiz, z. B. zu Aufgaben oder Material</string>
+    <plurals name="notifications_note_count">
+        <item quantity="one">%1$d Notiz</item>
+        <item quantity="other">%1$d Notizen</item>
+    </plurals>
+
+    <string name="notifications_change_canceled">%1$s fällt aus</string>
+    <string name="notifications_change_added">Zusätzlich %1$s bei %2$s in %3$s</string>
+    <string name="notifications_change_subject">%1$s statt %4$s</string>
+    <string name="notifications_change_teacher">%1$s bei %2$s statt %5$s</string>
+    <string name="notifications_change_room">%1$s in %3$s statt %6$s</string>
+    <string name="notifications_change_subject_teacher">%1$s bei %2$s statt %4$s bei %5$s</string>
+    <string name="notifications_change_subject_room">%1$s in %3$s statt %4$s in %6$s</string>
+    <string name="notifications_change_teacher_room">%1$s bei %2$s in %3$s statt bei %5$s in %6$s</string>
+    <string name="notifications_change_subject_teacher_room">%1$s bei %2$s in %3$s statt %4$s bei %5$s in %6$s</string>
+    <string name="notifications_change_restored_canceled">%1$s findet doch statt</string>
+    <string name="notifications_change_restored">%1$s findet wieder regulär statt</string>
+    <string name="notifications_unknown_teacher">unbekannter Lehrkraft</string>
+    <string name="notifications_unknown_room">unbekanntem Raum</string>
+    <string name="notifications_unknown_subject">unbekanntem Fach</string>
+
+    <string name="notifications_today">Heute</string>
+    <string name="notifications_tomorrow">Morgen</string>
+    <string name="notifications_next_week_day">Nächste Woche %1$s</string>
+    <string name="notifications_this_week">Diese Woche</string>
+    <string name="notifications_next_week">Nächste Woche</string>
+    <string name="notifications_week_of">Woche ab %1$s</string>
+    <plurals name="notifications_week_changes">
+        <item quantity="one">%1$s: %2$d Änderung</item>
+        <item quantity="other">%1$s: %2$d Änderungen</item>
+    </plurals>
+
+    <string name="notifications_lesson_number">%1$s. Std.</string>
+    <string name="notifications_lesson_numbers">%1$s.-%2$s. Std.</string>
+    <string name="notifications_line_lesson">%1$s %2$s.: %3$s</string>
+    <string name="notifications_line_lessons">%1$s %2$s.-%3$s.: %4$s</string>
+
+    <string name="notifications_types_dialog_title">Benachrichtigen über</string>
+    <string name="notifications_types_dialog_text">Ändern sich mehrere Dinge an einer Stunde, z. B. Fach und Lehrkraft, wird das als eine Stundenänderung zusammengefasst.</string>
+</resources>

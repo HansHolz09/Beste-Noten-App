@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_name_fallback">du</string>
+
+    <string-array name="greeting_weekday_morning">
+        <item>Guten Morgen, %1$s! ☀️ Auf in einen neuen Lerntag!</item>
+        <item>Moin %1$s! ☕ Zeit, dein Gehirn zu starten.</item>
+        <item>Der frühe Vogel fängt das Wissen, %1$s. 🦉</item>
+        <item>Bereit für die Schule, %1$s? Zeig, was in dir steckt! 🚀</item>
+        <item>Ein neuer Tag, eine neue Chance, zu glänzen, %1$s!</item>
+        <item>Guten Morgen, %1$s. Ein gutes Frühstück und los geht's!</item>
+        <item>Steh auf, %1$s, die Welt des Wissens wartet auf dich.</item>
+    </string-array>
+    <string-array name="greeting_weekday_midday">
+        <item>Hi %1$s, wie läuft die Schule? 📚</item>
+        <item>Viel Erfolg im Unterricht heute, %1$s! 👍</item>
+        <item>Hallo %1$s. Konzentration und dann ab in die wohlverdiente Pause.</item>
+        <item>Na %1$s, schon was Neues gelernt heute? 💡</item>
+        <item>Halte durch, %1$s! Das Mittagessen ist nicht mehr weit. 🥪</item>
+        <item>Hallo %1$s. Bleib fokussiert, du machst das super!</item>
+        <item>Ein produktiver Vormittag, %1$s?</item>
+    </string-array>
+    <string-array name="greeting_weekday_afternoon">
+        <item>Willkommen zurück, %1$s! 🤓 Zeit, die Hausaufgaben zu rocken.</item>
+        <item>Hallo %1$s. Was steht heute auf deinem Lernplan? ✍️</item>
+        <item>Pause vorbei, %1$s? Meistere die nächste Aufgabe!</item>
+        <item>Nachmittag, %1$s. Ein guter Zeitpunkt, um Wissen zu festigen. 🧠</item>
+        <item>Schule geschafft für heute, %1$s? Jetzt geht's ans Wiederholen.</item>
+        <item>Hi %1$s, wie war dein Schultag? Check deine Noten!</item>
+        <item>Der Nachmittag ist perfekt, um Projekte voranzutreiben, %1$s.</item>
+    </string-array>
+    <string-array name="greeting_weekday_evening">
+        <item>Guten Abend, %1$s. Alles für heute geschafft? ✅</item>
+        <item>Schönen Feierabend, %1$s. Du hast es dir verdient. 😌</item>
+        <item>Na %1$s, noch eine kleine Runde Vokabeln vor dem Schlafen? ✨</item>
+        <item>Gut gemacht heute, %1$s. Morgen ist ein neuer Tag. 🌙</item>
+        <item>Zeit zum Entspannen, %1$s. Dein Gehirn braucht auch mal eine Pause.</item>
+        <item>Lass den Tag Revue passieren, %1$s. Was hast du heute gelernt?</item>
+        <item>Guten Abend, %1$s. Vergiss nicht, stolz auf dich zu sein.</item>
+    </string-array>
+    <string-array name="greeting_weekend_morning">
+        <item>Schönes Wochenende, %1$s! ☀️ Gut geschlafen?</item>
+        <item>Guten Morgen, %1$s! Zeit für ein entspanntes Frühstück. 🥞</item>
+        <item>Wochenende! 🎉 Was steht Schönes auf dem Plan, %1$s?</item>
+        <item>Moin %1$s! Genieße den freien Tag. 😎</item>
+    </string-array>
+    <string-array name="greeting_weekend_day">
+        <item>Hallo %1$s, ich hoffe, du genießt dein Wochenende! 😊</item>
+        <item>Hi %1$s! Eine kleine Lerneinheit am Wochenende? Oder lieber komplett frei? 😉</item>
+        <item>Na %1$s, entspannst du schön? Das hast du dir verdient!</item>
+        <item>Willkommen, %1$s. Auch am Wochenende für dich da, falls du deine Noten sehen willst.</item>
+    </string-array>
+    <string-array name="greeting_any_time">
+        <item>Hallo %1$s! Schön, dich zu sehen.</item>
+        <item>Willkommen zurück in deiner Noten-Zentrale, %1$s.</item>
+        <item>Na, %1$s, bereit für eine Dosis Wissen?</item>
+        <item>Spät unterwegs, %1$s? Eine kleine Lerneinheit geht immer. 😉</item>
+        <item>Hallo %1$s. Jede Zeit ist eine gute Zeit zum Lernen.</item>
+        <item>Willkommen, %1$s. Lass uns deine Ziele verfolgen.</item>
+    </string-array>
+
+    <string-array name="greeting_motivation">
+        <item>Wissen ist der Schlüssel zum Erfolg. 🔑</item>
+        <item>Jeder Fehler ist eine Chance zu lernen. ✨</item>
+        <item>Bleib neugierig und hinterfrage alles! 🤔</item>
+        <item>Du schaffst das! 💪</item>
+        <item>Auch die längste Reise beginnt mit einem ersten Schritt. 🌱</item>
+        <item>Glaube an dich, dann ist alles möglich. 🌟</item>
+        <item>Der einzige Weg, großartige Arbeit zu leisten, ist, zu lieben, was man tut. ❤️</item>
+        <item>Erfolg ist die Summe kleiner Anstrengungen, die Tag für Tag wiederholt werden. 🎯</item>
+        <item>Sei stärker als deine stärkste Ausrede.</item>
+        <item>Die Zukunft gehört denen, die an die Schönheit ihrer Träume glauben. 🌈</item>
+        <item>Steter Tropfen höhlt den Stein. Bleib dran!</item>
+        <item>Fordere dich selbst heraus, du weißt nie, wozu du fähig bist.</item>
+        <item>Ein Ziel ohne Plan ist nur ein Wunsch. Schreib's auf! ✏️</item>
+        <item>Lernen ist wie Rudern gegen den Strom. Hört man damit auf, treibt man zurück. 🛶</item>
+        <item>Der Schmerz, den du heute fühlst, ist die Stärke, die du morgen spürst. 🏋️</item>
+        <item>Es ist nicht wichtig, wie langsam du gehst, solange du nicht stehen bleibst. 🐢</item>
+        <item>Bildung ist die mächtigste Waffe, die du verwenden kannst, um die Welt zu verändern. 🌍</item>
+        <item>Sei heute besser, als du gestern warst. 📈</item>
+    </string-array>
+    <string-array name="greeting_subject_ideas">
+        <item>Wie wär's heute mit einer Runde Mathe-Übungen? 🧮</item>
+        <item>Zeit, die Geschichtsbücher zu wälzen und in die Vergangenheit zu reisen. 📜</item>
+        <item>Lust, heute ein paar neue Vokabeln in einer Fremdsprache zu lernen? 🗣️</item>
+        <item>Die Welt der Naturwissenschaften wartet darauf, von dir entdeckt zu werden. 🔬</item>
+        <item>Lass deiner Kreativität im Kunst- oder Musikunterricht freien Lauf. 🎨🎶</item>
+        <item>Ein Gedicht oder eine Kurzgeschichte lesen? Das erweitert den Horizont. 📚</item>
+        <item>Sport ist ein super Ausgleich zum Lernen. Schon bewegt heute? 🏃‍♀️</item>
+        <item>Vergiss nicht, auch die Formeln in Physik und Chemie zu wiederholen. 🧪</item>
+        <item>Geografie-Skills verbessern? Entdecke die Welt auf der Karte! 🗺️</item>
+    </string-array>
+    <string-array name="greeting_grade_encouragement">
+        <item>Jede Note ist nur eine Momentaufnahme. Wichtig ist, was du daraus machst. 📸</item>
+        <item>Denk daran: Der Weg ist das Ziel, nicht nur das Ergebnis. 🚶‍♂️</item>
+        <item>Jede gelöste Aufgabe bringt dich deinem Ziel einen Schritt näher. 🪜</item>
+        <item>Sei stolz auf deine Fortschritte, egal wie klein sie scheinen. 💖</item>
+        <item>Organisation ist die halbe Miete. Plane deine Aufgaben also sorgfältig! 🗓️</item>
+        <item>Eine gute Note ist eine Belohnung für deine Mühe. Feiere deine Erfolge! 🎉</item>
+        <item>Auch aus einer schlechten Note kann man viel lernen. Kopf hoch! 👍</item>
+        <item>Dein Einsatz wird sich auszahlen, versprochen! 🤞</item>
+    </string-array>
+    <string-array name="greeting_weekend_tips">
+        <item>Nutze das Wochenende, um die Akkus wieder aufzuladen. 🔋</item>
+        <item>Ein gutes Buch und eine Tasse Tee wirken Wunder. 📖☕</item>
+        <item>Triff dich mit Freunden, das gibt neue Energie! 😊</item>
+        <item>Wie wäre es mit einem Spaziergang an der frischen Luft? 🌳☀️</item>
+        <item>Zeit für dein Hobby! Was wolltest du schon immer mal wieder machen? 🎮</item>
+        <item>Manchmal ist Nichtstun das Produktivste, was man tun kann. 🧘</item>
+    </string-array>
+</resources>

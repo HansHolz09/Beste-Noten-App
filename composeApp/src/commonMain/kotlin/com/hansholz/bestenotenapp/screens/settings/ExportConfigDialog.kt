@@ -30,6 +30,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.action_save
+import bestenotenapp.composeapp.generated.resources.settings_export
+import bestenotenapp.composeapp.generated.resources.settings_export_abitur_calculator
+import bestenotenapp.composeapp.generated.resources.settings_export_app_settings
+import bestenotenapp.composeapp.generated.resources.settings_export_entry_types
+import bestenotenapp.composeapp.generated.resources.settings_export_grade_weightings
+import bestenotenapp.composeapp.generated.resources.settings_export_grades_from_years
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Archive
 import com.hansholz.bestenotenapp.api.models.Year
@@ -50,6 +59,7 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
 import com.hansholz.bestenotenapp.utils.formateDate
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -101,7 +111,7 @@ fun ExportConfigDialog(
                 },
                 enabled = appSettings || gradeWeights || homeworkTypes || (abiConfig && showAbiConfig) || gradeYears.isNotEmpty(),
             ) {
-                Text("Speichern")
+                Text(stringResource(Res.string.action_save))
             }
         },
         dismissButton = {
@@ -110,11 +120,11 @@ fun ExportConfigDialog(
                     settingsViewModel.showExportConfigDialog = false
                 },
             ) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Archive, null) },
-        title = { Text("Daten als JSON exportieren") },
+        title = { Text(stringResource(Res.string.settings_export)) },
         text = {
             EnhancedAnimatedContent(settingsViewModel.isExporting) { isExporting ->
                 if (isExporting) {
@@ -131,7 +141,7 @@ fun ExportConfigDialog(
                     ) {
                         item {
                             PreferenceItem(
-                                title = "App-Einstellungen",
+                                title = stringResource(Res.string.settings_export_app_settings),
                                 position = PreferencePosition.Top,
                                 onClick = {
                                     appSettings = !appSettings
@@ -145,7 +155,7 @@ fun ExportConfigDialog(
                         }
                         item {
                             PreferenceItem(
-                                title = "Gewichtungen der Noten pro Fach",
+                                title = stringResource(Res.string.settings_export_grade_weightings),
                                 position = PreferencePosition.Middle,
                                 onClick = {
                                     gradeWeights = !gradeWeights
@@ -159,7 +169,7 @@ fun ExportConfigDialog(
                         }
                         item {
                             PreferenceItem(
-                                title = "Typen für eigene Einträge",
+                                title = stringResource(Res.string.settings_export_entry_types),
                                 position = if (showAbiConfig) PreferencePosition.Middle else PreferencePosition.Bottom,
                                 onClick = {
                                     homeworkTypes = !homeworkTypes
@@ -174,7 +184,7 @@ fun ExportConfigDialog(
                         if (showAbiConfig) {
                             item {
                                 PreferenceItem(
-                                    title = "Abiturrechner",
+                                    title = stringResource(Res.string.settings_export_abitur_calculator),
                                     position = PreferencePosition.Bottom,
                                     onClick = {
                                         abiConfig = !abiConfig
@@ -189,7 +199,7 @@ fun ExportConfigDialog(
                         }
                         item {
                             Text(
-                                text = "Noten aus den Jahren...",
+                                text = stringResource(Res.string.settings_export_grades_from_years),
                                 style = typography.titleMedium,
                                 modifier = Modifier.padding(top = 24.dp, bottom = 16.dp),
                             )

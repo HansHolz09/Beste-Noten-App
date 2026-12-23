@@ -15,6 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.home_year_empty
+import bestenotenapp.composeapp.generated.resources.home_year_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.List
 import com.hansholz.bestenotenapp.components.PreferenceItem
@@ -30,6 +34,7 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.utils.formateDate
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -54,17 +59,17 @@ fun YearSelectionDialog(
         onDismissRequest = { homeViewModel.isYearSelectionDialogShown = false },
         confirmButton = {
             EnhancedButton(onClick = { homeViewModel.isYearSelectionDialogShown = false }) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.List, null) },
-        title = { Text("Schuljahr") },
+        title = { Text(stringResource(Res.string.home_year_title)) },
         text = {
             EnhancedAnimatedContent(homeViewModel.isYearSelectionDialogLoading) { isLoading ->
                 if (isLoading) {
                     ContainedLoadingIndicator(Modifier.padding(100.dp))
                 } else if (viewModel.years.isEmpty()) {
-                    Text("Es sind keine Schuljahre verfügbar.")
+                    Text(stringResource(Res.string.home_year_empty))
                 } else {
                     val listState = rememberLazyListState()
                     LazyColumn(

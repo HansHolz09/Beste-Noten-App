@@ -1,27 +1,82 @@
 package com.hansholz.bestenotenapp.screens.grades.abitur
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_exam_requirement_language_science_or_computer
+import bestenotenapp.composeapp.generated.resources.abitur_exam_requirement_science_or_language
+import bestenotenapp.composeapp.generated.resources.abitur_group_arts
+import bestenotenapp.composeapp.generated.resources.abitur_group_computer
+import bestenotenapp.composeapp.generated.resources.abitur_group_german
+import bestenotenapp.composeapp.generated.resources.abitur_group_history
+import bestenotenapp.composeapp.generated.resources.abitur_group_language
+import bestenotenapp.composeapp.generated.resources.abitur_group_math
+import bestenotenapp.composeapp.generated.resources.abitur_group_other
+import bestenotenapp.composeapp.generated.resources.abitur_group_religion
+import bestenotenapp.composeapp.generated.resources.abitur_group_science
+import bestenotenapp.composeapp.generated.resources.abitur_group_social
+import bestenotenapp.composeapp.generated.resources.abitur_group_sport
+import bestenotenapp.composeapp.generated.resources.abitur_part_practical
+import bestenotenapp.composeapp.generated.resources.abitur_part_practical_inline
+import bestenotenapp.composeapp.generated.resources.abitur_part_speaking
+import bestenotenapp.composeapp.generated.resources.abitur_part_speaking_inline
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_arts
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_geography_or_civics
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_history
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_history_or_civics
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_language
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_religion
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_science
+import bestenotenapp.composeapp.generated.resources.abitur_requirement_two_sciences
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_gymnasium
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_vocational
+import bestenotenapp.composeapp.generated.resources.state_baden_wuerttemberg
+import bestenotenapp.composeapp.generated.resources.state_bavaria
+import bestenotenapp.composeapp.generated.resources.state_berlin
+import bestenotenapp.composeapp.generated.resources.state_brandenburg
+import bestenotenapp.composeapp.generated.resources.state_bremen
+import bestenotenapp.composeapp.generated.resources.state_hamburg
+import bestenotenapp.composeapp.generated.resources.state_hesse
+import bestenotenapp.composeapp.generated.resources.state_lower_saxony
+import bestenotenapp.composeapp.generated.resources.state_mecklenburg_western_pomerania
+import bestenotenapp.composeapp.generated.resources.state_north_rhine_westphalia
+import bestenotenapp.composeapp.generated.resources.state_rhineland_palatinate
+import bestenotenapp.composeapp.generated.resources.state_saarland
+import bestenotenapp.composeapp.generated.resources.state_saxony
+import bestenotenapp.composeapp.generated.resources.state_saxony_anhalt
+import bestenotenapp.composeapp.generated.resources.state_schleswig_holstein
+import bestenotenapp.composeapp.generated.resources.state_thuringia
 import com.hansholz.bestenotenapp.api.models.School
+import com.hansholz.bestenotenapp.utils.LocalizedText
+import com.hansholz.bestenotenapp.utils.localizedText
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
 
 @Serializable
 enum class SubjectGroup(
-    val label: String,
+    val label: StringResource,
 ) {
-    GERMAN("Deutsch"),
-    MATH("Mathematik"),
-    LANGUAGE("Fremdsprache"),
-    SCIENCE("Naturwissenschaft"),
-    HISTORY("Geschichte"),
-    SOCIAL("Gesellschaftswissenschaft"),
-    ARTS("Kunst/Musik"),
-    RELIGION("Religion/Ethik"),
-    SPORT("Sport"),
-    COMPUTER("Informatik"),
-    OTHER("Sonstiges"),
+    GERMAN(Res.string.abitur_group_german),
+    MATH(Res.string.abitur_group_math),
+    LANGUAGE(Res.string.abitur_group_language),
+    SCIENCE(Res.string.abitur_group_science),
+    HISTORY(Res.string.abitur_group_history),
+    SOCIAL(Res.string.abitur_group_social),
+    ARTS(Res.string.abitur_group_arts),
+    RELIGION(Res.string.abitur_group_religion),
+    SPORT(Res.string.abitur_group_sport),
+    COMPUTER(Res.string.abitur_group_computer),
+    OTHER(Res.string.abitur_group_other),
+}
+
+enum class AbiExamPart(
+    val label: StringResource,
+    val inlineLabel: StringResource,
+) {
+    SPEAKING(Res.string.abitur_part_speaking, Res.string.abitur_part_speaking_inline),
+    PRACTICAL(Res.string.abitur_part_practical, Res.string.abitur_part_practical_inline),
 }
 
 data class AbiRequirement(
-    val label: String,
+    val label: StringResource,
     val groups: Set<SubjectGroup>,
     val courses: Int,
     val subjects: Int = 1,
@@ -29,7 +84,7 @@ data class AbiRequirement(
 
 data class AbiRuleSet(
     val id: String,
-    val name: String,
+    val name: LocalizedText,
     val exact: Boolean = false,
     val qStartGrade: Int = 11,
     val lkCount: Int = 2,
@@ -44,7 +99,7 @@ data class AbiRuleSet(
     val zeroInAnyCourse: Boolean = false,
     val examCount: Int = 5,
     val writtenExams: Int = 3,
-    val examRequirements: List<Pair<String, Set<SubjectGroup>>> = emptyList(),
+    val examRequirements: List<Pair<StringResource, Set<SubjectGroup>>> = emptyList(),
     val religionCoversSocial: Boolean = true,
     val sportExam: Boolean = true,
     val fifthOptional: Boolean = false,
@@ -54,7 +109,7 @@ data class AbiRuleSet(
     val requirements: List<AbiRequirement> = emptyList(),
     val oneFromEachSubject: Boolean = false,
     val p3Groups: Set<SubjectGroup>? = null,
-    val examPart: (AbiSubject, Boolean) -> Pair<String, Float>? = { _, _ -> null },
+    val examPart: (AbiSubject, Boolean) -> Pair<AbiExamPart, Float>? = { _, _ -> null },
 )
 
 private val AbiSubject.isModernLanguage get() = group == SubjectGroup.LANGUAGE && listOf("latein", "griech").none { name.lowercase().startsWith(it) }
@@ -90,7 +145,7 @@ fun abiRuleSet(
         "SN_BG" -> {
             AbiRuleSet(
                 id = id,
-                name = "Sachsen (Berufliches Gymnasium)",
+                name = localizedText(Res.string.abitur_rule_set_vocational, Res.string.state_saxony),
                 qStartGrade = 12,
                 courses = 36,
                 underWeighted = true,
@@ -98,9 +153,9 @@ fun abiRuleSet(
                 bellWrittenDouble = true,
                 requirements =
                     listOf(
-                        AbiRequirement("Geschichte/Gemeinschaftskunde", setOf(SubjectGroup.HISTORY), 2),
-                        AbiRequirement("Naturwissenschaft", setOf(SubjectGroup.SCIENCE), 2),
-                        AbiRequirement("Religion oder Ethik", setOf(SubjectGroup.RELIGION), 2),
+                        AbiRequirement(Res.string.abitur_requirement_history_or_civics, setOf(SubjectGroup.HISTORY), 2),
+                        AbiRequirement(Res.string.abitur_requirement_science, setOf(SubjectGroup.SCIENCE), 2),
+                        AbiRequirement(Res.string.abitur_requirement_religion, setOf(SubjectGroup.RELIGION), 2),
                     ),
                 oneFromEachSubject = true,
                 religionCoversSocial = false,
@@ -110,117 +165,162 @@ fun abiRuleSet(
         }
 
         "BW" -> {
-            AbiRuleSet(id, "Baden-Württemberg", lkCount = 3, doubledLks = 2, maxUnderLk = 3, goodExamsLk = 2, examRequirements = germanAndMath)
+            AbiRuleSet(id, localizedText(Res.string.state_baden_wuerttemberg), lkCount = 3, doubledLks = 2, maxUnderLk = 3, goodExamsLk = 2, examRequirements = germanAndMath)
         }
 
         "BY" -> {
             AbiRuleSet(
                 id = id,
-                name = "Bayern",
+                name = localizedText(Res.string.state_bavaria),
                 qStartGrade = 12,
                 lkCount = 3,
                 doubledLks = 0,
                 examRequirements = germanAndMath,
-                examPart = { subject, _ -> ("Sprechprüfung" to 0.2f).takeIf { abiYear >= 2026 && subject.isModernLanguage } },
+                examPart = { subject, _ -> (AbiExamPart.SPEAKING to 0.2f).takeIf { abiYear >= 2026 && subject.isModernLanguage } },
             )
         }
 
         "BE" -> {
-            AbiRuleSet(id, "Berlin", courses = 32, maxUnder = { 6 }, maxUnderLk = 2, minGoodExams = 2, religionCoversSocial = false)
+            AbiRuleSet(id, localizedText(Res.string.state_berlin), courses = 32, maxUnder = { 6 }, maxUnderLk = 2, minGoodExams = 2, religionCoversSocial = false)
         }
 
         "BB" -> {
-            AbiRuleSet(id, "Brandenburg", courses = if (abiYear <= 2027) 38 else 36, maxUnder = { 7 }, maxUnderLk = 3, fifthOptional = true, religionCoversSocial = false)
+            AbiRuleSet(
+                id,
+                localizedText(Res.string.state_brandenburg),
+                courses = if (abiYear <= 2027) 38 else 36,
+                maxUnder = { 7 },
+                maxUnderLk = 3,
+                fifthOptional = true,
+                religionCoversSocial = false,
+            )
         }
 
         "HB" -> {
-            AbiRuleSet(id, "Bremen", courses = 32, lkDoubledSlots = 3, maxUnder = { 6 }, maxUnderLk = 2, examCount = 4)
+            AbiRuleSet(id, localizedText(Res.string.state_bremen), courses = 32, lkDoubledSlots = 3, maxUnder = { 6 }, maxUnderLk = 2, examCount = 4)
         }
 
         "HH" -> {
-            AbiRuleSet(id, "Hamburg", courses = 40, minCourses = 32, maxUnder = { it / 5 }, fifthOptional = true)
+            AbiRuleSet(id, localizedText(Res.string.state_hamburg), courses = 40, minCourses = 32, maxUnder = { it / 5 }, fifthOptional = true)
         }
 
         "HE" -> {
             AbiRuleSet(
                 id = id,
-                name = "Hessen",
+                name = localizedText(Res.string.state_hesse),
                 qStartGrade = 12,
                 courses = 32,
                 maxUnder = { 6 },
                 maxUnderLk = 2,
-                examRequirements = germanAndMath + ("Fremdsprache, Naturwissenschaft oder Informatik" to setOf(SubjectGroup.LANGUAGE, SubjectGroup.SCIENCE, SubjectGroup.COMPUTER)),
+                examRequirements =
+                    germanAndMath + (Res.string.abitur_exam_requirement_language_science_or_computer to setOf(SubjectGroup.LANGUAGE, SubjectGroup.SCIENCE, SubjectGroup.COMPUTER)),
             )
         }
 
         "MV" -> {
-            AbiRuleSet(id, "Mecklenburg-Vorpommern", courses = 36, maxUnder = { 7 }, examRequirements = germanAndMath, sportExam = false)
+            AbiRuleSet(id, localizedText(Res.string.state_mecklenburg_western_pomerania), courses = 36, maxUnder = { 7 }, examRequirements = germanAndMath, sportExam = false)
         }
 
         "NI" -> {
-            AbiRuleSet(id, "Niedersachsen", qStartGrade = 12, lkCount = 3, doubledLks = 2, courses = 36, minCourses = 32, maxUnder = { if (it >= 35) 7 else 6 }, writtenExams = 4)
+            AbiRuleSet(
+                id,
+                localizedText(Res.string.state_lower_saxony),
+                qStartGrade = 12,
+                lkCount = 3,
+                doubledLks = 2,
+                courses = 36,
+                minCourses = 32,
+                maxUnder = { if (it >= 35) 7 else 6 },
+                writtenExams = 4,
+            )
         }
 
         "NW" -> {
-            AbiRuleSet(id, "Nordrhein-Westfalen", qStartGrade = 12, courses = 40, minCourses = 35, maxUnder = { if (it >= 38) 8 else 7 }, maxUnderLk = 3, examCount = 4)
+            AbiRuleSet(
+                id,
+                localizedText(Res.string.state_north_rhine_westphalia),
+                qStartGrade = 12,
+                courses = 40,
+                minCourses = 35,
+                maxUnder = { if (it >= 38) 8 else 7 },
+                maxUnderLk = 3,
+                examCount = 4,
+            )
         }
 
         "RP" -> {
-            AbiRuleSet(id, "Rheinland-Pfalz", qStartGrade = 12, lkCount = 3, doubledLks = 2, courses = 36, maxUnder = { 7 }, fifthOptional = true)
+            AbiRuleSet(
+                id,
+                localizedText(Res.string.state_rhineland_palatinate),
+                qStartGrade = 12,
+                lkCount = 3,
+                doubledLks = 2,
+                courses = 36,
+                maxUnder = { 7 },
+                fifthOptional = true,
+            )
         }
 
         "SL" -> {
-            AbiRuleSet(id, "Saarland", doubledLks = 0, writtenExams = 4, religionCoversSocial = false)
+            AbiRuleSet(id, localizedText(Res.string.state_saarland), doubledLks = 0, writtenExams = 4, religionCoversSocial = false)
         }
 
         "ST" -> {
-            AbiRuleSet(id, "Sachsen-Anhalt", courses = 40, minCourses = 36, lkDoubleOptional = true, maxUnder = { it / 5 }, writtenExams = 4)
+            AbiRuleSet(id, localizedText(Res.string.state_saxony_anhalt), courses = 40, minCourses = 36, lkDoubleOptional = true, maxUnder = { it / 5 }, writtenExams = 4)
         }
 
         "SH" -> {
             AbiRuleSet(
                 id = id,
-                name = "Schleswig-Holstein",
+                name = localizedText(Res.string.state_schleswig_holstein),
                 qStartGrade = 12,
                 lkCount = if (abiYear <= 2026) 3 else 2,
                 doubledLks = if (abiYear <= 2026) 0 else 2,
                 courses = 36,
                 maxUnder = { 7 },
                 fifthOptional = true,
-                examPart = { subject, _ -> ("Sprechprüfung" to 0.25f).takeIf { subject.isModernLanguage } },
+                examPart = { subject, _ -> (AbiExamPart.SPEAKING to 0.25f).takeIf { subject.isModernLanguage } },
             )
         }
 
         "TH" -> {
-            AbiRuleSet(id, "Thüringen", lkCount = 3, doubledLks = 0, courses = if (abiYear <= 2026) 40 else 36, maxUnder = { if (abiYear <= 2026) 8 else 7 }, sportExam = false)
+            AbiRuleSet(
+                id,
+                localizedText(Res.string.state_thuringia),
+                lkCount = 3,
+                doubledLks = 0,
+                courses = if (abiYear <= 2026) 40 else 36,
+                maxUnder = { if (abiYear <= 2026) 8 else 7 },
+                sportExam = false,
+            )
         }
 
         else -> {
             AbiRuleSet(
                 id = "SN",
-                name = "Sachsen (Gymnasium)",
+                name = localizedText(Res.string.abitur_rule_set_gymnasium, Res.string.state_saxony),
                 exact = true,
                 maxUnderLk = 4,
                 zeroInAnyCourse = true,
                 requirements =
                     listOf(
-                        AbiRequirement("Fremdsprache", setOf(SubjectGroup.LANGUAGE), 4),
-                        AbiRequirement("Kunst oder Musik", setOf(SubjectGroup.ARTS), 2),
-                        AbiRequirement("Geschichte", setOf(SubjectGroup.HISTORY), 4),
-                        AbiRequirement("in jeder von zwei Naturwissenschaften", setOf(SubjectGroup.SCIENCE), 4, subjects = 2),
-                        AbiRequirement("Geographie oder GRW", setOf(SubjectGroup.SOCIAL), 2),
-                        AbiRequirement("Religion oder Ethik", setOf(SubjectGroup.RELIGION), 2),
+                        AbiRequirement(Res.string.abitur_requirement_language, setOf(SubjectGroup.LANGUAGE), 4),
+                        AbiRequirement(Res.string.abitur_requirement_arts, setOf(SubjectGroup.ARTS), 2),
+                        AbiRequirement(Res.string.abitur_requirement_history, setOf(SubjectGroup.HISTORY), 4),
+                        AbiRequirement(Res.string.abitur_requirement_two_sciences, setOf(SubjectGroup.SCIENCE), 4, subjects = 2),
+                        AbiRequirement(Res.string.abitur_requirement_geography_or_civics, setOf(SubjectGroup.SOCIAL), 2),
+                        AbiRequirement(Res.string.abitur_requirement_religion, setOf(SubjectGroup.RELIGION), 2),
                     ),
                 oneFromEachSubject = true,
-                examRequirements = germanAndMath + ("Naturwissenschaft oder Fremdsprache" to setOf(SubjectGroup.SCIENCE, SubjectGroup.LANGUAGE)),
+                examRequirements = germanAndMath + (Res.string.abitur_exam_requirement_science_or_language to setOf(SubjectGroup.SCIENCE, SubjectGroup.LANGUAGE)),
                 religionCoversSocial = false,
                 sportExam = false,
                 p3Groups = setOf(SubjectGroup.GERMAN, SubjectGroup.MATH, SubjectGroup.HISTORY, SubjectGroup.SOCIAL, SubjectGroup.SCIENCE),
                 examPart = { subject, lk ->
                     when {
                         !lk -> null
-                        subject.group == SubjectGroup.SPORT || subject.name.startsWith("Musik") -> "Praxisteil" to 0.5f
-                        subject.isModernLanguage -> "Sprechprüfung" to 0.2f
+                        subject.group == SubjectGroup.SPORT || subject.name.startsWith("Musik") -> AbiExamPart.PRACTICAL to 0.5f
+                        subject.isModernLanguage -> AbiExamPart.SPEAKING to 0.2f
                         else -> null
                     }
                 },
@@ -228,7 +328,7 @@ fun abiRuleSet(
         }
     }
 
-private val germanAndMath = listOf("Deutsch" to setOf(SubjectGroup.GERMAN), "Mathematik" to setOf(SubjectGroup.MATH))
+private val germanAndMath = listOf(Res.string.abitur_group_german to setOf(SubjectGroup.GERMAN), Res.string.abitur_group_math to setOf(SubjectGroup.MATH))
 
 fun subjectGroup(
     localId: String?,

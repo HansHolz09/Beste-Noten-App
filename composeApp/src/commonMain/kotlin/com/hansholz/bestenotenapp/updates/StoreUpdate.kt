@@ -2,11 +2,16 @@ package com.hansholz.bestenotenapp.updates
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_update_ready
+import bestenotenapp.composeapp.generated.resources.message_update_restart
 import com.dokar.sonner.TextToastAction
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.dokar.sonner.ToasterState
+import com.hansholz.bestenotenapp.utils.localizedText
 import kotlinx.coroutines.CancellationException
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration
 
 internal enum class StoreUpdateStatus { None, Available, Downloaded }
@@ -22,11 +27,13 @@ internal expect object StoreUpdate {
 @Composable
 internal fun StoreUpdateHost(toaster: ToasterState) {
     LaunchedEffect(Unit) {
+        val restartText = getString(Res.string.message_update_restart)
         val showDownloadedToast = {
             toaster.show(
                 Toast(
-                    message = "Update bereit",
-                    action = TextToastAction("Neustarten") { StoreUpdate.completeUpdate() },
+                    id = "store-update",
+                    message = localizedText(Res.string.message_update_ready),
+                    action = TextToastAction(restartText) { StoreUpdate.completeUpdate() },
                     type = ToastType.Success,
                     duration = Duration.INFINITE,
                 ),

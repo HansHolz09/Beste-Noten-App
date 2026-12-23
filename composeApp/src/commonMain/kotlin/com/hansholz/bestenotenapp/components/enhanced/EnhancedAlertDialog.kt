@@ -88,6 +88,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.dialog
 import com.hansholz.bestenotenapp.components.FullscreenDialog
 import com.hansholz.bestenotenapp.components.clippedShadow
 import com.hansholz.bestenotenapp.components.trackpadSwipeToDismiss
@@ -104,6 +106,7 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -153,6 +156,7 @@ fun EnhancedAlertDialog(
             visible = visible,
             onDismissRequest = onDismissRequest,
             content = {
+                val dialogTitle = stringResource(Res.string.dialog)
                 EnhancedAlertDialogContent(
                     buttons = {
                         FlowRow(
@@ -191,7 +195,7 @@ fun EnhancedAlertDialog(
                                 minWidth = DialogMinWidth,
                                 maxWidth = maxWidth ?: DialogMaxWidth,
                             ).then(if (maxWidth == Dp.Unspecified && getPlatform() == Platform.DESKTOP) Modifier.padding(top = 30.dp) else Modifier)
-                            .then(Modifier.semantics { paneTitle = "Dialog" }),
+                            .then(Modifier.semantics { paneTitle = dialogTitle }),
                 )
             },
         )

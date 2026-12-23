@@ -1,5 +1,12 @@
 package com.hansholz.bestenotenapp.utils
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.home_holidays_autumn
+import bestenotenapp.composeapp.generated.resources.home_holidays_christmas
+import bestenotenapp.composeapp.generated.resources.home_holidays_easter
+import bestenotenapp.composeapp.generated.resources.home_holidays_pentecost
+import bestenotenapp.composeapp.generated.resources.home_holidays_summer
+import bestenotenapp.composeapp.generated.resources.home_holidays_winter
 import com.hansholz.bestenotenapp.api.models.Year
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -8,9 +15,10 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.StringResource
 
 data class Holidays(
-    val name: String,
+    val name: StringResource,
     val from: LocalDate,
     val to: LocalDate,
 )
@@ -42,12 +50,12 @@ fun holidays(noSchoolDates: List<LocalDate>): List<Holidays> {
             Holidays(
                 name =
                     when {
-                        from.month.number in 7..8 || to.month.number in 7..8 -> "Sommerferien"
-                        from.month.number in 3..4 -> "Osterferien"
-                        from.month.number in 5..6 -> "Pfingstferien"
-                        from.month.number in 9..11 -> "Herbstferien"
-                        from.month.number == 12 -> "Weihnachtsferien"
-                        else -> "Winterferien"
+                        from.month.number in 7..8 || to.month.number in 7..8 -> Res.string.home_holidays_summer
+                        from.month.number in 3..4 -> Res.string.home_holidays_easter
+                        from.month.number in 5..6 -> Res.string.home_holidays_pentecost
+                        from.month.number in 9..11 -> Res.string.home_holidays_autumn
+                        from.month.number == 12 -> Res.string.home_holidays_christmas
+                        else -> Res.string.home_holidays_winter
                     },
                 from = from,
                 to = to,

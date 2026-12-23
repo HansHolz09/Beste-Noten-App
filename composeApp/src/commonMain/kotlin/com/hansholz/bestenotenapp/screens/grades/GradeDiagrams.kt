@@ -55,6 +55,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.grades_charts_axis_average
+import bestenotenapp.composeapp.generated.resources.grades_charts_axis_count
+import bestenotenapp.composeapp.generated.resources.grades_charts_axis_grade
+import bestenotenapp.composeapp.generated.resources.grades_charts_axis_year
+import bestenotenapp.composeapp.generated.resources.grades_charts_compare_years
+import bestenotenapp.composeapp.generated.resources.grades_charts_compare_years_lower_secondary
+import bestenotenapp.composeapp.generated.resources.grades_charts_filter_subjects
+import bestenotenapp.composeapp.generated.resources.grades_charts_grade_value
+import bestenotenapp.composeapp.generated.resources.grades_charts_hide_filter
+import bestenotenapp.composeapp.generated.resources.grades_charts_no_grades
+import bestenotenapp.composeapp.generated.resources.grades_charts_not_enough_space
+import bestenotenapp.composeapp.generated.resources.grades_charts_show_filter
+import bestenotenapp.composeapp.generated.resources.grades_charts_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Remove
@@ -71,6 +86,7 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.gradeScale
 import com.hansholz.bestenotenapp.utils.normalizeGrade
@@ -111,6 +127,7 @@ import io.github.koalaplot.core.xygraph.DefaultPoint
 import io.github.koalaplot.core.xygraph.FloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -200,10 +217,7 @@ fun GradeDiagrams(
         }
         val averageGrade =
             if (!gradesViewModel.analyzeYears && diagramGrades.isNotEmpty()) {
-                diagramGrades
-                    .average()
-                    .toString(2)
-                    .replace('.', ',')
+                LocalFormats.current.decimal(diagramGrades.average().toString(2))
             } else {
                 null
             }
@@ -293,7 +307,7 @@ fun GradeDiagrams(
                                 }
                             } else {
                                 Text(
-                                    "Noch keine Noten vorhanden",
+                                    stringResource(Res.string.grades_charts_no_grades),
                                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                                     textAlign = TextAlign.Center,
                                 )
@@ -455,7 +469,7 @@ fun GradeDiagrams(
                                                                 ),
                                                         )
                                                     },
-                                                    label = { i -> Text("Note ${uniqueGrades[i]}") },
+                                                    label = { i -> Text(stringResource(Res.string.grades_charts_grade_value, uniqueGrades[i])) },
                                                     modifier = Modifier.padding(top = 16.dp),
                                                 )
                                             },
@@ -471,8 +485,8 @@ fun GradeDiagrams(
                                                     ),
                                                 xAxisLabels = { it },
                                                 yAxisLabels = { it.toInt().toString() },
-                                                xAxisTitle = "Jahr",
-                                                yAxisTitle = "Anzahl",
+                                                xAxisTitle = stringResource(Res.string.grades_charts_axis_year),
+                                                yAxisTitle = stringResource(Res.string.grades_charts_axis_count),
                                             ) {
                                                 GroupedVerticalBarPlot(
                                                     data = barEntries,
@@ -518,8 +532,8 @@ fun GradeDiagrams(
                                                 yAxisModel = FloatLinearAxisModel(range = 0f..maxY, minimumMajorTickIncrement = 5f),
                                                 xAxisLabels = { it },
                                                 yAxisLabels = { it.toInt().toString() },
-                                                xAxisTitle = "Note",
-                                                yAxisTitle = "Anzahl",
+                                                xAxisTitle = stringResource(Res.string.grades_charts_axis_grade),
+                                                yAxisTitle = stringResource(Res.string.grades_charts_axis_count),
                                             ) {
                                                 StackedVerticalBarPlot(
                                                     data = stacked,
@@ -543,8 +557,8 @@ fun GradeDiagrams(
                                                     yAxisModel = FloatLinearAxisModel(range = 0.5f..6.5f),
                                                     xAxisLabels = { it },
                                                     yAxisLabels = { it.toString(0) },
-                                                    xAxisTitle = "Jahr",
-                                                    yAxisTitle = "Durchschnittsnote",
+                                                    xAxisTitle = stringResource(Res.string.grades_charts_axis_year),
+                                                    yAxisTitle = stringResource(Res.string.grades_charts_axis_average),
                                                 ) {
                                                     AreaPlot(
                                                         data = avgPlot,
@@ -602,7 +616,7 @@ fun GradeDiagrams(
                                                                 fillBrush = SolidColor(gradeColors[i % gradeColors.size]),
                                                             )
                                                         },
-                                                        label = { Text("Note ${uniqueGrades[it]}") },
+                                                        label = { Text(stringResource(Res.string.grades_charts_grade_value, uniqueGrades[it])) },
                                                     )
                                                 },
                                                 legendLocation = LegendLocation.BOTTOM,
@@ -658,7 +672,7 @@ fun GradeDiagrams(
                 },
         ) {
             Text(
-                text = "Noten analysieren/vergleichen",
+                text = stringResource(Res.string.grades_charts_title),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -672,6 +686,8 @@ fun GradeDiagrams(
 
             EnhancedAnimatedVisibility(chartsFit) {
                 Column(Modifier.onGloballyPositioned { optionsHeight = with(density) { it.size.height.toDp() } }) {
+                    val analyzeYearsText = stringResource(Res.string.grades_charts_compare_years)
+                    val filterSubjectsText = stringResource(Res.string.grades_charts_filter_subjects)
                     val canAnalyzeYears = viewModel.levelsByYear.values.count { it.secondaryStage() == SecondaryStage.ONE } > 1
                     Row(
                         modifier =
@@ -686,13 +702,16 @@ fun GradeDiagrams(
                         EnhancedCheckbox(
                             checked = gradesViewModel.analyzeYears,
                             onCheckedChange = { gradesViewModel.analyzeYears = it },
-                            modifier = Modifier.semantics { contentDescription = "Jahre analysieren/vergleichen" },
+                            modifier = Modifier.semantics { contentDescription = analyzeYearsText },
                             enabled = !gradesViewModel.isLoading && canAnalyzeYears,
                         )
                         Text(
                             text =
-                                "Jahre analysieren/vergleichen" +
-                                    if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) " (Sek. 1)" else "",
+                                if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) {
+                                    stringResource(Res.string.grades_charts_compare_years_lower_secondary)
+                                } else {
+                                    analyzeYearsText
+                                },
                             modifier = Modifier.alpha(if (canAnalyzeYears) 1f else 0.5f),
                             style = typography.bodyLarge,
                         )
@@ -711,11 +730,11 @@ fun GradeDiagrams(
                         EnhancedCheckbox(
                             checked = gradesViewModel.filterSubjects,
                             onCheckedChange = { gradesViewModel.filterSubjects = it },
-                            modifier = Modifier.semantics { contentDescription = "Fächer filtern" },
+                            modifier = Modifier.semantics { contentDescription = filterSubjectsText },
                             enabled = !gradesViewModel.isLoading,
                         )
                         Text(
-                            text = "Fächer filtern",
+                            text = filterSubjectsText,
                             modifier = Modifier.weight(1f),
                             style = typography.bodyLarge,
                         )
@@ -729,12 +748,12 @@ fun GradeDiagrams(
                                     if (it) {
                                         Icon(
                                             imageVector = MaterialSymbols.Rounded.Remove,
-                                            contentDescription = "Filter ausblenden",
+                                            contentDescription = stringResource(Res.string.grades_charts_hide_filter),
                                         )
                                     } else {
                                         Icon(
                                             imageVector = MaterialSymbols.Rounded.Add,
-                                            contentDescription = "Filter einblenden",
+                                            contentDescription = stringResource(Res.string.grades_charts_show_filter),
                                         )
                                     }
                                 }
@@ -784,7 +803,7 @@ fun GradeDiagrams(
                         tint = colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = "Zu wenig Platz für die Diagramme. Drehe dein Gerät oder vergrößere das Fenster.",
+                        text = stringResource(Res.string.grades_charts_not_enough_space),
                         color = colorScheme.onPrimaryContainer,
                         style = typography.bodyLarge,
                     )
@@ -822,7 +841,7 @@ fun GradeDiagrams(
                 },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.CenterEnd),
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         }
     }

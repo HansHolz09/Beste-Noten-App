@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.offline
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Cloud_off
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
@@ -37,6 +39,7 @@ import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
 import com.hansholz.bestenotenapp.utils.topAppBarEndPadding
 import com.hansholz.bestenotenapp.utils.topAppBarStartPadding
 import dev.chrisbanes.haze.HazeState
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TopAppBarScaffold(
@@ -88,7 +91,7 @@ fun TopAppBarScaffold(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Cloud_off,
-                                    contentDescription = "Offline",
+                                    contentDescription = stringResource(Res.string.offline),
                                 )
                             }
                         }

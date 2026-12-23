@@ -1,5 +1,8 @@
 package com.hansholz.bestenotenapp.homework
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_google_sync_failed
+import bestenotenapp.composeapp.generated.resources.message_google_sync_timeout
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.CancellationException
@@ -11,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -259,12 +263,12 @@ private class HomeworkSyncManager(
                 e.printStackTrace()
             }
         } catch (_: TimeoutCancellationException) {
-            settings.lastSyncError = "Zeitüberschreitung bei der Google-Kalender-Synchronisierung"
+            settings.lastSyncError = getString(Res.string.message_google_sync_timeout)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (e is GoogleCalendarApiException && e.status == 404) settings.googleCalendarResolved = false
-            settings.lastSyncError = e.message ?: "Google Kalender konnte nicht synchronisiert werden"
+            settings.lastSyncError = e.message ?: getString(Res.string.message_google_sync_failed)
             e.printStackTrace()
         }
     }

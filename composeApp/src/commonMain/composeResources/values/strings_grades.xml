@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grades_open_menu">Menü</string>
+    <string name="grades_tab_by_date">Nach Datum</string>
+    <string name="grades_tab_by_subject">Nach Fächern</string>
+    <string name="grades_tab_abitur">Abitur</string>
+    <string name="grades_empty">Keine Noten vorhanden</string>
+    <string name="grades_no_search_results">Keine Noten gefunden</string>
+    <string name="grades_type_and_date">%1$s vom %2$s</string>
+    <string name="grades_given_on">Gegeben am %1$s</string>
+    <string name="grades_unread_badge">N</string>
+    <string name="grades_mark_as_read">Als gelesen markieren</string>
+    <string name="grades_no_subject">Kein Fach</string>
+    <string name="grades_edit_weightings">Gewichtungen bearbeiten</string>
+
+    <string name="grades_average_points">∅ %1$s P. (Note %2$s)</string>
+    <string name="grades_average_error">∅ Fehler</string>
+
+    <string name="grades_search">Suchen</string>
+    <string name="grades_close_search">Suche schließen</string>
+    <string name="grades_select_years">Jahre auswählen</string>
+    <string name="grades_refresh">Noten aktualisieren</string>
+    <string name="grades_charts">Diagramme</string>
+
+    <string name="grades_years">Jahre</string>
+    <string name="grades_semesters">Halbjahre</string>
+    <string name="grades_lower_secondary">Sek. 1</string>
+    <string name="grades_upper_secondary">Sek. 2</string>
+    <string name="grades_semester_name">%1$s</string>
+    <string name="grades_period">%1$s (%2$s - %3$s)</string>
+
+    <string name="grades_setting_averages">Durchschnitte berechnen</string>
+    <string name="grades_setting_use_weightings">Mit Gewichtungen statt Prozenten rechnen</string>
+    <string name="grades_setting_history">Noten-Historien anzeigen</string>
+    <string name="grades_setting_assessments_without_grades">Leistungen ohne Noten anzeigen</string>
+    <string name="grades_setting_read_marking">Gelesen-Markierung anzeigen</string>
+    <string name="grades_setting_teacher_first_names">Lehrer mit Vornamen anzeigen</string>
+
+    <string name="grades_weighting_title">Gewichtungen für %1$s</string>
+    <string name="grades_weighting_current_average">Aktueller Schnitt: %1$s</string>
+    <string name="grades_weighting_invalid_sum">Die beiden Gewichtungen müssen zusammen 100 % ergeben.</string>
+    <string name="grades_weighting_automatic_exam_share">Klausuren zählen nach Landesregel automatisch: bei einer Klausur im Halbjahr 1/3, bei zwei 1/2.</string>
+    <string name="grades_weighting_categories">Kategorien</string>
+    <string name="grades_weighting_assessment_types">Leistungsarten</string>
+    <string name="grades_weighting_exams">KA/Klausur</string>
+    <string name="grades_weighting_other">Sonstige</string>
+    <string name="grades_weighting_decrease">Verringern</string>
+    <string name="grades_weighting_increase">Erhöhen</string>
+
+    <string name="grades_charts_title">Noten analysieren/vergleichen</string>
+    <string name="grades_charts_compare_years">Jahre analysieren/vergleichen</string>
+    <string name="grades_charts_compare_years_lower_secondary">Jahre analysieren/vergleichen (Sek. 1)</string>
+    <string name="grades_charts_filter_subjects">Fächer filtern</string>
+    <string name="grades_charts_hide_filter">Filter ausblenden</string>
+    <string name="grades_charts_show_filter">Filter einblenden</string>
+    <string name="grades_charts_no_grades">Noch keine Noten vorhanden</string>
+    <string name="grades_charts_not_enough_space">Zu wenig Platz für die Diagramme. Drehe dein Gerät oder vergrößere das Fenster.</string>
+    <string name="grades_charts_grade_value">Note %1$s</string>
+    <string name="grades_charts_axis_year">Jahr</string>
+    <string name="grades_charts_axis_count">Anzahl</string>
+    <string name="grades_charts_axis_grade">Note</string>
+    <string name="grades_charts_axis_average">Durchschnittsnote</string>
+
+    <string name="grades_history">Historie:</string>
+    <string name="grades_history_assessment_created">Leistung erstellt</string>
+    <string name="grades_history_assessment_deleted">Leistung gelöscht</string>
+    <string name="grades_history_assessment_restored">Leistung wiederhergestellt</string>
+    <string name="grades_history_assessment_read">Leistung am %1$s um %2$s als gelesen markiert</string>
+    <string name="grades_history_assessment_value_changed">Wert der Leistung geändert</string>
+    <string name="grades_history_assessment_tendency_changed">Tendenz der Leistung geändert</string>
+    <string name="grades_history_assessment_date_changed">Datum der Leistung geändert</string>
+    <string name="grades_history_assessment_visibility_changed">Sichtbarkeitsdatum der Leistung geändert</string>
+    <string name="grades_history_assessment_teacher_changed">Lehrer der Leistung geändert</string>
+    <string name="grades_history_assessment_type_changed">Typ der Leistung geändert</string>
+    <string name="grades_history_assessment_name_changed">Name der Leistung geändert</string>
+    <string name="grades_history_grade_created">Note erstellt</string>
+    <string name="grades_history_grade_deleted">Note gelöscht</string>
+    <string name="grades_history_grade_restored">Note wiederhergestellt</string>
+    <string name="grades_history_grade_read">Note am %1$s um %2$s als gelesen markiert</string>
+    <string name="grades_history_grade_value_changed">Wert der Note geändert</string>
+    <string name="grades_history_grade_tendency_changed">Tendenz der Note geändert</string>
+    <string name="grades_history_grade_date_changed">Datum der Note geändert</string>
+    <string name="grades_history_grade_visibility_changed">Sichtbarkeitsdatum der Note geändert</string>
+    <string name="grades_history_grade_teacher_changed">Lehrer der Note geändert</string>
+    <string name="grades_history_grade_type_changed">Typ der Note geändert</string>
+    <string name="grades_history_grade_name_changed">Name der Note geändert</string>
+    <string name="grades_history_change">%1$s (%2$s zu %3$s)</string>
+    <string name="grades_history_no_value">nichts</string>
+    <string name="grades_history_date">%1$s.%2$s.%3$s</string>
+</resources>

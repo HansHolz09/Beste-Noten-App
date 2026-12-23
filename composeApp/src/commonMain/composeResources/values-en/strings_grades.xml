@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grades_open_menu">Menu</string>
+    <string name="grades_tab_by_date">By date</string>
+    <string name="grades_tab_by_subject">By subject</string>
+    <string name="grades_tab_abitur">Abitur</string>
+    <string name="grades_empty">No grades available</string>
+    <string name="grades_no_search_results">No grades found</string>
+    <string name="grades_type_and_date">%1$s from %2$s</string>
+    <string name="grades_given_on">Given on %1$s</string>
+    <string name="grades_unread_badge">N</string>
+    <string name="grades_mark_as_read">Mark as read</string>
+    <string name="grades_no_subject">No subject</string>
+    <string name="grades_edit_weightings">Edit weightings</string>
+
+    <string name="grades_average_points">∅ %1$s pts (grade %2$s)</string>
+    <string name="grades_average_error">∅ Error</string>
+
+    <string name="grades_search">Search</string>
+    <string name="grades_close_search">Close search</string>
+    <string name="grades_select_years">Select years</string>
+    <string name="grades_refresh">Refresh grades</string>
+    <string name="grades_charts">Charts</string>
+
+    <string name="grades_years">Years</string>
+    <string name="grades_semesters">Semesters</string>
+    <string name="grades_lower_secondary">Lower secondary</string>
+    <string name="grades_upper_secondary">Upper secondary</string>
+    <string name="grades_semester_name">Semester %2$s%3$s</string>
+    <string name="grades_period">%1$s (%2$s - %3$s)</string>
+
+    <string name="grades_setting_averages">Calculate averages</string>
+    <string name="grades_setting_use_weightings">Use weightings instead of percentages</string>
+    <string name="grades_setting_history">Show grade history</string>
+    <string name="grades_setting_assessments_without_grades">Show assessments without grades</string>
+    <string name="grades_setting_read_marking">Show read status</string>
+    <string name="grades_setting_teacher_first_names">Show teachers' first names</string>
+
+    <string name="grades_weighting_title">Weightings for %1$s</string>
+    <string name="grades_weighting_current_average">Current average: %1$s</string>
+    <string name="grades_weighting_invalid_sum">The two weightings must add up to 100%.</string>
+    <string name="grades_weighting_automatic_exam_share">Exams are weighted automatically according to state rules: 1/3 with one exam per semester, 1/2 with two.</string>
+    <string name="grades_weighting_categories">Categories</string>
+    <string name="grades_weighting_assessment_types">Assessment types</string>
+    <string name="grades_weighting_exams">Exams</string>
+    <string name="grades_weighting_other">Other</string>
+    <string name="grades_weighting_decrease">Decrease</string>
+    <string name="grades_weighting_increase">Increase</string>
+
+    <string name="grades_charts_title">Analyze and compare grades</string>
+    <string name="grades_charts_compare_years">Compare years</string>
+    <string name="grades_charts_compare_years_lower_secondary">Compare years (lower secondary)</string>
+    <string name="grades_charts_filter_subjects">Filter subjects</string>
+    <string name="grades_charts_hide_filter">Hide filter</string>
+    <string name="grades_charts_show_filter">Show filter</string>
+    <string name="grades_charts_no_grades">No grades yet</string>
+    <string name="grades_charts_not_enough_space">Not enough space for the charts. Rotate your device or enlarge the window.</string>
+    <string name="grades_charts_grade_value">Grade %1$s</string>
+    <string name="grades_charts_axis_year">Year</string>
+    <string name="grades_charts_axis_count">Count</string>
+    <string name="grades_charts_axis_grade">Grade</string>
+    <string name="grades_charts_axis_average">Average grade</string>
+
+    <string name="grades_history">History:</string>
+    <string name="grades_history_assessment_created">Assessment created</string>
+    <string name="grades_history_assessment_deleted">Assessment deleted</string>
+    <string name="grades_history_assessment_restored">Assessment restored</string>
+    <string name="grades_history_assessment_read">Assessment marked as read on %1$s at %2$s</string>
+    <string name="grades_history_assessment_value_changed">Assessment value changed</string>
+    <string name="grades_history_assessment_tendency_changed">Assessment tendency changed</string>
+    <string name="grades_history_assessment_date_changed">Assessment date changed</string>
+    <string name="grades_history_assessment_visibility_changed">Assessment visibility date changed</string>
+    <string name="grades_history_assessment_teacher_changed">Teacher of the assessment changed</string>
+    <string name="grades_history_assessment_type_changed">Assessment type changed</string>
+    <string name="grades_history_assessment_name_changed">Assessment name changed</string>
+    <string name="grades_history_grade_created">Grade created</string>
+    <string name="grades_history_grade_deleted">Grade deleted</string>
+    <string name="grades_history_grade_restored">Grade restored</string>
+    <string name="grades_history_grade_read">Grade marked as read on %1$s at %2$s</string>
+    <string name="grades_history_grade_value_changed">Grade value changed</string>
+    <string name="grades_history_grade_tendency_changed">Grade tendency changed</string>
+    <string name="grades_history_grade_date_changed">Grade date changed</string>
+    <string name="grades_history_grade_visibility_changed">Grade visibility date changed</string>
+    <string name="grades_history_grade_teacher_changed">Teacher of the grade changed</string>
+    <string name="grades_history_grade_type_changed">Grade type changed</string>
+    <string name="grades_history_grade_name_changed">Grade name changed</string>
+    <string name="grades_history_change">%1$s (%2$s → %3$s)</string>
+    <string name="grades_history_no_value">none</string>
+    <string name="grades_history_date">%4$s</string>
+</resources>

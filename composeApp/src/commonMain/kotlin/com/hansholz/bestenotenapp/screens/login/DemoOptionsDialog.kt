@@ -19,6 +19,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.login_demo_average
+import bestenotenapp.composeapp.generated.resources.login_demo_average_summary
+import bestenotenapp.composeapp.generated.resources.login_demo_current_semester
+import bestenotenapp.composeapp.generated.resources.login_demo_first_semester
+import bestenotenapp.composeapp.generated.resources.login_demo_grade
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_count
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_count_few
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_count_many
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_count_normal
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_level
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_lower_secondary
+import bestenotenapp.composeapp.generated.resources.login_demo_grade_upper_secondary
+import bestenotenapp.composeapp.generated.resources.login_demo_previous_years
+import bestenotenapp.composeapp.generated.resources.login_demo_second_semester
+import bestenotenapp.composeapp.generated.resources.login_demo_start
+import bestenotenapp.composeapp.generated.resources.login_demo_state
+import bestenotenapp.composeapp.generated.resources.login_demo_title
+import bestenotenapp.composeapp.generated.resources.login_demo_variation
+import bestenotenapp.composeapp.generated.resources.login_demo_vocational_gymnasium
+import bestenotenapp.composeapp.generated.resources.login_demo_years
+import bestenotenapp.composeapp.generated.resources.points
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Tune
 import com.hansholz.bestenotenapp.components.PreferenceItem
@@ -34,6 +57,9 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.data.DemoOptions
+import com.hansholz.bestenotenapp.utils.federalStates
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @Composable
@@ -53,7 +79,7 @@ fun DemoOptionsDialog(
         onDismissRequest = onDismissRequest,
         maxWidth = 440.dp,
         icon = { Icon(MaterialSymbols.Rounded.Tune, null) },
-        title = { Text("Demo-Account anpassen") },
+        title = { Text(stringResource(Res.string.login_demo_title)) },
         text = {
             val scrollState = rememberScrollState()
             Column(
@@ -61,8 +87,12 @@ fun DemoOptionsDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 PreferenceItem(
-                    title = "Klassenstufe",
-                    subtitle = "Klasse ${options.grade} · ${if (options.grade >= 11) "Sek. 2" else "Sek. 1"}",
+                    title = stringResource(Res.string.login_demo_grade_level),
+                    subtitle =
+                        stringResource(
+                            if (options.grade >= 11) Res.string.login_demo_grade_upper_secondary else Res.string.login_demo_grade_lower_secondary,
+                            options.grade,
+                        ),
                     position = PreferencePosition.Top,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -70,25 +100,29 @@ fun DemoOptionsDialog(
                             value = options.grade,
                             onValueChange = { onOptionsChange(options.copy(grade = it, previousYears = options.previousYears.coerceAtMost(DemoOptions.maxPreviousYears(it)))) },
                             valueRange = 5..13,
-                            contentDescription = "Klassenstufe",
-                            stateDescription = "Klasse ${options.grade}",
+                            contentDescription = stringResource(Res.string.login_demo_grade_level),
+                            stateDescription = stringResource(Res.string.login_demo_grade, options.grade),
                             modifier = sliderModifier,
                         )
                     },
                 )
                 PreferenceItem(
-                    title = "Aktuelles Halbjahr",
+                    title = stringResource(Res.string.login_demo_current_semester),
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
-                        DemoSegmentedRow(listOf("1. Halbjahr", "2. Halbjahr"), if (options.secondHalf) 1 else 0, sliderModifier) {
+                        DemoSegmentedRow(
+                            labels = listOf(stringResource(Res.string.login_demo_first_semester), stringResource(Res.string.login_demo_second_semester)),
+                            selected = if (options.secondHalf) 1 else 0,
+                            modifier = sliderModifier,
+                        ) {
                             onOptionsChange(options.copy(secondHalf = it == 1))
                         }
                     },
                 )
                 PreferenceItem(
-                    title = "Vorjahre mit Noten",
-                    subtitle = if (options.previousYears == 1) "1 Jahr" else "${options.previousYears} Jahre",
+                    title = stringResource(Res.string.login_demo_previous_years),
+                    subtitle = pluralStringResource(Res.plurals.login_demo_years, options.previousYears, options.previousYears),
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -96,17 +130,20 @@ fun DemoOptionsDialog(
                             value = options.previousYears,
                             onValueChange = { onOptionsChange(options.copy(previousYears = it)) },
                             valueRange = 0..DemoOptions.maxPreviousYears(options.grade),
-                            contentDescription = "Vorjahre mit Noten",
+                            contentDescription = stringResource(Res.string.login_demo_previous_years),
                             stateDescription = options.previousYears.toString(),
                             modifier = sliderModifier,
                         )
                     },
                 )
                 PreferenceItem(
-                    title = "Durchschnittliche Leistung",
+                    title = stringResource(Res.string.login_demo_average),
                     subtitle =
-                        "Ø ${options.averagePoints} ${if (options.averagePoints == 1) "Punkt" else "Punkte"}" +
-                            " · etwa Note ${((17 - options.averagePoints) / 3f).roundToInt().coerceIn(1, 6)}",
+                        stringResource(
+                            Res.string.login_demo_average_summary,
+                            pluralStringResource(Res.plurals.points, options.averagePoints, options.averagePoints),
+                            ((17 - options.averagePoints) / 3f).roundToInt().coerceIn(1, 6),
+                        ),
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -114,15 +151,15 @@ fun DemoOptionsDialog(
                             value = options.averagePoints,
                             onValueChange = { onOptionsChange(options.copy(averagePoints = it)) },
                             valueRange = 0..15,
-                            contentDescription = "Durchschnittliche Leistung",
-                            stateDescription = "${options.averagePoints} ${if (options.averagePoints == 1) "Punkt" else "Punkte"}",
+                            contentDescription = stringResource(Res.string.login_demo_average),
+                            stateDescription = pluralStringResource(Res.plurals.points, options.averagePoints, options.averagePoints),
                             modifier = sliderModifier,
                         )
                     },
                 )
                 PreferenceItem(
-                    title = "Schwankung der Noten",
-                    subtitle = "± ${options.variation} ${if (options.variation == 1) "Punkt" else "Punkte"}",
+                    title = stringResource(Res.string.login_demo_variation),
+                    subtitle = "± ${pluralStringResource(Res.plurals.points, options.variation, options.variation)}",
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
@@ -130,25 +167,34 @@ fun DemoOptionsDialog(
                             value = options.variation,
                             onValueChange = { onOptionsChange(options.copy(variation = it)) },
                             valueRange = 0..6,
-                            contentDescription = "Schwankung der Noten",
-                            stateDescription = "${options.variation} ${if (options.variation == 1) "Punkt" else "Punkte"}",
+                            contentDescription = stringResource(Res.string.login_demo_variation),
+                            stateDescription = pluralStringResource(Res.plurals.points, options.variation, options.variation),
                             modifier = sliderModifier,
                         )
                     },
                 )
                 PreferenceItem(
-                    title = "Anzahl der Noten",
+                    title = stringResource(Res.string.login_demo_grade_count),
                     position = PreferencePosition.Middle,
                     backgroundColor = colorScheme.surfaceContainerLow,
                     bottomContent = {
-                        DemoSegmentedRow(listOf("Wenige", "Normal", "Viele"), options.gradeAmount, sliderModifier) {
+                        DemoSegmentedRow(
+                            labels =
+                                listOf(
+                                    stringResource(Res.string.login_demo_grade_count_few),
+                                    stringResource(Res.string.login_demo_grade_count_normal),
+                                    stringResource(Res.string.login_demo_grade_count_many),
+                                ),
+                            selected = options.gradeAmount,
+                            modifier = sliderModifier,
+                        ) {
                             onOptionsChange(options.copy(gradeAmount = it))
                         }
                     },
                 )
                 PreferenceItem(
-                    title = "Bundesland",
-                    subtitle = options.state,
+                    title = stringResource(Res.string.login_demo_state),
+                    subtitle = stringResource(federalStates.getValue(options.state)),
                     position = PreferencePosition.Middle,
                     onClick = {
                         if (!stateMenuExpanded) {
@@ -161,14 +207,14 @@ fun DemoOptionsDialog(
                         EnhancedDropdownMenu(
                             expanded = stateMenuExpanded,
                             onDismissRequest = { stateMenuExpanded = false },
-                            options = DemoOptions.states,
+                            options = DemoOptions.states.map { stringResource(federalStates.getValue(it)) },
                             selectedIndex = DemoOptions.states.indexOf(options.state),
                             onSelect = { onOptionsChange(options.copy(state = DemoOptions.states[it])) },
                         )
                     },
                 )
                 PreferenceItem(
-                    title = "Berufliches Gymnasium",
+                    title = stringResource(Res.string.login_demo_vocational_gymnasium),
                     position = PreferencePosition.Bottom,
                     onClick = {
                         onOptionsChange(options.copy(vocational = !options.vocational))
@@ -179,7 +225,7 @@ fun DemoOptionsDialog(
                         EnhancedSwitch(
                             checked = options.vocational,
                             onCheckedChange = { onOptionsChange(options.copy(vocational = it)) },
-                            contentDescription = "Berufliches Gymnasium",
+                            contentDescription = stringResource(Res.string.login_demo_vocational_gymnasium),
                         )
                     },
                 )
@@ -187,12 +233,12 @@ fun DemoOptionsDialog(
         },
         dismissButton = {
             EnhancedOutlinedButton(onClick = onDismissRequest) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         confirmButton = {
             EnhancedButton(onClick = onConfirm) {
-                Text("Starten")
+                Text(stringResource(Res.string.login_demo_start))
             }
         },
     )

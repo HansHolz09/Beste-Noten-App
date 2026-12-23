@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Login</string>
+    <string name="login_welcome">Welcome to Beste-Noten-App</string>
+    <string name="login_welcome_replay">Replay the welcome animation</string>
+    <string name="login_headline">Log in with your beste.schule account</string>
+
+    <string name="login_identifier">Email or username</string>
+    <string name="login_password">Password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_two_factor_code">Code from your authenticator app</string>
+    <string name="login_paste_code">Paste code</string>
+    <string name="login_submit">Log in</string>
+    <string name="login_confirm_code">Confirm</string>
+    <string name="login_please_wait">Please wait…</string>
+    <string name="login_forgot_password">Forgot password?</string>
+
+    <string name="login_direct">Direct login</string>
+    <string name="login_more_options">More options</string>
+    <string name="login_access_token">Personal access token</string>
+    <string name="login_paste_from_clipboard">Paste from clipboard</string>
+    <string name="login_or">or</string>
+    <string name="login_with_beste_schule">Log in via beste.schule</string>
+    <string name="login_open_grades_from_json">Open grades from JSON</string>
+    <string name="login_use_demo_account">Use demo account</string>
+
+    <string name="login_stay_logged_in">Stay logged in</string>
+    <string name="login_require_biometry">Require biometric authentication</string>
+    <string name="login_biometry_reason">Confirm to turn on biometric authentication at launch</string>
+    <string name="login_biometry_reason_macos">turn on biometric authentication at launch</string>
+    <string name="login_privacy_policy">Privacy policy</string>
+
+    <string name="login_choose_student_title">Choose student</string>
+    <string name="login_choose_student_confirm">Choose</string>
+
+    <string name="login_demo_title">Customize demo account</string>
+    <string name="login_demo_grade_level">Grade level</string>
+    <string name="login_demo_grade">Grade %1$s</string>
+    <string name="login_demo_grade_lower_secondary">Grade %1$s · Lower secondary</string>
+    <string name="login_demo_grade_upper_secondary">Grade %1$s · Upper secondary</string>
+    <string name="login_demo_current_semester">Current semester</string>
+    <string name="login_demo_first_semester">1st semester</string>
+    <string name="login_demo_second_semester">2nd semester</string>
+    <string name="login_demo_previous_years">Previous years with grades</string>
+    <plurals name="login_demo_years">
+        <item quantity="one">%1$s year</item>
+        <item quantity="other">%1$s years</item>
+    </plurals>
+    <string name="login_demo_average">Average performance</string>
+    <string name="login_demo_average_summary">Avg. %1$s · about grade %2$s</string>
+    <string name="login_demo_variation">Grade variation</string>
+    <string name="login_demo_grade_count">Number of grades</string>
+    <string name="login_demo_grade_count_few">Few</string>
+    <string name="login_demo_grade_count_normal">Normal</string>
+    <string name="login_demo_grade_count_many">Many</string>
+    <string name="login_demo_state">Federal state</string>
+    <string name="login_demo_vocational_gymnasium">Vocational Gymnasium</string>
+    <string name="login_demo_start">Start</string>
+
+    <string name="login_browser_success_title">Login successful</string>
+    <string name="login_browser_success_message">You can now return to Beste-Noten-App</string>
+
+    <string name="login_error_failed">Login failed. Please try again.</string>
+    <string name="login_error_credentials_rejected">Your login details were not accepted.</string>
+    <string name="login_error_code_rejected">The code was not accepted.</string>
+    <string name="login_error_code_format">Please enter the six-digit code.</string>
+    <string name="login_error_no_code_in_clipboard">The clipboard doesn't contain a six-digit code.</string>
+    <string name="login_error_restart">Please start the login again.</string>
+    <string name="login_error_unconfirmed">The login couldn't be confirmed.</string>
+    <string name="login_error_form_unreadable">Couldn't read the beste.schule login form.</string>
+    <string name="login_error_form_changed">The login form has changed.</string>
+    <string name="login_error_page_unexpected">beste.schule returned an unexpected login page.</string>
+    <string name="login_error_page_too_large">The login page is unexpectedly large.</string>
+    <string name="login_error_redirect_unexpected">beste.schule redirected the login unexpectedly.</string>
+    <string name="login_error_csrf_missing">The beste.schule login protection is missing.</string>
+    <string name="login_error_two_factor_csrf_missing">The 2FA login protection is missing.</string>
+    <string name="login_error_token_management_csrf_missing">The token management login protection is missing.</string>
+    <string name="login_error_token_management_logged_out">The token management session has expired.</string>
+    <string name="login_error_token_not_created">The access token couldn't be created.</string>
+    <string name="login_error_token_response_incomplete">The token response from beste.schule was incomplete.</string>
+    <string name="login_error_token_rejected">The new token was rejected by the API.</string>
+    <string name="login_error_token_ambiguous">The new token couldn't be clearly identified. Please check “%1$s” in token management.</string>
+    <string name="login_error_token_list_unreadable">Couldn't read the token list.</string>
+    <string name="login_error_token_list_format">The token list had an unexpected format.</string>
+</resources>

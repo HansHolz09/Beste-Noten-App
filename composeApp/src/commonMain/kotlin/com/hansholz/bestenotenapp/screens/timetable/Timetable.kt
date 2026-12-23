@@ -101,7 +101,22 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_cancel
 import bestenotenapp.composeapp.generated.resources.logo
+import bestenotenapp.composeapp.generated.resources.nav_timetable
+import bestenotenapp.composeapp.generated.resources.timetable_date_picker_confirm
+import bestenotenapp.composeapp.generated.resources.timetable_date_picker_title
+import bestenotenapp.composeapp.generated.resources.timetable_download
+import bestenotenapp.composeapp.generated.resources.timetable_export_failed
+import bestenotenapp.composeapp.generated.resources.timetable_export_file_name
+import bestenotenapp.composeapp.generated.resources.timetable_menu
+import bestenotenapp.composeapp.generated.resources.timetable_next_week
+import bestenotenapp.composeapp.generated.resources.timetable_no_lessons
+import bestenotenapp.composeapp.generated.resources.timetable_open_date_picker
+import bestenotenapp.composeapp.generated.resources.timetable_previous_week
+import bestenotenapp.composeapp.generated.resources.timetable_refresh
+import bestenotenapp.composeapp.generated.resources.timetable_save
+import bestenotenapp.composeapp.generated.resources.timetable_share
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Arrow_back
 import com.composables.icons.materialsymbols.rounded.Arrow_back_ios_new
@@ -153,6 +168,7 @@ import com.hansholz.bestenotenapp.navigation.AppShortcuts
 import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.utils.captureAsyncAndSaveOrShare
+import com.hansholz.bestenotenapp.utils.localizedText
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.weekNr
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
@@ -176,7 +192,9 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.imageResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -225,7 +243,7 @@ fun Timetable(
                     sharedContentState = rememberSharedContentState(key = "timetable-card"),
                     animatedVisibilityScope = animatedVisibilityScope,
                 ),
-            title = "Stundenplan",
+            title = stringResource(Res.string.nav_timetable),
             titleModifier =
                 Modifier
                     .enhancedSharedElement(
@@ -243,7 +261,7 @@ fun Timetable(
                 ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Menu,
-                        contentDescription = "Menü",
+                        contentDescription = stringResource(Res.string.timetable_menu),
                     )
                 }
             },
@@ -278,7 +296,7 @@ fun Timetable(
                 val contentPadding = PaddingValues(top = topPadding, bottom = toolbarContentPadding.calculateBottomPadding() + timetableViewModel.toolbarPadding)
                 val verticalPadding = PaddingValues(start = innerPadding.calculateStartPadding(layoutDirection), end = innerPadding.calculateEndPadding(layoutDirection))
 
-                val lessonPopupShown = retain { mutableStateOf(false) }
+                val lessonPopupShown = remember { mutableStateOf(false) }
                 val pagerState = rememberEnhancedPagerState(Int.MAX_VALUE, Int.MAX_VALUE / 2)
                 UpdateOnNewDay {
                     timetableViewModel.startPageDate = currentSchoolDay()
@@ -472,7 +490,7 @@ fun Timetable(
                                                         }
                                                     } else if (hasNoLessons) {
                                                         EmptyStateMessage(
-                                                            title = "Keine Stunden für diese Woche gefunden",
+                                                            title = stringResource(Res.string.timetable_no_lessons),
                                                             icon = MaterialSymbols.Rounded.Event_busy,
                                                             modifier =
                                                                 Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).then(
@@ -648,7 +666,7 @@ fun Timetable(
                                                         } else {
                                                             MaterialSymbols.Rounded.Arrow_back
                                                         },
-                                                    contentDescription = "Vorherige Woche",
+                                                    contentDescription = stringResource(Res.string.timetable_previous_week),
                                                     tint = toolbarIconTint,
                                                 )
                                             }
@@ -676,19 +694,21 @@ fun Timetable(
                                                                     if (containsDays) {
                                                                         scope.launch {
                                                                             try {
-                                                                                val formattedDate =
+                                                                                val monday =
                                                                                     timetableViewModel.startPageDate
                                                                                         .plus(pagerState.currentPage - (Int.MAX_VALUE / 2), DateTimeUnit.WEEK)
                                                                                         .let { it.minus(it.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY) }
-                                                                                        .format(LocalDate.Format { byUnicodePattern("dd.MM.yyyy") })
-                                                                                captureController.captureAsyncAndSaveOrShare("Stundenplan vom $formattedDate")
+                                                                                val formattedDate = monday.format(LocalDate.Format { byUnicodePattern("dd.MM.yyyy") })
+                                                                                captureController.captureAsyncAndSaveOrShare(
+                                                                                    getString(Res.string.timetable_export_file_name, formattedDate, monday),
+                                                                                )
                                                                             } catch (e: CancellationException) {
                                                                                 throw e
                                                                             } catch (e: Exception) {
                                                                                 e.printStackTrace()
                                                                                 viewModel.toaster.show(
                                                                                     Toast(
-                                                                                        message = "Stundenplan konnte nicht exportiert werden",
+                                                                                        message = localizedText(Res.string.timetable_export_failed),
                                                                                         type = ToastType.Error,
                                                                                     ),
                                                                                 )
@@ -699,7 +719,7 @@ fun Timetable(
                                                                     } else {
                                                                         viewModel.toaster.show(
                                                                             Toast(
-                                                                                message = "Keine Stunden für diese Woche gefunden",
+                                                                                message = localizedText(Res.string.timetable_no_lessons),
                                                                                 type = ToastType.Warning,
                                                                             ),
                                                                         )
@@ -724,11 +744,13 @@ fun Timetable(
                                                             Platform.WEB -> MaterialSymbols.Rounded.Download
                                                         },
                                                     contentDescription =
-                                                        when (getPlatform()) {
-                                                            Platform.ANDROID, Platform.IOS -> "Stundenplan teilen"
-                                                            Platform.DESKTOP -> "Stundenplan speichern"
-                                                            Platform.WEB -> "Stundenplan herunterladen"
-                                                        },
+                                                        stringResource(
+                                                            when (getPlatform()) {
+                                                                Platform.ANDROID, Platform.IOS -> Res.string.timetable_share
+                                                                Platform.DESKTOP -> Res.string.timetable_save
+                                                                Platform.WEB -> Res.string.timetable_download
+                                                            },
+                                                        ),
                                                     tint = toolbarIconTint,
                                                 )
                                             }
@@ -741,7 +763,7 @@ fun Timetable(
                                             ) {
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Refresh,
-                                                    contentDescription = "Stundenplan aktualisieren",
+                                                    contentDescription = stringResource(Res.string.timetable_refresh),
                                                     tint = toolbarIconTint,
                                                 )
                                             }
@@ -762,7 +784,7 @@ fun Timetable(
                                                         } else {
                                                             MaterialSymbols.Rounded.Arrow_forward
                                                         },
-                                                    contentDescription = "Nächste Woche",
+                                                    contentDescription = stringResource(Res.string.timetable_next_week),
                                                     tint = toolbarIconTint,
                                                 )
                                             }
@@ -789,7 +811,7 @@ fun Timetable(
                                         ) {
                                             Icon(
                                                 imageVector = MaterialSymbols.Rounded.Calendar_month,
-                                                contentDescription = "Datum auswählen",
+                                                contentDescription = stringResource(Res.string.timetable_open_date_picker),
                                                 tint = calendarIconTint,
                                             )
                                         }
@@ -828,7 +850,7 @@ fun Timetable(
                                         colors = CardDefaults.cardColors(if (nativeComponentsEnabled) Color.Transparent else colorScheme.primaryContainer),
                                     ) {
                                         Text(
-                                            text = "Datum wählen",
+                                            text = stringResource(Res.string.timetable_date_picker_title),
                                             modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
                                             color = hazeContentColor,
                                             style = typography.headlineSmall,
@@ -894,7 +916,7 @@ fun Timetable(
                                                 },
                                                 enabled = datePickerState.selectedDateMillis != null,
                                             ) {
-                                                Text("Abbrechen")
+                                                Text(stringResource(Res.string.action_cancel))
                                             }
                                             Spacer(Modifier.width(8.dp))
                                             EnhancedButton(
@@ -916,7 +938,7 @@ fun Timetable(
                                                 },
                                                 enabled = datePickerState.selectedDateMillis != null,
                                             ) {
-                                                Text("Wählen")
+                                                Text(stringResource(Res.string.timetable_date_picker_confirm))
                                             }
                                         }
                                     }

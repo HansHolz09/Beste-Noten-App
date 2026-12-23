@@ -29,7 +29,7 @@ internal suspend fun checkForUpdate(): AvailableUpdate? {
         if (!isNewerVersion(releaseVersion, BuildConfig.VERSION_NAME)) return null
 
         val asset = release.assets.firstOrNull { it.matches(target) } ?: return null
-        val assetSize = "${(asset.size / 1048576f).roundToDecimals(2)} MB".replace('.', ',')
+        val assetSize = (asset.size / 1048576f).roundToDecimals(2)
         AvailableUpdate(
             version = releaseVersion,
             size = assetSize,

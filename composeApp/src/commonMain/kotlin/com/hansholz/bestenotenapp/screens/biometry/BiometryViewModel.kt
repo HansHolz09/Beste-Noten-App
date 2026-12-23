@@ -5,6 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_biometry_reason
+import bestenotenapp.composeapp.generated.resources.message_biometry_reason_macos
+import bestenotenapp.composeapp.generated.resources.message_biometry_reason_macos_neutral
+import bestenotenapp.composeapp.generated.resources.message_biometry_reason_neutral
 import com.hansholz.bestenotenapp.main.ExactPlatform
 import com.hansholz.bestenotenapp.main.getExactPlatform
 import com.hansholz.bestenotenapp.navigation.Screen
@@ -12,6 +17,7 @@ import com.hansholz.bestenotenapp.security.kSafe
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class BiometryViewModel : ViewModel() {
     var isFailure by mutableStateOf(false)
@@ -22,21 +28,28 @@ class BiometryViewModel : ViewModel() {
         showGreetings: Boolean,
         onNavigateToScreen: (Screen) -> Unit,
     ) = kSafeProvider(kSafe) {
-        KSafeBiometrics.verifyBiometricDirect(
-            (if (getExactPlatform() == ExactPlatform.MACOS) "eine Authentifizierung" else "Authentifiziere dich") +
-                ", um einen Einblick in ${if (showGreetings) "deine" else "die"} Noten zu gestatten",
-        ) { isSuccessful ->
-            viewModelScope.launch {
-                if (isSuccessful) {
-                    onNavigateToScreen(
-                        if (get("authToken", "").isEmpty()) {
-                            Screen.Login
-                        } else {
-                            Screen.Main
-                        },
-                    )
-                } else {
-                    isFailure = true
+        viewModelScope.launch {
+            KSafeBiometrics.verifyBiometricDirect(
+                getString(
+                    if (getExactPlatform() == ExactPlatform.MACOS) {
+                        if (showGreetings) Res.string.message_biometry_reason_macos else Res.string.message_biometry_reason_macos_neutral
+                    } else {
+                        if (showGreetings) Res.string.message_biometry_reason else Res.string.message_biometry_reason_neutral
+                    },
+                ),
+            ) { isSuccessful ->
+                viewModelScope.launch {
+                    if (isSuccessful) {
+                        onNavigateToScreen(
+                            if (get("authToken", "").isEmpty()) {
+                                Screen.Login
+                            } else {
+                                Screen.Main
+                            },
+                        )
+                    } else {
+                        isFailure = true
+                    }
                 }
             }
         }

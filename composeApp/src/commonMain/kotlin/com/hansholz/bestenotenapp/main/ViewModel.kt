@@ -8,6 +8,28 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_beste_schule_unreachable
+import bestenotenapp.composeapp.generated.resources.message_beste_schule_unreachable_check_connection
+import bestenotenapp.composeapp.generated.resources.message_change_year_failed
+import bestenotenapp.composeapp.generated.resources.message_choose_grades_json
+import bestenotenapp.composeapp.generated.resources.message_data_load_failed
+import bestenotenapp.composeapp.generated.resources.message_demo_account_activated
+import bestenotenapp.composeapp.generated.resources.message_google_connect_failed
+import bestenotenapp.composeapp.generated.resources.message_google_synced
+import bestenotenapp.composeapp.generated.resources.message_initialization_failed
+import bestenotenapp.composeapp.generated.resources.message_json_without_grades
+import bestenotenapp.composeapp.generated.resources.message_logged_in_as
+import bestenotenapp.composeapp.generated.resources.message_logged_out_token_remains
+import bestenotenapp.composeapp.generated.resources.message_login_expired
+import bestenotenapp.composeapp.generated.resources.message_login_failed
+import bestenotenapp.composeapp.generated.resources.message_login_incomplete_token_remains
+import bestenotenapp.composeapp.generated.resources.message_login_unsupported_role
+import bestenotenapp.composeapp.generated.resources.message_mark_as_read_failed
+import bestenotenapp.composeapp.generated.resources.message_offline_data_clear_failed
+import bestenotenapp.composeapp.generated.resources.message_offline_data_cleared
+import bestenotenapp.composeapp.generated.resources.message_open_failed
+import bestenotenapp.composeapp.generated.resources.message_token_management
 import com.dokar.sonner.TextToastAction
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
@@ -62,6 +84,7 @@ import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
 import com.hansholz.bestenotenapp.utils.isSchoolDay
+import com.hansholz.bestenotenapp.utils.localizedText
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseGradeValue
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
@@ -104,6 +127,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import org.publicvalue.multiplatform.oidc.DefaultOpenIdConnectClient
 import org.publicvalue.multiplatform.oidc.OpenIdConnectException
 import org.publicvalue.multiplatform.oidc.types.remote.AccessTokenResponse
@@ -115,10 +139,8 @@ import kotlin.time.Instant
 import com.hansholz.bestenotenapp.data.readBesteSchuleCache as readStoredBesteSchuleCache
 import com.hansholz.bestenotenapp.data.writeBesteSchuleCache as writeStoredBesteSchuleCache
 
-class ViewModel(
-    toasterState: ToasterState,
-) : ViewModel() {
-    val toaster = toasterState
+class ViewModel : ViewModel() {
+    val toaster = ToasterState(viewModelScope)
     val kSafe = GradeNotificationEngine.kSafe
 
     private val json =
@@ -288,7 +310,7 @@ class ViewModel(
             if (showSuccessToast) {
                 toaster.show(
                     Toast(
-                        message = "Google Kalender wurde synchronisiert",
+                        message = localizedText(Res.string.message_google_synced),
                         type = ToastType.Success,
                     ),
                 )
@@ -309,7 +331,7 @@ class ViewModel(
             if (e is CancellationException) throw e
             toaster.show(
                 Toast(
-                    message = e.message ?: "Google Kalender konnte nicht verbunden werden",
+                    message = e.message ?: localizedText(Res.string.message_google_connect_failed),
                     type = ToastType.Error,
                     duration = ToasterDefaults.DurationLong,
                 ),
@@ -371,7 +393,7 @@ class ViewModel(
         isBesteSchuleNotReachable.value = true
         toaster.show(
             Toast(
-                message = "beste.schule konnte nicht erreicht werden",
+                message = localizedText(Res.string.message_beste_schule_unreachable),
                 type = ToastType.Error,
             ),
         )
@@ -386,7 +408,7 @@ class ViewModel(
         val unauthorized = e is ClientRequestException && e.response.status == HttpStatusCode.Unauthorized
         toaster.show(
             Toast(
-                message = if (unauthorized) "Anmeldung abgelaufen, bitte erneut anmelden" else "Einige Daten konnten nicht von beste.schule geladen werden",
+                message = localizedText(if (unauthorized) Res.string.message_login_expired else Res.string.message_data_load_failed),
                 type = ToastType.Error,
             ),
         )
@@ -480,7 +502,7 @@ class ViewModel(
             clearBesteSchuleCache()
             toaster.show(
                 Toast(
-                    message = "Offline-Daten wurden geleert",
+                    message = localizedText(Res.string.message_offline_data_cleared),
                     type = ToastType.Success,
                 ),
             )
@@ -488,7 +510,7 @@ class ViewModel(
             e.printStackTrace()
             toaster.show(
                 Toast(
-                    message = "Offline-Daten konnten nicht geleert werden",
+                    message = localizedText(Res.string.message_offline_data_clear_failed),
                     type = ToastType.Error,
                 ),
             )
@@ -535,8 +557,8 @@ class ViewModel(
         if (!revoked) {
             toaster.show(
                 Toast(
-                    message = "Die Anmeldung wurde nicht abgeschlossen. Der erstellte Zugriffstoken ist noch in der Tokenverwaltung löschbar.",
-                    action = TextToastAction("Tokenverwaltung") { openTokenManagement() },
+                    message = localizedText(Res.string.message_login_incomplete_token_remains),
+                    action = TextToastAction(getString(Res.string.message_token_management)) { openTokenManagement() },
                     type = ToastType.Warning,
                     duration = 15.seconds,
                 ),
@@ -561,7 +583,7 @@ class ViewModel(
                 if (user.role !in listOf("student", "guardian")) {
                     toaster.show(
                         Toast(
-                            message = "Es sind ausschließlich Schüler/Eltern-Accounts zulässig",
+                            message = localizedText(Res.string.message_login_unsupported_role),
                             type = ToastType.Error,
                         ),
                     )
@@ -611,7 +633,7 @@ class ViewModel(
                     onNavigateHome()
                     toaster.show(
                         Toast(
-                            message = "Angemeldet als ${user.username}",
+                            message = localizedText(Res.string.message_logged_in_as, user.username.orEmpty()),
                             type = ToastType.Success,
                         ),
                     )
@@ -623,7 +645,7 @@ class ViewModel(
                 e.printStackTrace()
                 toaster.show(
                     Toast(
-                        message = "Anmeldung fehlgeschlagen",
+                        message = localizedText(Res.string.message_login_failed),
                         type = ToastType.Error,
                     ),
                 )
@@ -668,7 +690,7 @@ class ViewModel(
             onNavigateHome()
             toaster.show(
                 Toast(
-                    message = "Demo-Account aktiviert",
+                    message = localizedText(Res.string.message_demo_account_activated),
                     type = ToastType.Success,
                 ),
             )
@@ -683,14 +705,14 @@ class ViewModel(
                 val file =
                     FileKit.openFilePicker(
                         type = FileKitType.File("json"),
-                        dialogSettings = defaultFileKitDialogSettings("JSON mit Notendaten wählen"),
+                        dialogSettings = defaultFileKitDialogSettings(getString(Res.string.message_choose_grades_json)),
                     )
                 file?.let { file ->
                     val data = json.decodeFromString<ExportData>(file.readString())
                     if (data.containsGradeYears != true || data.gradeYears?.first.isNullOrEmpty()) {
                         toaster.show(
                             Toast(
-                                message = "JSON-Datei enthält keine Noten",
+                                message = localizedText(Res.string.message_json_without_grades),
                                 type = ToastType.Error,
                             ),
                         )
@@ -710,7 +732,7 @@ class ViewModel(
                 e.printStackTrace()
                 toaster.show(
                     Toast(
-                        message = "Beim Öffnen ist ein Fehler aufgetreten",
+                        message = localizedText(Res.string.message_open_failed),
                         type = ToastType.Error,
                     ),
                 )
@@ -744,8 +766,8 @@ class ViewModel(
         if (revoked == false) {
             toaster.show(
                 Toast(
-                    message = "Abgemeldet. Der Zugriffstoken konnte online nicht entfernt werden, ist aber in der Tokenverwaltung löschbar.",
-                    action = TextToastAction("Tokenverwaltung") { openTokenManagement() },
+                    message = localizedText(Res.string.message_logged_out_token_remains),
+                    action = TextToastAction(getString(Res.string.message_token_management)) { openTokenManagement() },
                     type = ToastType.Warning,
                     duration = 15.seconds,
                 ),
@@ -779,7 +801,7 @@ class ViewModel(
         } else {
             toaster.show(
                 Toast(
-                    message = "beste.schule ist gerade nicht erreichbar. Bitte überprüfe deine Internetverbindung.",
+                    message = localizedText(Res.string.message_beste_schule_unreachable_check_connection),
                     type = ToastType.Error,
                 ),
             )
@@ -1108,13 +1130,13 @@ class ViewModel(
                     }
                 }
             } else {
-                toaster.show(Toast(message = "Note konnte nicht als gelesen markiert werden", type = ToastType.Error))
+                toaster.show(Toast(message = localizedText(Res.string.message_mark_as_read_failed), type = ToastType.Error))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             e.printStackTrace()
-            toaster.show(Toast(message = "Note konnte nicht als gelesen markiert werden", type = ToastType.Error))
+            toaster.show(Toast(message = localizedText(Res.string.message_mark_as_read_failed), type = ToastType.Error))
         } finally {
             gradesBeingMarkedAsRead.remove(grade.id)
         }
@@ -1316,7 +1338,7 @@ class ViewModel(
         } catch (e: Exception) {
             if (e is CancellationException && e !is TimeoutCancellationException) throw e
             e.printStackTrace()
-            toaster.show(Toast(message = "Schuljahr konnte nicht gewechselt werden", type = ToastType.Error))
+            toaster.show(Toast(message = localizedText(Res.string.message_change_year_failed), type = ToastType.Error))
             false
         }
 
@@ -1340,7 +1362,7 @@ class ViewModel(
                 e.printStackTrace()
                 toaster.show(
                     Toast(
-                        message = "Fehler bei der Initialisierung",
+                        message = localizedText(Res.string.message_initialization_failed),
                         type = ToastType.Error,
                     ),
                 )

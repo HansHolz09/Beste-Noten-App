@@ -23,6 +23,8 @@ internal class GradeNotificationBootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             -> GradeNotifications.handleBootCompleted(context.applicationContext)
+
+            Intent.ACTION_LOCALE_CHANGED -> GradeNotificationNotifier.ensureInitialized(context)
         }
     }
 }

@@ -18,6 +18,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.home_times_empty
+import bestenotenapp.composeapp.generated.resources.home_times_lesson
+import bestenotenapp.composeapp.generated.resources.home_times_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Calendar_clock
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
@@ -25,6 +30,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.main.ViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -51,17 +57,17 @@ fun TimesDialog(
                     homeViewModel.isTimesDialogShown = false
                 },
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Calendar_clock, null) },
-        title = { Text("Unterrichtszeiten") },
+        title = { Text(stringResource(Res.string.home_times_title)) },
         text = {
             EnhancedAnimatedContent(homeViewModel.isTimesDialogLoading) { isLoading ->
                 if (isLoading) {
                     ContainedLoadingIndicator(Modifier.padding(70.dp))
                 } else if (viewModel.times.isEmpty()) {
-                    Text("Es sind keine Unterrichtszeiten verfügbar.")
+                    Text(stringResource(Res.string.home_times_empty))
                 } else {
                     val scrollState = rememberScrollState()
                     Column(Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState)) {
@@ -75,7 +81,7 @@ fun TimesDialog(
                                                 append("${times.name}:")
                                             }
                                             times.lessons.forEach { lesson ->
-                                                append("\n${lesson.nr}. Stunde: ${lesson.from}-${lesson.to}")
+                                                append("\n" + stringResource(Res.string.home_times_lesson, "${lesson.nr}", "${lesson.from}", "${lesson.to}"))
                                             }
                                         }
                                     },

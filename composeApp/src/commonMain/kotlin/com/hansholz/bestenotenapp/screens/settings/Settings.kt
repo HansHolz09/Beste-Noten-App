@@ -39,6 +39,119 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import bestenotenapp.composeApp.BuildConfig
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_log_out
+import bestenotenapp.composeapp.generated.resources.nav_grades
+import bestenotenapp.composeapp.generated.resources.nav_home
+import bestenotenapp.composeapp.generated.resources.nav_settings
+import bestenotenapp.composeapp.generated.resources.nav_timetable
+import bestenotenapp.composeapp.generated.resources.settings_abitur_advanced_courses
+import bestenotenapp.composeapp.generated.resources.settings_abitur_advanced_courses_none
+import bestenotenapp.composeapp.generated.resources.settings_abitur_assign_subjects
+import bestenotenapp.composeapp.generated.resources.settings_abitur_assign_subjects_description
+import bestenotenapp.composeapp.generated.resources.settings_abitur_reset
+import bestenotenapp.composeapp.generated.resources.settings_abitur_round_semesters
+import bestenotenapp.composeapp.generated.resources.settings_abitur_rule_set
+import bestenotenapp.composeapp.generated.resources.settings_abitur_rule_set_automatic
+import bestenotenapp.composeapp.generated.resources.settings_animations
+import bestenotenapp.composeapp.generated.resources.settings_background_graphics
+import bestenotenapp.composeapp.generated.resources.settings_biometrics_reason
+import bestenotenapp.composeapp.generated.resources.settings_biometrics_reason_macos
+import bestenotenapp.composeapp.generated.resources.settings_blur_effect
+import bestenotenapp.composeapp.generated.resources.settings_calculate_averages
+import bestenotenapp.composeapp.generated.resources.settings_category_abitur
+import bestenotenapp.composeapp.generated.resources.settings_category_about
+import bestenotenapp.composeapp.generated.resources.settings_category_account
+import bestenotenapp.composeapp.generated.resources.settings_category_backup
+import bestenotenapp.composeapp.generated.resources.settings_category_general
+import bestenotenapp.composeapp.generated.resources.settings_category_notifications
+import bestenotenapp.composeapp.generated.resources.settings_category_personalization
+import bestenotenapp.composeapp.generated.resources.settings_category_security
+import bestenotenapp.composeapp.generated.resources.settings_category_storage
+import bestenotenapp.composeapp.generated.resources.settings_category_website
+import bestenotenapp.composeapp.generated.resources.settings_check_interval
+import bestenotenapp.composeapp.generated.resources.settings_check_interval_current
+import bestenotenapp.composeapp.generated.resources.settings_clear_offline_data
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_dark
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_light
+import bestenotenapp.composeapp.generated.resources.settings_dark_mode_system
+import bestenotenapp.composeapp.generated.resources.settings_disabled_in_system_settings
+import bestenotenapp.composeapp.generated.resources.settings_enable_homework
+import bestenotenapp.composeapp.generated.resources.settings_export
+import bestenotenapp.composeapp.generated.resources.settings_google_calendar_app
+import bestenotenapp.composeapp.generated.resources.settings_google_calendar_open
+import bestenotenapp.composeapp.generated.resources.settings_google_calendar_sync
+import bestenotenapp.composeapp.generated.resources.settings_google_calendar_sync_now
+import bestenotenapp.composeapp.generated.resources.settings_grade_notifications
+import bestenotenapp.composeapp.generated.resources.settings_haptic_feedback
+import bestenotenapp.composeapp.generated.resources.settings_import
+import bestenotenapp.composeapp.generated.resources.settings_licenses
+import bestenotenapp.composeapp.generated.resources.settings_logged_in_as
+import bestenotenapp.composeapp.generated.resources.settings_logged_in_as_unknown
+import bestenotenapp.composeapp.generated.resources.settings_login_saved
+import bestenotenapp.composeapp.generated.resources.settings_login_temporary
+import bestenotenapp.composeapp.generated.resources.settings_menu
+import bestenotenapp.composeapp.generated.resources.settings_merge_school_day_lessons
+import bestenotenapp.composeapp.generated.resources.settings_newest_grades_count
+import bestenotenapp.composeapp.generated.resources.settings_newest_grades_count_slider
+import bestenotenapp.composeapp.generated.resources.settings_notification_delay_info
+import bestenotenapp.composeapp.generated.resources.settings_notification_delay_message_ios
+import bestenotenapp.composeapp.generated.resources.settings_notification_delay_message_ipados
+import bestenotenapp.composeapp.generated.resources.settings_notification_delay_title
+import bestenotenapp.composeapp.generated.resources.settings_notification_permission_link
+import bestenotenapp.composeapp.generated.resources.settings_notification_permission_message
+import bestenotenapp.composeapp.generated.resources.settings_notification_permission_title
+import bestenotenapp.composeapp.generated.resources.settings_notifications_show_grades
+import bestenotenapp.composeapp.generated.resources.settings_notifications_show_points
+import bestenotenapp.composeapp.generated.resources.settings_notifications_wifi_only
+import bestenotenapp.composeapp.generated.resources.settings_offline_data_size
+import bestenotenapp.composeapp.generated.resources.settings_offline_data_size_loading
+import bestenotenapp.composeapp.generated.resources.settings_privacy_policy
+import bestenotenapp.composeapp.generated.resources.settings_rate_app
+import bestenotenapp.composeapp.generated.resources.settings_reminder_info_mobile
+import bestenotenapp.composeapp.generated.resources.settings_reminder_info_other
+import bestenotenapp.composeapp.generated.resources.settings_reminder_info_title
+import bestenotenapp.composeapp.generated.resources.settings_require_biometrics
+import bestenotenapp.composeapp.generated.resources.settings_scroll_zoom_animation
+import bestenotenapp.composeapp.generated.resources.settings_show_abitur_calculator
+import bestenotenapp.composeapp.generated.resources.settings_show_abitur_card
+import bestenotenapp.composeapp.generated.resources.settings_show_absences
+import bestenotenapp.composeapp.generated.resources.settings_show_collections_without_grades
+import bestenotenapp.composeapp.generated.resources.settings_show_current_school_day
+import bestenotenapp.composeapp.generated.resources.settings_show_grade_history
+import bestenotenapp.composeapp.generated.resources.settings_show_greetings
+import bestenotenapp.composeapp.generated.resources.settings_show_newest_grades
+import bestenotenapp.composeapp.generated.resources.settings_show_notes
+import bestenotenapp.composeapp.generated.resources.settings_show_only_relevant_data
+import bestenotenapp.composeapp.generated.resources.settings_show_read_marking
+import bestenotenapp.composeapp.generated.resources.settings_show_teacher_first_names
+import bestenotenapp.composeapp.generated.resources.settings_show_usage_hints
+import bestenotenapp.composeapp.generated.resources.settings_show_website_shortcuts
+import bestenotenapp.composeapp.generated.resources.settings_show_year_progress
+import bestenotenapp.composeapp.generated.resources.settings_source_code
+import bestenotenapp.composeapp.generated.resources.settings_system_colors
+import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit
+import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit_all
+import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit_changes
+import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit_separate
+import bestenotenapp.composeapp.generated.resources.settings_timetable_detail_limit_summary
+import bestenotenapp.composeapp.generated.resources.settings_timetable_lookahead
+import bestenotenapp.composeapp.generated.resources.settings_timetable_lookahead_days
+import bestenotenapp.composeapp.generated.resources.settings_timetable_lookahead_today
+import bestenotenapp.composeapp.generated.resources.settings_timetable_lookahead_tomorrow
+import bestenotenapp.composeapp.generated.resources.settings_timetable_lookahead_week
+import bestenotenapp.composeapp.generated.resources.settings_timetable_next_week
+import bestenotenapp.composeapp.generated.resources.settings_timetable_next_week_from
+import bestenotenapp.composeapp.generated.resources.settings_timetable_next_week_never
+import bestenotenapp.composeapp.generated.resources.settings_timetable_notification_types
+import bestenotenapp.composeapp.generated.resources.settings_timetable_notification_types_none
+import bestenotenapp.composeapp.generated.resources.settings_timetable_notifications
+import bestenotenapp.composeapp.generated.resources.settings_use_block_view
+import bestenotenapp.composeapp.generated.resources.settings_use_weightings
+import bestenotenapp.composeapp.generated.resources.settings_version
+import bestenotenapp.composeapp.generated.resources.settings_website_background
+import bestenotenapp.composeapp.generated.resources.settings_website_design
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Account_circle
 import com.composables.icons.materialsymbols.rounded.Animation
@@ -190,9 +303,11 @@ import com.hansholz.bestenotenapp.theme.LocalSupportsCustomColorScheme
 import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
 import com.hansholz.bestenotenapp.theme.LocalUseCustomColorScheme
 import com.hansholz.bestenotenapp.theme.LocalUseSystemIsDark
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.formateInterval
 import com.hansholz.bestenotenapp.utils.openGoogleCalendar
+import com.hansholz.bestenotenapp.utils.resolve
 import com.hansholz.bestenotenapp.utils.roundToDecimals
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import dev.chrisbanes.haze.blur.HazeBlurDefaults
@@ -200,6 +315,9 @@ import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DayOfWeek
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -299,7 +417,7 @@ fun Settings(
     }
 
     TopAppBarScaffold(
-        title = "Einstellungen",
+        title = stringResource(Res.string.nav_settings),
         navigationIcon = {
             EnhancedIconButton(
                 onClick = {
@@ -310,7 +428,7 @@ fun Settings(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Menu,
-                    contentDescription = "Menü",
+                    contentDescription = stringResource(Res.string.settings_menu),
                 )
             }
         },
@@ -343,6 +461,11 @@ fun Settings(
                 }
             }
         }
+        val formats = LocalFormats.current
+        val disabledInSystemSettingsLabel = stringResource(Res.string.settings_disabled_in_system_settings)
+        val newestGradesCountLabel = stringResource(Res.string.settings_newest_grades_count, newestGradesCount)
+        val biometricsReason =
+            stringResource(if (getExactPlatform() == ExactPlatform.MACOS) Res.string.settings_biometrics_reason_macos else Res.string.settings_biometrics_reason)
         LazyColumn(
             state = listState,
             modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade().stagedHeight(),
@@ -350,12 +473,12 @@ fun Settings(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             item {
-                PreferenceCategory("Personalisierung", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.settings_category_personalization), Modifier.padding(horizontal = 15.dp))
             }
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Nachtmodus",
+                    title = stringResource(Res.string.settings_dark_mode),
                     icon = MaterialSymbols.Rounded.Brightness_4,
                     position = PreferencePosition.Top,
                 ) {
@@ -400,7 +523,7 @@ fun Settings(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Brightness_auto,
-                                    contentDescription = "Wie System",
+                                    contentDescription = stringResource(Res.string.settings_dark_mode_system),
                                 )
                             }
                             FilledIconToggleButton(
@@ -410,7 +533,7 @@ fun Settings(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Light_mode,
-                                    contentDescription = "Hell",
+                                    contentDescription = stringResource(Res.string.settings_dark_mode_light),
                                 )
                             }
                             FilledIconToggleButton(
@@ -420,7 +543,7 @@ fun Settings(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Dark_mode,
-                                    contentDescription = "Dunkel",
+                                    contentDescription = stringResource(Res.string.settings_dark_mode_dark),
                                 )
                             }
                         }
@@ -434,7 +557,7 @@ fun Settings(
                         useCustomColorScheme = it
                         put("useCustomColorScheme", it)
                     },
-                    text = "Systemfarben",
+                    text = Res.string.settings_system_colors,
                     icon = MaterialSymbols.Rounded.Invert_colors,
                     position = PreferencePosition.Middle,
                 )
@@ -446,7 +569,7 @@ fun Settings(
                         animationsEnabled = it
                         put("animationsEnabled", it)
                     },
-                    text = "Animationen",
+                    text = Res.string.settings_animations,
                     icon = MaterialSymbols.Rounded.Animation,
                     enabled = !systemAccessibility.reduceMotion,
                     position = PreferencePosition.Middle,
@@ -458,7 +581,7 @@ fun Settings(
                     scrollZoomAnimationEnabled = it
                     put("scrollZoomAnimationEnabled", it)
                 },
-                text = "Scroll-Zoom-Animation",
+                text = Res.string.settings_scroll_zoom_animation,
                 icon = MaterialSymbols.Rounded.Fit_page_height,
                 enabled = animationsEnabled,
                 position = PreferencePosition.Middle,
@@ -471,7 +594,7 @@ fun Settings(
                             blurEnabled = it
                             put("blurEnabled", it)
                         },
-                        text = "Unschärfe-Effekt",
+                        text = Res.string.settings_blur_effect,
                         icon = MaterialSymbols.Rounded.Blur_on,
                         enabled = !systemAccessibility.reduceTransparency,
                         position = PreferencePosition.Middle,
@@ -484,7 +607,7 @@ fun Settings(
                     backgroundEnabled = it
                     put("backgroundEnabled", it)
                 },
-                text = "Hintergrundgrafiken",
+                text = Res.string.settings_background_graphics,
                 icon = MaterialSymbols.Rounded.Texture,
                 position = if (vibrator.isVibrationSupported) PreferencePosition.Middle else PreferencePosition.Bottom,
             )
@@ -496,8 +619,8 @@ fun Settings(
                         put("hapticsEnabled", it)
                         if (it && !nativeComponentsEnabled) vibrator.enhancedVibrate(EnhancedVibrations.TOGGLE_ON, true)
                     },
-                    text = "Haptisches Feedback",
-                    subtitle = "In den Systemeinstellungen deaktiviert".takeIf { !systemHapticsEnabled },
+                    text = Res.string.settings_haptic_feedback,
+                    subtitle = disabledInSystemSettingsLabel.takeIf { !systemHapticsEnabled },
                     icon = MaterialSymbols.Rounded.Vibration,
                     enabled = systemHapticsEnabled,
                     position = PreferencePosition.Bottom,
@@ -506,7 +629,7 @@ fun Settings(
             }
             if (GradeNotifications.isSupported) {
                 item {
-                    PreferenceCategory("Benachrichtigungen", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_notifications), Modifier.padding(horizontal = 15.dp))
                 }
                 settingsToggleItem(
                     checked = notificationsEnabled,
@@ -522,7 +645,7 @@ fun Settings(
                             }
                         }
                     },
-                    text = "Benachrichtigungen über neue Noten",
+                    text = Res.string.settings_grade_notifications,
                     icon = MaterialSymbols.Rounded.Notification_add,
                     position = PreferencePosition.Top,
                 )
@@ -537,7 +660,12 @@ fun Settings(
                             put("gradeNotificationsShowGrades", enabled)
                         }
                     },
-                    text = "${if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) "Punkte" else "Noten"} in Benachrichtigungen anzeigen",
+                    text =
+                        if (viewModel.level.value?.secondaryStage() == SecondaryStage.TWO) {
+                            Res.string.settings_notifications_show_points
+                        } else {
+                            Res.string.settings_notifications_show_grades
+                        },
                     icon = MaterialSymbols.Rounded.Visibility,
                     enabled = notificationsEnabled,
                     position = PreferencePosition.Middle,
@@ -558,8 +686,8 @@ fun Settings(
                                 }
                             }
                         },
-                        text = "Benachrichtigungen über Stundenplanänderungen",
-                        subtitle = "In den Systemeinstellungen deaktiviert".takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
+                        text = Res.string.settings_timetable_notifications,
+                        subtitle = disabledInSystemSettingsLabel.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
                         icon = MaterialSymbols.Rounded.Edit_notifications,
                         onIconClick = GradeNotifications::openSystemSettings.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
                         position = PreferencePosition.Middle,
@@ -567,12 +695,13 @@ fun Settings(
                     item {
                         PreferenceItem(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            title = "Benachrichtigen über",
+                            title = stringResource(Res.string.settings_timetable_notification_types),
                             subtitle =
                                 TimetableNotificationEngine.selectableTypes
                                     .filter { it.name in timetableNotificationsTypes }
-                                    .joinToString { it.plural.replaceFirstChar(Char::uppercase) }
-                                    .ifEmpty { "Keine Änderungen ausgewählt" },
+                                    .map { stringResource(it.label) }
+                                    .joinToString()
+                                    .ifEmpty { stringResource(Res.string.settings_timetable_notification_types_none) },
                             icon = MaterialSymbols.Rounded.Category,
                             enabled = timetableNotificationsEnabled,
                             onClick = {
@@ -591,8 +720,15 @@ fun Settings(
                             timetableNotificationsLookahead = it
                             if (!viewModel.isDemoAccount.value) put("timetableNotificationsLookahead", it)
                         },
-                        optionLabel = { listOf("Nur heute", "Bis morgen", "2 Schultage", "3 Schultage", "4 Schultage", "Ganze Woche")[it] },
-                        text = "Vorausschau in dieser Woche",
+                        optionLabel = {
+                            when (it) {
+                                0 -> stringResource(Res.string.settings_timetable_lookahead_today)
+                                1 -> stringResource(Res.string.settings_timetable_lookahead_tomorrow)
+                                5 -> stringResource(Res.string.settings_timetable_lookahead_week)
+                                else -> pluralStringResource(Res.plurals.settings_timetable_lookahead_days, it, it)
+                            }
+                        },
+                        text = Res.string.settings_timetable_lookahead,
                         icon = MaterialSymbols.Rounded.Today,
                         enabled = timetableNotificationsEnabled,
                         position = PreferencePosition.Middle,
@@ -604,8 +740,14 @@ fun Settings(
                             timetableNotificationsNextWeekFrom = it
                             if (!viewModel.isDemoAccount.value) put("timetableNotificationsNextWeekFrom", it)
                         },
-                        optionLabel = { listOf("Nie", "Ab Montag", "Ab Dienstag", "Ab Mittwoch", "Ab Donnerstag", "Ab Freitag", "Ab Samstag")[it] },
-                        text = "Nächste Woche prüfen",
+                        optionLabel = {
+                            if (it == 0) {
+                                stringResource(Res.string.settings_timetable_next_week_never)
+                            } else {
+                                stringResource(Res.string.settings_timetable_next_week_from, formats.weekday(DayOfWeek(it)))
+                            }
+                        },
+                        text = Res.string.settings_timetable_next_week,
                         icon = MaterialSymbols.Rounded.Next_week,
                         enabled = timetableNotificationsEnabled,
                         position = PreferencePosition.Middle,
@@ -619,14 +761,13 @@ fun Settings(
                         },
                         optionLabel = {
                             when (it) {
-                                -1 -> "Einzelne Benachrichtigungen"
-                                0 -> "Immer zusammengefasst"
-                                1 -> "Details bis 1 Änderung"
-                                Int.MAX_VALUE -> "Immer alle Details"
-                                else -> "Details bis $it Änderungen"
+                                -1 -> stringResource(Res.string.settings_timetable_detail_limit_separate)
+                                0 -> stringResource(Res.string.settings_timetable_detail_limit_summary)
+                                Int.MAX_VALUE -> stringResource(Res.string.settings_timetable_detail_limit_all)
+                                else -> pluralStringResource(Res.plurals.settings_timetable_detail_limit_changes, it, it)
                             }
                         },
-                        text = "Darstellung",
+                        text = Res.string.settings_timetable_detail_limit,
                         icon = MaterialSymbols.Rounded.Summarize,
                         enabled = timetableNotificationsEnabled,
                         position = PreferencePosition.Middle,
@@ -644,7 +785,7 @@ fun Settings(
                             GradeNotifications.onSettingsUpdated()
                         }
                     },
-                    text = "Nur mit WLAN überprüfen",
+                    text = Res.string.settings_notifications_wifi_only,
                     icon = MaterialSymbols.Rounded.Wifi,
                     enabled = notificationsEnabled || timetableNotificationsEnabled,
                     position = PreferencePosition.Middle,
@@ -653,8 +794,8 @@ fun Settings(
                     val intervalOptions = listOf(15L, 30L, 60L, 120L, 360L, 720L, 1440L)
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Überprüfungsintervall",
-                        subtitle = "Aktuell: ${formateInterval(notificationIntervalMinutes)}",
+                        title = stringResource(Res.string.settings_check_interval),
+                        subtitle = stringResource(Res.string.settings_check_interval_current, formateInterval(notificationIntervalMinutes)),
                         icon = MaterialSymbols.Rounded.Update,
                         enabled = notificationsEnabled || timetableNotificationsEnabled,
                         position = PreferencePosition.Bottom,
@@ -670,7 +811,7 @@ fun Settings(
                                 ) {
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Warning,
-                                        contentDescription = "Hinweis zu Benachrichtigungen",
+                                        contentDescription = stringResource(Res.string.settings_notification_delay_info),
                                         tint = warningColor,
                                     )
                                 }
@@ -687,7 +828,7 @@ fun Settings(
                                     }
                                 },
                                 valueRange = intervalOptions.indices,
-                                contentDescription = "Überprüfungsintervall",
+                                contentDescription = stringResource(Res.string.settings_check_interval),
                                 stateDescription = formateInterval(notificationIntervalMinutes),
                                 modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
                                 enabled = notificationsEnabled || timetableNotificationsEnabled,
@@ -697,7 +838,7 @@ fun Settings(
                 }
             }
             item {
-                PreferenceCategory("Startseite", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.nav_home), Modifier.padding(horizontal = 15.dp))
             }
             settingsToggleItem(
                 checked = showGreetings,
@@ -705,7 +846,7 @@ fun Settings(
                     showGreetings = it
                     put("showGreetings", it)
                 },
-                text = "Schüler persönlich begrüßen",
+                text = Res.string.settings_show_greetings,
                 icon = MaterialSymbols.Rounded.Waving_hand,
                 position = PreferencePosition.Top,
             )
@@ -719,10 +860,10 @@ fun Settings(
                         if (it) viewModel.loadGradeCollections()
                     }
                 },
-                text = "Neuste Noten anzeigen",
+                text = Res.string.settings_show_newest_grades,
                 icon = MaterialSymbols.Rounded.Fiber_new,
                 position = PreferencePosition.Middle,
-                subtitle = "Anzahl: $newestGradesCount",
+                subtitle = newestGradesCountLabel,
                 bottomContent = {
                     EnhancedSlider(
                         value = newestGradesCount,
@@ -731,7 +872,7 @@ fun Settings(
                             put("newestGradesCount", it)
                         },
                         valueRange = 1..10,
-                        contentDescription = "Anzahl neuster Noten",
+                        contentDescription = stringResource(Res.string.settings_newest_grades_count_slider),
                         stateDescription = newestGradesCount.toString(),
                         modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
                         enabled = showNewestGrades,
@@ -749,7 +890,7 @@ fun Settings(
                             if (it) loadAbiData(viewModel)
                         }
                     },
-                    text = "Abitur-Prognose anzeigen",
+                    text = Res.string.settings_show_abitur_card,
                     icon = MaterialSymbols.Rounded.School,
                     enabled = abiturEnabled,
                     position = PreferencePosition.Middle,
@@ -767,7 +908,7 @@ fun Settings(
                         }
                     }
                 },
-                text = "Aktuellen Schultag anzeigen",
+                text = Res.string.settings_show_current_school_day,
                 icon = MaterialSymbols.Rounded.Format_list_bulleted,
                 position = PreferencePosition.Middle,
             )
@@ -777,7 +918,7 @@ fun Settings(
                     mergeSchoolDayLessons = it
                     put("mergeSchoolDayLessons", it)
                 },
-                text = "Stunden im Schultag zusammenfassen",
+                text = Res.string.settings_merge_school_day_lessons,
                 icon = MaterialSymbols.Rounded.Density_small,
                 enabled = showCurrentLesson,
                 position = PreferencePosition.Middle,
@@ -793,7 +934,7 @@ fun Settings(
                             if (it) viewModel.loadIntervals()
                         }
                     },
-                    text = "Schuljahres-Fortschritt anzeigen",
+                    text = Res.string.settings_show_year_progress,
                     icon = MaterialSymbols.Rounded.Percent,
                     position = PreferencePosition.Middle,
                 )
@@ -805,7 +946,7 @@ fun Settings(
                         showWebsiteShortcuts = it
                         put("showWebsiteShortcuts", it)
                     },
-                    text = "Direktlinks zur Webseite anzeigen",
+                    text = Res.string.settings_show_website_shortcuts,
                     icon = MaterialSymbols.Rounded.Link,
                     position = PreferencePosition.Middle,
                 )
@@ -816,12 +957,12 @@ fun Settings(
                     showUsageHints = it
                     put("showUsageHints", it)
                 },
-                text = "Bedienhinweise anzeigen",
+                text = Res.string.settings_show_usage_hints,
                 icon = MaterialSymbols.Rounded.Touch_app,
                 position = PreferencePosition.Bottom,
             )
             item {
-                PreferenceCategory("Noten", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.nav_grades), Modifier.padding(horizontal = 15.dp))
             }
             settingsToggleItem(
                 checked = gradeAverageEnabled,
@@ -829,7 +970,7 @@ fun Settings(
                     gradeAverageEnabled = it
                     put("gradeAverageEnabled", it)
                 },
-                text = "Durchschnitte berechnen",
+                text = Res.string.settings_calculate_averages,
                 icon = MathAvg,
                 position = PreferencePosition.Top,
             )
@@ -845,7 +986,7 @@ fun Settings(
                         )
                     }
                 },
-                text = "Mit Gewichtungen statt Prozenten rechnen",
+                text = Res.string.settings_use_weightings,
                 icon = MaterialSymbols.Rounded.Balance,
                 position = PreferencePosition.Middle,
             )
@@ -855,7 +996,7 @@ fun Settings(
                     showGradeHistory = it
                     put("showGradeHistory", it)
                 },
-                text = "Noten-Historien anzeigen",
+                text = Res.string.settings_show_grade_history,
                 icon = MaterialSymbols.Rounded.History,
                 position = if (viewModel.isDemoAccount.value) PreferencePosition.Bottom else PreferencePosition.Middle,
             )
@@ -866,7 +1007,7 @@ fun Settings(
                         showReadMarking = it
                         put("showReadMarking", it)
                     },
-                    text = "Gelesen-Markierung anzeigen",
+                    text = Res.string.settings_show_read_marking,
                     icon = MaterialSymbols.Rounded.Done_all,
                     position = PreferencePosition.Middle,
                 )
@@ -878,14 +1019,14 @@ fun Settings(
                         showCollectionsWithoutGrades = it
                         put("showCollectionsWithoutGrades", it)
                     },
-                    text = "Leistungen ohne Noten anzeigen",
+                    text = Res.string.settings_show_collections_without_grades,
                     icon = MaterialSymbols.Rounded.Disabled_visible,
                     position = PreferencePosition.Bottom,
                 )
             }
             if (hasSecondaryTwo(viewModel)) {
                 item(key = "abitur-settings") {
-                    PreferenceCategory("Abitur", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_abitur), Modifier.padding(horizontal = 15.dp))
                 }
                 settingsToggleItem(
                     checked = abiturEnabled,
@@ -894,15 +1035,18 @@ fun Settings(
                         put("abiturEnabled", it)
                         if (it && showAbiturCard) viewModel.viewModelScope.launch { loadAbiData(viewModel) }
                     },
-                    text = "Abiturrechner anzeigen",
+                    text = Res.string.settings_show_abitur_calculator,
                     icon = MaterialSymbols.Rounded.School,
                     position = PreferencePosition.Top,
                 )
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Regelwerk",
-                        subtitle = currentAbiRuleSet(viewModel, abiConfig).name + if (abiConfig.ruleSetId == null) " (automatisch)" else "",
+                        title = stringResource(Res.string.settings_abitur_rule_set),
+                        subtitle =
+                            currentAbiRuleSet(viewModel, abiConfig).name.resolve().let {
+                                if (abiConfig.ruleSetId == null) stringResource(Res.string.settings_abitur_rule_set_automatic, it) else it
+                            },
                         icon = MaterialSymbols.Rounded.Gavel,
                         enabled = abiturEnabled,
                         onClick = {
@@ -915,8 +1059,11 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Leistungskurse",
-                        subtitle = abiSubjectNames(viewModel, abiConfig.leistungskurse.orEmpty()).joinToString().ifEmpty { "Nicht festgelegt" },
+                        title = stringResource(Res.string.settings_abitur_advanced_courses),
+                        subtitle =
+                            abiSubjectNames(viewModel, abiConfig.leistungskurse.orEmpty()).joinToString().ifEmpty {
+                                stringResource(Res.string.settings_abitur_advanced_courses_none)
+                            },
                         icon = MaterialSymbols.Rounded.Workspace_premium,
                         enabled = abiturEnabled,
                         onClick = {
@@ -932,7 +1079,7 @@ fun Settings(
                         abiConfig = abiConfig.copy(roundHalfYears = it)
                         if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", abiConfig)
                     },
-                    text = "Halbjahrespunkte runden",
+                    text = Res.string.settings_abitur_round_semesters,
                     icon = MaterialSymbols.Rounded.Calculate,
                     enabled = abiturEnabled,
                     position = PreferencePosition.Middle,
@@ -940,8 +1087,8 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Fächer zuordnen",
-                        subtitle = "Fachgruppen für die Belegungsregeln",
+                        title = stringResource(Res.string.settings_abitur_assign_subjects),
+                        subtitle = stringResource(Res.string.settings_abitur_assign_subjects_description),
                         icon = MaterialSymbols.Rounded.Workspaces,
                         enabled = abiturEnabled,
                         onClick = {
@@ -954,7 +1101,7 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Abiturrechner zurücksetzen",
+                        title = stringResource(Res.string.settings_abitur_reset),
                         icon = MaterialSymbols.Rounded.Restart_alt,
                         enabled = abiturEnabled,
                         onClick = {
@@ -966,7 +1113,7 @@ fun Settings(
                 }
             }
             item {
-                PreferenceCategory("Stundenplan", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.nav_timetable), Modifier.padding(horizontal = 15.dp))
             }
             settingsToggleItem(
                 checked = timetableBlockViewEnabled,
@@ -974,7 +1121,7 @@ fun Settings(
                     timetableBlockViewEnabled = it
                     put("timetableBlockViewEnabled", it)
                 },
-                text = "Blockansicht verwenden",
+                text = Res.string.settings_use_block_view,
                 icon = MaterialSymbols.Rounded.Auto_awesome_mosaic,
                 position = PreferencePosition.Top,
             )
@@ -985,7 +1132,7 @@ fun Settings(
                         showOnlyRelevantData = it
                         put("showOnlyRelevantData", it)
                     },
-                    text = "Nur relevante Daten anzeigen",
+                    text = Res.string.settings_show_only_relevant_data,
                     icon = MaterialSymbols.Rounded.Filter_alt,
                     position = PreferencePosition.Middle,
                 )
@@ -1002,7 +1149,7 @@ fun Settings(
                             }
                         }
                     },
-                    text = "Abwesenheits-Einträge anzeigen",
+                    text = Res.string.settings_show_absences,
                     icon = MaterialSymbols.Rounded.How_to_reg,
                     position = PreferencePosition.Middle,
                 )
@@ -1013,7 +1160,7 @@ fun Settings(
                     showNotes = it
                     put("showNotes", it)
                 },
-                text = "Tages-Notizen anzeigen",
+                text = Res.string.settings_show_notes,
                 icon = MaterialSymbols.Rounded.Article,
                 position = PreferencePosition.Middle,
             )
@@ -1024,7 +1171,7 @@ fun Settings(
                     viewModel.homeworkSyncSettings.homeworkEnabled = it
                     put("homeworkEnabled", it)
                 },
-                text = "Hausaufgabenheft aktivieren",
+                text = Res.string.settings_enable_homework,
                 icon = MaterialSymbols.Rounded.Task_alt,
                 position = PreferencePosition.Middle,
             )
@@ -1050,10 +1197,10 @@ fun Settings(
                         }
                     }
                 },
-                text = "Eingetragenes mit Google Kalender synchronisieren",
+                text = Res.string.settings_google_calendar_sync,
                 icon = GoogleCalendar,
                 onIconClick = { openGoogleCalendar() },
-                iconContentDescription = "Google Kalender öffnen",
+                iconContentDescription = Res.string.settings_google_calendar_open,
                 enabled = homeworkEnabled,
                 position = if (homeworkGoogleSyncEnabled) PreferencePosition.Middle else PreferencePosition.Bottom,
             )
@@ -1061,7 +1208,7 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Jetzt synchronisieren",
+                        title = stringResource(Res.string.settings_google_calendar_sync_now),
                         icon = MaterialSymbols.Rounded.Sync,
                         enabled = homeworkEnabled && !settingsViewModel.homeworkSyncInProgress,
                         onClick = {
@@ -1087,7 +1234,7 @@ fun Settings(
             }
             if (isBesteSchuleWebViewSupported && !viewModel.isDemoAccount.value) {
                 item {
-                    PreferenceCategory("beste.schule-Webseite", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_website), Modifier.padding(horizontal = 15.dp))
                 }
                 settingsToggleItem(
                     checked = websiteDesignEnabled,
@@ -1095,7 +1242,7 @@ fun Settings(
                         websiteDesignEnabled = it
                         put("websiteDesignEnabled", it)
                     },
-                    text = "An das App-Design anpassen",
+                    text = Res.string.settings_website_design,
                     icon = MaterialSymbols.Rounded.Palette,
                     position = PreferencePosition.Top,
                 )
@@ -1105,7 +1252,7 @@ fun Settings(
                         websiteBackgroundEnabled = it
                         put("websiteBackgroundEnabled", it)
                     },
-                    text = "App-Hintergrund durchscheinen lassen",
+                    text = Res.string.settings_website_background,
                     icon = MaterialSymbols.Rounded.Wallpaper,
                     enabled = websiteDesignEnabled,
                     position = PreferencePosition.Bottom,
@@ -1127,7 +1274,7 @@ fun Settings(
 //                    icon = MaterialSymbols.Rounded.Subject,
 //                )
                 item {
-                    PreferenceCategory("Allgemein", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_general), Modifier.padding(horizontal = 15.dp))
                 }
                 settingsToggleItem(
                     checked = showTeachersWithFirstname,
@@ -1135,22 +1282,19 @@ fun Settings(
                         showTeachersWithFirstname = it
                         put("showTeachersWithFirstname", it)
                     },
-                    text = "Lehrer mit Vornamen anzeigen",
+                    text = Res.string.settings_show_teacher_first_names,
                     icon = MaterialSymbols.Rounded.Title,
                 )
             }
             if (biometricAuthentificationAvailable) {
                 item {
-                    PreferenceCategory("Sicherheit", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_security), Modifier.padding(horizontal = 15.dp))
                 }
                 settingsToggleItem(
                     checked = requireBiometricAuthentification,
                     onCheckedChange = {
                         if (it) {
-                            KSafeBiometrics.verifyBiometricDirect(
-                                (if (getExactPlatform() == ExactPlatform.MACOS) "eine Bestätigung" else "Bestätige") +
-                                    ", um die biometrische Authentifizierung beim Start zu aktivieren",
-                            ) { isSuccessful ->
+                            KSafeBiometrics.verifyBiometricDirect(biometricsReason) { isSuccessful ->
                                 if (isSuccessful) {
                                     requireBiometricAuthentification = it
                                     putSecure("requireBiometricAuthentification", it)
@@ -1161,22 +1305,22 @@ fun Settings(
                             putSecure("requireBiometricAuthentification", it)
                         }
                     },
-                    text = "Biometrische Authentifizierung erforderlich",
+                    text = Res.string.settings_require_biometrics,
                     icon = MaterialSymbols.Rounded.Lock,
                 )
             }
             if (!viewModel.isDemoAccount.value && viewModel.offlineCacheAvailable) {
                 item {
-                    PreferenceCategory("Speicher", Modifier.padding(horizontal = 15.dp))
+                    PreferenceCategory(stringResource(Res.string.settings_category_storage), Modifier.padding(horizontal = 15.dp))
                 }
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "Offline-Daten leeren",
+                        title = stringResource(Res.string.settings_clear_offline_data),
                         subtitle =
                             offlineCacheSize?.let {
-                                "${(it / 1_000_000f).roundToDecimals(2).toString().replace('.', ',')} MB an zuletzt geladenen beste.schule-Daten"
-                            } ?: "Größe der zuletzt geladenen beste.schule-Daten wird ermittelt",
+                                stringResource(Res.string.settings_offline_data_size, formats.decimal((it / 1_000_000f).roundToDecimals(2)))
+                            } ?: stringResource(Res.string.settings_offline_data_size_loading),
                         icon = MaterialSymbols.Rounded.Delete_sweep,
                         enabled = !settingsViewModel.cacheClearInProgress,
                         onClick = {
@@ -1202,12 +1346,12 @@ fun Settings(
                 }
             }
             item {
-                PreferenceCategory("Datensicherung", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.settings_category_backup), Modifier.padding(horizontal = 15.dp))
             }
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Daten als JSON exportieren",
+                    title = stringResource(Res.string.settings_export),
                     icon = MaterialSymbols.Rounded.File_export,
                     onClick = {
                         settingsViewModel.showExportConfigDialog = true
@@ -1219,7 +1363,7 @@ fun Settings(
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Daten aus JSON wiederherstellen",
+                    title = stringResource(Res.string.settings_import),
                     icon = MaterialSymbols.Rounded.Settings_backup_restore,
                     onClick = {
                         vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
@@ -1341,13 +1485,17 @@ fun Settings(
                 )
             }
             item {
-                PreferenceCategory("Account", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.settings_category_account), Modifier.padding(horizontal = 15.dp))
             }
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Angemeldet als ${viewModel.user.value?.username ?: "Unbekannt"}",
-                    subtitle = remember { if (authToken.isEmpty()) "(Temporär angemeldet)" else "(Anmeldung gespeichert)" },
+                    title =
+                        viewModel.user.value
+                            ?.username
+                            ?.let { stringResource(Res.string.settings_logged_in_as, it) }
+                            ?: stringResource(Res.string.settings_logged_in_as_unknown),
+                    subtitle = stringResource(remember { if (authToken.isEmpty()) Res.string.settings_login_temporary else Res.string.settings_login_saved }),
                     icon = MaterialSymbols.Rounded.Account_circle,
                     position = PreferencePosition.Top,
                 )
@@ -1355,7 +1503,7 @@ fun Settings(
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Abmelden",
+                    title = stringResource(Res.string.action_log_out),
                     icon = MaterialSymbols.Rounded.Logout,
                     onClick = {
                         hideNativeInterop()
@@ -1369,12 +1517,12 @@ fun Settings(
                 )
             }
             item {
-                PreferenceCategory("Über", Modifier.padding(horizontal = 15.dp))
+                PreferenceCategory(stringResource(Res.string.settings_category_about), Modifier.padding(horizontal = 15.dp))
             }
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Quellcode auf GitHub",
+                    title = stringResource(Res.string.settings_source_code),
                     subtitle = "HansHolz09/Beste-Noten-App",
                     icon = Github,
                     onClick = {
@@ -1388,7 +1536,7 @@ fun Settings(
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        title = "App bewerten",
+                        title = stringResource(Res.string.settings_rate_app),
                         icon = MaterialSymbols.Rounded.Star,
                         onClick = {
                             storeReviewManager?.openReviewPage()
@@ -1401,7 +1549,7 @@ fun Settings(
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Open-Source-Lizenzen",
+                    title = stringResource(Res.string.settings_licenses),
                     icon = MaterialSymbols.Rounded.Local_library,
                     onClick = {
                         settingsViewModel.showLicenseDialog = true
@@ -1413,7 +1561,7 @@ fun Settings(
             item {
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = "Datenschutzerklärung",
+                    title = stringResource(Res.string.settings_privacy_policy),
                     icon = MaterialSymbols.Rounded.Privacy_tip,
                     onClick = {
                         uriHandler.openUri("https://github.com/HansHolz09/Beste-Noten-App/blob/main/PRIVACY.md")
@@ -1436,7 +1584,7 @@ fun Settings(
                 PreferenceItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     title = "Beste-Noten-App",
-                    subtitle = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    subtitle = stringResource(Res.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     icon = MaterialSymbols.Rounded.Info,
                     onClick = onClick,
                     position = PreferencePosition.Bottom,
@@ -1456,52 +1604,60 @@ fun Settings(
     if (globalEasterEgg == null) ConfettiEasterEgg(settingsViewModel)
     InfoDialog(
         visible = showReminderInfoDialog,
-        title = "Erinnerungen laufen über Google Kalender",
+        title = stringResource(Res.string.settings_reminder_info_title),
         message =
             buildAnnotatedString {
-                append("Erinnerungen werden nicht über diese App gesendet. ")
                 if (getPlatform() in listOf(Platform.ANDROID, Platform.IOS)) {
-                    append("Um Benachrichtigungen für Hausaufgaben zu erhalten, bitte die ")
+                    val linkText = stringResource(Res.string.settings_google_calendar_app)
+                    val text = stringResource(Res.string.settings_reminder_info_mobile, linkText)
+                    append(text.substringBefore(linkText))
                     withLink(
                         LinkAnnotation.Clickable("open_google_calendar") {
                             vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                             openGoogleCalendar()
                         },
                     ) {
-                        append("Google-Kalender-App")
+                        append(linkText)
                     }
-                    append(" mit dem verknüpften Google-Konto installiert haben und die Berechtigung für Benachrichtigungen gewähren.")
+                    append(text.substringAfter(linkText))
                 } else {
-                    append("Um Benachrichtigungen für Hausaufgaben zu erhalten, bitte die Google-Kalender-App")
-                    append(" mit dem verknüpften Google-Konto auf einem mobilen Gerät installiert haben.")
+                    append(stringResource(Res.string.settings_reminder_info_other))
                 }
             },
     )
     InfoDialog(
         visible = showIosNotificationInfoDialog,
-        title = "Benachrichtigungen können sich verzögern",
+        title = stringResource(Res.string.settings_notification_delay_title),
         message =
             buildAnnotatedString {
-                append("${if (getExactPlatform() == ExactPlatform.IPADOS) "iPadOS" else "iOS"} bestimmt selbst, wann die App im Hintergrund nach Neuigkeiten sucht. ")
-                append("Das eingestellte Intervall ist daher nur ein Richtwert.\n\n")
-                append("Damit Benachrichtigungen ankommen, darf die App im Hintergrund nicht geschlossen, also nicht in der App-Übersicht nach oben weggewischt werden.")
+                append(
+                    stringResource(
+                        if (getExactPlatform() == ExactPlatform.IPADOS) {
+                            Res.string.settings_notification_delay_message_ipados
+                        } else {
+                            Res.string.settings_notification_delay_message_ios
+                        },
+                    ),
+                )
             },
     )
     InfoDialog(
         visible = showNotificationPermissionDialog,
-        title = "Benachrichtigungen nicht erlaubt",
+        title = stringResource(Res.string.settings_notification_permission_title),
         message =
             buildAnnotatedString {
-                append("Benachrichtigungen sind für diese App derzeit nicht erlaubt. Um Benachrichtigungen zu erhalten, bitte die Berechtigung in den ")
+                val linkText = stringResource(Res.string.settings_notification_permission_link)
+                val text = stringResource(Res.string.settings_notification_permission_message, linkText)
+                append(text.substringBefore(linkText))
                 withLink(
                     LinkAnnotation.Clickable("open_notification_settings") {
                         vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                         GradeNotifications.openSystemSettings()
                     },
                 ) {
-                    append("Systemeinstellungen")
+                    append(linkText)
                 }
-                append(" erteilen und die Option anschließend erneut aktivieren.")
+                append(text.substringAfter(linkText))
             },
     )
 }

@@ -119,7 +119,7 @@ private fun List<JournalLesson>.toBlockLesson(): JournalLesson {
         }
 
     return first.copy(
-        nr = "${first.nr}.–${last().nr}",
+        nr = "${first.nr}.-${last().nr}",
         nrs = joinToString(",") { it.nr },
         times = flatMap { it.times ?: listOfNotNull(it.time) },
         time = firstTime.copy(to = firstStart.plusMinutes(teachingMinutes).toString()),

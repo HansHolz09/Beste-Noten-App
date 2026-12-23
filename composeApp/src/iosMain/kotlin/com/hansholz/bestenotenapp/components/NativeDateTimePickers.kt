@@ -37,6 +37,7 @@ import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSBundle
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarUnitHour
 import platform.Foundation.NSCalendarUnitMinute
@@ -286,7 +287,7 @@ private fun createDatePicker(mode: UIDatePickerMode) =
             preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleInline
         } else {
             preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleWheels
-            locale = NSLocale(localeIdentifier = "de_DE")
+            locale = NSLocale(localeIdentifier = "${NSBundle.mainBundle.preferredLocalizations.first()}_DE") // DE for the 24-hour format
         }
     }
 

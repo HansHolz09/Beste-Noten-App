@@ -16,6 +16,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.website_attachment_choose_file
+import bestenotenapp.composeapp.generated.resources.website_attachment_choose_photo
+import bestenotenapp.composeapp.generated.resources.website_attachment_remember_choice
+import bestenotenapp.composeapp.generated.resources.website_attachment_take_photo
+import bestenotenapp.composeapp.generated.resources.website_attachment_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Attach_file
 import com.composables.icons.materialsymbols.rounded.Folder_open
@@ -29,15 +36,17 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 internal enum class AttachmentSource(
-    val title: String,
+    val title: StringResource,
     val icon: ImageVector,
     val position: PreferencePosition,
 ) {
-    Camera("Foto aufnehmen", MaterialSymbols.Rounded.Photo_camera, PreferencePosition.Top),
-    Gallery("Foto auswählen", MaterialSymbols.Rounded.Photo_library, PreferencePosition.Middle),
-    Files("Datei auswählen", MaterialSymbols.Rounded.Folder_open, PreferencePosition.Bottom),
+    Camera(Res.string.website_attachment_take_photo, MaterialSymbols.Rounded.Photo_camera, PreferencePosition.Top),
+    Gallery(Res.string.website_attachment_choose_photo, MaterialSymbols.Rounded.Photo_library, PreferencePosition.Middle),
+    Files(Res.string.website_attachment_choose_file, MaterialSymbols.Rounded.Folder_open, PreferencePosition.Bottom),
 }
 
 @Composable
@@ -54,16 +63,16 @@ internal fun AttachmentSourceDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             EnhancedOutlinedButton(onClick = onDismissRequest) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Attach_file, null) },
-        title = { Text("Anhang hinzufügen") },
+        title = { Text(stringResource(Res.string.website_attachment_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 AttachmentSource.entries.forEach { source ->
                     PreferenceItem(
-                        title = source.title,
+                        title = stringResource(source.title),
                         icon = source.icon,
                         position = source.position,
                         onClick = {
@@ -75,7 +84,7 @@ internal fun AttachmentSourceDialog(
                 }
                 Spacer(Modifier.height(12.dp))
                 PreferenceItem(
-                    title = "Auswahl merken",
+                    title = stringResource(Res.string.website_attachment_remember_choice),
                     onClick = {
                         rememberChoice = !rememberChoice
                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)

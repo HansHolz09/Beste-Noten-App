@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timetable_menu">Menü</string>
+    <string name="timetable_no_lessons">Keine Stunden für diese Woche gefunden</string>
+    <string name="timetable_previous_week">Vorherige Woche</string>
+    <string name="timetable_next_week">Nächste Woche</string>
+    <string name="timetable_refresh">Stundenplan aktualisieren</string>
+    <string name="timetable_open_date_picker">Datum auswählen</string>
+    <string name="timetable_date_picker_title">Datum wählen</string>
+    <string name="timetable_date_picker_confirm">Wählen</string>
+    <string name="timetable_share">Stundenplan teilen</string>
+    <string name="timetable_save">Stundenplan speichern</string>
+    <string name="timetable_download">Stundenplan herunterladen</string>
+    <string name="timetable_export_failed">Stundenplan konnte nicht exportiert werden</string>
+    <string name="timetable_export_file_name">Stundenplan vom %1$s</string>
+
+    <string name="timetable_day_date">%1$s.%2$s.</string>
+    <string name="timetable_day_has_notes">Notizen oder Hausaufgaben vorhanden</string>
+    <string name="timetable_day_notes_title">Notizen vom %1$s</string>
+
+    <string name="timetable_lesson_entry">Eintrag</string>
+    <string name="timetable_lesson_entry_done">Eintrag erledigt</string>
+
+    <string name="timetable_lesson_numbers">%1$s.-%2$s. Stunde</string>
+    <string name="timetable_status_held">gehalten</string>
+    <string name="timetable_status_canceled">abgesagt</string>
+    <string name="timetable_status_open">offen</string>
+    <string name="timetable_status_planned">geplant</string>
+    <string name="timetable_status_unknown">unbekannter Status</string>
+    <string name="timetable_group">Klasse/Gruppe</string>
+    <string name="timetable_teachers">Lehrer/-in(nen)</string>
+    <string name="timetable_rooms">Raum/Räume</string>
+    <string name="timetable_unknown">Unbekannt</string>
+    <string name="timetable_substitution_plan">Vertretungsplan</string>
+    <string name="timetable_untitled_note">Unbenannte Notiz</string>
+    <string name="timetable_empty_note">Leer</string>
+    <string name="timetable_absent_due_to">Abwesenheit durch</string>
+
+    <string name="timetable_absence_period">Zeitspanne:</string>
+    <string name="timetable_absence_created">Erstellt:</string>
+    <string name="timetable_absence_confirmed">Bestätigt:</string>
+    <string name="timetable_absence_period_day">ganztägig am %1$s</string>
+    <string name="timetable_absence_period_days">vom %1$s bis zum %2$s</string>
+    <string name="timetable_absence_period_times">am %1$s von %2$s bis %3$s</string>
+    <string name="timetable_absence_period_dates_and_times">vom %1$s um %2$s bis zum %3$s um %4$s</string>
+    <string name="timetable_absence_created_at">am %1$s um %2$s</string>
+    <string name="timetable_absence_created_at_by">am %1$s um %2$s von %3$s</string>
+    <string name="timetable_absence_created_by">von %1$s (Datum unbekannt)</string>
+    <string name="timetable_absence_confirmed_at">am %1$s</string>
+    <string name="timetable_absence_not_confirmed">noch keine Bestätigung</string>
+</resources>

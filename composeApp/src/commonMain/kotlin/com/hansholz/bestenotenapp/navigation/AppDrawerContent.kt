@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.app_subtitle
 import com.hansholz.bestenotenapp.components.cupertinoHighlight
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimated
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
@@ -37,6 +39,7 @@ import com.nomanr.animate.compose.animated.rememberAnimatedState
 import com.nomanr.animate.compose.presets.attentionseekers.Jello
 import com.nomanr.animate.compose.presets.attentionseekers.RubberBand
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -81,7 +84,7 @@ internal fun AppDrawerContent(
             state = animateState,
         ) {
             Text(
-                text = "für beste.schule",
+                text = stringResource(Res.string.app_subtitle),
                 modifier =
                     Modifier
                         .align(Alignment.CenterHorizontally)
@@ -125,7 +128,7 @@ private fun DrawerItem(
     ) { isSelected ->
         val interactionSource = remember(screen) { MutableInteractionSource() }
         NavigationDrawerItem(
-            label = { Text(screen.label) },
+            label = { Text(stringResource(screen.label)) },
             selected = isSelected,
             onClick = { onDestinationSelected(screen) },
             modifier =

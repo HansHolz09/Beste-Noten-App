@@ -4,6 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.settings_export_failed
+import bestenotenapp.composeapp.generated.resources.settings_export_file_name
+import bestenotenapp.composeapp.generated.resources.settings_import_choose_file
+import bestenotenapp.composeapp.generated.resources.settings_import_failed
+import bestenotenapp.composeapp.generated.resources.settings_import_nothing_found
+import bestenotenapp.composeapp.generated.resources.settings_import_other_account
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.hansholz.bestenotenapp.api.models.Year
@@ -19,6 +26,7 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.AbiConfig
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.utils.IO
 import com.hansholz.bestenotenapp.utils.defaultFileKitDialogSettings
+import com.hansholz.bestenotenapp.utils.localizedText
 import com.hansholz.bestenotenapp.utils.saveOrDownloadBytes
 import dev.chrisbanes.haze.blur.HazeBlurDefaults
 import io.github.vinceglb.filekit.FileKit
@@ -32,6 +40,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import com.hansholz.bestenotenapp.main.ViewModel as AppViewModel
 
@@ -142,9 +151,16 @@ class SettingsViewModel : ViewModel() {
                         ?.mapNotNull { year -> viewModel.levelsByYear[year.id]?.let { year.id to it } }
                         ?.toMap()
 
-                val date =
+                val fileName =
                     Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.let {
-                        "${it.day.toString().padStart(2, '0')}.${it.month.number.toString().padStart(2, '0')}.${it.year}"
+                        getString(
+                            Res.string.settings_export_file_name,
+                            it.day.toString().padStart(2, '0'),
+                            it.month.number
+                                .toString()
+                                .padStart(2, '0'),
+                            it.year.toString(),
+                        )
                     }
                 val exportDate =
                     ExportData(
@@ -164,7 +180,7 @@ class SettingsViewModel : ViewModel() {
                     )
                 FileKit.saveOrDownloadBytes(
                     bytes = json.encodeToString(exportDate).toByteArray(),
-                    suggestedName = "BNA_Export_vom_$date",
+                    suggestedName = fileName,
                     extension = "json",
                 )
             }
@@ -172,7 +188,7 @@ class SettingsViewModel : ViewModel() {
             e.printStackTrace()
             viewModel.toaster.show(
                 Toast(
-                    message = "Beim Exportieren ist ein Fehler aufgetreten",
+                    message = localizedText(Res.string.settings_export_failed),
                     type = ToastType.Error,
                 ),
             )
@@ -189,7 +205,7 @@ class SettingsViewModel : ViewModel() {
             val file =
                 FileKit.openFilePicker(
                     type = FileKitType.File("json"),
-                    dialogSettings = defaultFileKitDialogSettings("JSON mit Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten wählen"),
+                    dialogSettings = defaultFileKitDialogSettings(getString(Res.string.settings_import_choose_file)),
                 )
             file?.let { file ->
                 val data = json.decodeFromString<ExportData>(file.readString())
@@ -197,7 +213,7 @@ class SettingsViewModel : ViewModel() {
                 if (data.abiConfig != null && abiConfig == null) {
                     viewModel.toaster.show(
                         Toast(
-                            message = "Abiturdaten eines anderen Accounts werden nicht übernommen",
+                            message = localizedText(Res.string.settings_import_other_account),
                             type = ToastType.Info,
                         ),
                     )
@@ -208,7 +224,7 @@ class SettingsViewModel : ViewModel() {
                 ) {
                     viewModel.toaster.show(
                         Toast(
-                            message = "JSON-Datei enthält keine Einstellungen, Gewichtungen, Eintragstypen oder Abiturdaten",
+                            message = localizedText(Res.string.settings_import_nothing_found),
                             type = ToastType.Error,
                         ),
                     )
@@ -226,7 +242,7 @@ class SettingsViewModel : ViewModel() {
             e.printStackTrace()
             viewModel.toaster.show(
                 Toast(
-                    message = "Beim Wiederherstellen ist ein Fehler aufgetreten",
+                    message = localizedText(Res.string.settings_import_failed),
                     type = ToastType.Error,
                 ),
             )

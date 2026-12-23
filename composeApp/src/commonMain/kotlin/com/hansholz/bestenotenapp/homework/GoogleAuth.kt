@@ -1,5 +1,11 @@
 package com.hansholz.bestenotenapp.homework
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_google_connect_failed
+import bestenotenapp.composeapp.generated.resources.message_google_connect_failed_reason
+import bestenotenapp.composeapp.generated.resources.message_google_login_timeout
+import bestenotenapp.composeapp.generated.resources.message_google_permissions_missing
+import bestenotenapp.composeapp.generated.resources.message_google_unreachable
 import com.hansholz.bestenotenapp.api.PlatformOidcConstants
 import com.hansholz.bestenotenapp.api.codeAuthFlowFactory
 import com.hansholz.bestenotenapp.security.kSafeProvider
@@ -11,6 +17,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.getString
 import org.publicvalue.multiplatform.oidc.OpenIdConnectClient
 import org.publicvalue.multiplatform.oidc.OpenIdConnectException
 import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
@@ -28,7 +35,7 @@ interface GoogleAuthProvider {
 }
 
 class MissingGoogleAuthException(
-    message: String = "Google Kalender ist nicht verbunden.",
+    message: String,
 ) : IllegalStateException(message)
 
 class KSafeGoogleAuthProvider(
@@ -68,7 +75,7 @@ class KSafeGoogleAuthProvider(
                 )
             }
         return try {
-            val response = withTimeoutOrNull(5.minutes) { request.await() } ?: error("Zeitüberschreitung bei der Anmeldung.")
+            val response = withTimeoutOrNull(5.minutes) { request.await() } ?: error(getString(Res.string.message_google_login_timeout))
             val grantedScopes =
                 response.scope
                     .orEmpty()
@@ -77,12 +84,14 @@ class KSafeGoogleAuthProvider(
             if (scopes.split(' ').all { it in grantedScopes }) {
                 save(response)
             } else {
-                error("Nicht alle benötigten Berechtigungen erteilt.")
+                error(getString(Res.string.message_google_permissions_missing))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw MissingGoogleAuthException("Google Kalender konnte nicht verbunden werden: ${e.message}")
+            throw MissingGoogleAuthException(
+                e.message?.let { getString(Res.string.message_google_connect_failed_reason, it) } ?: getString(Res.string.message_google_connect_failed),
+            )
         } finally {
             request.cancel()
         }
@@ -104,7 +113,7 @@ class KSafeGoogleAuthProvider(
             response.access_token
         } catch (_: OpenIdConnectException.TechnicalFailure) {
             currentCoroutineContext().ensureActive()
-            error("Google ist gerade nicht erreichbar.")
+            error(getString(Res.string.message_google_unreachable))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

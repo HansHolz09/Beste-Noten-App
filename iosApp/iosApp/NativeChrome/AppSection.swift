@@ -10,12 +10,12 @@ enum AppSection: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .home: "Startseite"
-        case .grades: "Noten"
-        case .timetable: "Stundenplan"
-        case .subjectsAndTeachers: "Fächer und Lehrer"
+        case .home: String(localized: "nav_home")
+        case .grades: String(localized: "nav_grades")
+        case .timetable: String(localized: "nav_timetable")
+        case .subjectsAndTeachers: String(localized: "nav_subjects_and_teachers")
         case .website: "beste.schule"
-        case .settings: "Einstellungen"
+        case .settings: String(localized: "nav_settings")
         }
     }
 

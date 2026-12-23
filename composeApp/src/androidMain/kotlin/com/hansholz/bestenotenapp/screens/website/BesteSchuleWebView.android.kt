@@ -39,6 +39,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.website_crashed
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.utils.runIgnoringErrors
 import kotlinx.serialization.json.Json
@@ -187,7 +189,7 @@ internal actual fun BesteSchuleWebView(
                                 if (renderProcessCrashes < 2) {
                                     renderProcessCrashes++
                                 } else {
-                                    bridge.unavailableReason = "Die Webseite wurde wiederholt unerwartet beendet. Öffne beste.schule stattdessen im Browser."
+                                    bridge.unavailableReason = Res.string.website_crashed
                                 }
                                 return true
                             }

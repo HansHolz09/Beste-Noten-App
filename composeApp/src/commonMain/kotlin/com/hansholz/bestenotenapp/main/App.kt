@@ -20,6 +20,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.authenticate
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Airport_shuttle
 import com.composables.icons.materialsymbols.rounded.Backpack
@@ -35,9 +37,10 @@ import com.composables.icons.materialsymbols.rounded.Nest_clock_farsight_analog
 import com.composables.icons.materialsymbols.rounded.Pinboard
 import com.composables.icons.materialsymbols.rounded.School
 import com.composables.icons.materialsymbols.rounded.Stylus
+import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastSwipeDirections
 import com.dokar.sonner.Toaster
-import com.dokar.sonner.rememberToasterState
+import com.dokar.sonner.ToasterDefaults
 import com.hansholz.bestenotenapp.components.LocalAppBackgroundCapture
 import com.hansholz.bestenotenapp.components.LocalScatterColors
 import com.hansholz.bestenotenapp.components.ProvideCupertinoOverscrollEffect
@@ -59,8 +62,11 @@ import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.theme.LocalUseSystemIsDark
 import com.hansholz.bestenotenapp.updates.StoreUpdateHost
 import com.hansholz.bestenotenapp.updates.UpdateDialogHost
+import com.hansholz.bestenotenapp.utils.LocalizedText
+import com.hansholz.bestenotenapp.utils.resolve
 import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(
@@ -73,7 +79,7 @@ fun App(
     onOfflineStatusChanged: (Boolean) -> Unit = {},
     onAnimationsEnabledChanged: (Boolean) -> Unit = {},
 ) {
-    KSafeBiometrics.defaultTitle = "Authentifizieren"
+    KSafeBiometrics.defaultTitle = stringResource(Res.string.authenticate)
 
     AppTheme(colors) {
         val isDark = LocalThemeIsDark.current
@@ -81,8 +87,7 @@ fun App(
         onAnimationsEnabledChanged(LocalAnimationsEnabled.current.value)
         ProvidePlatformInteractionFeedback {
             ProvideCupertinoOverscrollEffect(getPlatform() != Platform.DESKTOP) {
-                val toasterState = rememberToasterState()
-                val viewModel = viewModel { ViewModel(toasterState) }
+                val viewModel = viewModel { ViewModel() }
                 SettingsProvider(viewModel) {
                     val lifecycle = LocalLifecycleOwner.current.lifecycle
                     DisposableEffect(lifecycle, viewModel) {
@@ -165,14 +170,18 @@ fun App(
                         }
                     }
 
-                    if (isStoreDistribution()) StoreUpdateHost(toasterState) else UpdateDialogHost()
+                    if (isStoreDistribution()) StoreUpdateHost(viewModel.toaster) else UpdateDialogHost()
 
                     val verticalBarInsetReduction = LocalVerticalBarInsetReduction.current?.asPaddingValues()
                     Toaster(
-                        state = toasterState,
+                        state = viewModel.toaster,
                         richColors = true,
                         darkTheme = isDark,
                         swipeDirections = ToastSwipeDirections.Down + ToastSwipeDirections.Horizontal,
+                        messageSlot = { toast ->
+                            val message = toast.message
+                            ToasterDefaults.messageSlot(if (message is LocalizedText) Toast(message = message.resolve()) else toast)
+                        },
                         toastBox = { _, content ->
                             if (verticalBarInsetReduction == null) {
                                 content()

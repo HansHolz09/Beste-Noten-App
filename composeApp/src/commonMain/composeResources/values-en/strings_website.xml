@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="website_menu">Menu</string>
+    <string name="website_unavailable">Website unavailable</string>
+    <string name="website_open_in_browser">Open in browser</string>
+    <string name="website_load_failed">beste.schule couldn't be loaded. Please check your internet connection.</string>
+    <string name="website_crashed">The website keeps crashing. Open beste.schule in your browser instead.</string>
+    <string name="website_webview2_missing">Showing the website requires the Microsoft Edge WebView2 Runtime. Install it or open beste.schule in your browser.</string>
+    <string name="website_webkitgtk_missing">Showing the website requires WebKitGTK 4.1 (e.g. the libwebkit2gtk-4.1-0 package). Install it or open beste.schule in your browser.</string>
+    <string name="website_unsupported_system">The website can't be shown in the app on this system. Open beste.schule in your browser instead.</string>
+    <string name="website_design_disabled">The website customizations were turned off because of a display error. You can turn them back on in the settings.</string>
+
+    <string name="website_attachment_title">Add attachment</string>
+    <string name="website_attachment_take_photo">Take photo</string>
+    <string name="website_attachment_choose_photo">Choose photo</string>
+    <string name="website_attachment_choose_file">Choose file</string>
+    <string name="website_attachment_remember_choice">Remember my choice</string>
+</resources>

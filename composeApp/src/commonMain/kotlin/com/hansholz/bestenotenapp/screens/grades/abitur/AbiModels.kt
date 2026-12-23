@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.screens.grades.abitur
 
+import com.hansholz.bestenotenapp.utils.LocalizedText
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -49,7 +50,7 @@ data class AbiExam(
     val result: Int,
     val estimated: Boolean,
     val written: Boolean,
-    val part: Pair<String, Float>?,
+    val part: Pair<AbiExamPart, Float>?,
 )
 
 data class AbiResult(
@@ -59,8 +60,8 @@ data class AbiResult(
     val blockI: Int,
     val blockII: Int,
     val exams: List<AbiExam>,
-    val examChecks: List<Pair<String, Boolean>>,
-    val warnings: List<String>,
+    val examChecks: List<Pair<LocalizedText, Boolean>>,
+    val warnings: List<LocalizedText>,
 ) {
     val total = blockI + blockII
 }

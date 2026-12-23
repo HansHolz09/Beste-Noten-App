@@ -27,6 +27,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeApp.BuildConfig
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_update_available
+import bestenotenapp.composeapp.generated.resources.message_update_download
+import bestenotenapp.composeapp.generated.resources.message_update_skip
+import bestenotenapp.composeapp.generated.resources.message_update_versions
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.System_update_alt
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
@@ -35,12 +40,14 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.utils.IO
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 private const val MAXIMUM_SKIPS = 3
 
@@ -72,7 +79,7 @@ fun UpdateDialogHost() =
                 onDismissRequest = {},
                 maxWidth = 640.dp,
                 icon = { Icon(MaterialSymbols.Rounded.System_update_alt, null) },
-                title = { Text("Update verfügbar") },
+                title = { Text(stringResource(Res.string.message_update_available)) },
                 text = {
                     val scrollState = rememberScrollState()
                     Column(
@@ -84,7 +91,13 @@ fun UpdateDialogHost() =
                                 .verticalScroll(scrollState),
                     ) {
                         Text(
-                            text = "von ${BuildConfig.VERSION_NAME} zu ${availableUpdate.version}\n${availableUpdate.size}",
+                            text =
+                                stringResource(
+                                    Res.string.message_update_versions,
+                                    BuildConfig.VERSION_NAME,
+                                    availableUpdate.version,
+                                    LocalFormats.current.decimal(availableUpdate.size),
+                                ),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
                         )
@@ -134,7 +147,7 @@ fun UpdateDialogHost() =
                                     visible = false
                                 },
                             ) {
-                                Text("Überspringen (${skipCount + 1}/$MAXIMUM_SKIPS)")
+                                Text(stringResource(Res.string.message_update_skip, skipCount + 1, MAXIMUM_SKIPS))
                             }
                         }
                     } else {
@@ -148,7 +161,7 @@ fun UpdateDialogHost() =
                             uriHandler.openUri(availableUpdate.downloadUrl)
                         },
                     ) {
-                        Text("Herunterladen")
+                        Text(stringResource(Res.string.message_update_download))
                     }
                 },
             )

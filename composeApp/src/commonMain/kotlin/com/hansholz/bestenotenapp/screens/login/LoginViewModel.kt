@@ -6,12 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.hansholz.bestenotenapp.api.BesteSchulePasswordLogin
 import com.hansholz.bestenotenapp.api.models.Student
+import com.hansholz.bestenotenapp.utils.LocalizedText
 
 class LoginViewModel : ViewModel() {
     var isLoading by mutableStateOf(false)
     var isSubmitting by mutableStateOf(false)
     var twoFactorRequired by mutableStateOf(false)
-    var loginError by mutableStateOf<String?>(null)
+    var loginError by mutableStateOf<LocalizedText?>(null)
 
     private var session: BesteSchulePasswordLogin? = null
     val passwordLogin: BesteSchulePasswordLogin

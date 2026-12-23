@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_logged_in_as">Logged in as %1$s</string>
+    <string name="message_login_failed">Login failed</string>
+    <string name="message_login_expired">Your session has expired, please log in again</string>
+    <string name="message_login_unsupported_role">Only student and guardian accounts are supported</string>
+    <string name="message_login_incomplete_token_remains">The login wasn't completed. An access token was created, which you can still delete in token management.</string>
+    <string name="message_logged_out_token_remains">Logged out. The access token couldn't be removed online, but you can delete it in token management.</string>
+    <string name="message_token_management">Token management</string>
+    <string name="message_demo_account_activated">Demo account activated</string>
+    <string name="message_initialization_failed">Initialization failed</string>
+
+    <string name="message_beste_schule_unreachable">beste.schule couldn't be reached</string>
+    <string name="message_beste_schule_unreachable_check_connection">beste.schule can't be reached right now. Please check your internet connection.</string>
+    <string name="message_data_load_failed">Some data couldn't be loaded from beste.schule</string>
+    <string name="message_offline_data_cleared">Offline data cleared</string>
+    <string name="message_offline_data_clear_failed">Offline data couldn't be cleared</string>
+    <string name="message_mark_as_read_failed">Grade couldn't be marked as read</string>
+    <string name="message_change_year_failed">School year couldn't be changed</string>
+    <string name="message_choose_grades_json">Choose JSON file with grades</string>
+    <string name="message_json_without_grades">JSON file doesn't contain any grades</string>
+    <string name="message_open_failed">Something went wrong while opening the file</string>
+
+    <string name="message_homework_calendar_name">BNA Homework</string>
+    <string name="message_homework_calendar_description">Created by Beste-Noten-App to sync your homework</string>
+    <string name="message_google_synced">Google Calendar synced</string>
+    <string name="message_google_sync_failed">Google Calendar couldn't be synced</string>
+    <string name="message_google_sync_timeout">Google Calendar sync timed out</string>
+    <string name="message_google_sync_token_invalid">The Google Calendar sync token is invalid.</string>
+    <string name="message_google_not_connected">Google Calendar isn't connected.</string>
+    <string name="message_google_unreachable">Google can't be reached right now.</string>
+    <string name="message_google_connect_failed">Google Calendar couldn't be connected</string>
+    <string name="message_google_connect_failed_reason">Google Calendar couldn't be connected: %1$s</string>
+    <string name="message_google_login_timeout">The login timed out.</string>
+    <string name="message_google_permissions_missing">Not all required permissions were granted.</string>
+
+    <string name="message_update_available">Update available</string>
+    <string name="message_update_versions">from %1$s to %2$s\n%3$s MB</string>
+    <string name="message_update_skip">Skip (%1$s/%2$s)</string>
+    <string name="message_update_download">Download</string>
+    <string name="message_update_ready">Update ready</string>
+    <string name="message_update_restart">Restart</string>
+
+    <string name="message_biometry_locked">Locked</string>
+    <string name="message_biometry_reason">Authenticate to view your grades</string>
+    <string name="message_biometry_reason_neutral">Authenticate to view the grades</string>
+    <string name="message_biometry_reason_macos">show your grades</string>
+    <string name="message_biometry_reason_macos_neutral">show the grades</string>
+</resources>

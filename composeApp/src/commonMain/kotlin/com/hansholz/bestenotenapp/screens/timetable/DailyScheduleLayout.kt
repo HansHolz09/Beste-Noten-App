@@ -41,6 +41,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.lesson_number
+import bestenotenapp.composeapp.generated.resources.timetable_lesson_entry
+import bestenotenapp.composeapp.generated.resources.timetable_lesson_entry_done
+import bestenotenapp.composeapp.generated.resources.timetable_lesson_numbers
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Text_snippet
 import com.hansholz.bestenotenapp.api.models.Absence
@@ -50,6 +55,7 @@ import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.floor
 
 @Composable
@@ -188,7 +194,7 @@ internal fun DailyScheduleLayout(
                                         }
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Text_snippet,
-                                        contentDescription = if (homeworkDone) "Eintrag erledigt" else "Eintrag",
+                                        contentDescription = stringResource(if (homeworkDone) Res.string.timetable_lesson_entry_done else Res.string.timetable_lesson_entry),
                                         modifier =
                                             Modifier
                                                 .graphicsLayer { scaleX = -1f }
@@ -413,3 +419,9 @@ private data class LessonPlacementInfo(
 )
 
 fun JournalLesson.homeworkLessonId(): String? = time?.id ?: id ?: ids
+
+@Composable
+internal fun lessonNumberText(nr: String): String {
+    val numbers = nr.split(".-")
+    return stringResource(if (numbers.size == 2) Res.string.timetable_lesson_numbers else Res.string.lesson_number, numbers.first(), numbers.last())
+}

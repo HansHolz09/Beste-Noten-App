@@ -1,6 +1,16 @@
 package com.hansholz.bestenotenapp.notifications
 
 import androidx.compose.runtime.mutableStateOf
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.notifications_grade_given
+import bestenotenapp.composeapp.generated.resources.notifications_grade_points_given
+import bestenotenapp.composeapp.generated.resources.notifications_grade_points_received
+import bestenotenapp.composeapp.generated.resources.notifications_grade_received
+import bestenotenapp.composeapp.generated.resources.notifications_grade_title
+import bestenotenapp.composeapp.generated.resources.notifications_grade_title_subject
+import bestenotenapp.composeapp.generated.resources.notifications_grade_unknown_assessment
+import bestenotenapp.composeapp.generated.resources.notifications_grade_value_given
+import bestenotenapp.composeapp.generated.resources.notifications_grade_value_received
 import com.hansholz.bestenotenapp.api.BesteSchuleApi
 import com.hansholz.bestenotenapp.api.BesteSchuleAuth
 import com.hansholz.bestenotenapp.api.createHttpClient
@@ -25,6 +35,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.publicvalue.multiplatform.oidc.DefaultOpenIdConnectClient
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -245,16 +257,27 @@ internal object GradeNotificationEngine {
 
         val notifications =
             entries.map { [grade, collection] ->
-                val title = collection.subject?.name?.let { "Neue Note in $it" } ?: "Neue Note"
+                val title =
+                    collection.subject?.name?.let { getString(Res.string.notifications_grade_title_subject, it) }
+                        ?: getString(Res.string.notifications_grade_title)
                 val isSecondaryTwo = collection.interval?.yearId?.let { levelsByYear[it]?.secondaryStage() } == SecondaryStage.TWO
-                val value = if (isSecondaryTwo) "${grade.value} ${if (grade.value == "1") "Punkt" else "Punkte"}" else "die Note ${grade.value}"
+                val name = collection.name ?: getString(Res.string.notifications_grade_unknown_assessment)
                 val body =
-                    if (showGrades) {
-                        "Für " + (collection.name ?: "eine unbekannte Leistung") +
-                            if (showGreetings) " hast du $value erreicht" else " ${if (isSecondaryTwo && grade.value != "1") "wurden" else "wurde"} $value vergeben"
+                    if (showGrades && isSecondaryTwo) {
+                        getPluralString(
+                            if (showGreetings) Res.plurals.notifications_grade_points_received else Res.plurals.notifications_grade_points_given,
+                            if (grade.value == "1") 1 else 0,
+                            name,
+                            grade.value,
+                        )
+                    } else if (showGrades) {
+                        getString(
+                            if (showGreetings) Res.string.notifications_grade_value_received else Res.string.notifications_grade_value_given,
+                            name,
+                            grade.value,
+                        )
                     } else {
-                        "Für " + (collection.name ?: "eine unbekannte Leistung") +
-                            if (showGreetings) " hast du eine neue Note erhalten" else " wurde eine neue Note vergeben"
+                        getString(if (showGreetings) Res.string.notifications_grade_received else Res.string.notifications_grade_given, name)
                     }
                 GradeNotificationPayload(
                     id = grade.id.toString(),

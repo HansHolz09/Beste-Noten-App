@@ -87,6 +87,51 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.home_abitur_hint
+import bestenotenapp.composeapp.generated.resources.home_abitur_points
+import bestenotenapp.composeapp.generated.resources.home_abitur_title
+import bestenotenapp.composeapp.generated.resources.home_account_hint
+import bestenotenapp.composeapp.generated.resources.home_account_hint_neutral
+import bestenotenapp.composeapp.generated.resources.home_account_title
+import bestenotenapp.composeapp.generated.resources.home_beste_schule_down
+import bestenotenapp.composeapp.generated.resources.home_grade_type_and_date
+import bestenotenapp.composeapp.generated.resources.home_grades_hint
+import bestenotenapp.composeapp.generated.resources.home_grades_hint_neutral
+import bestenotenapp.composeapp.generated.resources.home_grades_refresh
+import bestenotenapp.composeapp.generated.resources.home_menu
+import bestenotenapp.composeapp.generated.resources.home_not_reachable
+import bestenotenapp.composeapp.generated.resources.home_stats_hint
+import bestenotenapp.composeapp.generated.resources.home_stats_progress
+import bestenotenapp.composeapp.generated.resources.home_stats_progress_neutral
+import bestenotenapp.composeapp.generated.resources.home_stats_refresh
+import bestenotenapp.composeapp.generated.resources.home_stats_title
+import bestenotenapp.composeapp.generated.resources.home_status_dismiss
+import bestenotenapp.composeapp.generated.resources.home_status_learn_more
+import bestenotenapp.composeapp.generated.resources.home_subjects_and_teachers_hint
+import bestenotenapp.composeapp.generated.resources.home_switch_to_current_year
+import bestenotenapp.composeapp.generated.resources.home_times_hint
+import bestenotenapp.composeapp.generated.resources.home_times_hint_neutral
+import bestenotenapp.composeapp.generated.resources.home_times_title
+import bestenotenapp.composeapp.generated.resources.home_timetable_hint
+import bestenotenapp.composeapp.generated.resources.home_timetable_hint_neutral
+import bestenotenapp.composeapp.generated.resources.home_timetable_no_description
+import bestenotenapp.composeapp.generated.resources.home_timetable_no_note_description
+import bestenotenapp.composeapp.generated.resources.home_timetable_refresh
+import bestenotenapp.composeapp.generated.resources.home_timetable_substitution_plan
+import bestenotenapp.composeapp.generated.resources.home_website_absences
+import bestenotenapp.composeapp.generated.resources.home_website_announcements
+import bestenotenapp.composeapp.generated.resources.home_website_class_register
+import bestenotenapp.composeapp.generated.resources.home_website_entries
+import bestenotenapp.composeapp.generated.resources.home_website_grades
+import bestenotenapp.composeapp.generated.resources.home_website_hint
+import bestenotenapp.composeapp.generated.resources.home_website_timetable
+import bestenotenapp.composeapp.generated.resources.home_year_choose
+import bestenotenapp.composeapp.generated.resources.home_year_selected
+import bestenotenapp.composeapp.generated.resources.nav_grades
+import bestenotenapp.composeapp.generated.resources.nav_home
+import bestenotenapp.composeapp.generated.resources.nav_subjects_and_teachers
+import bestenotenapp.composeapp.generated.resources.nav_timetable
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Abc
 import com.composables.icons.materialsymbols.rounded.Account_circle
@@ -165,6 +210,7 @@ import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.hazeSourceTopFade
 import com.hansholz.bestenotenapp.components.scatteredIconBackground
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
+import com.hansholz.bestenotenapp.homework.displayTitle
 import com.hansholz.bestenotenapp.main.LocalAbiConfig
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalBackgroundEnabled
@@ -198,14 +244,17 @@ import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.SchoolDayEntry
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.createSchoolDayEntries
 import com.hansholz.bestenotenapp.utils.formateDate
 import com.hansholz.bestenotenapp.utils.getGreeting
+import com.hansholz.bestenotenapp.utils.greetingText
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import com.hansholz.bestenotenapp.utils.rememberCurrentSimpleTime
+import com.hansholz.bestenotenapp.utils.resolve
 import com.hansholz.bestenotenapp.utils.schoolYearProgress
 import com.hansholz.bestenotenapp.utils.shortSubjectName
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
@@ -222,6 +271,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -249,6 +299,7 @@ fun Home(
 
         val scope = rememberCoroutineScope()
         val vibrator = rememberEnhancedVibrator()
+        val formats = LocalFormats.current
         val layoutDirection = LocalLayoutDirection.current
         val isDark = LocalThemeIsDark.current
         val isCompactWindow =
@@ -317,7 +368,7 @@ fun Home(
         }
 
         TopAppBarScaffold(
-            title = "Startseite",
+            title = stringResource(Res.string.nav_home),
             navigationIcon = {
                 EnhancedIconButton(
                     onClick = {
@@ -328,7 +379,7 @@ fun Home(
                 ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Menu,
-                        contentDescription = "Menü",
+                        contentDescription = stringResource(Res.string.home_menu),
                     )
                 }
             },
@@ -426,7 +477,7 @@ fun Home(
                                         )
                                         if (url != null) {
                                             Text(
-                                                text = "Tippen, um mehr zu erfahren",
+                                                text = stringResource(Res.string.home_status_learn_more),
                                                 color = colorScheme.onPrimaryContainer.copy(0.7f),
                                                 style = typography.labelMedium,
                                             )
@@ -437,7 +488,7 @@ fun Home(
                                     ) {
                                         Icon(
                                             imageVector = MaterialSymbols.Rounded.Close,
-                                            contentDescription = "Meldung ausblenden",
+                                            contentDescription = stringResource(Res.string.home_status_dismiss),
                                             tint = colorScheme.onPrimaryContainer,
                                         )
                                     }
@@ -468,7 +519,7 @@ fun Home(
                                             }
                                         },
                                     ) {
-                                        Text("Zum aktuellen Schuljahr wechseln")
+                                        Text(stringResource(Res.string.home_switch_to_current_year))
                                     }
                                 }
                             }
@@ -478,37 +529,34 @@ fun Home(
                                 EnhancedAnimatedContent(viewModel.isBesteSchuleNotReachable.value to viewModel.isBesteSchuleDown.value) { [notReachable, besteSchuleDown] ->
                                     if (notReachable) {
                                         Text(
-                                            text =
-                                                "beste.schule konnte nicht erreicht werden, somit können deine Daten momentan nicht geladen werden." +
-                                                    "\n\nBitte überprüfe deine Internetverbindung und den Status von beste.schule." +
-                                                    "\n\nSollte der Fehler weiterhin auftreten, versuche dich erneut anzumelden.",
+                                            text = stringResource(Res.string.home_not_reachable),
                                             modifier = Modifier.padding(20.dp),
                                             textAlign = TextAlign.Center,
                                             style = typography.bodyLarge,
                                         )
                                     } else if (besteSchuleDown) {
                                         Text(
-                                            text =
-                                                "beste.schule ist gerade nicht erreichbar, z.B. wegen Wartungsarbeiten." +
-                                                    "\n\nBis dahin werden deine zuletzt geladenen Daten im Offline-Modus angezeigt.",
+                                            text = stringResource(Res.string.home_beste_schule_down),
                                             modifier = Modifier.padding(20.dp),
                                             textAlign = TextAlign.Center,
                                             style = typography.bodyLarge,
                                         )
                                     } else {
-                                        var greeting by rememberSaveable { mutableStateOf("") }
+                                        var greeting by rememberSaveable { mutableStateOf(emptyList<Int>()) }
+                                        var greetingName by rememberSaveable { mutableStateOf<String?>(null) }
                                         LaunchedEffect(viewModel.user.value) {
                                             val student =
                                                 viewModel.user.value
                                                     ?.students
                                                     ?.find { it.id.toString() == viewModel.studentId.value }
                                             if (student != null && greeting.isEmpty()) {
-                                                greeting = getGreeting(student.forename ?: "du")
+                                                greetingName = student.forename
+                                                greeting = getGreeting()
                                             }
                                         }
                                         EnhancedAnimatedContent(greeting) {
                                             Text(
-                                                text = it,
+                                                text = greetingText(it, greetingName),
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
@@ -518,17 +566,18 @@ fun Home(
                                                             indication = null,
                                                             enabled = !viewModel.isBesteSchuleNotReachable.value,
                                                         ) {
-                                                            var newGreeting = greeting
-                                                            while (newGreeting == greeting) {
-                                                                newGreeting =
-                                                                    getGreeting(
-                                                                        viewModel.user.value
-                                                                            ?.students
-                                                                            ?.find { it.id.toString() == viewModel.studentId.value }
-                                                                            ?.forename ?: "du",
-                                                                    )
+                                                            scope.launch {
+                                                                var newGreeting = greeting
+                                                                while (newGreeting == greeting) {
+                                                                    newGreeting = getGreeting()
+                                                                }
+                                                                greetingName =
+                                                                    viewModel.user.value
+                                                                        ?.students
+                                                                        ?.find { it.id.toString() == viewModel.studentId.value }
+                                                                        ?.forename
+                                                                greeting = newGreeting
                                                             }
-                                                            greeting = newGreeting
                                                             vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
                                                         },
                                                 textAlign = TextAlign.Center,
@@ -584,7 +633,7 @@ fun Home(
                                 ) {
                                     Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                         Text(
-                                            text = "Noten",
+                                            text = stringResource(Res.string.nav_grades),
                                             modifier =
                                                 Modifier
                                                     .align(Alignment.Center)
@@ -609,7 +658,7 @@ fun Home(
                                             ) {
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Refresh,
-                                                    contentDescription = "Noten aktualisieren",
+                                                    contentDescription = stringResource(Res.string.home_grades_refresh),
                                                 )
                                             }
                                         }
@@ -628,7 +677,7 @@ fun Home(
                                                                 ListItem(
                                                                     supportingContent = {
                                                                         Column {
-                                                                            Text("${it.type} vom ${formateDate(it.givenAt)}")
+                                                                            Text(stringResource(Res.string.home_grade_type_and_date, it.type, formateDate(it.givenAt)))
                                                                         }
                                                                     },
                                                                     leadingContent = {
@@ -645,7 +694,7 @@ fun Home(
                                             }
                                             if (showUsageHints) {
                                                 Text(
-                                                    text = "Tippen, um ${if (showGreetings) "deine" else "die"} Noten ansehen und analysieren zu können",
+                                                    text = stringResource(if (showGreetings) Res.string.home_grades_hint else Res.string.home_grades_hint_neutral),
                                                     modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                     textAlign = TextAlign.Center,
                                                 )
@@ -676,9 +725,9 @@ fun Home(
                                         .background(colorScheme.surfaceContainerHighest.copy(0.7f))
                                         .scatteredIconBackground(
                                             items =
-                                                remember {
-                                                    listOf("1,0", "1,3", "1,7", "2,0", "2,4", "15", "14", "13", "12", "11", "900", "823", "P1", "P4", "LK", "Q2")
-                                                        .map { ScatterItem.TextItem(it) } +
+                                                remember(formats) {
+                                                    listOf("1.0", "1.3", "1.7", "2.0", "2.4", "15", "14", "13", "12", "11", "900", "823", "P1", "P4", "LK", "Q2")
+                                                        .map { ScatterItem.TextItem(formats.decimal(it)) } +
                                                         listOf(
                                                             MaterialSymbols.Rounded.Workspace_premium,
                                                             MaterialSymbols.Rounded.School,
@@ -709,7 +758,7 @@ fun Home(
                                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Abitur-Prognose",
+                                                text = stringResource(Res.string.home_abitur_title),
                                                 modifier = Modifier.align(Alignment.Center),
                                                 fontFamily = FontFamilies.KeaniaOne,
                                                 style = typography.headlineSmall,
@@ -724,16 +773,16 @@ fun Home(
                                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                                 EnhancedAnimatedContent(abiTotal?.let(::abiTenths), contentAlignment = Alignment.Center) { tenths ->
                                                     Text(
-                                                        text = tenths?.let(::formatTenths) ?: "–",
+                                                        text = tenths?.let { formatTenths(it, formats) } ?: "-",
                                                         fontFamily = FontFamilies.Sniglet,
                                                         fontSize = 48.sp,
                                                         color = colorScheme.primary,
                                                     )
                                                 }
-                                                Text("$animatedAbiTotal von 900 Punkten", Modifier.padding(bottom = 10.dp))
+                                                Text(stringResource(Res.string.home_abitur_points, animatedAbiTotal), Modifier.padding(bottom = 10.dp))
                                                 if (showUsageHints) {
                                                     Text(
-                                                        text = "Tippen, um den Abiturrechner zu öffnen",
+                                                        text = stringResource(Res.string.home_abitur_hint),
                                                         modifier = Modifier.padding(10.dp),
                                                         textAlign = TextAlign.Center,
                                                     )
@@ -796,7 +845,7 @@ fun Home(
                                 ) {
                                     Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                         Text(
-                                            text = "Stundenplan",
+                                            text = stringResource(Res.string.nav_timetable),
                                             modifier =
                                                 Modifier
                                                     .align(Alignment.Center)
@@ -821,7 +870,7 @@ fun Home(
                                             ) {
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Refresh,
-                                                    contentDescription = "Stundenplan aktualisieren",
+                                                    contentDescription = stringResource(Res.string.home_timetable_refresh),
                                                 )
                                             }
                                         }
@@ -999,7 +1048,12 @@ fun Home(
                                                                                                     buildAnnotatedString {
                                                                                                         withStyle(SpanStyle(color = colorScheme.onSecondaryContainer)) {
                                                                                                             append(
-                                                                                                                it.type?.name?.replace("Substitution Plan", "Vertretungsplan")
+                                                                                                                it.type
+                                                                                                                    ?.name
+                                                                                                                    ?.replace(
+                                                                                                                        "Substitution Plan",
+                                                                                                                        stringResource(Res.string.home_timetable_substitution_plan),
+                                                                                                                    )
                                                                                                                     ?: "?",
                                                                                                             )
                                                                                                             append(":")
@@ -1007,7 +1061,9 @@ fun Home(
                                                                                                         append(if (it.description?.contains('\n') == true) "\n" else " ")
                                                                                                         append(
                                                                                                             it.description?.parseMarkdown()
-                                                                                                                ?: AnnotatedString("Keine Beschreibung"),
+                                                                                                                ?: AnnotatedString(
+                                                                                                                    stringResource(Res.string.home_timetable_no_description),
+                                                                                                                ),
                                                                                                         )
                                                                                                     },
                                                                                                 modifier = Modifier.padding(vertical = 5.dp),
@@ -1047,7 +1103,10 @@ fun Home(
                                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                                 ) {
                                                                                     Icon(MaterialSymbols.Rounded.News, null, Modifier.padding(end = 10.dp))
-                                                                                    Text(note.description?.parseMarkdown() ?: AnnotatedString("Keine Beschreibung vorhanden"))
+                                                                                    Text(
+                                                                                        note.description?.parseMarkdown()
+                                                                                            ?: AnnotatedString(stringResource(Res.string.home_timetable_no_note_description)),
+                                                                                    )
                                                                                 }
                                                                             }
                                                                         }
@@ -1065,11 +1124,12 @@ fun Home(
                                                                                     modifier = Modifier.padding(end = 10.dp),
                                                                                     tint = entry.color?.let { Color(it) } ?: colorScheme.error,
                                                                                 )
+                                                                                val title = entry.displayTitle.resolve()
                                                                                 Text(
                                                                                     if (entry.subjectName.isNullOrBlank()) {
-                                                                                        entry.title
+                                                                                        title
                                                                                     } else {
-                                                                                        "${entry.subjectName}: ${entry.title}"
+                                                                                        "${entry.subjectName}: $title"
                                                                                     },
                                                                                 )
                                                                             }
@@ -1083,7 +1143,7 @@ fun Home(
                                             }
                                             if (showUsageHints) {
                                                 Text(
-                                                    text = "Tippen, um ${if (showGreetings) "deinen" else "den"} wöchentlichen Stundenplan zu sehen",
+                                                    text = stringResource(if (showGreetings) Res.string.home_timetable_hint else Res.string.home_timetable_hint_neutral),
                                                     modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                     textAlign = TextAlign.Center,
                                                 )
@@ -1147,7 +1207,7 @@ fun Home(
                                 ) {
                                     Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                         Text(
-                                            text = "Fächer und Lehrer",
+                                            text = stringResource(Res.string.nav_subjects_and_teachers),
                                             modifier =
                                                 Modifier
                                                     .align(Alignment.Center)
@@ -1169,7 +1229,7 @@ fun Home(
                                         Column(Modifier.fillMaxWidth()) {
                                             if (showUsageHints) {
                                                 Text(
-                                                    text = "Tippen, um einen Überblick über Fächer und Lehrer zu bekommen",
+                                                    text = stringResource(Res.string.home_subjects_and_teachers_hint),
                                                     modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                     textAlign = TextAlign.Center,
                                                 )
@@ -1250,16 +1310,16 @@ fun Home(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                                     ) {
                                                         listOf(
-                                                            Triple("Noten", MaterialSymbols.Rounded.School, "grades"),
-                                                            Triple("Stundenplan", MaterialSymbols.Rounded.Date_range, "timetables"),
-                                                            Triple("Mitteilungen", MaterialSymbols.Rounded.Campaign, "announcements"),
-                                                            Triple("Einträge", MaterialSymbols.Rounded.Sticky_note_2, "notes"),
-                                                            Triple("Klassenbuch", MaterialSymbols.Rounded.Menu_book, "journal"),
-                                                            Triple("Fehlzeiten", MaterialSymbols.Rounded.Event_busy, "absences"),
+                                                            Triple(Res.string.home_website_grades, MaterialSymbols.Rounded.School, "grades"),
+                                                            Triple(Res.string.home_website_timetable, MaterialSymbols.Rounded.Date_range, "timetables"),
+                                                            Triple(Res.string.home_website_announcements, MaterialSymbols.Rounded.Campaign, "announcements"),
+                                                            Triple(Res.string.home_website_entries, MaterialSymbols.Rounded.Sticky_note_2, "notes"),
+                                                            Triple(Res.string.home_website_class_register, MaterialSymbols.Rounded.Menu_book, "journal"),
+                                                            Triple(Res.string.home_website_absences, MaterialSymbols.Rounded.Event_busy, "absences"),
                                                         ).forEach { [label, icon, page] ->
                                                             AssistChip(
                                                                 onClick = { openWebsite(BesteSchuleWebsite.studentUrl(studentId, page)) },
-                                                                label = { Text(label) },
+                                                                label = { Text(stringResource(label)) },
                                                                 leadingIcon = { Icon(icon, null, Modifier.size(AssistChipDefaults.IconSize)) },
                                                                 shape = RoundedCornerShape(50),
                                                                 colors = AssistChipDefaults.assistChipColors(containerColor = colorScheme.surfaceContainerHigh.copy(0.6f)),
@@ -1270,7 +1330,7 @@ fun Home(
                                                 }
                                                 if (showUsageHints) {
                                                     Text(
-                                                        text = "Tippen, um die beste.schule-Webseite direkt angemeldet zu öffnen",
+                                                        text = stringResource(Res.string.home_website_hint),
                                                         modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                         textAlign = TextAlign.Center,
                                                     )
@@ -1317,7 +1377,7 @@ fun Home(
                                 ) {
                                     Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                         Text(
-                                            text = "Jahresinformationen",
+                                            text = stringResource(Res.string.home_stats_title),
                                             modifier = Modifier.align(Alignment.Center),
                                             style = typography.headlineSmall,
                                         )
@@ -1335,7 +1395,7 @@ fun Home(
                                             ) {
                                                 Icon(
                                                     imageVector = MaterialSymbols.Rounded.Refresh,
-                                                    contentDescription = "Statistiken aktualisieren",
+                                                    contentDescription = stringResource(Res.string.home_stats_refresh),
                                                 )
                                             }
                                         }
@@ -1360,11 +1420,10 @@ fun Home(
                                                             )
                                                             Text(
                                                                 text =
-                                                                    if (showGreetings) {
-                                                                        "Du hast aktuell ${(progress * 100).roundToInt()}% des Schuljahres geschafft"
-                                                                    } else {
-                                                                        "Aktuell sind ${(progress * 100).roundToInt()}% des Schuljahres vergangen"
-                                                                    },
+                                                                    stringResource(
+                                                                        if (showGreetings) Res.string.home_stats_progress else Res.string.home_stats_progress_neutral,
+                                                                        (progress * 100).roundToInt(),
+                                                                    ),
                                                                 modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                                 textAlign = TextAlign.Center,
                                                             )
@@ -1374,7 +1433,7 @@ fun Home(
                                             }
                                             if (showUsageHints) {
                                                 Text(
-                                                    text = "Tippen, um Informationen zum aktuellen Schuljahr zu erhalten",
+                                                    text = stringResource(Res.string.home_stats_hint),
                                                     modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                     textAlign = TextAlign.Center,
                                                 )
@@ -1419,7 +1478,7 @@ fun Home(
                                     ) {
                                         Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Unterrichtszeiten",
+                                                text = stringResource(Res.string.home_times_title),
                                                 modifier = Modifier.align(Alignment.Center),
                                                 style = typography.headlineSmall,
                                             )
@@ -1433,7 +1492,7 @@ fun Home(
                                             Column(Modifier.fillMaxWidth()) {
                                                 if (showUsageHints) {
                                                     Text(
-                                                        text = "Tippen, um die Unterrichtszeiten ${if (showGreetings) "deiner" else "der"} Schule anschauen zu können",
+                                                        text = stringResource(if (showGreetings) Res.string.home_times_hint else Res.string.home_times_hint_neutral),
                                                         modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                         textAlign = TextAlign.Center,
                                                     )
@@ -1479,7 +1538,7 @@ fun Home(
                                     ) {
                                         Box(Modifier.fillMaxWidth().padding(10.dp).padding(top = 10.dp)) {
                                             Text(
-                                                text = "Account- und Schuldaten",
+                                                text = stringResource(Res.string.home_account_title),
                                                 modifier = Modifier.align(Alignment.Center),
                                                 textAlign = TextAlign.Center,
                                                 style = typography.headlineSmall,
@@ -1494,7 +1553,7 @@ fun Home(
                                             Column(Modifier.fillMaxWidth()) {
                                                 if (showUsageHints) {
                                                     Text(
-                                                        text = "Tippen, um ${if (showGreetings) "deine" else "die"} Account- und Schuldaten einsehen zu können",
+                                                        text = stringResource(if (showGreetings) Res.string.home_account_hint else Res.string.home_account_hint_neutral),
                                                         modifier = Modifier.padding(10.dp).align(Alignment.CenterHorizontally),
                                                         textAlign = TextAlign.Center,
                                                     )
@@ -1522,7 +1581,7 @@ fun Home(
                                             viewModel.user.value
                                                 ?.year
                                                 ?.name
-                                                ?.let { "Schuljahr $it" } ?: "Schuljahr wählen",
+                                                ?.let { stringResource(Res.string.home_year_selected, it) } ?: stringResource(Res.string.home_year_choose),
                                         )
                                     }
                                 }

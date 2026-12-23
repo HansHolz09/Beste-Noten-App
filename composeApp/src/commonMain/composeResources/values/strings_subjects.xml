@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subjects_tab_subjects">Fächer</string>
+    <string name="subjects_tab_teachers">Lehrer</string>
+
+    <string name="subjects_no_subjects">Keine Fächer vorhanden</string>
+    <string name="subjects_no_teachers">Keine Lehrer vorhanden</string>
+    <string name="subjects_no_teacher">Kein Lehrer</string>
+    <string name="subjects_unknown_subject">unbekanntes Fach</string>
+</resources>

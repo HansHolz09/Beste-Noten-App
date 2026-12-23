@@ -80,6 +80,45 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_apply
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.action_continue
+import bestenotenapp.composeapp.generated.resources.action_done
+import bestenotenapp.composeapp.generated.resources.action_save
+import bestenotenapp.composeapp.generated.resources.homework_add_another_reminder
+import bestenotenapp.composeapp.generated.resources.homework_add_entry
+import bestenotenapp.composeapp.generated.resources.homework_add_reminder
+import bestenotenapp.composeapp.generated.resources.homework_add_type
+import bestenotenapp.composeapp.generated.resources.homework_date
+import bestenotenapp.composeapp.generated.resources.homework_delete_entry
+import bestenotenapp.composeapp.generated.resources.homework_delete_type
+import bestenotenapp.composeapp.generated.resources.homework_description
+import bestenotenapp.composeapp.generated.resources.homework_done
+import bestenotenapp.composeapp.generated.resources.homework_edit_entry
+import bestenotenapp.composeapp.generated.resources.homework_edit_types
+import bestenotenapp.composeapp.generated.resources.homework_mark_done
+import bestenotenapp.composeapp.generated.resources.homework_mark_not_done
+import bestenotenapp.composeapp.generated.resources.homework_move
+import bestenotenapp.composeapp.generated.resources.homework_move_entry
+import bestenotenapp.composeapp.generated.resources.homework_move_removes_reminders
+import bestenotenapp.composeapp.generated.resources.homework_new_type
+import bestenotenapp.composeapp.generated.resources.homework_next_lesson
+import bestenotenapp.composeapp.generated.resources.homework_next_lesson_not_found
+import bestenotenapp.composeapp.generated.resources.homework_next_lesson_searching
+import bestenotenapp.composeapp.generated.resources.homework_next_lesson_unknown_subject
+import bestenotenapp.composeapp.generated.resources.homework_reminder
+import bestenotenapp.composeapp.generated.resources.homework_reminder_error_past
+import bestenotenapp.composeapp.generated.resources.homework_reminder_error_same_day
+import bestenotenapp.composeapp.generated.resources.homework_reminder_error_too_early
+import bestenotenapp.composeapp.generated.resources.homework_remove_reminder
+import bestenotenapp.composeapp.generated.resources.homework_select_date
+import bestenotenapp.composeapp.generated.resources.homework_select_time
+import bestenotenapp.composeapp.generated.resources.homework_title
+import bestenotenapp.composeapp.generated.resources.homework_untitled_note
+import bestenotenapp.composeapp.generated.resources.homework_whole_day
+import bestenotenapp.composeapp.generated.resources.homework_whole_day_description
+import bestenotenapp.composeapp.generated.resources.unknown_subject
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Add_task
@@ -117,6 +156,7 @@ import com.hansholz.bestenotenapp.homework.HomeworkSource
 import com.hansholz.bestenotenapp.homework.HomeworkStatus
 import com.hansholz.bestenotenapp.homework.HomeworkType
 import com.hansholz.bestenotenapp.homework.MAX_HOMEWORK_REMINDERS
+import com.hansholz.bestenotenapp.homework.displayTitle
 import com.hansholz.bestenotenapp.homework.hasTypeAsTitle
 import com.hansholz.bestenotenapp.homework.newHomeworkId
 import com.hansholz.bestenotenapp.homework.reminders
@@ -129,10 +169,12 @@ import com.hansholz.bestenotenapp.main.LocalShowOnlyRelevantData
 import com.hansholz.bestenotenapp.main.LocalTimetableBlockViewEnabled
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.TimetableLessonBlock
 import com.hansholz.bestenotenapp.utils.createTimetableLessonBlocks
 import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.formateDate
+import com.hansholz.bestenotenapp.utils.resolve
 import com.hansholz.bestenotenapp.utils.withRelevantLessons
 import com.materialkolor.ktx.contrastRatio
 import kotlinx.coroutines.delay
@@ -149,6 +191,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -164,12 +207,12 @@ fun LazyListScope.homeworkItems(
     itemsIndexed(homework) { index, entry ->
         val done = entry.status == HomeworkStatus.DONE
         PreferenceItem(
-            title = entry.title,
+            title = entry.displayTitle.resolve(),
             subtitle =
                 listOfNotNull(
                     buildList {
-                        if (!entry.hasTypeAsTitle) add(entry.type.label)
-                        if (done) add("erledigt")
+                        if (!entry.hasTypeAsTitle) add(entry.type.label.resolve())
+                        if (done) add(stringResource(Res.string.homework_done))
                         entry.reminders.forEach { add(it.formatReminder()) }
                     }.joinToString(" · ").ifEmpty { null },
                     entry.description,
@@ -196,7 +239,7 @@ fun LazyListScope.homeworkItems(
                 ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Done,
-                        contentDescription = if (done) "Als nicht erledigt markieren" else "Als erledigt markieren",
+                        contentDescription = stringResource(if (done) Res.string.homework_mark_not_done else Res.string.homework_mark_done),
                         tint = if (done) colorScheme.primary else colorScheme.onSurfaceVariant,
                     )
                 }
@@ -232,6 +275,7 @@ fun HomeworkEditorDialog(
     val homeworkTypesState = LocalHomeworkTypes.current
     val homeworkTypes = homeworkTypesState.value
     var type by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.type ?: homeworkTypes.firstOrNull() ?: HomeworkType.HOMEWORK) }
+    val defaultTitle = if (type == HomeworkType.NOTE) stringResource(Res.string.homework_untitled_note) else type.label.resolve()
     val typeColorOf = { option: HomeworkType ->
         homeworkTypeColorsState.value[option.value] ?: initialEntry?.color?.takeIf { initialEntry.type == option }
     }
@@ -266,9 +310,9 @@ fun HomeworkEditorDialog(
                         it.toInstant(timeZone)
                 ).inWholeMinutes
             when {
-                minutesBefore < 0 -> "Alle Erinnerungen müssen an einem Tag zuvor liegen."
-                it !in initialEntry?.reminders.orEmpty() && it <= Clock.System.now().toLocalDateTime(timeZone) -> "Neue Erinnerungen müssen in der Zukunft liegen."
-                minutesBefore !in 0..40_320L -> "Alle Erinnerungen dürfen höchstens 4 Wochen vor der Fälligkeit liegen."
+                minutesBefore < 0 -> Res.string.homework_reminder_error_same_day
+                it !in initialEntry?.reminders.orEmpty() && it <= Clock.System.now().toLocalDateTime(timeZone) -> Res.string.homework_reminder_error_past
+                minutesBefore !in 0..40_320L -> Res.string.homework_reminder_error_too_early
                 else -> null
             }
         }
@@ -277,7 +321,7 @@ fun HomeworkEditorDialog(
         val title =
             titleState.text
                 .trim()
-                .ifEmpty { type.label }
+                .ifEmpty { defaultTitle }
                 .toString()
         val description =
             descriptionState.text
@@ -303,7 +347,7 @@ fun HomeworkEditorDialog(
             }
         },
         icon = { Icon(if (initialEntry == null) MaterialSymbols.Rounded.Add_task else MaterialSymbols.Rounded.Task_alt, null) },
-        title = { Text(if (initialEntry == null) "Eintrag hinzufügen" else "Eintrag bearbeiten") },
+        title = { Text(stringResource(if (initialEntry == null) Res.string.homework_add_entry else Res.string.homework_edit_entry)) },
         text = {
             val editorScrollState = rememberScrollState()
             Column(
@@ -323,8 +367,8 @@ fun HomeworkEditorDialog(
                             .fillMaxWidth()
                             .onFocusChanged { titleFocused = it.isFocused },
                     labelPosition = TextFieldLabelPosition.Cutout(isAlwaysMinimized = true),
-                    label = { Text("Titel") },
-                    placeholder = { Text(type.label) },
+                    label = { Text(stringResource(Res.string.homework_title)) },
+                    placeholder = { Text(type.label.resolve()) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     onKeyboardAction = { descriptionFocusRequester.requestFocus() },
                     lineLimits = TextFieldLineLimits.SingleLine,
@@ -337,7 +381,7 @@ fun HomeworkEditorDialog(
                             .fillMaxWidth()
                             .focusRequester(descriptionFocusRequester)
                             .onFocusChanged { descriptionFocused = it.isFocused },
-                    label = { Text("Beschreibung") },
+                    label = { Text(stringResource(Res.string.homework_description)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
                     enabled = !busy,
@@ -362,7 +406,7 @@ fun HomeworkEditorDialog(
                                 type = option
                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             },
-                            label = { Text(option.label, Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = { Text(option.label.resolve(), Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             enabled = !busy,
                             colors =
                                 FilterChipDefaults.filterChipColors(
@@ -387,7 +431,7 @@ fun HomeworkEditorDialog(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Edit_note,
-                            contentDescription = "Eintragstypen bearbeiten",
+                            contentDescription = stringResource(Res.string.homework_edit_types),
                         )
                     }
                 }
@@ -418,7 +462,7 @@ fun HomeworkEditorDialog(
                                         ) {
                                             Icon(
                                                 imageVector = MaterialSymbols.Rounded.Close,
-                                                contentDescription = "Erinnerung entfernen",
+                                                contentDescription = stringResource(Res.string.homework_remove_reminder),
                                             )
                                         }
                                     }
@@ -437,14 +481,14 @@ fun HomeworkEditorDialog(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 EnhancedAnimatedContent(reminders.any { it != null }) {
-                                    Text(if (it) "Weitere Erinnerung einrichten" else "Erinnerung einrichten")
+                                    Text(stringResource(if (it) Res.string.homework_add_another_reminder else Res.string.homework_add_reminder))
                                 }
                             }
                         }
                     }
                     EnhancedAnimatedContent(reminderError) { reminderError ->
                         reminderError?.let {
-                            Text(it, color = colorScheme.error, style = typography.bodySmall)
+                            Text(stringResource(it), color = colorScheme.error, style = typography.bodySmall)
                         }
                     }
                 }
@@ -469,7 +513,7 @@ fun HomeworkEditorDialog(
                     },
                     enabled = !busy && reminderError == null,
                 ) {
-                    Text("Speichern")
+                    Text(stringResource(Res.string.action_save))
                 }
                 EnhancedAnimatedVisibility(saving) {
                     CircularWavyProgressIndicator(Modifier.size(32.dp))
@@ -500,7 +544,7 @@ fun HomeworkEditorDialog(
                         ) {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.Delete,
-                                contentDescription = "Eintrag löschen",
+                                contentDescription = stringResource(Res.string.homework_delete_entry),
                             )
                         }
                         this@Row.EnhancedAnimatedVisibility(deleting) {
@@ -519,7 +563,7 @@ fun HomeworkEditorDialog(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Move_down,
-                            contentDescription = "Eintrag verschieben",
+                            contentDescription = stringResource(Res.string.homework_move_entry),
                         )
                     }
                 }
@@ -531,7 +575,7 @@ fun HomeworkEditorDialog(
                     },
                     enabled = !busy,
                 ) {
-                    Text("Abbrechen")
+                    Text(stringResource(Res.string.action_cancel))
                 }
             }
         },
@@ -540,7 +584,7 @@ fun HomeworkEditorDialog(
     HomeworkDatePickerDialog(
         visible = datePickerVisible,
         initialDate = reminders[selectedReminderIndex]?.date ?: dueDate.minus(DatePeriod(days = 1)),
-        confirmText = "Weiter",
+        confirmText = stringResource(Res.string.action_continue),
         onDismissRequest = { datePickerVisible = false },
         onConfirm = {
             selectedReminderDate = it
@@ -562,7 +606,7 @@ fun HomeworkEditorDialog(
         visible = timePickerVisible,
         withBlur = false,
         onDismissRequest = { timePickerVisible = false },
-        title = { Text("Uhrzeit wählen") },
+        title = { Text(stringResource(Res.string.homework_select_time)) },
         confirmButton = {
             EnhancedButton(
                 onClick = {
@@ -572,12 +616,12 @@ fun HomeworkEditorDialog(
                     timePickerVisible = false
                 },
             ) {
-                Text("Übernehmen")
+                Text(stringResource(Res.string.action_apply))
             }
         },
         dismissButton = {
             EnhancedOutlinedButton(onClick = { timePickerVisible = false }) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         text = {
@@ -645,7 +689,7 @@ private fun HomeworkDatePickerDialog(
         visible = visible,
         withBlur = false,
         onDismissRequest = onDismissRequest,
-        title = { Text("Datum wählen") },
+        title = { Text(stringResource(Res.string.homework_select_date)) },
         confirmButton = {
             EnhancedButton(
                 onClick = {
@@ -660,7 +704,7 @@ private fun HomeworkDatePickerDialog(
         },
         dismissButton = {
             EnhancedOutlinedButton(onClick = onDismissRequest) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         text = {
@@ -733,7 +777,7 @@ private fun HomeworkMoveDialog(
         visible = visible.value,
         onDismissRequest = { if (!moving) visible.value = false },
         icon = { Icon(MaterialSymbols.Rounded.Move_down, null) },
-        title = { Text("Eintrag verschieben") },
+        title = { Text(stringResource(Res.string.homework_move_entry)) },
         text = {
             val scrollState = rememberScrollState()
             Column(
@@ -747,12 +791,14 @@ private fun HomeworkMoveDialog(
                 if (entry.placement == HomeworkPlacement.LESSON) {
                     val next = nextLesson
                     PreferenceItem(
-                        title = "Nächste ${entry.subjectName ?: "Fach"}-Stunde",
+                        title =
+                            entry.subjectName?.let { stringResource(Res.string.homework_next_lesson, it) }
+                                ?: stringResource(Res.string.homework_next_lesson_unknown_subject),
                         subtitle =
                             when {
-                                nextLessonLoading -> "Wird gesucht …"
-                                next == null -> "Keine in den nächsten 4 Wochen gefunden"
-                                else -> "${formateDate(next.first.toString())} · ${next.second.nr}. Stunde"
+                                nextLessonLoading -> stringResource(Res.string.homework_next_lesson_searching)
+                                next == null -> stringResource(Res.string.homework_next_lesson_not_found)
+                                else -> "${formateDate(next.first.toString())} · ${lessonNumberText(next.second.nr)}"
                             },
                         icon = MaterialSymbols.Rounded.Event_repeat,
                         enabled = next != null && !moving,
@@ -771,7 +817,7 @@ private fun HomeworkMoveDialog(
                     enabled = !moving,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Datum: ${formateDate(selectedDate.toString())}")
+                    Text(stringResource(Res.string.homework_date, formateDate(selectedDate.toString())))
                 }
                 EnhancedAnimatedContent(lessonBlocks) { lessonBlocks ->
                     if (lessonBlocks == null) {
@@ -792,8 +838,13 @@ private fun HomeworkMoveDialog(
                                                 block.sourceLessons.any { it.homeworkLessonId() == entry.timetableTimeLessonId }
                                         }
                                 PreferenceItem(
-                                    title = if (lesson == null) "Ganzer Tag" else lesson.subject?.name ?: "Unbekanntes Fach",
-                                    subtitle = if (lesson == null) "Als Tagesnotiz" else "${lesson.nr}. Stunde",
+                                    title =
+                                        if (lesson == null) {
+                                            stringResource(Res.string.homework_whole_day)
+                                        } else {
+                                            lesson.subject?.name ?: stringResource(Res.string.unknown_subject)
+                                        },
+                                    subtitle = if (lesson == null) stringResource(Res.string.homework_whole_day_description) else lessonNumberText(lesson.nr),
                                     icon = if (lesson == null) MaterialSymbols.Rounded.Today else MaterialSymbols.Rounded.Schedule,
                                     enabled = !isCurrent && !moving,
                                     onClick = {
@@ -818,7 +869,7 @@ private fun HomeworkMoveDialog(
                 }
                 if (entry.reminderAt != null) {
                     Text(
-                        text = "Erinnerungen werden beim Verschieben entfernt.",
+                        text = stringResource(Res.string.homework_move_removes_reminders),
                         color = colorScheme.onSurfaceVariant,
                         style = typography.bodySmall,
                     )
@@ -844,7 +895,7 @@ private fun HomeworkMoveDialog(
                     },
                     enabled = target != null && !moving,
                 ) {
-                    Text("Verschieben")
+                    Text(stringResource(Res.string.homework_move))
                 }
                 EnhancedAnimatedVisibility(moving) {
                     CircularWavyProgressIndicator(Modifier.size(32.dp))
@@ -856,7 +907,7 @@ private fun HomeworkMoveDialog(
                 onClick = { visible.value = false },
                 enabled = !moving,
             ) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
     )
@@ -864,7 +915,7 @@ private fun HomeworkMoveDialog(
     HomeworkDatePickerDialog(
         visible = datePickerVisible,
         initialDate = selectedDate,
-        confirmText = "Übernehmen",
+        confirmText = stringResource(Res.string.action_apply),
         onDismissRequest = { datePickerVisible = false },
         onConfirm = {
             if (it != selectedDate) target = null
@@ -922,10 +973,12 @@ private fun HomeworkTypeEditorDialog(
     var newTypeFocused by remember { mutableStateOf(false) }
     var colorPickerVisible by remember { mutableStateOf(false) }
 
+    val draftLabels = draft.map { it.label.resolve() }
+
     fun addType() {
         val label = newType.text.trim().toString()
         val type = HomeworkType(label)
-        if (label.isBlank() || draft.any { it == type || it.label.equals(label, ignoreCase = true) }) return
+        if (label.isBlank() || type in draft || draftLabels.any { it.equals(label, ignoreCase = true) }) return
         draft += type
         newType.clearText()
         scope.launch {
@@ -945,7 +998,7 @@ private fun HomeworkTypeEditorDialog(
         },
         maxWidth = 400.dp,
         icon = { Icon(MaterialSymbols.Rounded.Edit_note, null) },
-        title = { Text("Eintragstypen bearbeiten") },
+        title = { Text(stringResource(Res.string.homework_edit_types)) },
         text = {
             val nativeAlignmentHaptic = LocalNativeAlignmentHaptic.current
             Column(
@@ -966,7 +1019,7 @@ private fun HomeworkTypeEditorDialog(
                         val index = draft.indexOf(option)
                         var itemCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
                         PreferenceItem(
-                            title = option.label,
+                            title = option.label.resolve(),
                             icon = MaterialSymbols.Rounded.Drag_indicator,
                             leadingContent = {
                                 AdaptiveColorPicker(
@@ -1056,7 +1109,7 @@ private fun HomeworkTypeEditorDialog(
                             ) {
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Delete,
-                                    contentDescription = "${option.label} löschen",
+                                    contentDescription = stringResource(Res.string.homework_delete_type, option.label.resolve()),
                                 )
                             }
                         }
@@ -1065,7 +1118,7 @@ private fun HomeworkTypeEditorDialog(
                 EnhancedTextField(
                     state = newType,
                     modifier = Modifier.fillMaxWidth().onFocusChanged { newTypeFocused = it.isFocused },
-                    label = { Text("Neuer Eintragstyp") },
+                    label = { Text(stringResource(Res.string.homework_new_type)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     onKeyboardAction = { addType() },
@@ -1077,13 +1130,12 @@ private fun HomeworkTypeEditorDialog(
                             },
                             enabled =
                                 newType.text.isNotBlank() &&
-                                    draft.none {
-                                        it == HomeworkType(newType.text.trim().toString()) || it.label.equals(newType.text.trim().toString(), ignoreCase = true)
-                                    },
+                                    HomeworkType(newType.text.trim().toString()) !in draft &&
+                                    draftLabels.none { it.equals(newType.text.trim().toString(), ignoreCase = true) },
                         ) {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.Add,
-                                contentDescription = "Typ hinzufügen",
+                                contentDescription = stringResource(Res.string.homework_add_type),
                             )
                         }
                     },
@@ -1092,12 +1144,12 @@ private fun HomeworkTypeEditorDialog(
         },
         confirmButton = {
             EnhancedButton(onClick = { onSave(draft.toList(), draftColors.filterKeys { key -> draft.any { it.value == key } }) }) {
-                Text("Fertig")
+                Text(stringResource(Res.string.action_done))
             }
         },
         dismissButton = {
             EnhancedOutlinedButton(onClick = onDismissRequest) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
     )
@@ -1179,7 +1231,13 @@ fun newLessonHomeworkEntry(
     )
 }
 
+@Composable
 private fun LocalDateTime.formatReminder(): String =
-    "Erinnerung: " +
-        "${day.toString().padStart(2, '0')}.${month.number.toString().padStart(2, '0')}.$year " +
-        "um ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+    stringResource(
+        Res.string.homework_reminder,
+        day.toString().padStart(2, '0'),
+        month.number.toString().padStart(2, '0'),
+        year,
+        "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}",
+        LocalFormats.current.date(date),
+    )

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu">Menu</string>
+    <string name="home_status_learn_more">Tap to learn more</string>
+    <string name="home_status_dismiss">Dismiss message</string>
+    <string name="home_switch_to_current_year">Switch to the current school year</string>
+    <string name="home_not_reachable">beste.schule couldn't be reached, so your data can't be loaded right now.\n\nPlease check your internet connection and the status of beste.schule.\n\nIf the problem persists, try logging in again.</string>
+    <string name="home_beste_schule_down">beste.schule is currently unavailable, e.g. due to maintenance.\n\nUntil it's back, your most recently loaded data is shown in offline mode.</string>
+
+    <string name="home_grades_refresh">Refresh grades</string>
+    <string name="home_grade_type_and_date">%1$s from %2$s</string>
+    <string name="home_grades_hint">Tap to view and analyze your grades</string>
+    <string name="home_grades_hint_neutral">Tap to view and analyze the grades</string>
+
+    <string name="home_abitur_title">Abitur forecast</string>
+    <string name="home_abitur_points">%1$d of 900 points</string>
+    <string name="home_abitur_hint">Tap to open the Abitur calculator</string>
+
+    <string name="home_timetable_refresh">Refresh timetable</string>
+    <string name="home_timetable_substitution_plan">Substitution plan</string>
+    <string name="home_timetable_no_description">No description</string>
+    <string name="home_timetable_no_note_description">No description available</string>
+    <string name="home_timetable_hint">Tap to view your weekly timetable</string>
+    <string name="home_timetable_hint_neutral">Tap to view the weekly timetable</string>
+
+    <string name="home_subjects_and_teachers_hint">Tap for an overview of subjects and teachers</string>
+
+    <string name="home_website_grades">Grades</string>
+    <string name="home_website_timetable">Timetable</string>
+    <string name="home_website_announcements">Announcements</string>
+    <string name="home_website_entries">Entries</string>
+    <string name="home_website_class_register">Class register</string>
+    <string name="home_website_absences">Absences</string>
+    <string name="home_website_hint">Tap to open the beste.schule website, already logged in</string>
+
+    <string name="home_stats_title">School year overview</string>
+    <string name="home_stats_refresh">Refresh statistics</string>
+    <string name="home_stats_progress">You've made it through %1$d% of the school year</string>
+    <string name="home_stats_progress_neutral">%1$d% of the school year has passed</string>
+    <string name="home_stats_hint">Tap for information about the current school year</string>
+    <string name="home_stats_intervals">Grading periods:</string>
+    <string name="home_stats_semester">Semester %1$s%3$s</string>
+    <string name="home_stats_interval">%1$s from %2$s to %3$s</string>
+    <string name="home_stats_interval_with_deadline">%1$s from %2$s to %3$s, grading deadline on %4$s</string>
+    <plurals name="home_stats_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="home_stats_holidays">School breaks:</string>
+    <string name="home_stats_holidays_period">%1$s from %2$s to %3$s</string>
+    <plurals name="home_stats_starts_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <string name="home_stats_other_free_days">Other days off: %1$s</string>
+    <plurals name="home_stats_school_days_left">
+        <item quantity="one">%1$d school day left in the school year</item>
+        <item quantity="other">%1$d school days left in the school year</item>
+    </plurals>
+    <string name="home_stats_year_data">School year data (%1$s):</string>
+    <string name="home_stats_total_data">All-time overview:</string>
+    <string name="home_stats_school_days">School days: %1$s</string>
+    <string name="home_stats_absent_days">Days missed: %1$s (%2$s excused, %3$s unexcused)</string>
+    <string name="home_stats_lessons">Lessons: %1$s</string>
+    <string name="home_stats_absent_lessons">Lessons missed: %1$s (%2$s excused, %3$s unexcused)</string>
+    <string name="home_stats_average">Average: %1$s lessons/day, %2$s% attendance</string>
+    <string name="home_stats_attendance_by_lesson">Attendance by period (%1$s):</string>
+    <string name="home_stats_attendance_by_lesson_total">Attendance by period (all time):</string>
+    <string name="home_stats_notice">Note: Although this data comes directly from beste.schule, there's no guarantee that all of it is correct.</string>
+    <string name="home_stats_notice_demo">Note: Although this data comes directly from beste.schule demo data, there's no guarantee that all of it is correct.</string>
+
+    <string name="home_holidays_summer">Summer break</string>
+    <string name="home_holidays_easter">Easter break</string>
+    <string name="home_holidays_pentecost">Pentecost break</string>
+    <string name="home_holidays_autumn">Fall break</string>
+    <string name="home_holidays_christmas">Christmas break</string>
+    <string name="home_holidays_winter">Winter break</string>
+
+    <string name="home_times_title">Class times</string>
+    <string name="home_times_hint">Tap to view your school's class times</string>
+    <string name="home_times_hint_neutral">Tap to view the school's class times</string>
+    <string name="home_times_empty">No class times available.</string>
+    <string name="home_times_lesson">Period %1$s: %2$s-%3$s</string>
+
+    <string name="home_account_title">Account and school details</string>
+    <string name="home_account_hint">Tap to view your account and school details</string>
+    <string name="home_account_hint_neutral">Tap to view the account and school details</string>
+    <string name="home_account_this_account">This account:</string>
+    <string name="home_account_student">Logged-in student:</string>
+    <string name="home_account_id">ID: %1$s</string>
+    <string name="home_account_email">Email:</string>
+    <string name="home_account_username">Username: %1$s</string>
+    <string name="home_account_role">Role: %1$s</string>
+    <string name="home_account_role_student">Student</string>
+    <string name="home_account_role_guardian">Guardian</string>
+    <string name="home_account_role_teacher">Teacher</string>
+    <string name="home_account_role_management">Manager</string>
+    <string name="home_account_role_moderator">Moderator</string>
+    <string name="home_account_role_admin">Administrator</string>
+    <string name="home_account_name">Name: %1$s</string>
+    <string name="home_account_level_lower_secondary">Grade level: %1$s (lower secondary)</string>
+    <string name="home_account_level_upper_secondary">Grade level: %1$s (upper secondary)</string>
+    <string name="home_account_level">Grade level: %1$s</string>
+    <string name="home_account_gender">Gender: %1$s</string>
+    <string name="home_account_gender_male">male</string>
+    <string name="home_account_gender_female">female</string>
+    <string name="home_account_guardians">Guardians: %1$s</string>
+    <string name="home_account_address">Address:</string>
+
+    <string name="home_year_title">School year</string>
+    <string name="home_year_empty">No school years available.</string>
+    <string name="home_year_selected">School year %1$s</string>
+    <string name="home_year_choose">Choose school year</string>
+</resources>

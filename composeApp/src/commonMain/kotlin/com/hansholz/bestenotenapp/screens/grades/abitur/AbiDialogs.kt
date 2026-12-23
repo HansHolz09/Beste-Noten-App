@@ -42,6 +42,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_advanced_courses_text
+import bestenotenapp.composeapp.generated.resources.abitur_assign_subjects
+import bestenotenapp.composeapp.generated.resources.abitur_assign_subjects_text
+import bestenotenapp.composeapp.generated.resources.abitur_detect_group
+import bestenotenapp.composeapp.generated.resources.abitur_group_detected
+import bestenotenapp.composeapp.generated.resources.abitur_remove
+import bestenotenapp.composeapp.generated.resources.action_apply
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.action_got_it
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Info
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
@@ -62,6 +74,7 @@ import com.hansholz.bestenotenapp.components.gradeQualityColor
 import com.hansholz.bestenotenapp.components.preferenceShape
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.theme.FontFamilies
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AbiLeistungskursDialog(
@@ -77,9 +90,9 @@ fun AbiLeistungskursDialog(
     var selection by remember(visible, initialSelection, isLoading) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
     ListDialog(
         visible = visible,
-        title = "Leistungskurse",
+        title = stringResource(Res.string.abitur_advanced_courses),
         icon = MaterialSymbols.Rounded.Workspace_premium,
-        options = subjects.map { ListDialogOption(it.name, it.group.label, enabled = it.id in selection || selection.size < lkCount) },
+        options = subjects.map { ListDialogOption(it.name, stringResource(it.group.label), enabled = it.id in selection || selection.size < lkCount) },
         selected = subjects.indices.filter { subjects[it].id in selection }.toSet(),
         onSelect = { index ->
             val id = subjects[index].id
@@ -87,12 +100,12 @@ fun AbiLeistungskursDialog(
         },
         onDismissRequest = onDismissRequest,
         multiSelect = true,
-        text = "${selection.size} von $lkCount gewählt. Leistungskurse sind automatisch deine ersten Prüfungsfächer.",
+        text = stringResource(Res.string.abitur_advanced_courses_text, selection.size, lkCount),
         dismissible = !required,
-        confirmText = "Übernehmen",
+        confirmText = stringResource(Res.string.action_apply),
         confirmEnabled = selection.isNotEmpty(),
         onConfirm = { onConfirm(selection) },
-        dismissText = if (required) null else "Abbrechen",
+        dismissText = if (required) null else stringResource(Res.string.action_cancel),
         isLoading = isLoading,
     )
 }
@@ -152,7 +165,7 @@ fun AbiPointsDialog(
             if (value != null) {
                 {
                     EnhancedOutlinedButton(onClick = { onSelect(null) }) {
-                        Text("Entfernen")
+                        Text(stringResource(Res.string.abitur_remove))
                     }
                 }
             } else {
@@ -160,7 +173,7 @@ fun AbiPointsDialog(
             },
         confirmButton = {
             EnhancedButton(onClick = onDismissRequest) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
     )
@@ -211,7 +224,7 @@ fun AbiInfoDialog(
         },
         confirmButton = {
             EnhancedButton(onClick = onDismissRequest) {
-                Text("Verstanden")
+                Text(stringResource(Res.string.action_got_it))
             }
         },
     )
@@ -236,7 +249,7 @@ fun AbiSubjectGroupDialog(
         onDismissRequest = onDismissRequest,
         maxWidth = 420.dp,
         icon = { Icon(MaterialSymbols.Rounded.Workspaces, null) },
-        title = { Text("Fächer zuordnen") },
+        title = { Text(stringResource(Res.string.abitur_assign_subjects)) },
         text = {
             EnhancedAnimatedContent(isLoading) { isLoading ->
                 if (isLoading) {
@@ -246,7 +259,7 @@ fun AbiSubjectGroupDialog(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "Die Fachgruppe bestimmt, für welche Belegungs- und Prüfungsregeln ein Fach zählt.",
+                            stringResource(Res.string.abitur_assign_subjects_text),
                             Modifier.fillMaxWidth(),
                             colorScheme.onSurface.copy(alpha = 0.9f),
                             textAlign = TextAlign.Center,
@@ -260,7 +273,8 @@ fun AbiSubjectGroupDialog(
                             itemsIndexed(orderedSubjects, key = { _, subject -> subject.id }) { index, subject ->
                                 PreferenceItem(
                                     title = subject.name,
-                                    subtitle = subject.group.label + if (subject.id in overrides) "" else " (erkannt)",
+                                    subtitle =
+                                        stringResource(subject.group.label).let { if (subject.id in overrides) it else stringResource(Res.string.abitur_group_detected, it) },
                                     position =
                                         when {
                                             orderedSubjects.lastIndex == 0 -> PreferencePosition.Single
@@ -278,7 +292,7 @@ fun AbiSubjectGroupDialog(
                                         EnhancedDropdownMenu(
                                             expanded = expandedSubject == subject.id,
                                             onDismissRequest = { expandedSubject = null },
-                                            options = listOf("Automatisch erkennen") + SubjectGroup.entries.map { it.label },
+                                            options = listOf(stringResource(Res.string.abitur_detect_group)) + SubjectGroup.entries.map { stringResource(it.label) },
                                             selectedIndex = overrides[subject.id]?.let { it.ordinal + 1 } ?: 0,
                                             onSelect = { onAssign(subject.id, SubjectGroup.entries.getOrNull(it - 1)) },
                                         )
@@ -293,7 +307,7 @@ fun AbiSubjectGroupDialog(
         },
         confirmButton = {
             EnhancedButton(onClick = onDismissRequest) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
     )

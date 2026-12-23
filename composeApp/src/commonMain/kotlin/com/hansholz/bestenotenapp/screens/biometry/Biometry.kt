@@ -16,6 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_log_out
+import bestenotenapp.composeapp.generated.resources.action_retry
+import bestenotenapp.composeapp.generated.resources.authenticate
+import bestenotenapp.composeapp.generated.resources.message_biometry_locked
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Lock
 import com.hansholz.bestenotenapp.components.EmptyStateMessage
@@ -26,6 +31,7 @@ import com.hansholz.bestenotenapp.main.LocalShowGreetings
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.navigation.Screen
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Biometry(
@@ -42,11 +48,11 @@ fun Biometry(
     }
 
     TopAppBarScaffold(
-        title = "Authentifizieren",
+        title = stringResource(Res.string.authenticate),
         hazeState = viewModel.hazeBackgroundState2,
     ) { innerPadding, topAppBarBackground ->
         EmptyStateMessage(
-            title = "Gesperrt",
+            title = stringResource(Res.string.message_biometry_locked),
             button = {
                 EnhancedAnimatedVisibility(
                     visible = biometryViewModel.isFailure,
@@ -60,7 +66,7 @@ fun Biometry(
                             },
                             modifier = Modifier.sizeIn(maxWidth = 300.dp).fillMaxWidth().padding(10.dp),
                         ) {
-                            Text("Erneut versuchen")
+                            Text(stringResource(Res.string.action_retry))
                         }
                         EnhancedButton(
                             onClick = {
@@ -71,7 +77,7 @@ fun Biometry(
                             },
                             modifier = Modifier.sizeIn(maxWidth = 300.dp).fillMaxWidth().padding(10.dp),
                         ) {
-                            Text("Abmelden")
+                            Text(stringResource(Res.string.action_log_out))
                         }
                     }
                 }

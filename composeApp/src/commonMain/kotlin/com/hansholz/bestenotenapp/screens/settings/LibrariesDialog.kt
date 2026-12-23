@@ -14,6 +14,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.settings_licenses
+import bestenotenapp.composeapp.generated.resources.settings_licenses_source
+import bestenotenapp.composeapp.generated.resources.settings_licenses_sponsor
+import bestenotenapp.composeapp.generated.resources.settings_licenses_view
+import bestenotenapp.composeapp.generated.resources.settings_licenses_website
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Local_library
 import com.hansholz.bestenotenapp.components.PreferencePosition
@@ -30,6 +36,7 @@ import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.style.LibraryActionBadges
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryRow
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LibrariesDialog(settingsViewModel: SettingsViewModel) {
@@ -45,18 +52,24 @@ fun LibrariesDialog(settingsViewModel: SettingsViewModel) {
                     settingsViewModel.showLicenseDialog = false
                 },
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Local_library, null) },
-        title = { Text("Open-Source-Lizenzen") },
+        title = { Text(stringResource(Res.string.settings_licenses)) },
         text = {
             val listState = rememberLazyListState()
             LibrariesContainer(
                 libraries = libraries,
                 modifier = Modifier.scrollableEdgeFade(listState),
                 lazyListState = listState,
-                actionLabels = LibraryActionBadges(source = "Quellcode", website = "Webseite", sponsor = "Unterstützen", viewLicense = "Lizenz anzeigen"),
+                actionLabels =
+                    LibraryActionBadges(
+                        source = stringResource(Res.string.settings_licenses_source),
+                        website = stringResource(Res.string.settings_licenses_website),
+                        sponsor = stringResource(Res.string.settings_licenses_sponsor),
+                        viewLicense = stringResource(Res.string.settings_licenses_view),
+                    ),
                 detailMode = LibraryDetailMode.Sheet,
                 colors =
                     LibraryDefaults.libraryColors(
@@ -92,7 +105,7 @@ fun LibrariesDialog(settingsViewModel: SettingsViewModel) {
                         LibraryRow(library, expanded, toggle, style)
                     }
                 },
-                licenseDialogConfirmText = "Schließen",
+                licenseDialogConfirmText = stringResource(Res.string.action_close),
             )
         },
     )

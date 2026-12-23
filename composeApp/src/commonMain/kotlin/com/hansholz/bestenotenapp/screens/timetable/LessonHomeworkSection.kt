@@ -19,6 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.homework_add_entry
+import bestenotenapp.composeapp.generated.resources.homework_entries
+import bestenotenapp.composeapp.generated.resources.homework_mark_done
+import bestenotenapp.composeapp.generated.resources.homework_mark_not_done
+import bestenotenapp.composeapp.generated.resources.homework_no_lesson_entries
+import bestenotenapp.composeapp.generated.resources.homework_section_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Done
@@ -30,10 +37,14 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.homework.HomeworkEntry
 import com.hansholz.bestenotenapp.homework.HomeworkStatus
+import com.hansholz.bestenotenapp.homework.displayTitle
 import com.hansholz.bestenotenapp.homework.hasTypeAsTitle
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.utils.resolve
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LessonHomeworkSection(
@@ -64,9 +75,9 @@ fun LessonHomeworkSection(
         supportingContent = {
             Text(
                 if (homework.value.isEmpty()) {
-                    "Keine stundenspezifischen Einträge"
+                    stringResource(Res.string.homework_no_lesson_entries)
                 } else {
-                    homework.value.size.let { if (it == 1) "1 Eintrag" else "$it Einträge" }
+                    homework.value.size.let { pluralStringResource(Res.plurals.homework_entries, it, it) }
                 },
             )
         },
@@ -80,18 +91,18 @@ fun LessonHomeworkSection(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Add,
-                    contentDescription = "Eintrag hinzufügen",
+                    contentDescription = stringResource(Res.string.homework_add_entry),
                 )
             }
         },
         colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-    ) { Text("Hausaufgaben und Notizen") }
+    ) { Text(stringResource(Res.string.homework_section_title)) }
 
     homework.value.forEach { entry ->
         val done = entry.status == HomeworkStatus.DONE
         HorizontalDivider(thickness = 2.dp, color = colorScheme.outline)
         ListItem(
-            overlineContent = if (entry.hasTypeAsTitle) null else ({ Text(entry.type.label) }),
+            overlineContent = if (entry.hasTypeAsTitle) null else ({ Text(entry.type.label.resolve()) }),
             supportingContent = entry.description?.let { { Text(it) } },
             modifier =
                 Modifier
@@ -118,7 +129,7 @@ fun LessonHomeworkSection(
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Done,
-                            contentDescription = if (done) "Als nicht erledigt markieren" else "Als erledigt markieren",
+                            contentDescription = stringResource(if (done) Res.string.homework_mark_not_done else Res.string.homework_mark_done),
                             tint = if (done) colorScheme.primary else colorScheme.onSurfaceVariant,
                         )
                     }
@@ -128,7 +139,7 @@ fun LessonHomeworkSection(
                 }
             },
             colors = ListItemDefaults.colors(colorScheme.surfaceContainer.copy(0.5f)),
-        ) { Text(entry.title) }
+        ) { Text(entry.displayTitle.resolve()) }
     }
 
     HomeworkEditorDialog(

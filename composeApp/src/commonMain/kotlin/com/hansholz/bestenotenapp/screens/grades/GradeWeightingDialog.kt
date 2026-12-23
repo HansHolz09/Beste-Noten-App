@@ -38,6 +38,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.action_reset
+import bestenotenapp.composeapp.generated.resources.grades_weighting_assessment_types
+import bestenotenapp.composeapp.generated.resources.grades_weighting_automatic_exam_share
+import bestenotenapp.composeapp.generated.resources.grades_weighting_categories
+import bestenotenapp.composeapp.generated.resources.grades_weighting_current_average
+import bestenotenapp.composeapp.generated.resources.grades_weighting_decrease
+import bestenotenapp.composeapp.generated.resources.grades_weighting_exams
+import bestenotenapp.composeapp.generated.resources.grades_weighting_increase
+import bestenotenapp.composeapp.generated.resources.grades_weighting_invalid_sum
+import bestenotenapp.composeapp.generated.resources.grades_weighting_other
+import bestenotenapp.composeapp.generated.resources.grades_weighting_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Balance
@@ -54,6 +67,9 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.preferenceShape
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
+import com.hansholz.bestenotenapp.utils.LocalFormats
+import com.hansholz.bestenotenapp.utils.resolve
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun GradeWeightingDialog(
@@ -84,7 +100,7 @@ internal fun GradeWeightingDialog(
         visible = visible,
         onDismissRequest = onDismissRequest,
         icon = { Icon(MaterialSymbols.Rounded.Balance, null) },
-        title = { Text("Gewichtungen für $subjectTitle") },
+        title = { Text(stringResource(Res.string.grades_weighting_title, subjectTitle)) },
         modifier = Modifier.width(IntrinsicSize.Min).widthIn(min = 460.dp),
         text = {
             val scrollState = rememberScrollState()
@@ -94,7 +110,7 @@ internal fun GradeWeightingDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "Aktueller Schnitt: ${gradeAverageCalculator.formatAverageLabel(averageResult)}",
+                    text = stringResource(Res.string.grades_weighting_current_average, gradeAverageCalculator.formatAverageLabel(averageResult, LocalFormats.current).resolve()),
                     color = colorScheme.onSurface.copy(alpha = 0.9f),
                     textAlign = TextAlign.Center,
                 )
@@ -104,7 +120,7 @@ internal fun GradeWeightingDialog(
                     exit = fadeOut() + shrinkVertically(),
                 ) {
                     Text(
-                        text = "Die beiden Gewichtungen müssen zusammen 100% ergeben.",
+                        text = stringResource(Res.string.grades_weighting_invalid_sum),
                         color = colorScheme.error,
                         textAlign = TextAlign.Center,
                     )
@@ -115,21 +131,21 @@ internal fun GradeWeightingDialog(
                     exit = fadeOut() + shrinkVertically(),
                 ) {
                     Text(
-                        text = "Klausuren zählen nach Landesregel automatisch: bei einer Klausur im Halbjahr 1/3, bei zwei 1/2.",
+                        text = stringResource(Res.string.grades_weighting_automatic_exam_share),
                         color = colorScheme.onSurfaceVariant,
                         style = typography.bodySmall,
                         textAlign = TextAlign.Center,
                     )
                 }
                 Text(
-                    text = "Kategorien",
+                    text = stringResource(Res.string.grades_weighting_categories),
                     modifier = Modifier.padding(top = 8.dp),
                     style = typography.titleMedium,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     WeightingItem(PreferencePosition.Top) {
                         WeightControlRow(
-                            label = "KA/Klausur",
+                            label = stringResource(Res.string.grades_weighting_exams),
                             value = weighting.examWeight,
                             useWeightingInsteadOfPercent = useWeightingInsteadOfPercent,
                             onValueChange = { onCategoryWeightChanged(GradeAverageCalculator.CATEGORY_EXAM, it) },
@@ -137,7 +153,7 @@ internal fun GradeWeightingDialog(
                     }
                     WeightingItem(PreferencePosition.Bottom) {
                         WeightControlRow(
-                            label = "Sonstige",
+                            label = stringResource(Res.string.grades_weighting_other),
                             value = weighting.otherWeight,
                             useWeightingInsteadOfPercent = useWeightingInsteadOfPercent,
                             onValueChange = { onCategoryWeightChanged(GradeAverageCalculator.CATEGORY_OTHER, it) },
@@ -146,7 +162,7 @@ internal fun GradeWeightingDialog(
                 }
                 if (typeNames.isNotEmpty()) {
                     Text(
-                        text = "Leistungsarten",
+                        text = stringResource(Res.string.grades_weighting_assessment_types),
                         style = typography.titleMedium,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -175,14 +191,14 @@ internal fun GradeWeightingDialog(
             EnhancedOutlinedButton(
                 onClick = onResetToDefault,
             ) {
-                Text("Zurücksetzen")
+                Text(stringResource(Res.string.action_reset))
             }
         },
         confirmButton = {
             EnhancedButton(
                 onClick = onDismissRequest,
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
     )
@@ -239,7 +255,7 @@ private fun WeightControlRow(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Remove,
-                    contentDescription = "Verringern",
+                    contentDescription = stringResource(Res.string.grades_weighting_decrease),
                 )
             }
             EnhancedBasicTextField(
@@ -275,7 +291,7 @@ private fun WeightControlRow(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Add,
-                    contentDescription = "Erhöhen",
+                    contentDescription = stringResource(Res.string.grades_weighting_increase),
                 )
             }
         }
@@ -304,13 +320,13 @@ private fun TypeCategoryRow(
             EnhancedFilterChip(
                 selected = selectedCategory == GradeAverageCalculator.CATEGORY_EXAM,
                 onClick = { onCategorySelected(GradeAverageCalculator.CATEGORY_EXAM) },
-                label = { Text("KA/Klausur") },
+                label = { Text(stringResource(Res.string.grades_weighting_exams)) },
             )
             Spacer(Modifier.width(8.dp))
             EnhancedFilterChip(
                 selected = selectedCategory == GradeAverageCalculator.CATEGORY_OTHER,
                 onClick = { onCategorySelected(GradeAverageCalculator.CATEGORY_OTHER) },
-                label = { Text("Sonstige") },
+                label = { Text(stringResource(Res.string.grades_weighting_other)) },
             )
         }
     }

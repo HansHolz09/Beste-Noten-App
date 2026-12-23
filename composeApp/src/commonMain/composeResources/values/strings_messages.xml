@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_logged_in_as">Angemeldet als %1$s</string>
+    <string name="message_login_failed">Anmeldung fehlgeschlagen</string>
+    <string name="message_login_expired">Anmeldung abgelaufen, bitte erneut anmelden</string>
+    <string name="message_login_unsupported_role">Es sind ausschließlich Schüler- und Eltern-Accounts zulässig</string>
+    <string name="message_login_incomplete_token_remains">Die Anmeldung wurde nicht abgeschlossen. Der erstellte Zugriffstoken ist noch in der Tokenverwaltung löschbar.</string>
+    <string name="message_logged_out_token_remains">Abgemeldet. Der Zugriffstoken konnte online nicht entfernt werden, ist aber in der Tokenverwaltung löschbar.</string>
+    <string name="message_token_management">Tokenverwaltung</string>
+    <string name="message_demo_account_activated">Demo-Account aktiviert</string>
+    <string name="message_initialization_failed">Fehler bei der Initialisierung</string>
+
+    <string name="message_beste_schule_unreachable">beste.schule konnte nicht erreicht werden</string>
+    <string name="message_beste_schule_unreachable_check_connection">beste.schule ist gerade nicht erreichbar. Bitte überprüfe deine Internetverbindung.</string>
+    <string name="message_data_load_failed">Einige Daten konnten nicht von beste.schule geladen werden</string>
+    <string name="message_offline_data_cleared">Offline-Daten wurden gelöscht</string>
+    <string name="message_offline_data_clear_failed">Offline-Daten konnten nicht gelöscht werden</string>
+    <string name="message_mark_as_read_failed">Note konnte nicht als gelesen markiert werden</string>
+    <string name="message_change_year_failed">Schuljahr konnte nicht gewechselt werden</string>
+    <string name="message_choose_grades_json">JSON mit Notendaten wählen</string>
+    <string name="message_json_without_grades">JSON-Datei enthält keine Noten</string>
+    <string name="message_open_failed">Beim Öffnen ist ein Fehler aufgetreten</string>
+
+    <string name="message_homework_calendar_name">BNA Hausaufgaben</string>
+    <string name="message_homework_calendar_description">Von der Beste-Noten-App für die Hausaufgabensynchronisierung erstellt</string>
+    <string name="message_google_synced">Google Kalender wurde synchronisiert</string>
+    <string name="message_google_sync_failed">Google Kalender konnte nicht synchronisiert werden</string>
+    <string name="message_google_sync_timeout">Zeitüberschreitung bei der Google-Kalender-Synchronisierung</string>
+    <string name="message_google_sync_token_invalid">Der Sync-Token von Google Kalender ist ungültig.</string>
+    <string name="message_google_not_connected">Google Kalender ist nicht verbunden.</string>
+    <string name="message_google_unreachable">Google ist gerade nicht erreichbar.</string>
+    <string name="message_google_connect_failed">Google Kalender konnte nicht verbunden werden</string>
+    <string name="message_google_connect_failed_reason">Google Kalender konnte nicht verbunden werden: %1$s</string>
+    <string name="message_google_login_timeout">Zeitüberschreitung bei der Anmeldung.</string>
+    <string name="message_google_permissions_missing">Nicht alle benötigten Berechtigungen erteilt.</string>
+
+    <string name="message_update_available">Update verfügbar</string>
+    <string name="message_update_versions">von %1$s auf %2$s\n%3$s MB</string>
+    <string name="message_update_skip">Überspringen (%1$s/%2$s)</string>
+    <string name="message_update_download">Herunterladen</string>
+    <string name="message_update_ready">Update bereit</string>
+    <string name="message_update_restart">Neustarten</string>
+
+    <string name="message_biometry_locked">Gesperrt</string>
+    <string name="message_biometry_reason">Authentifiziere dich, um einen Einblick in deine Noten zu gestatten</string>
+    <string name="message_biometry_reason_neutral">Authentifiziere dich, um einen Einblick in die Noten zu gestatten</string>
+    <string name="message_biometry_reason_macos">eine Authentifizierung, um einen Einblick in deine Noten zu gestatten</string>
+    <string name="message_biometry_reason_macos_neutral">eine Authentifizierung, um einen Einblick in die Noten zu gestatten</string>
+</resources>

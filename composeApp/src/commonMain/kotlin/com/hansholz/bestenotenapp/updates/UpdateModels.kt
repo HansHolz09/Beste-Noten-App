@@ -19,7 +19,7 @@ internal data class GitHubReleaseAsset(
 
 internal data class AvailableUpdate(
     val version: String,
-    val size: String,
+    val size: Float,
     val releaseNotes: String,
     val downloadUrl: String,
 )

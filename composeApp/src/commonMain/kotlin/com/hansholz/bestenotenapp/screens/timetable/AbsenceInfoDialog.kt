@@ -10,6 +10,21 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.timetable_absence_confirmed
+import bestenotenapp.composeapp.generated.resources.timetable_absence_confirmed_at
+import bestenotenapp.composeapp.generated.resources.timetable_absence_created
+import bestenotenapp.composeapp.generated.resources.timetable_absence_created_at
+import bestenotenapp.composeapp.generated.resources.timetable_absence_created_at_by
+import bestenotenapp.composeapp.generated.resources.timetable_absence_created_by
+import bestenotenapp.composeapp.generated.resources.timetable_absence_not_confirmed
+import bestenotenapp.composeapp.generated.resources.timetable_absence_period
+import bestenotenapp.composeapp.generated.resources.timetable_absence_period_dates_and_times
+import bestenotenapp.composeapp.generated.resources.timetable_absence_period_day
+import bestenotenapp.composeapp.generated.resources.timetable_absence_period_days
+import bestenotenapp.composeapp.generated.resources.timetable_absence_period_times
+import bestenotenapp.composeapp.generated.resources.unknown
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.How_to_reg
 import com.hansholz.bestenotenapp.api.models.Absence
@@ -17,6 +32,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.main.LocalShowTeachersWithFirstname
 import com.hansholz.bestenotenapp.utils.formateDate
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AbsenceInfoDialog(
@@ -34,7 +50,7 @@ fun AbsenceInfoDialog(
                     visible.value = false
                 },
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.How_to_reg, null) },
@@ -44,43 +60,64 @@ fun AbsenceInfoDialog(
                 text =
                     buildAnnotatedString {
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                            append("Zeitspanne: ")
+                            append(stringResource(Res.string.timetable_absence_period) + " ")
                         }
                         append(
                             if (absence.from.takeLast(8).take(5) == "00:00" && absence.to.takeLast(8).take(5) == "23:59") {
                                 if (absence.from.take(10) == absence.to.take(10)) {
-                                    "ganztägig am ${formateDate(absence.from.take(10))}"
+                                    stringResource(Res.string.timetable_absence_period_day, formateDate(absence.from.take(10)))
                                 } else {
-                                    "vom ${formateDate(absence.from.take(10))} bis zum ${formateDate(absence.to.take(10))}"
+                                    stringResource(
+                                        Res.string.timetable_absence_period_days,
+                                        formateDate(absence.from.take(10)),
+                                        formateDate(absence.to.take(10)),
+                                    )
                                 }
                             } else if (absence.from.take(10) == absence.to.take(10)) {
-                                "am ${formateDate(absence.from.take(10))} von ${absence.from.takeLast(8).take(5)} bis ${absence.to.takeLast(8).take(5)}"
+                                stringResource(
+                                    Res.string.timetable_absence_period_times,
+                                    formateDate(absence.from.take(10)),
+                                    absence.from.takeLast(8).take(5),
+                                    absence.to.takeLast(8).take(5),
+                                )
                             } else {
-                                "vom ${formateDate(absence.from.take(10))} um ${absence.from.takeLast(8).take(5)} " +
-                                    "bis zum ${formateDate(absence.to.take(10))} um ${absence.to.takeLast(8).take(5)}"
+                                stringResource(
+                                    Res.string.timetable_absence_period_dates_and_times,
+                                    formateDate(absence.from.take(10)),
+                                    absence.from.takeLast(8).take(5),
+                                    formateDate(absence.to.take(10)),
+                                    absence.to.takeLast(8).take(5),
+                                )
                             },
                         )
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                            append("\nErstellt: ")
+                            append("\n" + stringResource(Res.string.timetable_absence_created) + " ")
                         }
+                        val teacher =
+                            absence.teacher?.let {
+                                listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ")
+                            }
                         append(
-                            absence.recordedAt?.let { "am ${formateDate(it.take(10))} um ${it.takeLast(8).take(5)}" } ?: "unbekannt",
+                            if (absence.recordedAt != null) {
+                                stringResource(
+                                    if (teacher != null) Res.string.timetable_absence_created_at_by else Res.string.timetable_absence_created_at,
+                                    formateDate(absence.recordedAt.take(10)),
+                                    absence.recordedAt.takeLast(8).take(5),
+                                    teacher.orEmpty(),
+                                )
+                            } else if (teacher != null) {
+                                stringResource(Res.string.timetable_absence_created_by, teacher)
+                            } else {
+                                stringResource(Res.string.unknown)
+                            },
                         )
-                        if (absence.teacher != null) {
-                            append(
-                                " von " +
-                                    absence.teacher.let {
-                                        listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name).joinToString(" ")
-                                    },
-                            )
-                        }
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                            append("\nBestätigt: ")
+                            append("\n" + stringResource(Res.string.timetable_absence_confirmed) + " ")
                         }
                         if (absence.verificationRecordedAt != null) {
-                            append("am ${formateDate(absence.verificationRecordedAt.take(10))}")
+                            append(stringResource(Res.string.timetable_absence_confirmed_at, formateDate(absence.verificationRecordedAt.take(10))))
                         } else {
-                            append("noch keine Bestätigung")
+                            append(stringResource(Res.string.timetable_absence_not_confirmed))
                         }
                     },
                 color = colorScheme.onSurface.copy(0.8f),

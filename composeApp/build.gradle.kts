@@ -265,7 +265,7 @@ nucleus.application {
             }
 
             dmg {
-                title = "$appName $appVersion Installieren"
+                title = "$appName $appVersion"
                 badgeIcon = iconFile
                 iconSize = 128
             }

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_name_fallback">friend</string>
+
+    <string-array name="greeting_weekday_morning">
+        <item>Good morning, %1$s! ☀️ Here's to a new day of learning!</item>
+        <item>Mornin', %1$s! ☕ Time to boot up your brain.</item>
+        <item>The early bird catches the knowledge, %1$s. 🦉</item>
+        <item>Ready for school, %1$s? Show them what you've got! 🚀</item>
+        <item>A new day, a new chance to shine, %1$s!</item>
+        <item>Good morning, %1$s. Grab a good breakfast and off you go!</item>
+        <item>Rise and shine, %1$s, a world of knowledge is waiting for you.</item>
+    </string-array>
+    <string-array name="greeting_weekday_midday">
+        <item>Hi %1$s, how's school going? 📚</item>
+        <item>Good luck in class today, %1$s! 👍</item>
+        <item>Hello %1$s. Concentrate now, then it's off to a well-deserved break.</item>
+        <item>Hey %1$s, learned anything new today? 💡</item>
+        <item>Hang in there, %1$s! Lunch isn't far off. 🥪</item>
+        <item>Hello %1$s. Stay focused, you're doing great!</item>
+        <item>Having a productive day so far, %1$s?</item>
+    </string-array>
+    <string-array name="greeting_weekday_afternoon">
+        <item>Welcome back, %1$s! 🤓 Time to rock that homework.</item>
+        <item>Hello %1$s. What's on your study plan today? ✍️</item>
+        <item>Break's over, %1$s? On to the next challenge!</item>
+        <item>Good afternoon, %1$s. A great time to let things sink in. 🧠</item>
+        <item>Done with school for today, %1$s? Time for a little review.</item>
+        <item>Hi %1$s, how was school today? Check your grades!</item>
+        <item>Afternoons are perfect for getting ahead on projects, %1$s.</item>
+    </string-array>
+    <string-array name="greeting_weekday_evening">
+        <item>Good evening, %1$s. All done for today? ✅</item>
+        <item>Time to call it a day, %1$s. You've earned it. 😌</item>
+        <item>Hey %1$s, one quick round of vocab before bed? ✨</item>
+        <item>Well done today, %1$s. Tomorrow is a new day. 🌙</item>
+        <item>Time to relax, %1$s. Even your brain needs a break sometimes.</item>
+        <item>Take a moment to look back on your day, %1$s. What did you learn?</item>
+        <item>Good evening, %1$s. Don't forget to be proud of yourself.</item>
+    </string-array>
+    <string-array name="greeting_weekend_morning">
+        <item>Happy weekend, %1$s! ☀️ Sleep well?</item>
+        <item>Good morning, %1$s! Time for a leisurely breakfast. 🥞</item>
+        <item>It's the weekend! 🎉 Any fun plans, %1$s?</item>
+        <item>Mornin', %1$s! Enjoy your day off. 😎</item>
+    </string-array>
+    <string-array name="greeting_weekend_day">
+        <item>Hello %1$s, hope you're enjoying your weekend! 😊</item>
+        <item>Hi %1$s! A little study session this weekend? Or taking it completely off? 😉</item>
+        <item>Hey %1$s, taking it easy? You've earned it!</item>
+        <item>Welcome, %1$s. Here for you on weekends too, in case you want to check your grades.</item>
+    </string-array>
+    <string-array name="greeting_any_time">
+        <item>Hello %1$s! Great to see you.</item>
+        <item>Welcome back to your grade headquarters, %1$s.</item>
+        <item>Hey %1$s, ready for a dose of knowledge?</item>
+        <item>Up at this hour, %1$s? There's always time for a little studying. 😉</item>
+        <item>Hello %1$s. Any time is a good time to learn.</item>
+        <item>Welcome, %1$s. Let's go after your goals.</item>
+    </string-array>
+
+    <string-array name="greeting_motivation">
+        <item>Knowledge is the key to success. 🔑</item>
+        <item>Every mistake is a chance to learn. ✨</item>
+        <item>Stay curious and question everything! 🤔</item>
+        <item>You've got this! 💪</item>
+        <item>Even the longest journey begins with a single step. 🌱</item>
+        <item>Believe in yourself and anything is possible. 🌟</item>
+        <item>The only way to do great work is to love what you do. ❤️</item>
+        <item>Success is the sum of small efforts, repeated day in and day out. 🎯</item>
+        <item>Be stronger than your strongest excuse.</item>
+        <item>The future belongs to those who believe in the beauty of their dreams. 🌈</item>
+        <item>Slow and steady wins the race. Keep at it!</item>
+        <item>Challenge yourself, you never know what you're capable of.</item>
+        <item>A goal without a plan is just a wish. Write it down! ✏️</item>
+        <item>Learning is like rowing upstream: stop, and you drift back. 🛶</item>
+        <item>The pain you feel today is the strength you'll feel tomorrow. 🏋️</item>
+        <item>It doesn't matter how slowly you go, as long as you don't stop. 🐢</item>
+        <item>Education is the most powerful weapon you can use to change the world. 🌍</item>
+        <item>Be better today than you were yesterday. 📈</item>
+    </string-array>
+    <string-array name="greeting_subject_ideas">
+        <item>How about a round of math practice today? 🧮</item>
+        <item>Time to hit the history books and travel back to the past. 📜</item>
+        <item>Feel like picking up a few new words in another language today? 🗣️</item>
+        <item>The world of science is waiting for you to discover it. 🔬</item>
+        <item>Let your creativity run wild in art or music class. 🎨🎶</item>
+        <item>How about a poem or a short story? It broadens your horizons. 📚</item>
+        <item>Exercise is a great way to balance out studying. Been active today? 🏃‍♀️</item>
+        <item>Don't forget to brush up on your physics and chemistry formulas, too. 🧪</item>
+        <item>Want to sharpen your geography skills? Explore the world on a map! 🗺️</item>
+    </string-array>
+    <string-array name="greeting_grade_encouragement">
+        <item>Every grade is just a snapshot. What matters is what you make of it. 📸</item>
+        <item>Remember: it's about the journey, not just the result. 🚶‍♂️</item>
+        <item>Every problem you solve brings you one step closer to your goal. 🪜</item>
+        <item>Be proud of your progress, no matter how small it seems. 💖</item>
+        <item>Good planning is half the battle. So map out your assignments carefully! 🗓️</item>
+        <item>A good grade is a reward for your hard work. Celebrate your successes! 🎉</item>
+        <item>You can learn a lot from a bad grade, too. Chin up! 👍</item>
+        <item>Your hard work will pay off, promise! 🤞</item>
+    </string-array>
+    <string-array name="greeting_weekend_tips">
+        <item>Use the weekend to recharge your batteries. 🔋</item>
+        <item>A good book and a cup of tea work wonders. 📖☕</item>
+        <item>Meet up with friends for a fresh boost of energy! 😊</item>
+        <item>How about a walk in the fresh air? 🌳☀️</item>
+        <item>Time for your hobby! What have you been meaning to get back to? 🎮</item>
+        <item>Sometimes doing nothing is the most productive thing you can do. 🧘</item>
+    </string-array>
+</resources>

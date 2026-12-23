@@ -23,6 +23,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_apply
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.choose_color
 import com.github.skydoves.colorpicker.compose.BrightnessSlider
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
@@ -31,6 +35,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.main.LocalNativeColorPicker
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AdaptiveColorPicker(
@@ -40,6 +45,7 @@ fun AdaptiveColorPicker(
     onVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val nativePicker = LocalNativeColorPicker.current
+    val title = stringResource(Res.string.choose_color)
     var visible by remember { mutableStateOf(false) }
     var anchorBounds by remember { mutableStateOf(Rect.Zero) }
     var selectedColor by remember(visible) { mutableStateOf(color) }
@@ -55,7 +61,7 @@ fun AdaptiveColorPicker(
             modifier
                 .size(40.dp)
                 .onGloballyPositioned { anchorBounds = it.boundsInWindow() }
-                .semantics { contentDescription = "Farbe wählen" },
+                .semantics { contentDescription = title },
     ) {
         Box(Modifier.size(24.dp).background(color, CircleShape))
     }
@@ -69,7 +75,7 @@ fun AdaptiveColorPicker(
         visible = visible,
         withBlur = false,
         onDismissRequest = { visible = false },
-        title = { Text("Farbe wählen") },
+        title = { Text(title) },
         text = {
             val controller = rememberColorPickerController()
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -92,12 +98,12 @@ fun AdaptiveColorPicker(
                 onColorChanged(selectedColor)
                 visible = false
             }) {
-                Text("Übernehmen")
+                Text(stringResource(Res.string.action_apply))
             }
         },
         dismissButton = {
             EnhancedOutlinedButton(onClick = { visible = false }) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
     )

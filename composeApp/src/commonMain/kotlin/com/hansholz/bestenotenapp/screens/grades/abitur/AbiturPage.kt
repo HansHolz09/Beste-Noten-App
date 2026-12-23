@@ -24,6 +24,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_additional_exam
+import bestenotenapp.composeapp.generated.resources.abitur_additional_exam_text
+import bestenotenapp.composeapp.generated.resources.abitur_bell_colloquium
+import bestenotenapp.composeapp.generated.resources.abitur_bell_paper
+import bestenotenapp.composeapp.generated.resources.abitur_exam
+import bestenotenapp.composeapp.generated.resources.abitur_exam_courses_required
+import bestenotenapp.composeapp.generated.resources.abitur_exam_parts_text
+import bestenotenapp.composeapp.generated.resources.abitur_exam_points_title
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_fulfills
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_never
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_not_third
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_open_checks
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_title
+import bestenotenapp.composeapp.generated.resources.abitur_exam_subject_used
+import bestenotenapp.composeapp.generated.resources.abitur_no_courses
+import bestenotenapp.composeapp.generated.resources.abitur_open_settings
+import bestenotenapp.composeapp.generated.resources.abitur_plan_dialog_text
+import bestenotenapp.composeapp.generated.resources.abitur_remove
+import bestenotenapp.composeapp.generated.resources.abitur_written
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Edit_calendar
 import com.composables.icons.materialsymbols.rounded.Gavel
@@ -50,7 +70,11 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import com.hansholz.bestenotenapp.utils.joinToText
+import com.hansholz.bestenotenapp.utils.localizedText
+import com.hansholz.bestenotenapp.utils.resolve
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -106,7 +130,7 @@ fun AbiturPage(
 
             1 -> {
                 EmptyStateMessage(
-                    title = "Keine Kurse vorhanden",
+                    title = stringResource(Res.string.abitur_no_courses),
                     icon = MaterialSymbols.Rounded.School,
                     modifier = Modifier.padding(contentPadding),
                 )
@@ -157,7 +181,7 @@ fun AbiturPage(
                                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                         when (key) {
                                             in result.mandatory -> {
-                                                viewModel.toaster.show(Toast(message = "Kurse von Prüfungsfächern müssen eingebracht werden", type = ToastType.Info))
+                                                viewModel.toaster.show(Toast(message = localizedText(Res.string.abitur_exam_courses_required), type = ToastType.Info))
                                             }
 
                                             in abiConfig.included -> {
@@ -231,7 +255,7 @@ fun AbiturPage(
                     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                         EnhancedOutlinedButton(onClick = onOpenSettings) {
                             Icon(MaterialSymbols.Rounded.Settings, null, Modifier.padding(end = 8.dp).size(18.dp))
-                            Text("Abitur-Einstellungen")
+                            Text(stringResource(Res.string.abitur_open_settings))
                         }
                     }
                 }
@@ -263,7 +287,7 @@ private fun AbiturDialogs(
             abiturViewModel.showPlanDialog = false
         },
         onDismissRequest = { abiturViewModel.showPlanDialog = false },
-        text = "Geplante Punkte ersetzen den berechneten oder geschätzten Wert dieses Halbjahres.",
+        text = stringResource(Res.string.abitur_plan_dialog_text),
     )
 
     val isBell = config.bell && examIndex == 4 && abiturViewModel.examPart < 2
@@ -272,13 +296,17 @@ private fun AbiturDialogs(
     AbiPointsDialog(
         visible = abiturViewModel.showExamPointsDialog,
         title =
-            when {
-                isBell -> listOf("Arbeit", "Kolloquium")[examPart]
-                examPart == 2 -> exam?.part?.first.orEmpty()
-                examPart == 1 -> "Zusatzprüfung"
-                exam?.part != null -> "Schriftlich"
-                else -> "Prüfung"
-            } + " ${exam?.label.orEmpty()}",
+            stringResource(
+                Res.string.abitur_exam_points_title,
+                when {
+                    isBell -> stringResource(listOf(Res.string.abitur_bell_paper, Res.string.abitur_bell_colloquium)[examPart])
+                    examPart == 2 -> exam?.part?.let { stringResource(it.first.label) }.orEmpty()
+                    examPart == 1 -> stringResource(Res.string.abitur_additional_exam)
+                    exam?.part != null -> stringResource(Res.string.abitur_written)
+                    else -> stringResource(Res.string.abitur_exam)
+                },
+                exam?.label.orEmpty(),
+            ),
         icon = MaterialSymbols.Rounded.Gavel,
         value =
             when {
@@ -309,12 +337,17 @@ private fun AbiturDialogs(
                 }
 
                 examPart == 1 -> {
-                    "Die freiwillige mündliche Zusatzprüfung zählt einfach, das bisherige Prüfungsergebnis doppelt."
+                    stringResource(Res.string.abitur_additional_exam_text)
                 }
 
                 exam?.part != null -> {
                     val [part, weight] = exam.part
-                    "Schriftlicher Teil (${100 - (weight * 100).roundToInt()} %) und $part (${(weight * 100).roundToInt()} %) ergeben zusammen das Prüfungsergebnis."
+                    stringResource(
+                        Res.string.abitur_exam_parts_text,
+                        100 - (weight * 100).roundToInt(),
+                        stringResource(part.inlineLabel),
+                        (weight * 100).roundToInt(),
+                    )
                 }
 
                 else -> {
@@ -343,18 +376,18 @@ private fun AbiturDialogs(
                         title = subject.name,
                         subtitle =
                             when {
-                                usedAt != null -> "Bereits als P${usedAt + 1} gewählt"
-                                !allowed -> "Kein Prüfungsfach"
-                                !allowedAsP3 -> "Als P3 nicht zulässig"
-                                fulfills.isNotEmpty() -> "${subject.group.label} · erfüllt: ${fulfills.joinToString()}"
-                                else -> subject.group.label
+                                usedAt != null -> stringResource(Res.string.abitur_exam_subject_used, usedAt + 1)
+                                !allowed -> stringResource(Res.string.abitur_exam_subject_never)
+                                !allowedAsP3 -> stringResource(Res.string.abitur_exam_subject_not_third)
+                                fulfills.isNotEmpty() -> localizedText(Res.string.abitur_exam_subject_fulfills, subject.group.label, fulfills.joinToText()).resolve()
+                                else -> stringResource(subject.group.label)
                             },
                         enabled = usedAt == null && allowed && allowedAsP3,
                     )
             }.sortedBy { !it.second.enabled }
     ListDialog(
         visible = abiturViewModel.showExamSubjectDialog,
-        title = "Prüfungsfach P${examIndex + 1}",
+        title = stringResource(Res.string.abitur_exam_subject_title, examIndex + 1),
         icon = MaterialSymbols.Rounded.Gavel,
         options = examOptions.map { it.second },
         selected = setOf(examOptions.indexOfFirst { it.first.id == config.examSubjects[examIndex] }),
@@ -363,8 +396,8 @@ private fun AbiturDialogs(
             abiturViewModel.showExamSubjectDialog = false
         },
         onDismissRequest = { abiturViewModel.showExamSubjectDialog = false },
-        text = if (openChecks.isNotEmpty()) "Noch offen: ${openChecks.joinToString()}" else null,
-        dismissText = if (config.examSubjects[examIndex] != null) "Entfernen" else null,
+        text = if (openChecks.isNotEmpty()) stringResource(Res.string.abitur_exam_subject_open_checks, openChecks.joinToText().resolve()) else null,
+        dismissText = if (config.examSubjects[examIndex] != null) stringResource(Res.string.abitur_remove) else null,
         onDismissClick = {
             update(config.copy(examSubjects = config.examSubjects - examIndex))
             abiturViewModel.showExamSubjectDialog = false
@@ -387,7 +420,7 @@ private fun AbiturDialogs(
     val infoIndex = abiturViewModel.infoIndex
     AbiInfoDialog(
         visible = abiturViewModel.showInfoDialog,
-        title = abiInfoTitles[infoIndex],
+        title = stringResource(abiInfoTitles[infoIndex]),
         sections = abiInfoSections(infoIndex, rules, result.exams),
         onDismissRequest = { abiturViewModel.showInfoDialog = false },
         header = if (infoIndex == 1) ({ AbiLegend() }) else null,

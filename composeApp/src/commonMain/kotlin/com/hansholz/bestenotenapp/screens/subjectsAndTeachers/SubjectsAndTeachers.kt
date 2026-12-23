@@ -47,6 +47,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.home_menu
+import bestenotenapp.composeapp.generated.resources.nav_subjects_and_teachers
+import bestenotenapp.composeapp.generated.resources.subjects_no_subjects
+import bestenotenapp.composeapp.generated.resources.subjects_no_teacher
+import bestenotenapp.composeapp.generated.resources.subjects_no_teachers
+import bestenotenapp.composeapp.generated.resources.subjects_tab_subjects
+import bestenotenapp.composeapp.generated.resources.subjects_tab_teachers
+import bestenotenapp.composeapp.generated.resources.subjects_unknown_subject
+import bestenotenapp.composeapp.generated.resources.unknown_subject
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Menu
 import com.hansholz.bestenotenapp.api.models.Subject
@@ -77,6 +87,7 @@ import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.nomanr.animate.compose.presets.zoomingextrances.ZoomIn
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -112,7 +123,7 @@ fun SubjectsAndTeachers(
                     sharedContentState = rememberSharedContentState(key = "subjects-and-teachers-card"),
                     animatedVisibilityScope = animatedVisibilityScope,
                 ),
-            title = "Fächer und Lehrer",
+            title = stringResource(Res.string.nav_subjects_and_teachers),
             nativePrimaryTabs = usesNativePrimaryTabs,
             titleModifier =
                 Modifier
@@ -131,7 +142,7 @@ fun SubjectsAndTeachers(
                 ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Menu,
-                        contentDescription = "Menü",
+                        contentDescription = stringResource(Res.string.home_menu),
                     )
                 }
             },
@@ -174,7 +185,7 @@ fun SubjectsAndTeachers(
                                         }
                                     if (items.isEmpty()) {
                                         EmptyStateMessage(
-                                            title = "Keine Fächer vorhanden",
+                                            title = stringResource(Res.string.subjects_no_subjects),
                                             modifier = Modifier.padding(overlayPadding).consumeWindowInsets(overlayPadding).imePadding(),
                                         )
                                     } else {
@@ -213,12 +224,12 @@ fun SubjectsAndTeachers(
                                                     ) {
                                                         Text(
                                                             text =
-                                                                "${subject?.name ?: "Unbekanntes Fach"} " +
+                                                                "${subject?.name ?: stringResource(Res.string.unknown_subject)} " +
                                                                     "(${teachers?.ifEmpty { null }?.joinToString {
                                                                         listOfNotNull(if (showTeachersWithFirstname) it.forename else it.forename?.take(1)?.plus("."), it.name)
                                                                             .joinToString(" ")
                                                                     }
-                                                                        ?: "Kein Lehrer"})",
+                                                                        ?: stringResource(Res.string.subjects_no_teacher)})",
                                                         )
                                                     }
                                                 }
@@ -230,7 +241,7 @@ fun SubjectsAndTeachers(
                                 1 -> {
                                     if (viewModel.teachersAndSubjects.isEmpty()) {
                                         EmptyStateMessage(
-                                            title = "Keine Lehrer vorhanden",
+                                            title = stringResource(Res.string.subjects_no_teachers),
                                             modifier = Modifier.padding(overlayPadding).consumeWindowInsets(overlayPadding).imePadding(),
                                         )
                                     } else {
@@ -267,12 +278,13 @@ fun SubjectsAndTeachers(
                                                         },
                                                         colors = ListItemDefaults.colors(Color.Transparent),
                                                     ) {
+                                                        val unknownSubject = stringResource(Res.string.subjects_unknown_subject)
                                                         Text(
                                                             listOfNotNull(
                                                                 if (showTeachersWithFirstname) teacher?.forename else teacher?.forename?.take(1)?.plus("."),
                                                                 teacher?.name,
                                                             ).joinToString(" ") +
-                                                                " (" + subjects.joinToString { it?.name ?: "unbekanntes Fach" } + ")",
+                                                                " (" + subjects.joinToString { it?.name ?: unknownSubject } + ")",
                                                         )
                                                     }
                                                 }
@@ -288,7 +300,7 @@ fun SubjectsAndTeachers(
             topAppBarBackground(effectiveTopPadding)
             AdaptivePrimaryTabRow(
                 animatedVisibilityScope = animatedVisibilityScope,
-                labels = listOf("Fächer", "Lehrer"),
+                labels = listOf(stringResource(Res.string.subjects_tab_subjects), stringResource(Res.string.subjects_tab_teachers)),
                 selectedTabIndex = pagerState.currentPage,
                 onTabSelected = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
                 modifier =
@@ -317,7 +329,7 @@ fun SubjectsAndTeachers(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                     text = {
                         Text(
-                            text = "Fächer",
+                            text = stringResource(Res.string.subjects_tab_subjects),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -333,7 +345,7 @@ fun SubjectsAndTeachers(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                     text = {
                         Text(
-                            text = "Lehrer",
+                            text = stringResource(Res.string.subjects_tab_teachers),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )

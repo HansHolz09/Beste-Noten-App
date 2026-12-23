@@ -1,6 +1,7 @@
 package com.hansholz.bestenotenapp
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -11,6 +12,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.hansholz.bestenotenapp.android.R
 import com.hansholz.bestenotenapp.api.androidCodeAuthFlowFactory
 import com.hansholz.bestenotenapp.components.enhanced.configureEnhancedVibrator
@@ -20,10 +22,12 @@ import com.hansholz.bestenotenapp.navigation.AppShortcuts
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.notifications.GradeNotifications
 import com.hansholz.bestenotenapp.reviews.StoreReviewActivity
+import com.hansholz.bestenotenapp.utils.alignAppLanguage
 import eu.anifantakis.lib.ksafe.biometrics.BiometricHelper
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class MainActivity : FragmentActivity() {
@@ -31,6 +35,7 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        alignAppLanguage()
         configureEnhancedVibrator(applicationContext)
         GradeNotifications.initialize(this)
         StoreReviewActivity.register(this)
@@ -39,7 +44,7 @@ class MainActivity : FragmentActivity() {
 
         BiometricHelper.confirmationRequired = false
 
-        publishShortcuts()
+        lifecycleScope.launch { publishShortcuts() }
         if (savedInstanceState == null) openShortcut(intent)
 
         setContent {
@@ -51,6 +56,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        alignAppLanguage()
+        super.onConfigurationChanged(newConfig)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openShortcut(intent)
@@ -60,7 +70,7 @@ class MainActivity : FragmentActivity() {
         intent.getStringExtra(SHORTCUT_ROUTE)?.let { AppShortcuts.open(it, intent.getStringExtra(SHORTCUT_DATE), intent.getBooleanExtra(SHORTCUT_NOTIFICATION, false)) }
     }
 
-    private fun publishShortcuts() {
+    private suspend fun publishShortcuts() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val shortcuts =
             listOf(
@@ -70,7 +80,7 @@ class MainActivity : FragmentActivity() {
             ).map { [fragment, icon] ->
                 ShortcutInfoCompat
                     .Builder(this, fragment.route)
-                    .setShortLabel(fragment.label)
+                    .setShortLabel(fragment.loadLabel())
                     .setIcon(IconCompat.createWithResource(this, icon))
                     .setIntent(
                         Intent(this, MainActivity::class.java)

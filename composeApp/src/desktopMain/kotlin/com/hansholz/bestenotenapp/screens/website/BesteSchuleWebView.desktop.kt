@@ -11,6 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.website_unsupported_system
+import bestenotenapp.composeapp.generated.resources.website_webkitgtk_missing
+import bestenotenapp.composeapp.generated.resources.website_webview2_missing
 import com.hansholz.bestenotenapp.main.ExactPlatform
 import com.hansholz.bestenotenapp.main.getExactPlatform
 import dev.nucleusframework.webview.jsbridge.IJsMessageHandler
@@ -133,9 +137,9 @@ internal actual fun BesteSchuleWebView(
 
 private fun missingEngineMessage() =
     when (getExactPlatform()) {
-        ExactPlatform.WINDOWS -> "Zum Anzeigen der Webseite wird die Microsoft Edge WebView2 Runtime benötigt. Installiere sie oder öffne beste.schule im Browser."
-        ExactPlatform.LINUX -> "Zum Anzeigen der Webseite wird WebKitGTK 4.1 benötigt (z.B. das Paket libwebkit2gtk-4.1-0). Installiere es oder öffne beste.schule im Browser."
-        else -> "Die Webseite kann auf diesem System nicht in der App angezeigt werden. Öffne beste.schule stattdessen im Browser."
+        ExactPlatform.WINDOWS -> Res.string.website_webview2_missing
+        ExactPlatform.LINUX -> Res.string.website_webkitgtk_missing
+        else -> Res.string.website_unsupported_system
     }
 
 private fun desktopUserAgent() =

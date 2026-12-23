@@ -16,6 +16,31 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.home_account_address
+import bestenotenapp.composeapp.generated.resources.home_account_email
+import bestenotenapp.composeapp.generated.resources.home_account_gender
+import bestenotenapp.composeapp.generated.resources.home_account_gender_female
+import bestenotenapp.composeapp.generated.resources.home_account_gender_male
+import bestenotenapp.composeapp.generated.resources.home_account_guardians
+import bestenotenapp.composeapp.generated.resources.home_account_id
+import bestenotenapp.composeapp.generated.resources.home_account_level
+import bestenotenapp.composeapp.generated.resources.home_account_level_lower_secondary
+import bestenotenapp.composeapp.generated.resources.home_account_level_upper_secondary
+import bestenotenapp.composeapp.generated.resources.home_account_name
+import bestenotenapp.composeapp.generated.resources.home_account_role
+import bestenotenapp.composeapp.generated.resources.home_account_role_admin
+import bestenotenapp.composeapp.generated.resources.home_account_role_guardian
+import bestenotenapp.composeapp.generated.resources.home_account_role_management
+import bestenotenapp.composeapp.generated.resources.home_account_role_moderator
+import bestenotenapp.composeapp.generated.resources.home_account_role_student
+import bestenotenapp.composeapp.generated.resources.home_account_role_teacher
+import bestenotenapp.composeapp.generated.resources.home_account_student
+import bestenotenapp.composeapp.generated.resources.home_account_this_account
+import bestenotenapp.composeapp.generated.resources.home_account_title
+import bestenotenapp.composeapp.generated.resources.home_account_username
+import bestenotenapp.composeapp.generated.resources.unknown
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Apartment
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
@@ -25,8 +50,10 @@ import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.main.ViewModel
+import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.secondaryStage
 import io.ktor.http.encodeURLParameter
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AccountSchoolDialog(
@@ -45,11 +72,11 @@ fun AccountSchoolDialog(
                     homeViewModel.isAccountSchoolDialogShown = false
                 },
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Apartment, null) },
-        title = { Text("Account- und Schuldaten") },
+        title = { Text(stringResource(Res.string.home_account_title)) },
         text = {
             val user = viewModel.user.value
             val student =
@@ -66,11 +93,11 @@ fun AccountSchoolDialog(
                         text =
                             buildAnnotatedString {
                                 withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                    append("Dieser Account:")
+                                    append(stringResource(Res.string.home_account_this_account))
                                 }
-                                append("\n• ID: ${user?.id}")
+                                append("\n• " + stringResource(Res.string.home_account_id, "${user?.id}"))
                                 if (user?.email != null) {
-                                    append("\n• E-Mail: ")
+                                    append("\n• " + stringResource(Res.string.home_account_email) + " ")
                                     withLink(
                                         LinkAnnotation.Clickable("mailto_user") {
                                             vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
@@ -81,54 +108,55 @@ fun AccountSchoolDialog(
                                     }
                                 }
                                 if (user?.username != null) {
-                                    append("\n• Nutzername: ${user.username}")
+                                    append("\n• " + stringResource(Res.string.home_account_username, user.username))
                                 }
                                 if (user?.role != null) {
-                                    append(
-                                        "\n• Rolle: ${
-                                            when (user.role) {
-                                                "student" -> "Schüler"
-                                                "guardian" -> "Elternteil"
-                                                "teacher" -> "Lehrer"
-                                                "management" -> "Manager"
-                                                "mod" -> "Moderator"
-                                                "admin" -> "Administrator"
-                                                else -> "unbekannt"
-                                            }
-                                        }",
-                                    )
+                                    val role =
+                                        when (user.role) {
+                                            "student" -> Res.string.home_account_role_student
+                                            "guardian" -> Res.string.home_account_role_guardian
+                                            "teacher" -> Res.string.home_account_role_teacher
+                                            "management" -> Res.string.home_account_role_management
+                                            "mod" -> Res.string.home_account_role_moderator
+                                            "admin" -> Res.string.home_account_role_admin
+                                            else -> Res.string.unknown
+                                        }
+                                    append("\n• " + stringResource(Res.string.home_account_role, stringResource(role)))
                                 }
                                 withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
-                                    append("\n\nAngemeldeter Schüler:")
+                                    append("\n\n" + stringResource(Res.string.home_account_student))
                                 }
-                                append("\n• ID: ${student?.id}")
+                                append("\n• " + stringResource(Res.string.home_account_id, "${student?.id}"))
                                 if (student?.forename != null && student.name != null) {
-                                    append("\n• Name: ${student.forename} ${student.name}")
+                                    append("\n• " + stringResource(Res.string.home_account_name, "${student.forename} ${student.name}"))
                                 }
                                 if (level != null) {
-                                    append("\n• Klassenstufe: ${level.name} (Sek. ${level.secondaryStage()?.value})")
+                                    val levelText =
+                                        when (level.secondaryStage()) {
+                                            SecondaryStage.ONE -> Res.string.home_account_level_lower_secondary
+                                            SecondaryStage.TWO -> Res.string.home_account_level_upper_secondary
+                                            null -> Res.string.home_account_level
+                                        }
+                                    append("\n• " + stringResource(levelText, level.name))
                                 }
                                 if (student?.gender != null) {
-                                    append(
-                                        "\n• Geschlecht: ${
-                                            when (student.gender) {
-                                                "male" -> "männlich"
-                                                "female" -> "weiblich"
-                                                else -> "unbekannt"
-                                            }
-                                        }",
-                                    )
+                                    val gender =
+                                        when (student.gender) {
+                                            "male" -> Res.string.home_account_gender_male
+                                            "female" -> Res.string.home_account_gender_female
+                                            else -> Res.string.unknown
+                                        }
+                                    append("\n• " + stringResource(Res.string.home_account_gender, stringResource(gender)))
                                 }
                                 if (!user?.guardians.isNullOrEmpty()) {
-                                    append("\n• Eltern: ")
-                                    append(user.guardians.joinToString { "${it.forename} ${it.name}" })
+                                    append("\n• " + stringResource(Res.string.home_account_guardians, user.guardians.joinToString { "${it.forename} ${it.name}" }))
                                 }
                                 if (school?.name != null) {
                                     withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
                                         append("\n\n${school.name}:")
                                     }
                                     if (school.email != null) {
-                                        append("\n• E-Mail: ")
+                                        append("\n• " + stringResource(Res.string.home_account_email) + " ")
                                         withLink(
                                             LinkAnnotation.Clickable("mailto_school") {
                                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
@@ -139,7 +167,7 @@ fun AccountSchoolDialog(
                                         }
                                     }
                                     if (schoolAdress.isNotBlank()) {
-                                        append("\n• Adresse: ")
+                                        append("\n• " + stringResource(Res.string.home_account_address) + " ")
                                         withLink(
                                             LinkAnnotation.Clickable("open_maps") {
                                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)

@@ -1,5 +1,12 @@
 package com.hansholz.bestenotenapp.homework
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.homework_type_appointment
+import bestenotenapp.composeapp.generated.resources.homework_type_homework
+import bestenotenapp.composeapp.generated.resources.homework_type_note
+import bestenotenapp.composeapp.generated.resources.homework_type_test
+import com.hansholz.bestenotenapp.utils.LocalizedText
+import com.hansholz.bestenotenapp.utils.localizedText
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -45,14 +52,14 @@ data class HomeworkEntry(
 value class HomeworkType(
     val value: String,
 ) {
-    val label: String
+    val label: LocalizedText
         get() =
             when (value) {
-                HOMEWORK.value -> "Hausaufgabe"
-                TEST.value -> "Test"
-                APPOINTMENT.value -> "Termin"
-                NOTE.value -> "Notiz"
-                else -> value
+                HOMEWORK.value -> localizedText(Res.string.homework_type_homework)
+                TEST.value -> localizedText(Res.string.homework_type_test)
+                APPOINTMENT.value -> localizedText(Res.string.homework_type_appointment)
+                NOTE.value -> localizedText(Res.string.homework_type_note)
+                else -> LocalizedText.Raw(value)
             }
 
     companion object {
@@ -151,5 +158,17 @@ fun HomeworkEntry.stableSyncHash(): String =
 val HomeworkEntry.reminders: List<LocalDateTime>
     get() = listOfNotNull(reminderAt) + additionalReminders
 
+// Default titles in all languages, as entries keep the one from when they were created
 val HomeworkEntry.hasTypeAsTitle: Boolean
-    get() = title == type.label
+    get() =
+        title in
+            when (type) {
+                HomeworkType.HOMEWORK -> listOf("Hausaufgabe", "Homework")
+                HomeworkType.TEST -> listOf("Test")
+                HomeworkType.APPOINTMENT -> listOf("Termin", "Appointment")
+                HomeworkType.NOTE -> listOf("Notiz", "Untitled note")
+                else -> listOf(type.value)
+            }
+
+val HomeworkEntry.displayTitle: LocalizedText
+    get() = if (hasTypeAsTitle) type.label else LocalizedText.Raw(title)

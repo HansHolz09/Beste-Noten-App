@@ -1,5 +1,10 @@
 package com.hansholz.bestenotenapp.homework
 
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.message_google_not_connected
+import bestenotenapp.composeapp.generated.resources.message_google_sync_token_invalid
+import bestenotenapp.composeapp.generated.resources.message_homework_calendar_description
+import bestenotenapp.composeapp.generated.resources.message_homework_calendar_name
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -23,6 +28,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.seconds
 
 class GoogleCalendarApi(
@@ -33,8 +39,8 @@ class GoogleCalendarApi(
 
     suspend fun createHomeworkCalendar(): GoogleCalendar =
         createCalendar(
-            summary = "BNA Hausaufgaben",
-            description = "Von der Beste-Noten-App für die Hausaufgabensynchronisierung erstellt",
+            summary = getString(Res.string.message_homework_calendar_name),
+            description = getString(Res.string.message_homework_calendar_description),
         )
 
     suspend fun createCalendar(
@@ -129,7 +135,7 @@ class GoogleCalendarApi(
                     }
                 }
             if (response.status == HttpStatusCode.Gone) {
-                throw InvalidGoogleCalendarSyncTokenException()
+                throw InvalidGoogleCalendarSyncTokenException(getString(Res.string.message_google_sync_token_invalid))
             }
             response.bodyOrThrow()
         }
@@ -146,7 +152,7 @@ class GoogleCalendarApi(
             connectTimeoutMillis = 3000
             socketTimeoutMillis = 5000
         }
-        val token = withTimeout(5.seconds) { authProvider.getAccessToken(forceRefresh) } ?: throw MissingGoogleAuthException()
+        val token = withTimeout(5.seconds) { authProvider.getAccessToken(forceRefresh) } ?: throw MissingGoogleAuthException(getString(Res.string.message_google_not_connected))
         bearerAuth(token)
         header(HttpHeaders.Accept, ContentType.Application.Json)
     }
@@ -172,7 +178,9 @@ class GoogleCalendarApi(
     }
 }
 
-class InvalidGoogleCalendarSyncTokenException : IllegalStateException("Google Calendar SyncToken ist ungültig.")
+class InvalidGoogleCalendarSyncTokenException(
+    message: String,
+) : IllegalStateException(message)
 
 class GoogleCalendarApiException(
     val status: Int,
@@ -197,8 +205,13 @@ class GoogleCalendarHomeworkSyncDataSource(
                 !it.deleted &&
                     it.accessRole in listOf("owner", "writer") &&
                     (
-                        it.summary == "BNA Hausaufgaben" ||
-                            it.description == "Von der Beste-Noten-App für die Hausaufgabensynchronisierung erstellt"
+                        // message_homework_calendar_* in all languages
+                        it.summary in listOf("BNA Hausaufgaben", "BNA Homework") ||
+                            it.description in
+                            listOf(
+                                "Von der Beste-Noten-App für die Hausaufgabensynchronisierung erstellt",
+                                "Created by Beste-Noten-App to sync your homework",
+                            )
                     )
             }
         val candidatesWithEventCount = mutableListOf<Pair<GoogleCalendarListEntry, Int>>()

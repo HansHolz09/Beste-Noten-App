@@ -18,7 +18,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             action: nil
         )
         item.isEnabled = false
-        item.accessibilityLabel = "Offline"
+        item.accessibilityLabel = String(localized: "offline")
         return item
     }()
     private lazy var composeBackItem: UIBarButtonItem = {
@@ -28,7 +28,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             target: self,
             action: #selector(composeBackTapped)
         )
-        item.accessibilityLabel = "Zurück"
+        item.accessibilityLabel = String(localized: "back")
         return item
     }()
     private lazy var composeBackGesture = UIScreenEdgePanGestureRecognizer(
@@ -53,7 +53,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             target: self,
             action: #selector(toggleAppSidebar)
         )
-        item.accessibilityLabel = "Seitenleiste"
+        item.accessibilityLabel = String(localized: "sidebar")
         return item
     }()
     private var composeController: UIViewController!

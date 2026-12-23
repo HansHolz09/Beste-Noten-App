@@ -73,6 +73,34 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.login_access_token
+import bestenotenapp.composeapp.generated.resources.login_biometry_reason
+import bestenotenapp.composeapp.generated.resources.login_biometry_reason_macos
+import bestenotenapp.composeapp.generated.resources.login_confirm_code
+import bestenotenapp.composeapp.generated.resources.login_direct
+import bestenotenapp.composeapp.generated.resources.login_error_failed
+import bestenotenapp.composeapp.generated.resources.login_error_no_code_in_clipboard
+import bestenotenapp.composeapp.generated.resources.login_forgot_password
+import bestenotenapp.composeapp.generated.resources.login_headline
+import bestenotenapp.composeapp.generated.resources.login_hide_password
+import bestenotenapp.composeapp.generated.resources.login_identifier
+import bestenotenapp.composeapp.generated.resources.login_more_options
+import bestenotenapp.composeapp.generated.resources.login_open_grades_from_json
+import bestenotenapp.composeapp.generated.resources.login_or
+import bestenotenapp.composeapp.generated.resources.login_password
+import bestenotenapp.composeapp.generated.resources.login_paste_code
+import bestenotenapp.composeapp.generated.resources.login_paste_from_clipboard
+import bestenotenapp.composeapp.generated.resources.login_please_wait
+import bestenotenapp.composeapp.generated.resources.login_privacy_policy
+import bestenotenapp.composeapp.generated.resources.login_require_biometry
+import bestenotenapp.composeapp.generated.resources.login_show_password
+import bestenotenapp.composeapp.generated.resources.login_stay_logged_in
+import bestenotenapp.composeapp.generated.resources.login_submit
+import bestenotenapp.composeapp.generated.resources.login_title
+import bestenotenapp.composeapp.generated.resources.login_two_factor_code
+import bestenotenapp.composeapp.generated.resources.login_use_demo_account
+import bestenotenapp.composeapp.generated.resources.login_with_beste_schule
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Content_paste
 import com.composables.icons.materialsymbols.rounded.Login
@@ -110,11 +138,14 @@ import com.hansholz.bestenotenapp.main.isStoreDistribution
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
 import com.hansholz.bestenotenapp.theme.FontFamilies
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
+import com.hansholz.bestenotenapp.utils.localizedText
+import com.hansholz.bestenotenapp.utils.resolve
 import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -134,6 +165,8 @@ fun Login(
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val uriHandler = LocalUriHandler.current
+    val biometryReason =
+        stringResource(if (getExactPlatform() == ExactPlatform.MACOS) Res.string.login_biometry_reason_macos else Res.string.login_biometry_reason)
     val animationsEnabled by LocalAnimationsEnabled.current
     var timetableBlockViewEnabled by LocalTimetableBlockViewEnabled.current
     var requireBiometricAuthentification by LocalRequireBiometricAuthentification.current
@@ -241,7 +274,7 @@ fun Login(
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                loginViewModel.loginError = (e as? PasswordLoginException)?.message ?: "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
+                loginViewModel.loginError = (e as? PasswordLoginException)?.text ?: localizedText(Res.string.login_error_failed)
             } finally {
                 loginViewModel.isSubmitting = false
             }
@@ -252,7 +285,7 @@ fun Login(
     BackHandler(enabled = otherOptions && !loginViewModel.isLoading && getPlatform() != Platform.WEB) { otherOptions = false }
 
     TopAppBarScaffold(
-        title = "Login",
+        title = stringResource(Res.string.login_title),
         topBarModifier = Modifier.graphicsLayer { alpha = welcomeChromeAlpha },
         hazeState = viewModel.hazeBackgroundState3,
     ) { innerPadding, topAppBarBackground ->
@@ -304,7 +337,7 @@ fun Login(
                                 ) {
                                     Spacer(Modifier.height(30.dp))
                                     Text(
-                                        text = "Melde dich mit deinem Account von beste.schule an",
+                                        text = stringResource(Res.string.login_headline),
                                         modifier = modifier,
                                         fontFamily = FontFamilies.Schoolbell,
                                         textAlign = TextAlign.Center,
@@ -328,7 +361,7 @@ fun Login(
                                                         }) {
                                                             Icon(
                                                                 imageVector = MaterialSymbols.Rounded.Content_paste,
-                                                                contentDescription = "Aus Zwischenablage einfügen",
+                                                                contentDescription = stringResource(Res.string.login_paste_from_clipboard),
                                                             )
                                                         }
                                                     },
@@ -339,11 +372,11 @@ fun Login(
                                                         ) {
                                                             Icon(
                                                                 imageVector = MaterialSymbols.Rounded.Login,
-                                                                contentDescription = "Anmelden",
+                                                                contentDescription = stringResource(Res.string.login_submit),
                                                             )
                                                         }
                                                     },
-                                                    placeholder = { Text("Private-Access-Token") },
+                                                    placeholder = { Text(stringResource(Res.string.login_access_token)) },
                                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                                     onKeyboardAction =
                                                         KeyboardActionHandler {
@@ -354,7 +387,7 @@ fun Login(
                                                     lineLimits = TextFieldLineLimits.SingleLine,
                                                     shape = RoundedCornerShape(18.dp),
                                                 )
-                                                Text("oder")
+                                                Text(stringResource(Res.string.login_or))
                                                 EnhancedButton(
                                                     onClick = {
                                                         scope.launch {
@@ -365,13 +398,13 @@ fun Login(
                                                     },
                                                     modifier = Modifier.fillMaxWidth(),
                                                 ) {
-                                                    Text("Login über beste.schule")
+                                                    Text(stringResource(Res.string.login_with_beste_schule))
                                                 }
                                                 EnhancedButton(
                                                     onClick = { scope.launch { viewModel.openGradesFromJson(onNavigateToGrades) } },
                                                     modifier = Modifier.fillMaxWidth(),
                                                 ) {
-                                                    Text("Noten aus JSON öffnen")
+                                                    Text(stringResource(Res.string.login_open_grades_from_json))
                                                 }
                                                 EnhancedButton(
                                                     onClick = { startDemo(DemoOptions.random(false)) },
@@ -382,7 +415,7 @@ fun Login(
                                                             demoOptionsVisible = true
                                                         },
                                                 ) {
-                                                    Text("Demo-Account nutzen")
+                                                    Text(stringResource(Res.string.login_use_demo_account))
                                                 }
                                             }
                                         } else {
@@ -396,7 +429,7 @@ fun Login(
                                                         Modifier
                                                             .fillMaxWidth()
                                                             .onFocusChanged { identifierFocused = it.isFocused },
-                                                    label = { Text("E-Mail oder Nutzername") },
+                                                    label = { Text(stringResource(Res.string.login_identifier)) },
                                                     lineLimits = TextFieldLineLimits.SingleLine,
                                                     enabled = !loginViewModel.isSubmitting && !loginViewModel.twoFactorRequired,
                                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -410,7 +443,7 @@ fun Login(
                                                             .fillMaxWidth()
                                                             .focusRequester(passwordFocus)
                                                             .onFocusChanged { passwordFocused = it.isFocused },
-                                                    label = { Text("Passwort") },
+                                                    label = { Text(stringResource(Res.string.login_password)) },
                                                     trailingIcon = {
                                                         EnhancedIconButton(
                                                             onClick = { passwordVisible = !passwordVisible },
@@ -419,7 +452,10 @@ fun Login(
                                                             EnhancedAnimatedContent(passwordVisible) { visible ->
                                                                 Icon(
                                                                     imageVector = if (visible) MaterialSymbols.Rounded.Visibility_off else MaterialSymbols.Rounded.Visibility,
-                                                                    contentDescription = if (visible) "Passwort verbergen" else "Passwort anzeigen",
+                                                                    contentDescription =
+                                                                        stringResource(
+                                                                            if (visible) Res.string.login_hide_password else Res.string.login_show_password,
+                                                                        ),
                                                                 )
                                                             }
                                                         }
@@ -433,7 +469,7 @@ fun Login(
                                                 EnhancedAnimatedVisibility(loginViewModel.twoFactorRequired) {
                                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                         Text(
-                                                            text = "Code aus deiner Authenticator-App",
+                                                            text = stringResource(Res.string.login_two_factor_code),
                                                             modifier = Modifier.fillMaxWidth(),
                                                             textAlign = TextAlign.Center,
                                                         )
@@ -503,7 +539,7 @@ fun Login(
                                                                     code.setTextAndPlaceCursorAtEnd(digits)
                                                                     loginViewModel.loginError = null
                                                                 } else {
-                                                                    loginViewModel.loginError = "Die Zwischenablage enthält keinen sechsstelligen Code."
+                                                                    loginViewModel.loginError = localizedText(Res.string.login_error_no_code_in_clipboard)
                                                                 }
                                                             },
                                                             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -511,13 +547,13 @@ fun Login(
                                                         ) {
                                                             Icon(MaterialSymbols.Rounded.Content_paste, null)
                                                             Spacer(Modifier.width(8.dp))
-                                                            Text("Code einfügen")
+                                                            Text(stringResource(Res.string.login_paste_code))
                                                         }
                                                     }
                                                 }
                                                 EnhancedAnimatedVisibility(loginViewModel.loginError != null) {
                                                     Text(
-                                                        text = loginViewModel.loginError.orEmpty(),
+                                                        text = loginViewModel.loginError?.resolve().orEmpty(),
                                                         modifier = Modifier.fillMaxWidth(),
                                                         color = colorScheme.error,
                                                         textAlign = TextAlign.Center,
@@ -537,13 +573,13 @@ fun Login(
                                                 ) {
                                                     EnhancedAnimatedContent(
                                                         if (loginViewModel.isSubmitting) {
-                                                            "Bitte warten…"
+                                                            Res.string.login_please_wait
                                                         } else if (loginViewModel.twoFactorRequired) {
-                                                            "Bestätigen"
+                                                            Res.string.login_confirm_code
                                                         } else {
-                                                            "Anmelden"
+                                                            Res.string.login_submit
                                                         },
-                                                    ) { Text(it) }
+                                                    ) { Text(stringResource(it)) }
                                                 }
                                             }
                                         }
@@ -568,15 +604,16 @@ fun Login(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
+                                        val stayLoggedInText = stringResource(Res.string.login_stay_logged_in)
                                         Text(
-                                            text = "Angemeldet bleiben",
+                                            text = stayLoggedInText,
                                             modifier = Modifier.weight(1f),
                                             style = typography.bodyLarge,
                                         )
                                         EnhancedCheckbox(
                                             checked = stayLoggedIn,
                                             onCheckedChange = { stayLoggedIn = it },
-                                            modifier = Modifier.semantics { contentDescription = "Angemeldet bleiben" },
+                                            modifier = Modifier.semantics { contentDescription = stayLoggedInText },
                                         )
                                     }
                                     if (LocalBiometricAuthenticationAvailable.current) {
@@ -588,10 +625,7 @@ fun Login(
                                                     .clickable {
                                                         val newValue = !requireBiometricAuthentification
                                                         if (newValue) {
-                                                            KSafeBiometrics.verifyBiometricDirect(
-                                                                (if (getExactPlatform() == ExactPlatform.MACOS) "eine Bestätigung" else "Bestätige") +
-                                                                    ", um die biometrische Authentifizierung beim Start zu aktivieren",
-                                                            ) { isSuccessful ->
+                                                            KSafeBiometrics.verifyBiometricDirect(biometryReason) { isSuccessful ->
                                                                 if (isSuccessful) {
                                                                     requireBiometricAuthentification = newValue
                                                                     putSecure("requireBiometricAuthentification", newValue)
@@ -612,8 +646,9 @@ fun Login(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
+                                            val requireBiometryText = stringResource(Res.string.login_require_biometry)
                                             Text(
-                                                text = "Biometrische Authentifizierung erforderlich",
+                                                text = requireBiometryText,
                                                 modifier = Modifier.weight(1f),
                                                 style = typography.bodyLarge,
                                             )
@@ -621,10 +656,7 @@ fun Login(
                                                 checked = requireBiometricAuthentification,
                                                 onCheckedChange = {
                                                     if (it) {
-                                                        KSafeBiometrics.verifyBiometricDirect(
-                                                            (if (getExactPlatform() == ExactPlatform.MACOS) "eine Bestätigung" else "Bestätige") +
-                                                                ", um die biometrische Authentifizierung beim Start zu aktivieren",
-                                                        ) { isSuccessful ->
+                                                        KSafeBiometrics.verifyBiometricDirect(biometryReason) { isSuccessful ->
                                                             if (isSuccessful) {
                                                                 requireBiometricAuthentification = it
                                                                 putSecure("requireBiometricAuthentification", it)
@@ -635,7 +667,7 @@ fun Login(
                                                         putSecure("requireBiometricAuthentification", it)
                                                     }
                                                 },
-                                                modifier = Modifier.semantics { contentDescription = "Biometrische Authentifizierung erforderlich" },
+                                                modifier = Modifier.semantics { contentDescription = requireBiometryText },
                                             )
                                         }
                                     }
@@ -650,7 +682,7 @@ fun Login(
                                             modifier = modifier,
                                         ) {
                                             EnhancedAnimatedContent(otherOptions) {
-                                                Text(if (it) "Direkte Anmeldung" else "Weitere Optionen")
+                                                Text(stringResource(if (it) Res.string.login_direct else Res.string.login_more_options))
                                             }
                                         }
                                     }
@@ -659,7 +691,7 @@ fun Login(
                                             onClick = { uriHandler.openUri("https://beste.schule/password/reset") },
                                             modifier = modifier,
                                         ) {
-                                            Text("Passwort vergessen?")
+                                            Text(stringResource(Res.string.login_forgot_password))
                                         }
                                     }
                                     if (isStoreDistribution()) {
@@ -668,7 +700,7 @@ fun Login(
                                             modifier = modifier,
                                             colors = ButtonDefaults.textButtonColors(contentColor = colorScheme.onSurfaceVariant),
                                         ) {
-                                            Text("Datenschutzerklärung")
+                                            Text(stringResource(Res.string.login_privacy_policy))
                                         }
                                     }
                                 }

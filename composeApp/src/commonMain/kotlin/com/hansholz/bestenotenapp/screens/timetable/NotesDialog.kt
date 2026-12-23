@@ -15,6 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.homework_add_entry
+import bestenotenapp.composeapp.generated.resources.homework_day_section_title
+import bestenotenapp.composeapp.generated.resources.homework_no_entries
+import bestenotenapp.composeapp.generated.resources.timetable_day_notes_title
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Article
@@ -36,6 +42,7 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NotesDialog(
@@ -61,11 +68,11 @@ fun NotesDialog(
                 onClick = { visible.value = false },
                 enabled = busyEntryId.value == null,
             ) {
-                Text("Schließen")
+                Text(stringResource(Res.string.action_close))
             }
         },
         icon = { Icon(MaterialSymbols.Rounded.Article, null) },
-        title = { Text("Notizen vom $dateLabel") },
+        title = { Text(stringResource(Res.string.timetable_day_notes_title, dateLabel)) },
         text = {
             val listState = rememberLazyListState()
             LazyColumn(
@@ -107,12 +114,12 @@ fun NotesDialog(
                 }
                 if (homeworkEnabled) {
                     item {
-                        PreferenceCategory("Hausaufgaben", reduceTopPadding = notes.isNullOrEmpty())
+                        PreferenceCategory(stringResource(Res.string.homework_day_section_title), reduceTopPadding = notes.isNullOrEmpty())
                     }
                     if (homework.isEmpty()) {
                         item {
                             PreferenceItem(
-                                title = "Keine Einträge",
+                                title = stringResource(Res.string.homework_no_entries),
                                 icon = MaterialSymbols.Rounded.Article,
                                 enabled = busyEntryId.value == null,
                                 position = PreferencePosition.Top,
@@ -144,7 +151,7 @@ fun NotesDialog(
                     }
                     item {
                         PreferenceItem(
-                            title = "Eintrag hinzufügen",
+                            title = stringResource(Res.string.homework_add_entry),
                             icon = MaterialSymbols.Rounded.Add,
                             onClick =
                                 {

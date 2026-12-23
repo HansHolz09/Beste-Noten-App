@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_grade_title">New grade</string>
+    <string name="notifications_grade_title_subject">New grade in %1$s</string>
+    <string name="notifications_grade_unknown_assessment">an unknown assessment</string>
+    <string name="notifications_grade_received">You got a new grade for %1$s</string>
+    <string name="notifications_grade_given">A new grade was given for %1$s</string>
+    <string name="notifications_grade_value_received">You got a grade of %2$s for %1$s</string>
+    <string name="notifications_grade_value_given">A grade of %2$s was given for %1$s</string>
+    <plurals name="notifications_grade_points_received">
+        <item quantity="one">You got %2$s point for %1$s</item>
+        <item quantity="other">You got %2$s points for %1$s</item>
+    </plurals>
+    <plurals name="notifications_grade_points_given">
+        <item quantity="one">%2$s point was given for %1$s</item>
+        <item quantity="other">%2$s points were given for %1$s</item>
+    </plurals>
+
+    <string name="notifications_canceled_title">Cancellation</string>
+    <string name="notifications_canceled_label">Cancellations</string>
+    <string name="notifications_canceled_description">A lesson is canceled</string>
+    <plurals name="notifications_canceled_count">
+        <item quantity="one">%1$d cancellation</item>
+        <item quantity="other">%1$d cancellations</item>
+    </plurals>
+    <string name="notifications_teacher_title">Teacher change</string>
+    <string name="notifications_teacher_label">Teacher changes</string>
+    <string name="notifications_teacher_description">A different teacher takes over a lesson</string>
+    <plurals name="notifications_teacher_count">
+        <item quantity="one">%1$d teacher change</item>
+        <item quantity="other">%1$d teacher changes</item>
+    </plurals>
+    <string name="notifications_subject_title">Subject change</string>
+    <string name="notifications_subject_label">Subject changes</string>
+    <string name="notifications_subject_description">A different subject is taught instead of the regular one</string>
+    <plurals name="notifications_subject_count">
+        <item quantity="one">%1$d subject change</item>
+        <item quantity="other">%1$d subject changes</item>
+    </plurals>
+    <string name="notifications_room_title">Room change</string>
+    <string name="notifications_room_label">Room changes</string>
+    <string name="notifications_room_description">A lesson takes place in a different room</string>
+    <plurals name="notifications_room_count">
+        <item quantity="one">%1$d room change</item>
+        <item quantity="other">%1$d room changes</item>
+    </plurals>
+    <string name="notifications_lesson_title">Lesson change</string>
+    <string name="notifications_lesson_label">Lesson changes</string>
+    <plurals name="notifications_lesson_count">
+        <item quantity="one">%1$d lesson change</item>
+        <item quantity="other">%1$d lesson changes</item>
+    </plurals>
+    <string name="notifications_added_title">Additional lesson</string>
+    <string name="notifications_added_label">Additional lessons</string>
+    <string name="notifications_added_description">A lesson takes place in addition to the regular timetable</string>
+    <plurals name="notifications_added_count">
+        <item quantity="one">%1$d additional lesson</item>
+        <item quantity="other">%1$d additional lessons</item>
+    </plurals>
+    <string name="notifications_restored_title">Change reversed</string>
+    <string name="notifications_restored_label">Reversed changes</string>
+    <string name="notifications_restored_description">A change you were already notified about is reversed</string>
+    <plurals name="notifications_restored_count">
+        <item quantity="one">%1$d reversed change</item>
+        <item quantity="other">%1$d reversed changes</item>
+    </plurals>
+    <string name="notifications_note_title">Note</string>
+    <string name="notifications_note_label">Notes</string>
+    <string name="notifications_note_description">A lesson gets a new note, e.g. about assignments or materials</string>
+    <plurals name="notifications_note_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+
+    <string name="notifications_change_canceled">%1$s is canceled</string>
+    <string name="notifications_change_added">Additional lesson: %1$s with %2$s in %3$s</string>
+    <string name="notifications_change_subject">%1$s instead of %4$s</string>
+    <string name="notifications_change_teacher">%1$s with %2$s instead of %5$s</string>
+    <string name="notifications_change_room">%1$s in %3$s instead of %6$s</string>
+    <string name="notifications_change_subject_teacher">%1$s with %2$s instead of %4$s with %5$s</string>
+    <string name="notifications_change_subject_room">%1$s in %3$s instead of %4$s in %6$s</string>
+    <string name="notifications_change_teacher_room">%1$s with %2$s in %3$s instead of %5$s in %6$s</string>
+    <string name="notifications_change_subject_teacher_room">%1$s with %2$s in %3$s instead of %4$s with %5$s in %6$s</string>
+    <string name="notifications_change_restored_canceled">%1$s is taking place after all</string>
+    <string name="notifications_change_restored">%1$s is taking place as usual again</string>
+    <string name="notifications_unknown_teacher">unknown teacher</string>
+    <string name="notifications_unknown_room">unknown room</string>
+    <string name="notifications_unknown_subject">unknown subject</string>
+
+    <string name="notifications_today">Today</string>
+    <string name="notifications_tomorrow">Tomorrow</string>
+    <string name="notifications_next_week_day">%1$s next week</string>
+    <string name="notifications_this_week">This week</string>
+    <string name="notifications_next_week">Next week</string>
+    <string name="notifications_week_of">Week of %1$s</string>
+    <plurals name="notifications_week_changes">
+        <item quantity="one">%1$s: %2$d change</item>
+        <item quantity="other">%1$s: %2$d changes</item>
+    </plurals>
+
+    <string name="notifications_lesson_number">Period %1$s</string>
+    <string name="notifications_lesson_numbers">Periods %1$s-%2$s</string>
+    <string name="notifications_line_lesson">%1$s, period %2$s: %3$s</string>
+    <string name="notifications_line_lessons">%1$s, periods %2$s-%3$s: %4$s</string>
+
+    <string name="notifications_types_dialog_title">Notify about</string>
+    <string name="notifications_types_dialog_text">If several things about a lesson change, e.g. subject and teacher, they are combined into one lesson change.</string>
+</resources>

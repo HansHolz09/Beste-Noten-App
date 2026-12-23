@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">en</string>
+
+    <string name="date_format">%3$s %1$d, %4$d</string>
+    <string name="date_format_short">%3$s %1$d</string>
+    <string name="date_unknown">Unknown date</string>
+    <string name="decimal_separator">.</string>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_grades">Grades</string>
+    <string name="nav_timetable">Timetable</string>
+    <string name="nav_subjects_and_teachers">Subjects and teachers</string>
+    <string name="nav_settings">Settings</string>
+    <string name="app_subtitle">for beste.schule</string>
+
+    <string name="action_apply">Apply</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_done">Done</string>
+    <string name="action_got_it">Got it</string>
+    <string name="action_log_out">Log out</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_save">Save</string>
+
+    <string name="authenticate">Authenticate</string>
+    <string name="choose_color">Choose color</string>
+    <string name="dialog">Dialog</string>
+    <string name="offline">Offline</string>
+    <string name="unknown">unknown</string>
+    <string name="unknown_subject">Unknown subject</string>
+    <string name="lesson_number">Period %1$s</string>
+    <plurals name="points">
+        <item quantity="one">%1$s point</item>
+        <item quantity="other">%1$s points</item>
+    </plurals>
+
+    <string name="state_baden_wuerttemberg">Baden-Württemberg</string>
+    <string name="state_bavaria">Bavaria</string>
+    <string name="state_berlin">Berlin</string>
+    <string name="state_brandenburg">Brandenburg</string>
+    <string name="state_bremen">Bremen</string>
+    <string name="state_hamburg">Hamburg</string>
+    <string name="state_hesse">Hesse</string>
+    <string name="state_mecklenburg_western_pomerania">Mecklenburg-Western Pomerania</string>
+    <string name="state_lower_saxony">Lower Saxony</string>
+    <string name="state_north_rhine_westphalia">North Rhine-Westphalia</string>
+    <string name="state_rhineland_palatinate">Rhineland-Palatinate</string>
+    <string name="state_saarland">Saarland</string>
+    <string name="state_saxony">Saxony</string>
+    <string name="state_saxony_anhalt">Saxony-Anhalt</string>
+    <string name="state_schleswig_holstein">Schleswig-Holstein</string>
+    <string name="state_thuringia">Thuringia</string>
+</resources>

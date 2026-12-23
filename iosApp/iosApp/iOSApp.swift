@@ -9,6 +9,7 @@ struct iOSApp: App {
     @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @Environment(\.scenePhase) private var scenePhase
     init() {
+        alignPreferredLanguage()
         let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "dev.hansholz.bestenotenapp", category: "GradeNotifications")
         GradeNotificationsKt.ensureIosNotificationsInitialized { message in
             logger.error("\(message, privacy: .public)")
@@ -27,6 +28,14 @@ struct iOSApp: App {
             }
         }
     }
+}
+
+// Compose only checks the first preferred language, while iOS uses the first supported one
+private func alignPreferredLanguage() {
+    guard let language = Bundle.main.preferredLocalizations.first else { return }
+    var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+    arguments["AppleLanguages"] = [language]
+    UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {

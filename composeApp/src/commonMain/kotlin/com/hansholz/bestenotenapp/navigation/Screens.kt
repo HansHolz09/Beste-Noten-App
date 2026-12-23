@@ -1,6 +1,13 @@
 package com.hansholz.bestenotenapp.navigation
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.nav_grades
+import bestenotenapp.composeapp.generated.resources.nav_home
+import bestenotenapp.composeapp.generated.resources.nav_settings
+import bestenotenapp.composeapp.generated.resources.nav_subjects_and_teachers
+import bestenotenapp.composeapp.generated.resources.nav_timetable
+import bestenotenapp.composeapp.generated.resources.nav_website
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Date_range
 import com.composables.icons.materialsymbols.rounded.Demography
@@ -10,6 +17,8 @@ import com.composables.icons.materialsymbols.rounded.School
 import com.composables.icons.materialsymbols.rounded.Settings
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 @Serializable
 sealed class Screen(
@@ -30,27 +39,29 @@ sealed class Screen(
 
 @Serializable
 sealed class Fragment(
-    val label: String,
+    @Contextual val label: StringResource,
     @Contextual val icon: ImageVector,
     val route: String,
 ) {
     @Serializable
-    data object Home : Fragment("Startseite", MaterialSymbols.Rounded.Home, "home")
+    data object Home : Fragment(Res.string.nav_home, MaterialSymbols.Rounded.Home, "home")
 
     @Serializable
-    data object Grades : Fragment("Noten", MaterialSymbols.Rounded.School, "grades")
+    data object Grades : Fragment(Res.string.nav_grades, MaterialSymbols.Rounded.School, "grades")
 
     @Serializable
-    data object Timetable : Fragment("Stundenplan", MaterialSymbols.Rounded.Date_range, "timetable")
+    data object Timetable : Fragment(Res.string.nav_timetable, MaterialSymbols.Rounded.Date_range, "timetable")
 
     @Serializable
-    data object SubjectsAndTeachers : Fragment("Fächer und Lehrer", MaterialSymbols.Rounded.Demography, "subjects_and_teachers")
+    data object SubjectsAndTeachers : Fragment(Res.string.nav_subjects_and_teachers, MaterialSymbols.Rounded.Demography, "subjects_and_teachers")
 
     @Serializable
-    data object Website : Fragment("beste.schule", MaterialSymbols.Rounded.Language, "website")
+    data object Website : Fragment(Res.string.nav_website, MaterialSymbols.Rounded.Language, "website")
 
     @Serializable
-    data object Settings : Fragment("Einstellungen", MaterialSymbols.Rounded.Settings, "settings")
+    data object Settings : Fragment(Res.string.nav_settings, MaterialSymbols.Rounded.Settings, "settings")
+
+    suspend fun loadLabel(): String = getString(label)
 
     companion object {
         fun entries(showWebsite: Boolean): List<Fragment> =

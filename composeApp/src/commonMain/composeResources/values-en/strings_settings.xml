@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_personalization">Personalization</string>
+    <string name="settings_category_notifications">Notifications</string>
+    <string name="settings_category_abitur">Abitur</string>
+    <string name="settings_category_website">beste.schule website</string>
+    <string name="settings_category_general">General</string>
+    <string name="settings_category_security">Security</string>
+    <string name="settings_category_storage">Storage</string>
+    <string name="settings_category_backup">Backup</string>
+    <string name="settings_category_account">Account</string>
+    <string name="settings_category_about">About</string>
+
+    <string name="settings_menu">Menu</string>
+    <string name="settings_disabled_in_system_settings">Turned off in system settings</string>
+
+    <string name="settings_dark_mode">Dark mode</string>
+    <string name="settings_dark_mode_system">Match system</string>
+    <string name="settings_dark_mode_light">Light</string>
+    <string name="settings_dark_mode_dark">Dark</string>
+    <string name="settings_system_colors">System colors</string>
+    <string name="settings_animations">Animations</string>
+    <string name="settings_scroll_zoom_animation">Scroll zoom animation</string>
+    <string name="settings_blur_effect">Blur effect</string>
+    <string name="settings_background_graphics">Background graphics</string>
+    <string name="settings_haptic_feedback">Haptic feedback</string>
+
+    <string name="settings_grade_notifications">Notifications about new grades</string>
+    <string name="settings_notifications_show_grades">Show grades in notifications</string>
+    <string name="settings_notifications_show_points">Show points in notifications</string>
+    <string name="settings_timetable_notifications">Notifications about timetable changes</string>
+    <string name="settings_timetable_notification_types">Notify about</string>
+    <string name="settings_timetable_notification_types_none">No changes selected</string>
+    <string name="settings_timetable_lookahead">Look ahead this week</string>
+    <string name="settings_timetable_lookahead_today">Today only</string>
+    <string name="settings_timetable_lookahead_tomorrow">Through tomorrow</string>
+    <plurals name="settings_timetable_lookahead_days">
+        <item quantity="one">%1$d school day</item>
+        <item quantity="other">%1$d school days</item>
+    </plurals>
+    <string name="settings_timetable_lookahead_week">Entire week</string>
+    <string name="settings_timetable_next_week">Check next week</string>
+    <string name="settings_timetable_next_week_never">Never</string>
+    <string name="settings_timetable_next_week_from">Starting %1$s</string>
+    <string name="settings_timetable_detail_limit">Notification style</string>
+    <string name="settings_timetable_detail_limit_separate">Separate notifications</string>
+    <string name="settings_timetable_detail_limit_summary">Always summarized</string>
+    <plurals name="settings_timetable_detail_limit_changes">
+        <item quantity="one">Details for up to %1$d change</item>
+        <item quantity="other">Details for up to %1$d changes</item>
+    </plurals>
+    <string name="settings_timetable_detail_limit_all">Always show all details</string>
+    <string name="settings_notifications_wifi_only">Check on Wi-Fi only</string>
+    <string name="settings_check_interval">Check interval</string>
+    <string name="settings_check_interval_current">Current: %1$s</string>
+    <plurals name="settings_interval_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="settings_interval_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="settings_notification_delay_info">About notification delays</string>
+
+    <string name="settings_show_greetings">Greet student by name</string>
+    <string name="settings_show_newest_grades">Show latest grades</string>
+    <string name="settings_newest_grades_count">Number shown: %1$d</string>
+    <string name="settings_newest_grades_count_slider">Number of latest grades</string>
+    <string name="settings_show_abitur_card">Show Abitur forecast</string>
+    <string name="settings_show_current_school_day">Show current school day</string>
+    <string name="settings_merge_school_day_lessons">Combine lessons in school day</string>
+    <string name="settings_show_year_progress">Show school year progress</string>
+    <string name="settings_show_website_shortcuts">Show shortcuts to the website</string>
+    <string name="settings_show_usage_hints">Show usage tips</string>
+
+    <string name="settings_calculate_averages">Calculate averages</string>
+    <string name="settings_use_weightings">Use weightings instead of percentages</string>
+    <string name="settings_show_grade_history">Show grade history</string>
+    <string name="settings_show_read_marking">Show read status</string>
+    <string name="settings_show_collections_without_grades">Show assessments without grades</string>
+
+    <string name="settings_show_abitur_calculator">Show Abitur calculator</string>
+    <string name="settings_abitur_rule_set">Rule set</string>
+    <string name="settings_abitur_rule_set_automatic">%1$s (automatic)</string>
+    <string name="settings_abitur_advanced_courses">Advanced courses</string>
+    <string name="settings_abitur_advanced_courses_none">Not set</string>
+    <string name="settings_abitur_round_semesters">Round semester points</string>
+    <string name="settings_abitur_assign_subjects">Assign subjects</string>
+    <string name="settings_abitur_assign_subjects_description">Subject groups for the course requirements</string>
+    <string name="settings_abitur_reset">Reset Abitur calculator</string>
+
+    <string name="settings_use_block_view">Use block view</string>
+    <string name="settings_show_only_relevant_data">Show only relevant data</string>
+    <string name="settings_show_absences">Show absence entries</string>
+    <string name="settings_show_notes">Show daily notes</string>
+    <string name="settings_enable_homework">Enable homework planner</string>
+    <string name="settings_google_calendar_sync">Sync your entries with Google Calendar</string>
+    <string name="settings_google_calendar_open">Open Google Calendar</string>
+    <string name="settings_google_calendar_sync_now">Sync now</string>
+
+    <string name="settings_website_design">Match the app design</string>
+    <string name="settings_website_background">Let the app background show through</string>
+
+    <string name="settings_show_teacher_first_names">Show teachers' first names</string>
+    <string name="settings_require_biometrics">Require biometric authentication</string>
+    <string name="settings_biometrics_reason">Confirm to turn on biometric authentication at launch</string>
+    <string name="settings_biometrics_reason_macos">turn on biometric authentication at launch</string>
+
+    <string name="settings_clear_offline_data">Clear offline data</string>
+    <string name="settings_offline_data_size">%1$s MB of recently loaded beste.schule data</string>
+    <string name="settings_offline_data_size_loading">Calculating size of recently loaded beste.schule data</string>
+
+    <string name="settings_export">Export data as JSON</string>
+    <string name="settings_import">Restore data from JSON</string>
+    <string name="settings_export_app_settings">App settings</string>
+    <string name="settings_export_grade_weightings">Grade weightings per subject</string>
+    <string name="settings_export_entry_types">Types for your own entries</string>
+    <string name="settings_export_abitur_calculator">Abitur calculator</string>
+    <string name="settings_export_grades_from_years">Grades from the school years…</string>
+    <string name="settings_export_file_name">BNA_export_%3$s-%2$s-%1$s</string>
+    <string name="settings_export_failed">Something went wrong while exporting</string>
+    <string name="settings_import_choose_file">Choose a JSON file with settings, weightings, entry types, or Abitur data</string>
+    <string name="settings_import_other_account">Abitur data from another account won't be imported</string>
+    <string name="settings_import_nothing_found">The JSON file doesn't contain any settings, weightings, entry types, or Abitur data</string>
+    <string name="settings_import_failed">Something went wrong while restoring</string>
+
+    <string name="settings_logged_in_as">Logged in as %1$s</string>
+    <string name="settings_logged_in_as_unknown">Logged in as unknown user</string>
+    <string name="settings_login_temporary">(Logged in temporarily)</string>
+    <string name="settings_login_saved">(Login saved)</string>
+
+    <string name="settings_source_code">Source code on GitHub</string>
+    <string name="settings_rate_app">Rate the app</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_source">Source code</string>
+    <string name="settings_licenses_website">Website</string>
+    <string name="settings_licenses_sponsor">Sponsor</string>
+    <string name="settings_licenses_view">View license</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_version">Version %1$s (%2$s)</string>
+
+    <string name="settings_reminder_info_title">Reminders are sent by Google Calendar</string>
+    <string name="settings_reminder_info_mobile">Reminders aren't sent by this app. To get notifications for homework, install the %1$s, use it with the linked Google account, and allow it to send notifications.</string>
+    <string name="settings_reminder_info_other">Reminders aren't sent by this app. To get notifications for homework, install the Google Calendar app on a mobile device and use it with the linked Google account.</string>
+    <string name="settings_google_calendar_app">Google Calendar app</string>
+    <string name="settings_notification_delay_title">Notifications may be delayed</string>
+    <string name="settings_notification_delay_message_ios">iOS decides on its own when the app checks for updates in the background, so the interval you set is only a guideline.\n\nTo keep receiving notifications, leave the app running in the background and don't swipe it up in the App Switcher.</string>
+    <string name="settings_notification_delay_message_ipados">iPadOS decides on its own when the app checks for updates in the background, so the interval you set is only a guideline.\n\nTo keep receiving notifications, leave the app running in the background and don't swipe it up in the App Switcher.</string>
+    <string name="settings_notification_permission_title">Notifications not allowed</string>
+    <string name="settings_notification_permission_message">Notifications are currently not allowed for this app. To receive notifications, allow them in the %1$s, then turn this option on again.</string>
+    <string name="settings_notification_permission_link">system settings</string>
+</resources>

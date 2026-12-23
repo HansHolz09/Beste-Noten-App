@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="website_menu">Menü</string>
+    <string name="website_unavailable">Webseite nicht verfügbar</string>
+    <string name="website_open_in_browser">Im Browser öffnen</string>
+    <string name="website_load_failed">beste.schule konnte nicht geladen werden. Bitte überprüfe deine Internetverbindung.</string>
+    <string name="website_crashed">Die Webseite wurde wiederholt unerwartet beendet. Öffne beste.schule stattdessen im Browser.</string>
+    <string name="website_webview2_missing">Zum Anzeigen der Webseite wird die Microsoft Edge WebView2 Runtime benötigt. Installiere sie oder öffne beste.schule im Browser.</string>
+    <string name="website_webkitgtk_missing">Zum Anzeigen der Webseite wird WebKitGTK 4.1 benötigt (z. B. das Paket libwebkit2gtk-4.1-0). Installiere es oder öffne beste.schule im Browser.</string>
+    <string name="website_unsupported_system">Die Webseite kann auf diesem System nicht in der App angezeigt werden. Öffne beste.schule stattdessen im Browser.</string>
+    <string name="website_design_disabled">Die Anpassungen der Webseite wurden wegen eines Darstellungsfehlers deaktiviert und lassen sich in den Einstellungen wieder aktivieren.</string>
+
+    <string name="website_attachment_title">Anhang hinzufügen</string>
+    <string name="website_attachment_take_photo">Foto aufnehmen</string>
+    <string name="website_attachment_choose_photo">Foto auswählen</string>
+    <string name="website_attachment_choose_file">Datei auswählen</string>
+    <string name="website_attachment_remember_choice">Auswahl merken</string>
+</resources>

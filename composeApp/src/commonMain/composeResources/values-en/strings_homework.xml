@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homework_type_homework">Homework</string>
+    <string name="homework_type_test">Test</string>
+    <string name="homework_type_appointment">Appointment</string>
+    <string name="homework_type_note">Note</string>
+    <string name="homework_untitled_note">Untitled note</string>
+
+    <string name="homework_section_title">Homework and notes</string>
+    <string name="homework_day_section_title">Homework</string>
+    <string name="homework_no_lesson_entries">No entries for this lesson</string>
+    <string name="homework_no_entries">No entries</string>
+    <plurals name="homework_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="homework_done">done</string>
+    <string name="homework_mark_done">Mark as done</string>
+    <string name="homework_mark_not_done">Mark as not done</string>
+    <string name="homework_reminder">Reminder: %5$s at %4$s</string>
+
+    <string name="homework_add_entry">Add entry</string>
+    <string name="homework_edit_entry">Edit entry</string>
+    <string name="homework_delete_entry">Delete entry</string>
+    <string name="homework_title">Title</string>
+    <string name="homework_description">Description</string>
+    <string name="homework_add_reminder">Add reminder</string>
+    <string name="homework_add_another_reminder">Add another reminder</string>
+    <string name="homework_remove_reminder">Remove reminder</string>
+    <string name="homework_reminder_error_same_day">All reminders must be before the due date.</string>
+    <string name="homework_reminder_error_past">New reminders must be in the future.</string>
+    <string name="homework_reminder_error_too_early">Reminders can be at most 4 weeks before the due date.</string>
+    <string name="homework_select_date">Select date</string>
+    <string name="homework_select_time">Select time</string>
+
+    <string name="homework_move_entry">Move entry</string>
+    <string name="homework_move">Move</string>
+    <string name="homework_next_lesson">Next %1$s lesson</string>
+    <string name="homework_next_lesson_unknown_subject">Next lesson in this subject</string>
+    <string name="homework_next_lesson_searching">Searching…</string>
+    <string name="homework_next_lesson_not_found">None found in the next 4 weeks</string>
+    <string name="homework_date">Date: %1$s</string>
+    <string name="homework_whole_day">Whole day</string>
+    <string name="homework_whole_day_description">As a note for the day</string>
+    <string name="homework_move_removes_reminders">Moving the entry removes its reminders.</string>
+
+    <string name="homework_edit_types">Edit entry types</string>
+    <string name="homework_new_type">New entry type</string>
+    <string name="homework_add_type">Add type</string>
+    <string name="homework_delete_type">Delete %1$s</string>
+</resources>

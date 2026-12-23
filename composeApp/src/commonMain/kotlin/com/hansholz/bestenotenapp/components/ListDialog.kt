@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
@@ -29,6 +31,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import org.jetbrains.compose.resources.stringResource
 
 data class ListDialogOption(
     val title: String,
@@ -49,7 +52,7 @@ fun ListDialog(
     multiSelect: Boolean = false,
     text: String? = null,
     dismissible: Boolean = true,
-    confirmText: String = "Schließen",
+    confirmText: String = stringResource(Res.string.action_close),
     confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
     dismissText: String? = null,

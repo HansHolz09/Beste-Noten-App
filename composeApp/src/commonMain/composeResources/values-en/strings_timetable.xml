@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timetable_menu">Menu</string>
+    <string name="timetable_no_lessons">No lessons found for this week</string>
+    <string name="timetable_previous_week">Previous week</string>
+    <string name="timetable_next_week">Next week</string>
+    <string name="timetable_refresh">Refresh timetable</string>
+    <string name="timetable_open_date_picker">Select date</string>
+    <string name="timetable_date_picker_title">Select date</string>
+    <string name="timetable_date_picker_confirm">Select</string>
+    <string name="timetable_share">Share timetable</string>
+    <string name="timetable_save">Save timetable</string>
+    <string name="timetable_download">Download timetable</string>
+    <string name="timetable_export_failed">Couldn't export the timetable</string>
+    <string name="timetable_export_file_name">Timetable for the week of %2$s</string>
+
+    <string name="timetable_day_date">%3$s</string>
+    <string name="timetable_day_has_notes">Has notes or homework</string>
+    <string name="timetable_day_notes_title">Notes for %1$s</string>
+
+    <string name="timetable_lesson_entry">Entry</string>
+    <string name="timetable_lesson_entry_done">Entry done</string>
+
+    <string name="timetable_lesson_numbers">Periods %1$s-%2$s</string>
+    <string name="timetable_status_held">held</string>
+    <string name="timetable_status_canceled">canceled</string>
+    <string name="timetable_status_open">open</string>
+    <string name="timetable_status_planned">planned</string>
+    <string name="timetable_status_unknown">unknown status</string>
+    <string name="timetable_group">Class/group</string>
+    <string name="timetable_teachers">Teacher(s)</string>
+    <string name="timetable_rooms">Room(s)</string>
+    <string name="timetable_unknown">Unknown</string>
+    <string name="timetable_substitution_plan">Substitution plan</string>
+    <string name="timetable_untitled_note">Untitled note</string>
+    <string name="timetable_empty_note">Empty</string>
+    <string name="timetable_absent_due_to">Absent due to</string>
+
+    <string name="timetable_absence_period">Time period:</string>
+    <string name="timetable_absence_created">Created:</string>
+    <string name="timetable_absence_confirmed">Confirmed:</string>
+    <string name="timetable_absence_period_day">all day on %1$s</string>
+    <string name="timetable_absence_period_days">from %1$s to %2$s</string>
+    <string name="timetable_absence_period_times">on %1$s from %2$s to %3$s</string>
+    <string name="timetable_absence_period_dates_and_times">from %1$s at %2$s to %3$s at %4$s</string>
+    <string name="timetable_absence_created_at">on %1$s at %2$s</string>
+    <string name="timetable_absence_created_at_by">on %1$s at %2$s by %3$s</string>
+    <string name="timetable_absence_created_by">by %1$s (date unknown)</string>
+    <string name="timetable_absence_confirmed_at">on %1$s</string>
+    <string name="timetable_absence_not_confirmed">not yet</string>
+</resources>

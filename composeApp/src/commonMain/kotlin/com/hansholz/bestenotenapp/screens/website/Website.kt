@@ -42,6 +42,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.window.core.layout.WindowSizeClass
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.website_design_disabled
+import bestenotenapp.composeapp.generated.resources.website_load_failed
+import bestenotenapp.composeapp.generated.resources.website_menu
+import bestenotenapp.composeapp.generated.resources.website_open_in_browser
+import bestenotenapp.composeapp.generated.resources.website_unavailable
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Language
 import com.composables.icons.materialsymbols.rounded.Menu
@@ -66,9 +72,11 @@ import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
+import com.hansholz.bestenotenapp.utils.localizedText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -153,7 +161,7 @@ fun Website(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Menu,
-                    contentDescription = "Menü",
+                    contentDescription = stringResource(Res.string.website_menu),
                 )
             }
         },
@@ -205,7 +213,7 @@ fun Website(
                         kSafeProvider(viewModel.kSafe) { put("websiteDesignEnabled", false) }
                         viewModel.toaster.show(
                             Toast(
-                                message = "Die Anpassungen der Webseite wurden wegen eines Darstellungsfehlers deaktiviert und lassen sich in den Einstellungen wieder aktivieren.",
+                                message = localizedText(Res.string.website_design_disabled),
                                 type = ToastType.Warning,
                                 duration = ToasterDefaults.DurationLong,
                             ),
@@ -256,7 +264,7 @@ fun Website(
                     LaunchedEffect(bridge) {
                         delay(15.seconds)
                         if (!bridge.isRendered && bridge.unavailableReason == null) {
-                            bridge.unavailableReason = "beste.schule konnte nicht geladen werden. Bitte überprüfe deine Internetverbindung."
+                            bridge.unavailableReason = Res.string.website_load_failed
                         }
                         bridge.isReady = true
                         bridge.isBackdropShown = true
@@ -329,12 +337,12 @@ fun Website(
                 }
                 EnhancedAnimatedVisibility(unavailableReason != null) {
                     EmptyStateMessage(
-                        title = "Webseite nicht verfügbar",
-                        description = unavailableReason,
+                        title = stringResource(Res.string.website_unavailable),
+                        description = unavailableReason?.let { stringResource(it) },
                         icon = MaterialSymbols.Rounded.Language,
                         button = {
                             EnhancedButton(onClick = { uriHandler.openUri(url) }) {
-                                Text("Im Browser öffnen")
+                                Text(stringResource(Res.string.website_open_in_browser))
                             }
                         },
                     )

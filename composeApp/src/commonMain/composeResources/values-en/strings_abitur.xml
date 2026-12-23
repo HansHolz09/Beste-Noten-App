@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="abitur_group_german">German</string>
+    <string name="abitur_group_math">Math</string>
+    <string name="abitur_group_language">Foreign language</string>
+    <string name="abitur_group_science">Science</string>
+    <string name="abitur_group_history">History</string>
+    <string name="abitur_group_social">Social studies</string>
+    <string name="abitur_group_arts">Art/music</string>
+    <string name="abitur_group_religion">Religion/ethics</string>
+    <string name="abitur_group_sport">Physical education</string>
+    <string name="abitur_group_computer">Computer science</string>
+    <string name="abitur_group_other">Other</string>
+
+    <string name="abitur_rule_set_gymnasium">%1$s (Gymnasium)</string>
+    <string name="abitur_rule_set_vocational">%1$s (vocational Gymnasium)</string>
+
+    <plurals name="abitur_requirement">
+        <item quantity="one">%1$d course in %2$s</item>
+        <item quantity="other">%1$d courses in %2$s</item>
+    </plurals>
+    <string name="abitur_requirement_language">a foreign language</string>
+    <string name="abitur_requirement_arts">art or music</string>
+    <string name="abitur_requirement_history">history</string>
+    <string name="abitur_requirement_two_sciences">each of two sciences</string>
+    <string name="abitur_requirement_geography_or_civics">geography or civics (GRW)</string>
+    <string name="abitur_requirement_religion">religion or ethics</string>
+    <string name="abitur_requirement_history_or_civics">history/civics</string>
+    <string name="abitur_requirement_science">a science</string>
+
+    <string name="abitur_exam_requirement_science_or_language">Science/foreign language</string>
+    <string name="abitur_exam_requirement_language_science_or_computer">Foreign language/science/computer science</string>
+
+    <string name="abitur_check_exam_subject">%1$s as an exam subject</string>
+    <string name="abitur_check_core_subjects">Two of German/math/foreign language</string>
+    <string name="abitur_check_area_languages">Languages/literature/arts subject area</string>
+    <string name="abitur_check_area_social">Social sciences subject area</string>
+    <string name="abitur_check_area_science">Math/natural sciences subject area</string>
+
+    <string name="abitur_part_speaking">Speaking exam</string>
+    <string name="abitur_part_speaking_inline">speaking exam</string>
+    <string name="abitur_part_practical">Practical part</string>
+    <string name="abitur_part_practical_inline">practical part</string>
+
+    <string name="abitur_warnings">Things to check</string>
+    <string name="abitur_warning_choose_advanced_courses">Please choose your %1$d advanced courses.</string>
+    <string name="abitur_warning_exam_subjects_missing">Not all exam subjects have been chosen yet.</string>
+    <string name="abitur_warning_too_many_courses">More than %1$d courses are included.</string>
+    <string name="abitur_warning_too_few_courses">Fewer than %1$d courses are available.</string>
+    <string name="abitur_warning_too_many_low_courses">More than %1$d included courses are below 5 points.</string>
+    <string name="abitur_warning_too_many_low_advanced_courses">More than %1$d included courses at advanced level are below 5 points.</string>
+    <string name="abitur_zero_course">A course with 0 points rules out admission to the exams.</string>
+    <string name="abitur_warning_block_one">Block I: at least 200 points required.</string>
+    <string name="abitur_warning_required_courses_missing">Required courses missing: %1$s.</string>
+    <string name="abitur_warning_block_two">Block II: at least 100 points required.</string>
+    <string name="abitur_warning_good_exams">You need at least 5 points in %1$d or more exams.</string>
+    <string name="abitur_warning_good_advanced_exams">You need at least 5 points in %1$d or more advanced course exams.</string>
+    <string name="abitur_zero_exam">An exam with 0 points means failing the Abitur.</string>
+    <string name="abitur_warning_exam_subject_not_allowed">%1$s is not allowed as P%2$d.</string>
+    <string name="abitur_warning_subject_missing">At least one course in %1$s must be included.</string>
+    <string name="abitur_warning_exam_subjects_invalid">The exam subjects don't meet all requirements.</string>
+
+    <string name="abitur_no_courses">No courses yet</string>
+    <string name="abitur_exam_courses_required">Courses in exam subjects must be included</string>
+    <string name="abitur_open_settings">Abitur settings</string>
+    <string name="abitur_explanation">Explanation</string>
+
+    <string name="abitur_intro_title">How the Abitur calculator works</string>
+    <string name="abitur_intro_text">Your Abitur grade is calculated from your semester results and exams. Missing values are estimated until you enter them.</string>
+    <string name="abitur_legend_included">Included, counts toward Block I</string>
+    <string name="abitur_legend_mandatory">Required course in an exam subject</string>
+    <string name="abitur_legend_not_included">Not included</string>
+    <string name="abitur_legend_estimated">Estimated from your average</string>
+    <string name="abitur_legend_planned">Planned by you</string>
+    <string name="abitur_legend_doubled">Counts double</string>
+    <string name="abitur_legend_tap">Tap: include or exclude a course</string>
+    <string name="abitur_legend_long_press">Touch and hold or right-click: plan points</string>
+
+    <string name="abitur_forecast">Abitur forecast</string>
+    <string name="abitur_not_passed">Not passed</string>
+    <string name="abitur_total_points">%1$d of 900 points</string>
+    <plurals name="abitur_points_to_pass">
+        <item quantity="one">%1$d more point to pass</item>
+        <item quantity="other">%1$d more points to pass</item>
+    </plurals>
+    <plurals name="abitur_points_to_grade">
+        <item quantity="one">%1$d more point to reach %2$s</item>
+        <item quantity="other">%1$d more points to reach %2$s</item>
+    </plurals>
+    <string name="abitur_best_grade_reached">Best possible grade reached</string>
+    <string name="abitur_block_one_courses">Block I · Courses</string>
+    <string name="abitur_block_two_exams">Block II · Exams</string>
+    <string name="abitur_simplified_rule_set">%1$s · simplified rules</string>
+
+    <string name="abitur_courses">Courses</string>
+    <string name="abitur_subject">Subject</string>
+    <string name="abitur_average">Average</string>
+    <string name="abitur_advanced_course">Advanced course</string>
+    <string name="abitur_plan_points">Plan points</string>
+    <string name="abitur_state_included">included</string>
+    <string name="abitur_state_not_included">not included</string>
+    <string name="abitur_state_mandatory">required course</string>
+    <string name="abitur_state_estimated">estimated</string>
+    <string name="abitur_state_planned">planned</string>
+    <string name="abitur_plan_dialog_text">Planned points replace the calculated or estimated value for this semester.</string>
+
+    <string name="abitur_exams">Exams</string>
+    <string name="abitur_bell">Special project</string>
+    <string name="abitur_bell_instead_of_fifth">Special project (BeLL) instead of P5</string>
+    <string name="abitur_choose_subject">Choose subject</string>
+    <string name="abitur_choose_optional_subject">Optional · Choose subject</string>
+    <string name="abitur_form_bell">Paper and colloquium</string>
+    <string name="abitur_form_written_and_part">Written + %1$s</string>
+    <string name="abitur_form_written">Written</string>
+    <string name="abitur_form_oral">Oral</string>
+    <string name="abitur_exam_summary">%1$s · %2$s pts × %3$d</string>
+    <string name="abitur_exam_summary_estimated">%1$s · ≈ %2$s pts × %3$d</string>
+    <string name="abitur_bell_paper">Paper</string>
+    <string name="abitur_bell_colloquium">Colloquium</string>
+    <string name="abitur_written">Written</string>
+    <string name="abitur_exam">Exam</string>
+    <string name="abitur_additional_exam">Additional oral</string>
+    <string name="abitur_exam_subject_requirements">Exam subject requirements</string>
+    <string name="abitur_exam_points_title">%2$s · %1$s</string>
+    <string name="abitur_additional_exam_text">The optional additional oral exam counts once, the previous exam result counts double.</string>
+    <string name="abitur_exam_parts_text">The written part (%1$d%) and the %2$s (%3$d%) together make up the exam result.</string>
+    <string name="abitur_exam_subject_title">Exam subject P%1$d</string>
+    <string name="abitur_exam_subject_used">Already chosen as P%1$d</string>
+    <string name="abitur_exam_subject_never">Can't be an exam subject</string>
+    <string name="abitur_exam_subject_not_third">Not allowed as P3</string>
+    <string name="abitur_exam_subject_fulfills">%1$s · meets: %2$s</string>
+    <string name="abitur_exam_subject_open_checks">Still needed: %1$s</string>
+    <string name="abitur_remove">Remove</string>
+
+    <string name="abitur_targets">Target calculator</string>
+    <string name="abitur_targets_text">Average needed in all courses and exams that are still open</string>
+    <string name="abitur_target_grade">Grade %1$s</string>
+    <string name="abitur_target_unreachable">out of reach</string>
+    <string name="abitur_target_secured">already secured</string>
+
+    <string name="abitur_info_total_points">Total points</string>
+    <string name="abitur_info_total_points_text">Your Abitur grade is based on a maximum of 900 points: up to 600 from your courses (Block I) and up to 300 from your exams (Block II).</string>
+    <string name="abitur_info_passing">Passing</string>
+    <string name="abitur_info_passing_text">You need at least 300 points in total, including at least 200 in Block I and 100 in Block II. There are also rules for courses below 5 points, which are checked under “Things to check”.</string>
+    <string name="abitur_info_grades">Grade thresholds</string>
+    <string name="abitur_info_grade_from">%1$s from %2$d</string>
+    <string name="abitur_info_last_grade_from">%1$s from %2$d points</string>
+    <string name="abitur_info_forecast">Forecast</string>
+    <string name="abitur_info_forecast_text">Semesters and exams without grades are estimated from your average so far until you enter or plan your own values.</string>
+    <string name="abitur_info_rules">Rules</string>
+    <string name="abitur_info_rules_exact">%1$s: The rules are fully implemented.</string>
+    <string name="abitur_info_rules_simplified">%1$s: Simplified rules are used, so treat the result as a rough guide. You can change the state in the settings.</string>
+
+    <string name="abitur_info_semesters">Semesters</string>
+    <string name="abitur_info_semesters_text">Q1 to Q4 are the four semesters of the qualification phase, the last two years before the Abitur. One subject in one semester is one course. The points are your semester results, calculated from the grades entered.</string>
+    <string name="abitur_info_including">Included courses</string>
+    <string name="abitur_info_including_text">%1$d courses count toward Block I. The calculator picks the combination with the best result. Tap a course to include or exclude it yourself.</string>
+    <string name="abitur_info_including_text_range">%1$d to %2$d courses count toward Block I. The calculator picks the combination with the best result. Tap a course to include or exclude it yourself.</string>
+    <string name="abitur_info_required_courses">Required courses</string>
+    <string name="abitur_info_required_courses_text">All courses in your exam subjects must be included.</string>
+    <string name="abitur_info_required_courses_additional">Also required: %1$s.</string>
+    <string name="abitur_advanced_courses">Advanced courses</string>
+    <string name="abitur_info_advanced_courses_text">The semester results of %1$d advanced courses count double and are marked “2×”.</string>
+    <string name="abitur_info_advanced_courses_text_optional">The semester results of %1$d advanced courses count double and are marked “2×” if this improves your result.</string>
+    <string name="abitur_info_low_courses">Courses below 5 points</string>
+    <string name="abitur_info_low_courses_text">No more than %1$d included courses may be below 5 points.</string>
+    <string name="abitur_info_low_courses_text_advanced">No more than %1$d included courses may be below 5 points, and no more than %2$d of those at advanced level.</string>
+    <string name="abitur_info_block_one">Block I</string>
+    <string name="abitur_info_block_one_text">Points of all included courses × 40 ÷ number of courses. Courses that count double are counted twice in both.</string>
+    <string name="abitur_info_planning">Planning</string>
+    <string name="abitur_info_planning_text">Touch and hold or right-click a course to plan points for a semester that is still open.</string>
+
+    <string name="abitur_info_exam_subjects">Exam subjects</string>
+    <string name="abitur_info_exam_subjects_text">You take %1$d exams. P1 to P%2$d are your advanced courses, and you choose the rest yourself.</string>
+    <string name="abitur_info_fifth_exam_optional">The fifth exam is optional.</string>
+    <string name="abitur_info_written_and_oral">Written and oral</string>
+    <string name="abitur_info_written_and_oral_text">P1 to P%1$d are written exams, the rest are oral. Each subject can only be an exam subject once.</string>
+    <string name="abitur_info_exam_parts">Exam parts</string>
+    <string name="abitur_info_exam_parts_text">%1$s: written part and %2$s (%3$d%).</string>
+    <string name="abitur_info_requirements">Requirements</string>
+    <string name="abitur_info_requirements_text">Together, your exam subjects must cover all three subject areas: languages and arts, social sciences, and math and natural sciences.</string>
+    <string name="abitur_info_religion_covers_social">Religion or ethics counts toward the social sciences area.</string>
+    <string name="abitur_info_required_exam_subjects">Also required: %1$s.</string>
+    <string name="abitur_info_sport_only_advanced">Physical education can only be an exam subject if it is one of your advanced courses.</string>
+    <string name="abitur_info_sport_never">Physical education can't be an exam subject.</string>
+    <string name="abitur_info_third_exam_groups">P3 must be one of the following: %1$s.</string>
+    <string name="abitur_info_additional_exam_text">In subjects with a written exam, you can choose to take an additional oral exam. The written result then counts double and the oral result once. This is mainly worthwhile if the written exam went worse than expected.</string>
+    <string name="abitur_info_scoring">Scoring</string>
+    <string name="abitur_info_scoring_factor">The points of each exam are multiplied by %1$d.</string>
+    <string name="abitur_info_scoring_good_exams">You need at least 5 points in %1$d or more exams.</string>
+    <plurals name="abitur_info_scoring_good_exams_advanced">
+        <item quantity="one">You need at least 5 points in %1$d or more exams, including at least %2$d in an advanced course.</item>
+        <item quantity="other">You need at least 5 points in %1$d or more exams, including at least %2$d in advanced courses.</item>
+    </plurals>
+    <string name="abitur_info_bell_paper_doubled">Instead of P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The paper counts double, the colloquium once.</string>
+    <string name="abitur_info_bell_colloquium_doubled">Instead of P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The colloquium counts double, the paper once.</string>
+
+    <string name="abitur_info_needed_average">Average needed</string>
+    <string name="abitur_info_needed_average_text">For each grade, you can see the average number of points you need in all semesters and exams that are still open. Values you have entered or planned stay fixed.</string>
+    <string name="abitur_info_secured">Already secured</string>
+    <string name="abitur_info_secured_text">You will reach this grade even if all open values turn out to be 0 points.</string>
+    <string name="abitur_info_unreachable">Out of reach</string>
+    <string name="abitur_info_unreachable_text">Even 15 points in everything that is still open would no longer be enough.</string>
+
+    <string name="abitur_advanced_courses_text">%1$d of %2$d selected. Your advanced courses are automatically your first exam subjects.</string>
+    <string name="abitur_assign_subjects">Assign subjects</string>
+    <string name="abitur_assign_subjects_text">The subject group determines which course and exam requirements a subject counts toward.</string>
+    <string name="abitur_group_detected">%1$s (detected)</string>
+    <string name="abitur_detect_group">Detect automatically</string>
+    <string name="abitur_rule_set">Rule set</string>
+    <string name="abitur_rule_set_automatic">Automatic</string>
+    <string name="abitur_rule_set_automatic_text">%1$s, based on state and school type</string>
+    <string name="abitur_rule_set_exact">Fully implemented</string>
+    <string name="abitur_rule_set_simplified">Simplified rules</string>
+    <string name="abitur_reset_title">Reset Abitur calculator?</string>
+    <string name="abitur_reset_text">Your advanced courses, exam subjects, exam results, planned points, and all other Abitur calculator settings will be deleted.</string>
+</resources>

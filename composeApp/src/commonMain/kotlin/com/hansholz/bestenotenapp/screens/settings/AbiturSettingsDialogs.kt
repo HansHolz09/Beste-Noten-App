@@ -6,6 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
+import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.abitur_reset_text
+import bestenotenapp.composeapp.generated.resources.abitur_reset_title
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_automatic
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_automatic_text
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_exact
+import bestenotenapp.composeapp.generated.resources.abitur_rule_set_simplified
+import bestenotenapp.composeapp.generated.resources.action_cancel
+import bestenotenapp.composeapp.generated.resources.action_reset
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Gavel
 import com.composables.icons.materialsymbols.rounded.Restart_alt
@@ -27,6 +37,8 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.defaultAbiRuleSetId
 import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
 import com.hansholz.bestenotenapp.screens.grades.abitur.loadAbiData
 import com.hansholz.bestenotenapp.security.kSafeProviderCompose
+import com.hansholz.bestenotenapp.utils.resolve
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AbiturSettingsDialogs(
@@ -50,11 +62,20 @@ fun AbiturSettingsDialogs(
 
     ListDialog(
         visible = settingsViewModel.showAbiRuleSetDialog,
-        title = "Regelwerk",
+        title = stringResource(Res.string.abitur_rule_set),
         icon = MaterialSymbols.Rounded.Gavel,
         options =
-            listOf(ListDialogOption("Automatisch", abiRuleSet(defaultAbiRuleSetId(viewModel.user.value?.school), 0).name + ", nach Bundesland und Schulart")) +
-                abiRuleSetIds.map { id -> abiRuleSet(id, 0).let { ListDialogOption(it.name, if (it.exact) "Vollständig umgesetzt" else "Vereinfachte Regeln") } },
+            listOf(
+                ListDialogOption(
+                    title = stringResource(Res.string.abitur_rule_set_automatic),
+                    subtitle = stringResource(Res.string.abitur_rule_set_automatic_text, abiRuleSet(defaultAbiRuleSetId(viewModel.user.value?.school), 0).name.resolve()),
+                ),
+            ) +
+                abiRuleSetIds.map { id ->
+                    abiRuleSet(id, 0).let {
+                        ListDialogOption(it.name.resolve(), stringResource(if (it.exact) Res.string.abitur_rule_set_exact else Res.string.abitur_rule_set_simplified))
+                    }
+                },
         selected = setOf(abiConfig.ruleSetId?.let { abiRuleSetIds.indexOf(it) + 1 } ?: 0),
         onSelect = {
             update(abiConfig.copy(ruleSetId = abiRuleSetIds.getOrNull(it - 1)))
@@ -92,11 +113,11 @@ fun AbiturSettingsDialogs(
         visible = settingsViewModel.showAbiResetDialog,
         onDismissRequest = { settingsViewModel.showAbiResetDialog = false },
         icon = { Icon(MaterialSymbols.Rounded.Restart_alt, null) },
-        title = { Text("Abiturrechner zurücksetzen?") },
-        text = { Text("Leistungskurse, Prüfungsfächer, Prüfungsergebnisse, geplante Punkte und alle weiteren Einstellungen des Abiturrechners werden gelöscht.") },
+        title = { Text(stringResource(Res.string.abitur_reset_title)) },
+        text = { Text(stringResource(Res.string.abitur_reset_text)) },
         dismissButton = {
             EnhancedOutlinedButton(onClick = { settingsViewModel.showAbiResetDialog = false }) {
-                Text("Abbrechen")
+                Text(stringResource(Res.string.action_cancel))
             }
         },
         confirmButton = {
@@ -106,7 +127,7 @@ fun AbiturSettingsDialogs(
                     settingsViewModel.showAbiResetDialog = false
                 },
             ) {
-                Text("Zurücksetzen")
+                Text(stringResource(Res.string.action_reset))
             }
         },
     )

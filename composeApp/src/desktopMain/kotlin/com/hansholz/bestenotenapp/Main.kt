@@ -41,6 +41,7 @@ import com.hansholz.bestenotenapp.main.LocalNavigationDrawerTopPadding
 import com.hansholz.bestenotenapp.main.getExactPlatform
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.utils.FileKitWindowObject
+import com.hansholz.bestenotenapp.utils.appLanguageTag
 import dev.hansholz.advancedmenubar.DefaultMacMenuBar
 import dev.hansholz.advancedmenubar.NativeTextContextMenuProvider
 import dev.nucleusframework.aot.runtime.AotRuntime
@@ -64,6 +65,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.skia.Graphics
 import org.jetbrains.skiko.hostOs
+import java.util.Locale
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.seconds
 
@@ -71,6 +73,7 @@ fun main() {
     // The native-image builder runs headless and Nucleus bakes that into the image, which disables the AWT clipboard
     System.setProperty("java.awt.headless", "false")
     GraalVmInitializer.initialize()
+    Locale.setDefault(Locale.forLanguageTag(appLanguageTag(listOf(Locale.getDefault().toLanguageTag()))))
     System.setProperty("ksafe.jvm.keyVault", "software") // because no signed macOS app
     Graphics.fontCacheLimit = 32 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
     Graphics.fontCacheCountLimit = 8192

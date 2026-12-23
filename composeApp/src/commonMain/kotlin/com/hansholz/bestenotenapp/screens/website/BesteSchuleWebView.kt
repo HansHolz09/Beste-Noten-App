@@ -12,6 +12,7 @@ import io.ktor.http.Url
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.StringResource
 
 internal object BesteSchuleWebsite {
     const val ORIGIN = "https://beste.schule"
@@ -48,7 +49,7 @@ internal class BesteSchuleWebBridge(
     var isRendered by mutableStateOf(false)
     var isReady by mutableStateOf(false)
     var isBackdropShown by mutableStateOf(false)
-    var unavailableReason by mutableStateOf<String?>(null)
+    var unavailableReason by mutableStateOf<StringResource?>(null)
     var problem by mutableStateOf<String?>(null)
     var systemBottomInset by mutableStateOf(0f)
     var snapshot: (suspend () -> ImageBitmap?)? = null
