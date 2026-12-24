@@ -1,6 +1,6 @@
 # Datenschutzerklärung der Beste-Noten-App
 
-**Stand: 23. Dezember 2026**
+**Stand: 24. Dezember 2026**
 
 Diese Erklärung gilt für die über Google Play und den App Store vertriebenen Android-, iOS- und iPadOS-Versionen der Beste-Noten-App. Die App ist ein unabhängiger Client für beste.schule und keine offizielle Anwendung dieses Dienstes. Die Datenverarbeitung durch beste.schule und die angebundene Schule richtet sich nach deren eigenen Datenschutzhinweisen.
 
@@ -41,5 +41,4 @@ Bei Änderungen der Datenverarbeitung wird diese Erklärung aktualisiert. Das ob
 ## Verantwortliche Stelle für die App
 
 Thomas Otto-Scholz  
-Querstraße 4, 04741 Roßwein  
 otto_scholz@t-online.de
