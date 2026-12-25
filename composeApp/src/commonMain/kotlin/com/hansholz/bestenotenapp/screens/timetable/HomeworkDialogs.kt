@@ -185,6 +185,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
@@ -306,8 +307,8 @@ fun HomeworkEditorDialog(
             val timeZone = currentTimeZone
             val minutesBefore =
                 (
-                    LocalDateTime(dueDate, LocalTime(0, 0)).toInstant(timeZone) -
-                        it.toInstant(timeZone)
+                    LocalDateTime(dueDate, LocalTime(0, 0)).toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE) -
+                        it.toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
                 ).inWholeMinutes
             when {
                 minutesBefore < 0 -> Res.string.homework_reminder_error_same_day

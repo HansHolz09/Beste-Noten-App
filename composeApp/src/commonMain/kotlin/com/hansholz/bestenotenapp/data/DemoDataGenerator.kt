@@ -35,7 +35,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
@@ -83,7 +83,7 @@ data class DemoOptions(
             val now =
                 Clock.System
                     .now()
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                     .date
             val grade =
                 if (customizable) {
@@ -423,7 +423,7 @@ object DemoDataGenerator {
         val now =
             Clock.System
                 .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                 .date
         val naturalYearStart = LocalDate(if (now.month.number < 8) now.year - 1 else now.year, 8, 1)
         val naturalSecondHalf = now >= naturalYearStart.plus(6, DateTimeUnit.MONTH)
@@ -639,7 +639,7 @@ object DemoDataGenerator {
                     generateJournalWeek(
                         Clock.System
                             .now()
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                             .date,
                         weekPlan,
                         options.grade,
@@ -798,7 +798,7 @@ object DemoDataGenerator {
         noSchoolDates: List<String> = emptyList(),
     ): JournalWeek {
         val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
         val topics = topicsByGrade.first { grade in it.first }.second
         val days = mutableListOf<JournalDay>()
         weekPlan.forEachIndexed { dayIndex, plan ->

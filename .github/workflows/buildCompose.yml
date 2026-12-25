@@ -11,10 +11,10 @@ on:
         default: composeApp
       jbr_version:
         type: string
-        default: "25.0.4"
+        default: "25.0.5.1"
       jbr_build:
         type: string
-        default: "b508.27"
+        default: "b508.47"
       temurin_version:
         type: string
         default: "25"

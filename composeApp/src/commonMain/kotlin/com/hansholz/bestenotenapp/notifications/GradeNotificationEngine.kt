@@ -31,7 +31,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -219,7 +219,7 @@ internal object GradeNotificationEngine {
         }
 
     private suspend fun fetchLatestCollections(api: BesteSchuleApi): List<GradeCollection> {
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
         val includes = listOf("grades", "interval")
         return api.collectionsIndex(include = includes, page = 1).data.filter { it.isCurrent(today) }
     }

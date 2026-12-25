@@ -91,7 +91,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
@@ -252,7 +252,7 @@ fun StatsDialog(
                 tryRemember(lessonData) {
                     lessonData?.notPresentCount!! - lessonData.notPresentWithAbsenceCount!!
                 }
-            val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
             val year = viewModel.user.value?.year
             val noSchoolDates =
                 viewModel.noSchoolDates.value

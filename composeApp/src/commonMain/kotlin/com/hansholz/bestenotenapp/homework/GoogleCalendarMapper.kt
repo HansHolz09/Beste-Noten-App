@@ -10,6 +10,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -17,7 +19,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 fun HomeworkEntry.toGoogleCalendarEvent(studentId: String?): GoogleCalendarEvent {
-    val timeZone = TimeZone.currentSystemDefault()
+    val timeZone = TimeZoneContext.System.currentTimeZone()
     val start =
         if (dueDateTime == null) {
             GoogleCalendarEventDateTime(date = dueDate.toString())
@@ -155,7 +157,7 @@ private fun HomeworkEntry.toGoogleReminders(timeZone: TimeZone): GoogleCalendarR
         useDefault = false,
         overrides =
             reminders
-                .map { (start.toInstant(timeZone) - it.toInstant(timeZone)).inWholeMinutes }
+                .map { (start.toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE) - it.toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)).inWholeMinutes }
                 .filter { it in 0..40_320L }
                 .map { GoogleCalendarReminderOverride(method = "popup", minutes = it.toInt()) },
     )
@@ -164,13 +166,13 @@ private fun HomeworkEntry.toGoogleReminders(timeZone: TimeZone): GoogleCalendarR
 private fun String.parseInstantOrNull(): Instant? = runCatching { Instant.parse(this) }.getOrNull()
 
 private fun String.parseGoogleDateTimeOrNull(): LocalDateTime? {
-    val currentTimeZone = TimeZone.currentSystemDefault()
+    val currentTimeZone = TimeZoneContext.System.currentTimeZone()
     return runCatching { Instant.parse(this).toLocalDateTime(currentTimeZone) }
         .getOrElse {
             runCatching { LocalDateTime.parse(this.take(16)) }.getOrNull()
         }
 }
 
-private fun LocalDateTime.plusOneHour(timeZone: TimeZone): LocalDateTime = toInstant(timeZone).plus(1.hours).toLocalDateTime(timeZone)
+private fun LocalDateTime.plusOneHour(timeZone: TimeZone): LocalDateTime = toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE).plus(1.hours).toLocalDateTime(timeZone)
 
 private inline fun <reified T : Enum<T>> String.enumValueOrDefault(default: T): T = enumValues<T>().firstOrNull { it.name == this } ?: default

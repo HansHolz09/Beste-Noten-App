@@ -39,6 +39,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
@@ -210,7 +211,8 @@ class GreetingContext(
         decimals: Int = 1,
     ) = strings.formats.decimal(value.roundToDecimals(decimals).toString().let { it.padEnd(it.indexOf('.') + 1 + decimals, '0') })
 
-    fun hoursUntil(moment: LocalDateTime) = (moment.toInstant(currentTimeZone) - now.toInstant(currentTimeZone)).inWholeHours.toInt()
+    fun hoursUntil(moment: LocalDateTime) =
+        (moment.toInstant(currentTimeZone, TransitionHandler.USE_OFFSET_BEFORE) - now.toInstant(currentTimeZone, TransitionHandler.USE_OFFSET_BEFORE)).inWholeHours.toInt()
 
     fun grade(value: Float) = if (value % 1f == 0f) value.toInt().toString() else strings.formats.decimal(value)
 

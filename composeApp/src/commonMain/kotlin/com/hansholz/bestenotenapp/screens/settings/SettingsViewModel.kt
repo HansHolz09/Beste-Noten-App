@@ -36,7 +36,7 @@ import io.github.vinceglb.filekit.readString
 import io.ktor.utils.io.core.toByteArray
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
@@ -155,7 +155,7 @@ class SettingsViewModel : ViewModel() {
                         ?.toMap()
 
                 val fileName =
-                    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.let {
+                    Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.let {
                         getString(
                             Res.string.settings_export_file_name,
                             it.day.toString().padStart(2, '0'),

@@ -1,6 +1,7 @@
 package com.hansholz.bestenotenapp.utils
 
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
 
@@ -10,4 +11,4 @@ private var cachedTimeZone: Pair<TimeZone, TimeSource.Monotonic.ValueTimeMark>? 
 val currentTimeZone: TimeZone
     get() =
         cachedTimeZone?.takeIf { it.second.elapsedNow() < 1.minutes }?.first
-            ?: TimeZone.currentSystemDefault().also { cachedTimeZone = it to TimeSource.Monotonic.markNow() }
+            ?: TimeZoneContext.System.currentTimeZone().also { cachedTimeZone = it to TimeSource.Monotonic.markNow() }
