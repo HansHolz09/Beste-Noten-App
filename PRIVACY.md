@@ -1,6 +1,6 @@
 # Datenschutzerklärung der Beste-Noten-App
 
-**Stand: 24. Dezember 2026**
+**Stand: 25. Dezember 2026**
 
 Diese Erklärung gilt für die über Google Play und den App Store vertriebenen Android-, iOS- und iPadOS-Versionen der Beste-Noten-App. Die App ist ein unabhängiger Client für beste.schule und keine offizielle Anwendung dieses Dienstes. Die Datenverarbeitung durch beste.schule und die angebundene Schule richtet sich nach deren eigenen Datenschutzhinweisen.
 
@@ -12,7 +12,7 @@ Hausaufgaben werden lokal gespeichert. Nur bei aktivierter Google-Kalender-Synch
 
 Bei aktivierter Geräte-Synchronisierung speichert die App die ausgewählten Kategorien (App-Einstellungen, Notengewichtungen, Eintragstypen und Angaben im Abiturrechner einschließlich eingetragener Punkte, zugehöriger Schüler-ID sowie Fach- und Notenartbezügen) mit Änderungszeitpunkten in einem verborgenen, der App vorbehaltenen Bereich des Google Drive der nutzenden Person. Auf andere Drive-Dateien hat die App keinen Zugriff. Zur Prüfung, ob dasselbe Google-Konto verwendet wird, ruft die App dessen Kennung ab, die auch die E-Mail-Adresse sein kann. Von beste.schule abgerufene Noten, Zugangsdaten und die Einstellung der biometrischen Sperre werden nicht synchronisiert.
 
-Bei aktivierten Notenbenachrichtigungen ruft die App in den vom Betriebssystem zugelassenen Intervallen neue Noten bei beste.schule ab und erzeugt lokale Benachrichtigungen; ein eigener Push-Server wird nicht eingesetzt. Eine optionale biometrische Sperre verwendet die Systemfunktion, ohne dass die App biometrische Rohdaten erhält. Ein manuell angelegter JSON-Export kann Einstellungen und Notendaten enthalten und wird nicht zusätzlich von der App verschlüsselt.
+Bei aktivierten Benachrichtigungen ruft die App in den vom Betriebssystem zugelassenen Intervallen neue Noten und auf Android auf Wunsch auch Stundenplanänderungen bei beste.schule ab und erzeugt lokale Benachrichtigungen; ein eigener Push-Server wird nicht eingesetzt. Eine optionale biometrische Sperre verwendet die Systemfunktion, ohne dass die App biometrische Rohdaten erhält. Ein manuell angelegter JSON-Export kann Einstellungen und Notendaten enthalten und wird nicht zusätzlich von der App verschlüsselt.
 
 Für weitere Funktionen kann die Webseite von beste.schule innerhalb der App geöffnet werden. Sie wird direkt von beste.schule geladen; die App übergibt ihr dafür den vorhandenen Zugriffstoken, damit keine erneute Anmeldung nötig ist. Dort eingegebene Inhalte, etwa Abwesenheitsmeldungen oder Nachrichten, sowie bewusst ausgewählte Dateien, Fotos oder Kameraaufnahmen als Anhänge werden unmittelbar an beste.schule übertragen und von der App weder gespeichert noch ausgewertet. Zur Anpassung an das App-Design fügt die App lokal Gestaltungsregeln und gegebenenfalls ein auf dem Gerät erzeugtes Hintergrundbild in die Seite ein; diese werden nicht übertragen. Cookies, Zwischenspeicher und Webspeicher der eingebetteten Seite werden nicht dauerhaft aufbewahrt, sondern beim Verlassen der Ansicht beziehungsweise Beenden der App verworfen. Links zu anderen Anbietern öffnet die App außerhalb der eingebetteten Seite.
 

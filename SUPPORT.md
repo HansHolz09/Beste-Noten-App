@@ -14,21 +14,25 @@ Hilfreich sind das verwendete Gerät, die Betriebssystemversion, die App-Version
 
 Die Anmeldung ist mit Benutzername oder E-Mail-Adresse und Passwort von beste.schule möglich. Falls eingerichtet, wird anschließend der Zwei-Faktor-Code abgefragt. Unter „Weitere Optionen“ stehen die Anmeldung über den Browser und mit einem persönlichen Zugriffstoken zur Verfügung.
 
-Zum Ausprobieren ohne Zugang kann unter „Weitere Optionen“ der „Demo-Account“ genutzt werden. Bereits exportierte Noten lassen sich dort auch aus einer JSON-Datei öffnen.
+Zum Ausprobieren ohne Zugang kann unter „Weitere Optionen“ der Demo-Account genutzt werden. Bereits exportierte Noten lassen sich dort auch aus einer JSON-Datei öffnen.
 
 Bei vergessenen Zugangsdaten, fehlenden Berechtigungen oder fehlerhaften Schuldaten bitte die zuständige Schule beziehungsweise beste.schule kontaktieren. Der Support dieser App kann keine Passwörter zurücksetzen oder Noten auf beste.schule verändern.
 
-## Benachrichtigungen über neue Noten
+## Benachrichtigungen
 
-Benachrichtigungen können auf unterstützten Plattformen in den Einstellungen aktiviert werden. Dafür muss auch die Benachrichtigungsberechtigung des Betriebssystems erteilt sein.
+Benachrichtigungen über neue Noten können auf Android, iOS und iPadOS in den Einstellungen aktiviert werden. Auf Android gibt es sie zusätzlich für Stundenplanänderungen wie Ausfälle, Vertretungen und Raumwechsel. Dafür muss auch die Benachrichtigungsberechtigung des Betriebssystems erteilt sein.
 
-Auf iOS und iPadOS entscheidet das System, wann die App im Hintergrund neue Noten prüfen darf. Das eingestellte Intervall ist daher keine Garantie für einen festen Prüfzeitpunkt. Meldungen können verspätet eintreffen. In der Demo lassen sich die Einstellungen ausprobieren, ohne echte Notenbenachrichtigungen zu aktivieren.
+Auf iOS und iPadOS entscheidet das System, wann die App im Hintergrund neue Noten prüfen darf. Das eingestellte Intervall ist daher keine Garantie für einen festen Prüfzeitpunkt. Meldungen können verspätet eintreffen. Damit sie ankommen, darf die App nicht in der App-Übersicht nach oben weggewischt werden. In der Demo lassen sich die Einstellungen ausprobieren, ohne echte Benachrichtigungen zu aktivieren.
+
+## Abiturrechner
+
+Der Abiturrechner erscheint bei den Noten, sobald Daten aus der Sekundarstufe 2 vorliegen. Für Gymnasien in Sachsen sind die Regeln vollständig umgesetzt, für andere Schularten und Bundesländer vereinfacht. Das Ergebnis ist eine Orientierung und ersetzt keine Auskunft der Schule. Regelwerk, Leistungskurse und die Zuordnung der Fächer lassen sich in den Einstellungen unter „Abitur“ ändern.
 
 ## Hausaufgaben und Google Kalender
 
 Das Hausaufgabenheft funktioniert auch ohne Google-Verbindung. Eine optionale Synchronisierung lässt sich in den Einstellungen aktivieren. Bei Problemen kann dort erneut synchronisiert werden.
 
-Erinnerungen an Hausaufgaben laufen über Google Kalender. Auf dem mobilen Gerät muss dafür die Google-Kalender-App mit dem verbundenen Konto eingerichtet sein und Benachrichtigungen senden dürfen. Das Trennen der Verbindung in der Beste-Noten-App löscht keine bereits synchronisierten Termine bei Google.
+Erinnerungen an Hausaufgaben laufen über Google Kalender, pro Eintrag sind bis zu fünf möglich. Auf dem mobilen Gerät muss dafür die Google-Kalender-App mit dem verbundenen Konto eingerichtet sein und Benachrichtigungen senden dürfen. Das Trennen der Verbindung in der Beste-Noten-App löscht keine bereits synchronisierten Termine bei Google.
 
 ## Synchronisierung zwischen Geräten
 
