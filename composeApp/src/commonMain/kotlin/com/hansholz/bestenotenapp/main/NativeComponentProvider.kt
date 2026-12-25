@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 internal val LocalNativeComponentsEnabled = compositionLocalOf { mutableStateOf(false) }
 internal val LocalNativeSwitch =
@@ -29,6 +30,9 @@ internal val LocalNativeDialogBackdrop =
     compositionLocalOf<(@Composable (Modifier, () -> List<Rect>) -> Unit)?> { null }
 internal val LocalNativePrimaryTabRow =
     compositionLocalOf<(@Composable (List<String>, Int, (Int) -> Unit, Boolean, Modifier, AnimatedVisibilityScope?) -> Unit)?> { null }
+internal val LocalNativeInfoPopover = compositionLocalOf<((String, Rect?) -> Unit)?> { null }
+internal val LocalNativeTopBarAction =
+    compositionLocalOf<(@Composable (String?, String, () -> Unit) -> Unit)?> { null }
 internal val LocalNativeDatePicker =
     compositionLocalOf<(@Composable (Long?, (Long) -> Unit, ((Long) -> Boolean)?, Modifier) -> Unit)?> { null }
 internal val LocalNativeColorPicker =
@@ -41,6 +45,7 @@ internal val LocalGlobalEasterEgg = compositionLocalOf<((String) -> Unit)?> { nu
 internal val LocalHideNativeInterop = compositionLocalOf { {} }
 internal val LocalNavigationDrawerTopPadding = compositionLocalOf<Dp?> { null }
 internal val LocalNativeContentTopPadding = compositionLocalOf<Dp?> { null }
+internal val LocalNativeToastLift = compositionLocalOf { 0.dp }
 internal val LocalNativeBottomBarPadding = compositionLocalOf<Dp?> { null }
 internal val LocalVerticalBarInsetReduction = compositionLocalOf<WindowInsets?> { null }
 internal val LocalNativeKeyboardHandoff = compositionLocalOf<((() -> Unit) -> Unit)?> { null }

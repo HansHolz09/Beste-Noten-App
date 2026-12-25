@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bestenotenapp.composeApp.BuildConfig
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.message_beste_schule_unreachable
 import bestenotenapp.composeapp.generated.resources.message_beste_schule_unreachable_check_connection
@@ -120,6 +121,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -139,6 +141,7 @@ import org.jetbrains.compose.resources.getString
 import org.publicvalue.multiplatform.oidc.DefaultOpenIdConnectClient
 import org.publicvalue.multiplatform.oidc.OpenIdConnectException
 import org.publicvalue.multiplatform.oidc.types.remote.AccessTokenResponse
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -239,6 +242,7 @@ class ViewModel : ViewModel() {
     private val journalWeekRequests = mutableMapOf<String, Deferred<JournalWeek?>>()
 
     val isDemoAccount = mutableStateOf(false)
+    var isFirstLogin = false
     private var demoWeekPlan: List<List<Subject>> = emptyList()
     private var demoIntervalsByYear: Map<Int, List<Interval>> = emptyMap()
     private var demoAbsencesByYear: Map<Int, List<Absence>> = emptyMap()
@@ -542,6 +546,12 @@ class ViewModel : ViewModel() {
         crossinline request: suspend () -> T,
     ): T? {
         if (isUsingOfflineCache.value) return readBesteSchuleCache(key)
+        if (currentCoroutineContext()[OptionalRequest] != null) {
+            return runCatching { withTimeoutOrNull(10.seconds) { request() } }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
+                ?.also { runIgnoringErrors { writeBesteSchuleCache(key, it) } }
+        }
         return try {
             withTimeout(10.seconds) { request() }.also {
                 runIgnoringErrors { writeBesteSchuleCache(key, it) }
@@ -652,6 +662,13 @@ class ViewModel : ViewModel() {
         besteSchuleAuth.clear()
     }
 
+    private fun registerLogin() {
+        kSafeProvider(kSafe) {
+            isFirstLogin = get("greetedVersion", "").isEmpty()
+            if (isFirstLogin) put("greetedVersion", BuildConfig.VERSION_NAME)
+        }
+    }
+
     suspend fun login(
         stayLoggedIn: Boolean,
         isLoading: (Boolean) -> Unit,
@@ -715,6 +732,7 @@ class ViewModel : ViewModel() {
                         GradeNotifications.onLogin()
                     }
 
+                    registerLogin()
                     onNavigateHome()
                     toaster.show(
                         Toast(
@@ -770,6 +788,7 @@ class ViewModel : ViewModel() {
             user.value = data.user
             studentId.value = data.student.id.toString()
             isDemoAccount.value = true
+            registerLogin()
             val timetableBlockViewEnabled = data.level.secondaryStage() == SecondaryStage.TWO
             applySettings(timetableBlockViewEnabled)
             onNavigateHome()
@@ -1081,6 +1100,9 @@ class ViewModel : ViewModel() {
         }?.mapNotNull(::parseDateOrNull)
     }
 
+    suspend fun getCachedNoSchoolDates(): List<LocalDate>? =
+        if (isDemoAccount.value) getNoSchoolDates() else readBesteSchuleCache<List<String>>("noSchoolDates")?.mapNotNull(::parseDateOrNull)
+
     suspend fun getSiteStatus(): SiteStatusResponse? {
         if (isDemoAccount.value) return null
         return try {
@@ -1287,13 +1309,14 @@ class ViewModel : ViewModel() {
                 val generation = dataGeneration
                 viewModelScope.async(start = CoroutineStart.LAZY) {
                     try {
+                        var isFresh = false
                         loadBesteSchuleData("journalWeek_$nr") {
-                            api.journalWeekShow(nr, year, true, "days.lessons").data
+                            api.journalWeekShow(nr, year, true, "days.lessons").data.also { isFresh = true }
                         }?.takeIf { generation == dataGeneration }
                             ?.also { week ->
                                 journalWeeks.removeAll { it.first == nr }
                                 journalWeeks.add(nr to week)
-                                if (isUsingOfflineCache.value) journalWeekLoadedAt.remove(week.id) else journalWeekLoadedAt[week.id] = Clock.System.now().toEpochMilliseconds()
+                                if (isFresh) journalWeekLoadedAt[week.id] = Clock.System.now().toEpochMilliseconds() else journalWeekLoadedAt.remove(week.id)
                             }
                     } finally {
                         if (generation == dataGeneration) journalWeekRequests.remove(nr)
@@ -1516,6 +1539,11 @@ class ViewModel : ViewModel() {
         isUsingOfflineCache.value = false
         isBesteSchuleDown.value = false
     }
+}
+
+// Requests in this context fail silently
+object OptionalRequest : CoroutineContext.Element, CoroutineContext.Key<OptionalRequest> {
+    override val key get() = this
 }
 
 private fun Throwable.isConnectionFailure(): Boolean {

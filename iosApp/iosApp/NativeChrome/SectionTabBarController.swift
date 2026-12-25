@@ -63,13 +63,14 @@ final class SectionTabBarController: UITabBarController, UITabBarControllerDeleg
         guard tabs.map(\.identifier) != sections.map(\.rawValue) else { return }
         let selectedIdentifier = selectedTab?.identifier
         let existingTabs = Dictionary(uniqueKeysWithValues: tabs.map { ($0.identifier, $0) })
-        tabs = sections.map { section in
+        let newTabs = sections.map { section in
             existingTabs[section.rawValue] ?? UITab(
                 title: section.title,
                 image: UIImage(named: section.imageName)?.withRenderingMode(.alwaysTemplate),
                 identifier: section.rawValue
             ) { _ in ContentViewController() }
         }
+        setTabs(newTabs, animated: viewIfLoaded?.window != nil && !UIAccessibility.isReduceMotionEnabled)
         if let tab = tabs.first(where: { $0.identifier == selectedIdentifier }) {
             selectedTab = tab
         }

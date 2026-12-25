@@ -859,6 +859,10 @@ fun Settings(
                 onCheckedChange = {
                     showGreetings = it
                     put("showGreetings", it)
+
+                    scope.launch {
+                        if (it) viewModel.loadIntervals()
+                    }
                 },
                 text = Res.string.settings_show_greetings,
                 icon = MaterialSymbols.Rounded.Waving_hand,

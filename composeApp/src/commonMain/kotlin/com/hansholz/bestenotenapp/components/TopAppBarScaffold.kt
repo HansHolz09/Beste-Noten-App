@@ -47,6 +47,7 @@ fun TopAppBarScaffold(
     title: String,
     titleModifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable () -> Unit = {},
     sideMenuExpanded: Boolean? = null,
     hazeState: HazeState? = null,
     topBarModifier: Modifier = Modifier,
@@ -65,7 +66,9 @@ fun TopAppBarScaffold(
     Scaffold(
         modifier = modifier,
         topBar = {
-            if (!useNativeTopBar) {
+            if (useNativeTopBar) {
+                actions()
+            } else {
                 CenterAlignedTopAppBar(
                     modifier = topBarModifier,
                     title = {
@@ -84,6 +87,7 @@ fun TopAppBarScaffold(
                         }
                     },
                     actions = {
+                        actions()
                         AnimatedVisibility(LocalUsingOfflineCache.current.value) {
                             IconButton(
                                 onClick = {},
@@ -106,11 +110,11 @@ fun TopAppBarScaffold(
             val resolvedPadding =
                 if (useNativeTopBar && nativeTopPadding != null) {
                     PaddingValues(
-                        start = innerPadding.calculateStartPadding(layoutDirection) - verticalBarInsetReduction.calculateStartPadding(layoutDirection),
+                        start = (innerPadding.calculateStartPadding(layoutDirection) - verticalBarInsetReduction.calculateStartPadding(layoutDirection)).coerceAtLeast(0.dp),
                         top =
                             maxOf(innerPadding.calculateTopPadding(), nativeTopPadding) +
                                 if (nativePrimaryTabs) 56.dp else 0.dp,
-                        end = innerPadding.calculateEndPadding(layoutDirection) - verticalBarInsetReduction.calculateEndPadding(layoutDirection),
+                        end = (innerPadding.calculateEndPadding(layoutDirection) - verticalBarInsetReduction.calculateEndPadding(layoutDirection)).coerceAtLeast(0.dp),
                         bottom = innerPadding.calculateBottomPadding(),
                     )
                 } else {

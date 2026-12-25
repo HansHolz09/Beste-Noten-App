@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -18,6 +19,7 @@ import com.hansholz.bestenotenapp.api.androidCodeAuthFlowFactory
 import com.hansholz.bestenotenapp.components.enhanced.configureEnhancedVibrator
 import com.hansholz.bestenotenapp.main.App
 import com.hansholz.bestenotenapp.main.LocalBiometricAuthenticationAvailable
+import com.hansholz.bestenotenapp.main.toastWindow
 import com.hansholz.bestenotenapp.navigation.AppShortcuts
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.notifications.GradeNotifications
@@ -51,7 +53,7 @@ class MainActivity : FragmentActivity() {
             CompositionLocalProvider(
                 LocalBiometricAuthenticationAvailable provides runBlocking { KSafeBiometrics.biometricsAvailable() },
             ) {
-                App()
+                App(toastModifier = Modifier.toastWindow())
             }
         }
     }

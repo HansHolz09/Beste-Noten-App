@@ -86,6 +86,7 @@ class GradeAverageCalculator {
         val weightsSum: Int,
         val ignoreWeightingValidation: Boolean,
         val secondaryStage: SecondaryStage?,
+        val gradeCount: Int = 0,
     )
 
     fun calculateSubjectAverage(
@@ -167,6 +168,7 @@ class GradeAverageCalculator {
         return SubjectAverageResult(
             average = average,
             hasError = hasError,
+            gradeCount = activeCategories.sumOf { it.count },
             weightsSum = weightsSum,
             ignoreWeightingValidation = ignoreWeightingValidation,
             secondaryStage = secondaryStage,
@@ -261,7 +263,7 @@ class GradeAverageCalculator {
         )
     }
 
-    private fun formatAverage(value: Float): String {
+    fun formatAverage(value: Float): String {
         val scaled = (value * 100).roundToInt()
         val integerPart = scaled / 100
         val decimalPart = abs(scaled % 100).toString().padStart(2, '0')

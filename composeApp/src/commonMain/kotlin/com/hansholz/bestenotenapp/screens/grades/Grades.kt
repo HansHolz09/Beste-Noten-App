@@ -126,6 +126,9 @@ import bestenotenapp.composeapp.generated.resources.grades_mark_as_read
 import bestenotenapp.composeapp.generated.resources.grades_no_search_results
 import bestenotenapp.composeapp.generated.resources.grades_no_subject
 import bestenotenapp.composeapp.generated.resources.grades_open_menu
+import bestenotenapp.composeapp.generated.resources.grades_overall_average
+import bestenotenapp.composeapp.generated.resources.grades_overall_average_rounded_text
+import bestenotenapp.composeapp.generated.resources.grades_overall_average_text
 import bestenotenapp.composeapp.generated.resources.grades_period
 import bestenotenapp.composeapp.generated.resources.grades_refresh
 import bestenotenapp.composeapp.generated.resources.grades_search
@@ -165,8 +168,11 @@ import com.composables.icons.materialsymbols.rounded.Search
 import com.composables.icons.materialsymbols.rounded.Search_off
 import com.composables.icons.materialsymbols.rounded.Settings
 import com.composables.icons.materialsymbols.rounded.Title
+import com.dokar.sonner.Toast
+import com.dokar.sonner.ToastType
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.components.AdaptivePrimaryTabRow
+import com.hansholz.bestenotenapp.components.AdaptiveTopBarAction
 import com.hansholz.bestenotenapp.components.EmptyStateMessage
 import com.hansholz.bestenotenapp.components.GradeValueBox
 import com.hansholz.bestenotenapp.components.PreferencePosition
@@ -194,11 +200,13 @@ import com.hansholz.bestenotenapp.components.icons.MathAvg
 import com.hansholz.bestenotenapp.components.rememberLazyListScrollSpeedState
 import com.hansholz.bestenotenapp.components.settingsToggleItem
 import com.hansholz.bestenotenapp.components.stagedHeight
+import com.hansholz.bestenotenapp.main.LocalAbiConfig
 import com.hansholz.bestenotenapp.main.LocalAbiturEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeAverageEnabled
 import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.LocalNativeBottomBarPadding
 import com.hansholz.bestenotenapp.main.LocalNativeComponentsEnabled
+import com.hansholz.bestenotenapp.main.LocalNativeInfoPopover
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalScrollZoomAnimationEnabled
 import com.hansholz.bestenotenapp.main.LocalShowCollectionsWithoutGrades
@@ -295,6 +303,8 @@ fun Grades(
                     (gradesViewModel.toolbarState == 0 || gradesViewModel.toolbarState == 3 || gradesViewModel.toolbarState == 4),
         )
 
+        val pagerState = rememberEnhancedPagerState(if (showAbitur) 3 else 2, if (showAbitur && viewModel.openAbiturTab.value) 2 else 0)
+
         TopAppBarScaffold(
             modifier =
                 Modifier.enhancedSharedBounds(
@@ -341,6 +351,35 @@ fun Grades(
                     }
                 }
             },
+            actions = {
+                val abiConfig by LocalAbiConfig.current
+                val roundHalfYears = abiturEnabled && abiConfig.roundHalfYears
+                val overallAverage by remember(roundHalfYears) {
+                    derivedStateOf {
+                        if (!gradeAverageEnabled || isOpened) return@derivedStateOf null
+                        val halfYearsByYear = halfYearsByYear(viewModel)
+                        val selected = viewModel.gradeCollections.distinctBy { it.id }.filter { gradesViewModel.isSelected(viewModel, it, halfYearsByYear) }
+                        overallAverage(viewModel, selected, gradeWeightings, roundHalfYears, halfYearsByYear)?.takeIf { it.gradeCount >= 5 }
+                    }
+                }
+                val showPopover = LocalNativeInfoPopover.current
+                val info =
+                    stringResource(
+                        if (roundHalfYears && overallAverage?.secondaryStage == SecondaryStage.TWO) {
+                            Res.string.grades_overall_average_rounded_text
+                        } else {
+                            Res.string.grades_overall_average_text
+                        },
+                    )
+                AdaptiveTopBarAction(
+                    text = overallAverage?.average?.takeIf { pagerState.currentPage != 2 }?.let { "∅ ${formats.decimal(gradeAverageCalculator.formatAverage(it))}" },
+                    description = stringResource(Res.string.grades_overall_average),
+                    onClick = {
+                        showPopover?.invoke(info, null) ?: viewModel.toaster.show(Toast(message = info, id = "averageInfo", type = ToastType.Info))
+                    },
+                    animatedVisibilityScope = animatedVisibilityScope,
+                )
+            },
             sideMenuExpanded = !isOpened && viewModel.mediumExpandedDrawerState.value.isOpen,
             hazeState = viewModel.hazeBackgroundState,
         ) { innerPadding, topAppBarBackground ->
@@ -370,7 +409,6 @@ fun Grades(
                         bottom = toolbarContentPadding.calculateBottomPadding() + gradesViewModel.toolbarPadding,
                     )
 
-                val pagerState = rememberEnhancedPagerState(if (showAbitur) 3 else 2, if (showAbitur && viewModel.openAbiturTab.value) 2 else 0)
                 LaunchedEffect(showAbitur, viewModel.openAbiturTab.value) {
                     if (showAbitur && viewModel.openAbiturTab.value) {
                         pagerState.scrollToPage(2)
@@ -724,24 +762,7 @@ fun Grades(
                                                                     formats,
                                                                 ) {
                                                                     if (gradeAverageEnabled) {
-                                                                        val subjectWeighting =
-                                                                            gradeAverageCalculator.loadSubjectWeighting(
-                                                                                store = gradeWeightings,
-                                                                                subjectKey = subjectKey,
-                                                                                school =
-                                                                                    viewModel.user.value
-                                                                                        ?.school
-                                                                                        .takeIf { subjectLevel?.secondaryStage() == SecondaryStage.TWO },
-                                                                            )
-                                                                        gradeAverageCalculator.formatAverageLabel(
-                                                                            gradeAverageCalculator.calculateSubjectAverage(
-                                                                                collections = subjectItems,
-                                                                                weighting = subjectWeighting,
-                                                                                useWeightingInsteadOfPercent = gradeWeightings.useWeighting == true,
-                                                                                level = subjectLevel,
-                                                                            ),
-                                                                            formats,
-                                                                        )
+                                                                        gradeAverageCalculator.formatAverageLabel(subjectAverage(viewModel, subjectItems, gradeWeightings), formats)
                                                                     } else {
                                                                         null
                                                                     }

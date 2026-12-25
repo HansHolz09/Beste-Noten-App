@@ -63,7 +63,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -249,8 +248,6 @@ import com.hansholz.bestenotenapp.utils.SchoolDayEntry
 import com.hansholz.bestenotenapp.utils.SimpleTime
 import com.hansholz.bestenotenapp.utils.createSchoolDayEntries
 import com.hansholz.bestenotenapp.utils.formateDate
-import com.hansholz.bestenotenapp.utils.getGreeting
-import com.hansholz.bestenotenapp.utils.greetingText
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
 import com.hansholz.bestenotenapp.utils.parseMarkdown
 import com.hansholz.bestenotenapp.utils.rememberCurrentSimpleTime
@@ -326,13 +323,14 @@ fun Home(
         val showAbiturCard by LocalShowAbiturCard.current
         val abiConfig by LocalAbiConfig.current
         val gradeWeightings by LocalGradeWeightings.current
+        val roundHalfYears = abiturEnabled && abiConfig.roundHalfYears
         val homeCardOrder by LocalHomeCardOrder.current
         val homeworkRevision = viewModel.homeworkRevision.intValue
         var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
 
         val timetableYearIds by remember { derivedStateOf { homeViewModel.timetableYearIds(viewModel) } }
-        LaunchedEffect(showOnlyRelevantData, timetableYearIds) {
-            if (showOnlyRelevantData) viewModel.loadStudentGroups(timetableYearIds)
+        LaunchedEffect(showOnlyRelevantData, showGreetings, timetableYearIds) {
+            if (showOnlyRelevantData || showGreetings) viewModel.loadStudentGroups(timetableYearIds)
         }
 
         LaunchedEffect(viewModel.currentJournalDay.value?.date, homeworkEnabled, homeworkRevision) {
@@ -361,10 +359,49 @@ fun Home(
             }
         }
 
+        if (abiturEnabled && (showAbiturCard || homeViewModel.isAbiturLoaded) && hasSecondaryTwo(viewModel)) {
+            LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeWeightings) {
+                if (homeViewModel.isAbiturLoading) return@LaunchedEffect
+                snapshotFlow { viewModel.gradeCollections.toList() to viewModel.years.toList() }.collectLatest {
+                    homeViewModel.abi = evaluateAbi(viewModel, abiConfig, gradeWeightings, withTargets = showGreetings)
+                }
+            }
+        }
+
+        if (showGreetings) {
+            val time by rememberCurrentSimpleTime()
+            LaunchedEffect(time, formats, gradeWeightings, roundHalfYears, showOnlyRelevantData, homeworkEnabled, homeworkRevision) {
+                snapshotFlow {
+                    listOf(
+                        viewModel.user.value,
+                        viewModel.level.value,
+                        viewModel.studentGroupsByYear.toMap(),
+                        viewModel.isUsingOfflineCache.value,
+                        homeViewModel.isGradesLoading,
+                        homeViewModel.isTimetableLoading,
+                        homeViewModel.isStatsLoading,
+                        homeViewModel.isAbiturLoading,
+                        homeViewModel.isGreetingDataLoading,
+                        homeViewModel.abi,
+                    )
+                }.collectLatest {
+                    homeViewModel.updateGreeting(viewModel, gradeWeightings, roundHalfYears, showOnlyRelevantData, homeworkEnabled)
+                }
+            }
+        }
+
         UpdateOnNewDay {
             homeViewModel.refreshGrades(viewModel)
             homeViewModel.refreshTimetable(viewModel)
             homeViewModel.refreshStats(viewModel)
+            if (!homeViewModel.isStatsDialogShown) {
+                viewModel.dayStudentCount.value = null
+                viewModel.lessonStudentCount.value = null
+                viewModel.lessonStudentBySlot.clear()
+                viewModel.currentDayStudentCount.value = null
+                viewModel.currentLessonStudentCount.value = null
+                viewModel.currentLessonStudentBySlot.clear()
+            }
         }
 
         TopAppBarScaffold(
@@ -542,21 +579,9 @@ fun Home(
                                             style = typography.bodyLarge,
                                         )
                                     } else {
-                                        var greeting by rememberSaveable { mutableStateOf(emptyList<Int>()) }
-                                        var greetingName by rememberSaveable { mutableStateOf<String?>(null) }
-                                        LaunchedEffect(viewModel.user.value) {
-                                            val student =
-                                                viewModel.user.value
-                                                    ?.students
-                                                    ?.find { it.id.toString() == viewModel.studentId.value }
-                                            if (student != null && greeting.isEmpty()) {
-                                                greetingName = student.forename
-                                                greeting = getGreeting()
-                                            }
-                                        }
-                                        EnhancedAnimatedContent(greeting) {
+                                        EnhancedAnimatedContent(homeViewModel.greeting, contentKey = { lines -> lines.map { it.key to it.id } }) { lines ->
                                             Text(
-                                                text = greetingText(it, greetingName),
+                                                text = lines.joinToString("\n\n") { it.text },
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
@@ -567,16 +592,14 @@ fun Home(
                                                             enabled = !viewModel.isBesteSchuleNotReachable.value,
                                                         ) {
                                                             scope.launch {
-                                                                var newGreeting = greeting
-                                                                while (newGreeting == greeting) {
-                                                                    newGreeting = getGreeting()
-                                                                }
-                                                                greetingName =
-                                                                    viewModel.user.value
-                                                                        ?.students
-                                                                        ?.find { it.id.toString() == viewModel.studentId.value }
-                                                                        ?.forename
-                                                                greeting = newGreeting
+                                                                homeViewModel.updateGreeting(
+                                                                    viewModel = viewModel,
+                                                                    gradeWeightings = gradeWeightings,
+                                                                    roundHalfYears = roundHalfYears,
+                                                                    showOnlyRelevantData = showOnlyRelevantData,
+                                                                    homeworkEnabled = homeworkEnabled,
+                                                                    isNew = true,
+                                                                )
                                                             }
                                                             vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
                                                         },
@@ -708,14 +731,7 @@ fun Home(
                         }
                         if (showAbiturCard && abiturEnabled && hasSecondaryTwo(viewModel)) {
                             HomeCard("abitur-card", masonryState, masonryScrollState, masonryContentPadding) {
-                                LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeWeightings) {
-                                    if (homeViewModel.isAbiturLoading) return@LaunchedEffect
-                                    snapshotFlow { viewModel.gradeCollections.toList() to viewModel.years.toList() }.collectLatest {
-                                        homeViewModel.abiturTotal =
-                                            evaluateAbi(viewModel, abiConfig, gradeWeightings, withTargets = false).result.total
-                                    }
-                                }
-                                val abiTotal = homeViewModel.abiturTotal
+                                val abiTotal = homeViewModel.abi?.result?.total
                                 val animatedAbiTotal by animateIntAsState(abiTotal ?: 0)
                                 Box(
                                     Modifier

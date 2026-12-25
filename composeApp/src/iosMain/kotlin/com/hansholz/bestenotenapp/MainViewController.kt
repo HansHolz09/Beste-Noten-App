@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalComposeUiApi::class)
+@file:OptIn(ExperimentalComposeUiApi::class, ExperimentalForeignApi::class)
 
 package com.hansholz.bestenotenapp
 
@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
@@ -47,10 +50,13 @@ import com.hansholz.bestenotenapp.main.LocalNativeDatePicker
 import com.hansholz.bestenotenapp.main.LocalNativeDialogBackdrop
 import com.hansholz.bestenotenapp.main.LocalNativeDropdownIcon
 import com.hansholz.bestenotenapp.main.LocalNativeDropdownMenu
+import com.hansholz.bestenotenapp.main.LocalNativeInfoPopover
 import com.hansholz.bestenotenapp.main.LocalNativePrimaryTabRow
 import com.hansholz.bestenotenapp.main.LocalNativeSlider
 import com.hansholz.bestenotenapp.main.LocalNativeSwitch
 import com.hansholz.bestenotenapp.main.LocalNativeTimePicker
+import com.hansholz.bestenotenapp.main.LocalNativeToastLift
+import com.hansholz.bestenotenapp.main.LocalNativeTopBarAction
 import com.hansholz.bestenotenapp.main.LocalNavigationDrawerTopPadding
 import com.hansholz.bestenotenapp.main.LocalPrewarmNativeDateTimePickers
 import com.hansholz.bestenotenapp.main.LocalVerticalBarInsetReduction
@@ -60,11 +66,15 @@ import com.hansholz.bestenotenapp.theme.LocalSystemAccessibility
 import com.hansholz.bestenotenapp.theme.rememberSystemAccessibility
 import com.hansholz.bestenotenapp.utils.isInWindowMode
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.Graphics
+import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSValue
 import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
+import platform.UIKit.valueWithCGRect
 
 fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewController {
     Graphics.fontCacheLimit = 16 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
@@ -88,6 +98,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                         }
                     }
                 }
+            val density = LocalDensity.current.density.toDouble()
             CompositionLocalProvider(
                 LocalNavigationDrawerTopPadding provides if (isInWindowMode()) 50.dp else null,
                 LocalBiometricAuthenticationAvailable provides biometricAuthenticationAvailable,
@@ -96,6 +107,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                 LocalNativeSystemIsDark provides nativeBridge?.systemIsDarkState?.value,
                 LocalSystemAccessibility provides rememberSystemAccessibility(),
                 LocalNativeContentTopPadding provides nativeBridge?.contentTopInsetState?.value?.dp,
+                LocalNativeToastLift provides (nativeBridge?.toastLiftState?.value ?: 0.0).dp,
                 LocalNativeBottomBarPadding provides nativeBridge?.contentBottomBarInsetState?.value?.dp,
                 LocalVerticalBarInsetReduction provides nativeBridge?.verticalBarInsetReductionState?.value,
                 LocalNativeDialogBackdrop provides { modifier, glassFrames ->
@@ -120,6 +132,25 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                     nativeBridge?.let { bridge ->
                         { labels, selected, onSelected, enabled, modifier, visibilityScope ->
                             NativePrimaryTabRow(bridge, labels, selected, onSelected, enabled, modifier, visibilityScope)
+                        }
+                    },
+                LocalNativeInfoPopover provides
+                    nativeBridge?.infoPopover?.takeIf { nativeComponentsEnabled.value }?.let { show ->
+                        { text, bounds ->
+                            show(text, bounds?.let { NSValue.valueWithCGRect(CGRectMake(it.left / density, it.top / density, it.width / density, it.height / density)) })
+                        }
+                    },
+                LocalNativeTopBarAction provides
+                    nativeBridge?.let { bridge ->
+                        { title, description, onClick ->
+                            val currentOnClick by rememberUpdatedState(onClick)
+                            val action = remember { { currentOnClick() } }
+                            LaunchedEffect(title, description) {
+                                if (title != null) bridge.showTopBarAction(title, description, action) else bridge.hideTopBarAction(action)
+                            }
+                            DisposableEffect(action) {
+                                onDispose { bridge.hideTopBarAction(action) }
+                            }
                         }
                     },
                 LocalGlobalEasterEgg provides { type -> nativeBridge?.showEasterEgg(type) },

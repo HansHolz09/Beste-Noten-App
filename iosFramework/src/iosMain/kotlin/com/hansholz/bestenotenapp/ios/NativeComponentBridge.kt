@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.ios
 
+import platform.Foundation.NSValue
 import platform.UIKit.UIButton
 import com.hansholz.bestenotenapp.NativeComponentBridge as AppNativeComponentBridge
 
@@ -28,6 +29,12 @@ public class NativeComponentBridge {
 
     public fun setWebsiteAvailabilityCallback(callback: (Boolean) -> Unit): Unit = appBridge.setWebsiteAvailabilityCallback(callback)
 
+    public fun setInfoPopoverCallback(callback: (String, NSValue?) -> Unit): Unit = appBridge.setInfoPopoverCallback(callback)
+
+    public fun setTopBarActionCallback(callback: (String?, String) -> Unit): Unit = appBridge.setTopBarActionCallback(callback)
+
+    public fun performTopBarAction(): Unit = appBridge.performTopBarAction()
+
     public fun setDropdownButtonFactory(factory: () -> UIButton): Unit = appBridge.setDropdownButtonFactory(factory)
 
     public fun selectFragment(route: String): Unit = appBridge.selectFragment(route)
@@ -50,7 +57,10 @@ public class NativeComponentBridge {
 
     public fun contentTopInsetChanged(points: Double): Unit = appBridge.contentTopInsetChanged(points)
 
-    public fun contentBottomBarInsetChanged(points: Double): Unit = appBridge.contentBottomBarInsetChanged(points)
+    public fun contentBottomBarInsetChanged(
+        points: Double,
+        toastLift: Double,
+    ): Unit = appBridge.contentBottomBarInsetChanged(points, toastLift)
 
     public fun verticalBarInsetReductionChanged(
         left: Double,

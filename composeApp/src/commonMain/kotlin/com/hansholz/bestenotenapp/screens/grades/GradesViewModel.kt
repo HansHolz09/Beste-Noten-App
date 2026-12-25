@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.hansholz.bestenotenapp.api.models.GradeCollection
 import com.hansholz.bestenotenapp.api.models.Interval
 import com.hansholz.bestenotenapp.api.models.Year
+import com.hansholz.bestenotenapp.screens.grades.abitur.roundPoints
 import com.hansholz.bestenotenapp.utils.SecondaryStage
 import com.hansholz.bestenotenapp.utils.currentTimeZone
 import com.hansholz.bestenotenapp.utils.parseDateOrNull
@@ -152,6 +153,55 @@ class GradesViewModel(
             )
         }
     }
+}
+
+fun subjectAverage(
+    viewModel: AppViewModel,
+    collections: List<GradeCollection>,
+    gradeWeightings: GradeAverageCalculator.GradeWeightingStore,
+): GradeAverageCalculator.SubjectAverageResult {
+    val calculator = GradeAverageCalculator()
+    val level = collections.firstNotNullOfOrNull { viewModel.levelFor(it) }
+    return calculator.calculateSubjectAverage(
+        collections = collections,
+        weighting =
+            calculator.loadSubjectWeighting(
+                store = gradeWeightings,
+                subjectKey = calculator.subjectWeightingKey(collections.firstNotNullOfOrNull { it.subject }?.name, collections),
+                school =
+                    viewModel.user.value
+                        ?.school
+                        .takeIf { level?.secondaryStage() == SecondaryStage.TWO },
+            ),
+        useWeightingInsteadOfPercent = gradeWeightings.useWeighting == true,
+        level = level,
+    )
+}
+
+fun overallAverage(
+    viewModel: AppViewModel,
+    collections: List<GradeCollection>,
+    gradeWeightings: GradeAverageCalculator.GradeWeightingStore,
+    roundHalfYears: Boolean,
+    halfYearsByYear: Map<Int, List<Interval>>,
+): GradeAverageCalculator.SubjectAverageResult? {
+    val results =
+        collections
+            .asSequence()
+            .filter { it.subject != null }
+            .sortedBy { it.givenAt }
+            .groupBy { collection -> halfYearOf(collection, halfYearsByYear)?.let { collection.subject?.id to it.id } ?: collection.subject?.name }
+            .map { subjectAverage(viewModel, it.value, gradeWeightings) }
+            .filter { it.hasError || it.average != null }
+            .toList()
+    return results.firstOrNull()?.takeIf { first -> results.all { !it.hasError && it.secondaryStage == first.secondaryStage } }?.copy(
+        gradeCount = results.sumOf { it.gradeCount },
+        average =
+            results
+                .map { if (roundHalfYears && it.secondaryStage == SecondaryStage.TWO) it.average!!.roundPoints().toFloat() else it.average!! }
+                .average()
+                .toFloat(),
+    )
 }
 
 fun halfYearsByYear(viewModel: AppViewModel): Map<Int, List<Interval>> {

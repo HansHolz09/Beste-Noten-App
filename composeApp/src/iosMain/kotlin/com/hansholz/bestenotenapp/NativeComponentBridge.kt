@@ -14,6 +14,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrator
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.showNativeSwitches
+import platform.Foundation.NSValue
 import platform.UIKit.UIButton
 import platform.UIKit.UIView
 
@@ -27,6 +28,7 @@ class NativeComponentBridge {
     internal val easterEggState = mutableStateOf<String?>(null)
     internal val sidebarTopInsetState = mutableStateOf(15.0)
     internal val contentTopInsetState = mutableStateOf(0.0)
+    internal val toastLiftState = mutableStateOf(0.0)
     internal val contentBottomBarInsetState = mutableStateOf(0.0)
     internal val verticalBarInsetReductionState = mutableStateOf(WindowInsets(0.dp))
     internal var easterEggOverlayView: UIView? = null
@@ -46,6 +48,9 @@ class NativeComponentBridge {
     private var primaryTabsEnabled = true
     private val stickyHeaderColors = mutableMapOf<Boolean, Int>()
     private var stickyHeaderColorChanged: ((Int, Boolean) -> Unit)? = null
+    internal var infoPopover: ((String, NSValue?) -> Unit)? = null
+    private var topBarActionChanged: ((String?, String) -> Unit)? = null
+    private var topBarAction: (() -> Unit)? = null
     private var websiteAvailable = false
     private var websiteAvailabilityChanged: ((Boolean) -> Unit)? = null
 
@@ -76,6 +81,19 @@ class NativeComponentBridge {
     fun setWebsiteAvailabilityCallback(callback: (Boolean) -> Unit) {
         websiteAvailabilityChanged = callback
         callback(websiteAvailable)
+    }
+
+    fun setInfoPopoverCallback(callback: (String, NSValue?) -> Unit) {
+        infoPopover = callback
+    }
+
+    fun setTopBarActionCallback(callback: (String?, String) -> Unit) {
+        topBarActionChanged = callback
+    }
+
+    fun performTopBarAction() {
+        topBarAction?.invoke()
+        performClickHaptic()
     }
 
     fun setDropdownButtonFactory(factory: () -> UIButton) {
@@ -125,7 +143,11 @@ class NativeComponentBridge {
         if (contentTopInsetState.value != points) contentTopInsetState.value = points
     }
 
-    fun contentBottomBarInsetChanged(points: Double) {
+    fun contentBottomBarInsetChanged(
+        points: Double,
+        toastLift: Double,
+    ) {
+        toastLiftState.value = toastLift
         if (contentBottomBarInsetState.value != points) contentBottomBarInsetState.value = points
     }
 
@@ -177,6 +199,21 @@ class NativeComponentBridge {
         primaryTabsOwner = null
         primaryTabSelected = null
         primaryTabsChanged?.invoke("", 0, false)
+    }
+
+    internal fun showTopBarAction(
+        title: String,
+        description: String,
+        action: () -> Unit,
+    ) {
+        topBarAction = action
+        topBarActionChanged?.invoke(title, description)
+    }
+
+    internal fun hideTopBarAction(action: () -> Unit) {
+        if (topBarAction !== action) return
+        topBarAction = null
+        topBarActionChanged?.invoke(null, "")
     }
 
     internal fun attach(controller: NavController) {

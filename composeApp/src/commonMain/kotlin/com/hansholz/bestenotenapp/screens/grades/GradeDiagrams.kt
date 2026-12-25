@@ -46,8 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.action_close
+import bestenotenapp.composeapp.generated.resources.grades_charts_average_text
 import bestenotenapp.composeapp.generated.resources.grades_charts_axis_average
 import bestenotenapp.composeapp.generated.resources.grades_charts_axis_count
 import bestenotenapp.composeapp.generated.resources.grades_charts_axis_grade
@@ -74,16 +77,20 @@ import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Remove
 import com.composables.icons.materialsymbols.rounded.Screen_rotation
+import com.dokar.sonner.Toast
+import com.dokar.sonner.ToastType
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedCheckbox
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedFilterChip
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedTextButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedVibrations
 import com.hansholz.bestenotenapp.components.enhanced.enhancedHazeEffect
 import com.hansholz.bestenotenapp.components.enhanced.enhancedVibrateN
 import com.hansholz.bestenotenapp.components.enhanced.rememberEnhancedVibrator
+import com.hansholz.bestenotenapp.main.LocalNativeInfoPopover
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.theme.LocalAnimationsEnabled
 import com.hansholz.bestenotenapp.utils.LocalFormats
@@ -824,15 +831,26 @@ fun GradeDiagrams(
         ) {
             EnhancedAnimatedContent(
                 targetState = averageGrade,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp).align(Alignment.CenterStart),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp).align(Alignment.CenterStart),
                 contentAlignment = Alignment.Center,
             ) { average ->
                 if (average != null) {
-                    Text(
-                        text = "∅ $average",
-                        color = colorScheme.primary,
-                        style = typography.bodyLarge,
-                    )
+                    val showPopover = LocalNativeInfoPopover.current
+                    val info = stringResource(Res.string.grades_charts_average_text)
+                    var anchor by remember { mutableStateOf(Rect.Zero) }
+                    EnhancedTextButton(
+                        modifier = Modifier.onGloballyPositioned { anchor = it.boundsInWindow() },
+                        onClick = {
+                            showPopover?.invoke(info, anchor) ?: viewModel.toaster.show(Toast(message = info, id = "averageInfo", type = ToastType.Info))
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                    ) {
+                        Text(
+                            text = "∅ $average",
+                            color = colorScheme.primary,
+                            style = typography.bodyLarge,
+                        )
+                    }
                 }
             }
             EnhancedButton(

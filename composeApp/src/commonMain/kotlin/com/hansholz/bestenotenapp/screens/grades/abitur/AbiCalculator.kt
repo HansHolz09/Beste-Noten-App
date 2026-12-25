@@ -274,6 +274,7 @@ data class AbiEvaluation(
     val subjects: List<AbiSubject>,
     val result: AbiResult,
     val targets: List<Pair<Int, Int?>>,
+    val config: AbiConfig,
 )
 
 suspend fun evaluateAbi(
@@ -300,7 +301,7 @@ suspend fun evaluateAbi(
                     } else {
                         emptyList()
                     }
-                AbiEvaluation(rules, subjects, result, targets)
+                AbiEvaluation(rules, subjects, result, targets, config)
             }
         } finally {
             snapshot.dispose()

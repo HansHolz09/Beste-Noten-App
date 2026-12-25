@@ -1,111 +1,2221 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="greeting_name_fallback">friend</string>
-
-    <string-array name="greeting_weekday_morning">
-        <item>Good morning, %1$s! ☀️ Here's to a new day of learning!</item>
-        <item>Mornin', %1$s! ☕ Time to boot up your brain.</item>
-        <item>The early bird catches the knowledge, %1$s. 🦉</item>
-        <item>Ready for school, %1$s? Show them what you've got! 🚀</item>
-        <item>A new day, a new chance to shine, %1$s!</item>
-        <item>Good morning, %1$s. Grab a good breakfast and off you go!</item>
-        <item>Rise and shine, %1$s, a world of knowledge is waiting for you.</item>
+    <!-- A line is only shown if all of its {placeholders} have a value at the moment, conditions such as {early} have an empty one -->
+    <string name="greeting_date">%2$s %1$d</string>
+    <string name="greeting_and">and</string>
+    <string name="greeting_thousands_separator">,</string>
+    <string name="greeting_class_test">class test</string>
+    <string name="greeting_exam">exam</string>
+    <string-array name="greeting_month_names">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
     </string-array>
-    <string-array name="greeting_weekday_midday">
-        <item>Hi %1$s, how's school going? 📚</item>
-        <item>Good luck in class today, %1$s! 👍</item>
-        <item>Hello %1$s. Concentrate now, then it's off to a well-deserved break.</item>
-        <item>Hey %1$s, learned anything new today? 💡</item>
-        <item>Hang in there, %1$s! Lunch isn't far off. 🥪</item>
-        <item>Hello %1$s. Stay focused, you're doing great!</item>
-        <item>Having a productive day so far, %1$s?</item>
-    </string-array>
-    <string-array name="greeting_weekday_afternoon">
-        <item>Welcome back, %1$s! 🤓 Time to rock that homework.</item>
-        <item>Hello %1$s. What's on your study plan today? ✍️</item>
-        <item>Break's over, %1$s? On to the next challenge!</item>
-        <item>Good afternoon, %1$s. A great time to let things sink in. 🧠</item>
-        <item>Done with school for today, %1$s? Time for a little review.</item>
-        <item>Hi %1$s, how was school today? Check your grades!</item>
-        <item>Afternoons are perfect for getting ahead on projects, %1$s.</item>
-    </string-array>
-    <string-array name="greeting_weekday_evening">
-        <item>Good evening, %1$s. All done for today? ✅</item>
-        <item>Time to call it a day, %1$s. You've earned it. 😌</item>
-        <item>Hey %1$s, one quick round of vocab before bed? ✨</item>
-        <item>Well done today, %1$s. Tomorrow is a new day. 🌙</item>
-        <item>Time to relax, %1$s. Even your brain needs a break sometimes.</item>
-        <item>Take a moment to look back on your day, %1$s. What did you learn?</item>
-        <item>Good evening, %1$s. Don't forget to be proud of yourself.</item>
-    </string-array>
-    <string-array name="greeting_weekend_morning">
-        <item>Happy weekend, %1$s! ☀️ Sleep well?</item>
-        <item>Good morning, %1$s! Time for a leisurely breakfast. 🥞</item>
-        <item>It's the weekend! 🎉 Any fun plans, %1$s?</item>
-        <item>Mornin', %1$s! Enjoy your day off. 😎</item>
-    </string-array>
-    <string-array name="greeting_weekend_day">
-        <item>Hello %1$s, hope you're enjoying your weekend! 😊</item>
-        <item>Hi %1$s! A little study session this weekend? Or taking it completely off? 😉</item>
-        <item>Hey %1$s, taking it easy? You've earned it!</item>
-        <item>Welcome, %1$s. Here for you on weekends too, in case you want to check your grades.</item>
-    </string-array>
-    <string-array name="greeting_any_time">
-        <item>Hello %1$s! Great to see you.</item>
-        <item>Welcome back to your grade headquarters, %1$s.</item>
-        <item>Hey %1$s, ready for a dose of knowledge?</item>
-        <item>Up at this hour, %1$s? There's always time for a little studying. 😉</item>
-        <item>Hello %1$s. Any time is a good time to learn.</item>
-        <item>Welcome, %1$s. Let's go after your goals.</item>
+    <string-array name="greeting_holiday_names">
+        <item>summer break</item>
+        <item>Easter break</item>
+        <item>Pentecost break</item>
+        <item>fall break</item>
+        <item>Christmas break</item>
+        <item>winter break</item>
     </string-array>
 
-    <string-array name="greeting_motivation">
-        <item>Knowledge is the key to success. 🔑</item>
-        <item>Every mistake is a chance to learn. ✨</item>
-        <item>Stay curious and question everything! 🤔</item>
-        <item>You've got this! 💪</item>
-        <item>Even the longest journey begins with a single step. 🌱</item>
-        <item>Believe in yourself and anything is possible. 🌟</item>
-        <item>The only way to do great work is to love what you do. ❤️</item>
-        <item>Success is the sum of small efforts, repeated day in and day out. 🎯</item>
-        <item>Be stronger than your strongest excuse.</item>
-        <item>The future belongs to those who believe in the beauty of their dreams. 🌈</item>
-        <item>Slow and steady wins the race. Keep at it!</item>
-        <item>Challenge yourself, you never know what you're capable of.</item>
-        <item>A goal without a plan is just a wish. Write it down! ✏️</item>
-        <item>Learning is like rowing upstream: stop, and you drift back. 🛶</item>
-        <item>The pain you feel today is the strength you'll feel tomorrow. 🏋️</item>
-        <item>It doesn't matter how slowly you go, as long as you don't stop. 🐢</item>
-        <item>Education is the most powerful weapon you can use to change the world. 🌍</item>
-        <item>Be better today than you were yesterday. 📈</item>
+    <string-array name="greeting_welcome">
+        <item>Good to have you here, {name}.\n\nA quick tip to start: press and hold cards to move them. You can change colors and much more in the settings.</item>
+        <item>Good to have you here.\n\nA quick tip to start: press and hold cards to move them. You can change colors and much more in the settings.</item>
     </string-array>
-    <string-array name="greeting_subject_ideas">
-        <item>How about a round of math practice today? 🧮</item>
-        <item>Time to hit the history books and travel back to the past. 📜</item>
-        <item>Feel like picking up a few new words in another language today? 🗣️</item>
-        <item>The world of science is waiting for you to discover it. 🔬</item>
-        <item>Let your creativity run wild in art or music class. 🎨🎶</item>
-        <item>How about a poem or a short story? It broadens your horizons. 📚</item>
-        <item>Exercise is a great way to balance out studying. Been active today? 🏃‍♀️</item>
-        <item>Don't forget to brush up on your physics and chemistry formulas, too. 🧪</item>
-        <item>Want to sharpen your geography skills? Explore the world on a map! 🗺️</item>
+
+    <string-array name="greeting_update">
+        <item>Freshly updated, {name}.\n\nYou now have version {version}. Enjoy!</item>
+        <item>The app is now on version {version}, {name}.\n\nFeel free to look through the settings, there might be something new for you.</item>
+        <item>Version {version} is here, {name}.\n\nBy the way: press and hold cards to arrange them the way you need them.</item>
+        <item>The update is installed, {name}.\n\nIf you ever feel like different colors, you will find them in the settings.</item>
+        <item>Welcome to version {version}, {name}.\n\nGlad you are still with us.</item>
+        <item>Freshly updated.\n\nYou now have version {version}. Enjoy!</item>
     </string-array>
-    <string-array name="greeting_grade_encouragement">
-        <item>Every grade is just a snapshot. What matters is what you make of it. 📸</item>
-        <item>Remember: it's about the journey, not just the result. 🚶‍♂️</item>
-        <item>Every problem you solve brings you one step closer to your goal. 🪜</item>
-        <item>Be proud of your progress, no matter how small it seems. 💖</item>
-        <item>Good planning is half the battle. So map out your assignments carefully! 🗓️</item>
-        <item>A good grade is a reward for your hard work. Celebrate your successes! 🎉</item>
-        <item>You can learn a lot from a bad grade, too. Chin up! 👍</item>
-        <item>Your hard work will pay off, promise! 🤞</item>
+
+    <string-array name="greeting_hello_morning">
+        <item>Good morning, {name}.</item>
+        <item>Morning, {name}.</item>
+        <item>Rise and shine, {name}.</item>
+        <item>{early}Up already, {name}?</item>
+        <item>{early}{time}, {name}. Respect.</item>
+        <item>{early}You're early, {name}.</item>
+        <item>Coffee, cocoa or tea, {name}?</item>
+        <item>A very good morning, {name}.</item>
+        <item>Hello, {name}. Sleep well?</item>
+        <item>Right then, good morning, {name}.</item>
+        <item>Had breakfast yet, {name}?</item>
+        <item>Buongiorno, {name}.</item>
+        <item>New day, {name}. Good morning.</item>
+        <item>{early}Morning, {name}. It's only {time}.</item>
+        <item>{early}Early bird, {name}?</item>
+        <item>{early}Good morning, early shift.</item>
     </string-array>
-    <string-array name="greeting_weekend_tips">
-        <item>Use the weekend to recharge your batteries. 🔋</item>
-        <item>A good book and a cup of tea work wonders. 📖☕</item>
-        <item>Meet up with friends for a fresh boost of energy! 😊</item>
-        <item>How about a walk in the fresh air? 🌳☀️</item>
-        <item>Time for your hobby! What have you been meaning to get back to? 🎮</item>
-        <item>Sometimes doing nothing is the most productive thing you can do. 🧘</item>
+
+    <string-array name="greeting_hello_day">
+        <item>Hello, {name}.</item>
+        <item>Hi, {name}.</item>
+        <item>Hey, {name}.</item>
+        <item>Good day, {name}.</item>
+        <item>Howdy, {name}.</item>
+        <item>G'day, {name}.</item>
+        <item>Hi there, {name}.</item>
+        <item>{noon}Lunchtime, {name}.</item>
+        <item>How's it going, {name}?</item>
+        <item>{break}On a break, {name}?</item>
+        <item>{noon}{time}, {name}. Half-time.</item>
+        <item>{afternoon}Afternoon, {name}. At last.</item>
+        <item>{afternoon}Good afternoon, {name}.</item>
+        <item>Hiya, {name}.</item>
+        <item>Hola, {name}.</item>
+        <item>High five, {name}.</item>
+        <item>What's new, {name}?</item>
+        <item>{afternoon}Good day so far, {name}?</item>
+        <item>{noon}Hungry, {name}?</item>
+        <item>{break}Enjoy your break, {name}.</item>
+        <item>{break}Snack time, {name}?</item>
+        <item>{afternoon}Time for a biscuit, {name}?</item>
+        <item>Hello!</item>
+        <item>Good to see you.</item>
+    </string-array>
+
+    <string-array name="greeting_hello_evening">
+        <item>Good evening, {name}.</item>
+        <item>Have a nice evening, {name}.</item>
+        <item>That's it for today, {name}.</item>
+        <item>So, how was your day?</item>
+        <item>Day done, {name}.</item>
+        <item>Have a cosy evening, {name}.</item>
+        <item>Buonasera, {name}.</item>
+        <item>Feet up, {name}.</item>
+        <item>So, what was good today?</item>
+        <item>What's on tonight, {name}?</item>
+        <item>Had dinner yet, {name}?</item>
+        <item>Have a nice {weekday} evening, {name}.</item>
+    </string-array>
+
+    <string-array name="greeting_hello_night">
+        <item>Still up, {name}?</item>
+        <item>Hello, night owl.</item>
+        <item>Psst. Hello, {name}.</item>
+        <item>{time}. Hello, {name}.</item>
+        <item>Good night, {name}. Or a bit later.</item>
+        <item>Night shift, {name}?</item>
+        <item>Just a quick look, {name}?</item>
+        <item>{lateNight}Nearly tomorrow, {name}.</item>
+        <item>Light still on, {name}?</item>
+        <item>One more episode, {name}?</item>
+        <item>Can't sleep, {name}?</item>
+        <item>Sleep well when you get there, {name}.</item>
+        <item>Bonne nuit, {name}.</item>
+        <item>{lateNight}Midnight snack, {name}?</item>
+        <item>{lateNight}Getting pretty late, {name}.</item>
+    </string-array>
+
+    <string-array name="greeting_hello_weekend">
+        <item>{saturday}Have a great weekend, {name}.</item>
+        <item>Weekend, {name}!</item>
+        <item>{saturday}Hello, {name}. Hello, weekend.</item>
+        <item>Hands up for the weekend, {name}.</item>
+        <item>{morning}Had a lie-in, {name}?</item>
+        <item>{lateMorning}{time}. Good morning, {name}.</item>
+        <item>{saturday}Saturday, {name}. At last.</item>
+        <item>Joggers on, {name}?</item>
+        <item>Free time, {name}.</item>
+        <item>{morning}Pancakes, {name}?</item>
+        <item>{saturday}Only Saturday, {name}. Lovely.</item>
+        <item>{saturday}{evening}Saturday night, {name}!</item>
+        <item>{sunday}{morning}Happy Sunday, {name}.</item>
+        <item>{sunday}A quiet Sunday to you, {name}.</item>
+        <item>{sunday}{evening}Have a nice Sunday evening, {name}.</item>
+    </string-array>
+
+    <string-array name="greeting_hello_holidays">
+        <item>{holidays}Enjoy the holidays, {name}.</item>
+        <item>{holidays}Holidays, {name}!</item>
+        <item>{holidays}Holiday mode, {name}.</item>
+        <item>No school, {name}.</item>
+        <item>No lessons, {name}. No problem.</item>
+        <item>Enjoy your day off, {name}.</item>
+        <item>Sofa beats school desk, {name}.</item>
+        <item>Ice cream or cocoa, {name}?</item>
+        <item>{morning}Good morning, {name}. No rush.</item>
+        <item>{morning}Lie-ins allowed, {name}.</item>
+        <item>{holidays}How are the holidays going, {name}?</item>
+        <item>{holidays}It's the holidays, {name}. Soak it up.</item>
+        <item>{holidays}Holidays suit you, {name}.</item>
+        <item>{freeDay}{weekday} and no school, {name}.</item>
+        <item>{freeDay}Day off today, {name}. Not bad.</item>
+    </string-array>
+
+    <string-array name="greeting_hello_casual">
+        <item>All right, {name}?</item>
+        <item>Oh, hello {name}.</item>
+        <item>There you are, {name}.</item>
+        <item>{name}? Present.</item>
+        <item>Ahoy, {name}.</item>
+        <item>Welcome back, {name}.</item>
+        <item>You again, {name}? Lovely.</item>
+        <item>Yoo-hoo, {name}.</item>
+        <item>Well hello there, {name}.</item>
+        <item>How are things, {name}?</item>
+        <item>Come on in, {name}.</item>
+        <item>Greetings, {name}.</item>
+        <item>Good to see you, {name}.</item>
+        <item>Look who it is. {name}!</item>
+    </string-array>
+
+    <string-array name="greeting_offline">
+        <item>Hello, {name}. Currently offline.</item>
+        <item>No internet. No big deal.</item>
+        <item>Dead zone or flight mode?</item>
+        <item>Offline, {name}. Like the old days.</item>
+        <item>No connection. Anything new will show up once you're back online.</item>
+        <item>Works without internet too. Just without anything new.</item>
+        <item>Zero bars. It happens.</item>
+        <item>Grades need internet, breaks don't.</item>
+        <item>No signal, {name}. It'll be back.</item>
+        <item>Wi-Fi off, Wi-Fi on. Works surprisingly often.</item>
+        <item>No reception. Maybe try by the window.</item>
+        <item>No internet. Later, then.</item>
+    </string-array>
+
+    <string-array name="greeting_monday">
+        <item>Monday. Someone has to go first.</item>
+        <item>Sunday was yesterday.</item>
+        <item>{afterWeekend}How was the weekend? Apart from too short.</item>
+        <item>The next Monday isn't for another seven days.</item>
+        <item>Five more sleeps, then it's Saturday.</item>
+        <item>Five days of school, two days off. Who negotiated that?</item>
+        <item>20 percent of the school week. That's all Monday is.</item>
+        <item>At least everyone gets a Monday.</item>
+        <item>From here on, every day is a little more Friday.</item>
+        <item>{beforeSchool}{time}, Monday. It can only get easier from here.</item>
+        <item>Monday. Finally, something going on again.</item>
+        <item>Who had the best weekend? Time to compare notes.</item>
+        <item>Monday. Back in your seat next to the usual suspects.</item>
+        <item>Which subject are you looking forward to this week?</item>
+        <item>New week. Let's see what sticks by Friday.</item>
+        <item>{afterWeekend}Monday. Two days apart, plenty to catch up on.</item>
+        <item>First school day of the week. Four to go.</item>
+        <item>{beforeSchool}Weekend closed, school gates open again.</item>
+        <item>{beforeSchool}New week, not a single dog-eared page yet.</item>
+        <item>{beforeSchool}Monday. Get up, turn up, the rest will sort itself out.</item>
+        <item>{beforeSchool}Only four days and a few hours to the weekend.</item>
+    </string-array>
+
+    <string-array name="greeting_tuesday">
+        <item>Only Tuesday or already Tuesday?</item>
+        <item>Tuesday. Could be worse.</item>
+        <item>Plan for today: Tuesday.</item>
+        <item>Monday's done. The rest is routine.</item>
+        <item>Three more sleeps, then it's Friday.</item>
+        <item>Day 2 of 5. Solid.</item>
+        <item>Tuesday. The week has warmed up now.</item>
+        <item>Tuesday. Time for something you didn't know yesterday.</item>
+        <item>Tuesday. Is your favorite subject on today?</item>
+        <item>Tuesday has one big advantage: it isn't Monday.</item>
+        <item>Tuesday. New topics, same people. Good mix.</item>
+        <item>Monday yesterday, midweek tomorrow. Things are moving.</item>
+        <item>Tuesday. What got the biggest laugh yesterday?</item>
+        <item>{beforeSchool}Who are you looking forward to seeing most today?</item>
+        <item>{beforeSchool}Tuesday. The breaks will be good, at any rate.</item>
+    </string-array>
+
+    <string-array name="greeting_wednesday">
+        <item>It's Friday the day after tomorrow. Just saying.</item>
+        <item>Two days before it, two days after it. Wednesday.</item>
+        <item>Wednesday. From here, we're on the way home.</item>
+        <item>Half-time. No changing ends, though.</item>
+        <item>{morning}From noon today, Friday is closer than Monday.</item>
+        <item>Wednesday. The longest school day, if you go by letters.</item>
+        <item>In Sweden, Wednesday is also known as little Saturday. Good idea.</item>
+        <item>Too late for Monday blues, too early for the weekend.</item>
+        <item>Wednesday. What's been the best bit of the week so far?</item>
+        <item>Wednesday is the cream in the biscuit: right in the middle.</item>
+        <item>Wednesday. Is the week half full or half empty?</item>
+        <item>Wednesday. You've already had two days of practice.</item>
+        <item>Monday and Tuesday are already done. That was quick.</item>
+        <item>Wednesday. This week, anything is still possible.</item>
+        <item>Wednesday. The first d is purely decorative.</item>
+        <item>Wednesday. There's bound to be something interesting today.</item>
+        <item>{beforeSchool}What are you looking forward to today? Break counts too.</item>
+    </string-array>
+
+    <string-array name="greeting_thursday">
+        <item>Tomorrow is Friday. That's all you need to know.</item>
+        <item>Friday already? Close, but no.</item>
+        <item>Second-to-last school day of the week. Sounds better already.</item>
+        <item>Thursday. Friday is already waiting in the corridor.</item>
+        <item>Thursday. We'll take that one too.</item>
+        <item>Today, tomorrow, then the weekend.</item>
+        <item>Thursday. Friday can wait a moment longer.</item>
+        <item>Three fifths of the week are done. Fractions can be beautiful.</item>
+        <item>Thursday. Time to talk about the weekend.</item>
+        <item>Thursday. What do you know now that you didn't on Monday?</item>
+        <item>It'll be Thursday again in a week. Just in case you like it.</item>
+        <item>Day 4 of 5. Looking good.</item>
+        <item>Thursday. Named after the god of thunder, but usually quite nice.</item>
+        <item>{beforeSchool}Thursday. There's room for two more good school days this week.</item>
+        <item>{beforeSchool}Thursday. Who are you spending break with today?</item>
+    </string-array>
+
+    <string-array name="greeting_friday">
+        <item>Friday. Took its time, though.</item>
+        <item>Next stop: weekend.</item>
+        <item>Day 5 of 5. Collection complete.</item>
+        <item>How early can you say “have a nice weekend” today?</item>
+        <item>Friday sounds like fry day. Chips would only be logical.</item>
+        <item>Same school as Monday, completely different feeling.</item>
+        <item>Monday is far away. Three days, to be precise.</item>
+        <item>Friday. Even the packed lunch tastes better today.</item>
+        <item>Without the school week, Friday would be just another day.</item>
+        <item>Last school day of the week. Last chance for unfinished stories.</item>
+        <item>Friday. Today even the last lesson has fans.</item>
+        <item>School today, Saturday tomorrow. Good combination.</item>
+        <item>Four days of anticipation, and here it is: Friday.</item>
+        <item>Friday. What are you taking away from this week? Books count too.</item>
+        <item>Friday. No school day has a better name.</item>
+        <item>Monday, Tuesday, Wednesday, Thursday: just the warm-up acts.</item>
+        <item>Only this school day stands between you and the weekend.</item>
+    </string-array>
+
+    <string-array name="greeting_saturday">
+        <item>Big plans or no plans? Either way, no school today.</item>
+        <item>The best thing about Saturday? Sunday comes next.</item>
+        <item>24 hours of Saturday, 0 hours of lessons.</item>
+        <item>What's the plan? Nothing is also an answer.</item>
+        <item>School's closed today. What a shame.</item>
+        <item>There used to be school on Saturdays. So much for the good old days.</item>
+        <item>{morning}{lessonTime}{time}. This time on Monday, you'll be sitting in class.</item>
+        <item>If you're looking for your school bag: it's got the day off too.</item>
+        <item>Saturday. The whole week has been working towards this.</item>
+        <item>Saturday. The longest break of the week.</item>
+        <item>Which subject would you voluntarily take on a Saturday?</item>
+        <item>Saturday. A good day to learn something completely useless.</item>
+        <item>You'll see everyone again on Monday. For now, it's Saturday.</item>
+        <item>Saturday. Today's timetable is written by you.</item>
+        <item>No bell, no changing rooms, no cover lessons. Saturday.</item>
+        <item>Yesterday was Friday, and today is even better.</item>
+        <item>{morning}Saturday. Breakfast can be a double lesson today.</item>
+        <item>{evening}Saturday evening. Looking at the clock is optional.</item>
+    </string-array>
+
+    <string-array name="greeting_sunday">
+        <item>Tomorrow is Monday. But tomorrow is tomorrow.</item>
+        <item>Sunday. Nothing is compulsory, cake is optional.</item>
+        <item>Sunday already? It was Saturday a moment ago.</item>
+        <item>{brunch}Breakfast or lunch? On Sundays it can be both.</item>
+        <item>{hoursLeft} hours of Sunday left. That's quite a lot.</item>
+        <item>Sunday is a day of rest. It's even in the German constitution.</item>
+        <item>What will you say about your weekend tomorrow?</item>
+        <item>Monday has its good sides too. One of them is break.</item>
+        <item>Sunday. Who will you see first tomorrow?</item>
+        <item>Sunday. Boredom is explicitly allowed today.</item>
+        <item>Sunday. Domingo in Spanish, pyjamas in practice.</item>
+        <item>{hoursLeft} hours until Monday. Easily enough for a film.</item>
+        <item>{morning}Sunday morning. The wrong day to be in a hurry.</item>
+        <item>{evening}Sunday evening. Curious about the new week yet?</item>
+        <item>{evening}Monday is welcome to come. Just not before tomorrow.</item>
+    </string-array>
+
+    <string-array name="greeting_months">
+        <item>{january}{year} still feels odd to write.</item>
+        <item>{february}{monthDays} days. February keeps it short.</item>
+        <item>{april}April does whatever it likes. Enviable.</item>
+        <item>{may}May. Every month should have this many public holidays.</item>
+        <item>{summer}Summer, at least according to the calendar.</item>
+        <item>{july}July. It already sounds like holidays.</item>
+        <item>{september}{newTimetable}September. Do you know your timetable by heart yet?</item>
+        <item>{september}September. In the supermarket, it's already Christmas.</item>
+        <item>{october}October. Everything has pumpkin in it now.</item>
+        <item>{november}{christmasDays} days until Christmas Eve. Ages left to find presents, then.</item>
+        <item>{december}Advent calendar: time for door {door}.</item>
+        <item>{january}January. New Year's resolutions or just carry on as before?</item>
+        <item>{january}New calendar, and nearly all the pages are still empty.</item>
+        <item>{january}January. {year} is still young, there's plenty to come.</item>
+        <item>{february}February. If it's going to snow, now would be good.</item>
+        <item>{february}February. Team carnival or team hibernation?</item>
+        <item>{february}February. Spring starts next month.</item>
+        <item>{march}March. Your jacket is too thin in the morning and too warm by noon.</item>
+        <item>{march}March. Breaks outside are starting to be fun again.</item>
+        <item>{march}March. It stays light a little longer every day.</item>
+        <item>{april}April. Time for the first ice cream of the year?</item>
+        <item>{april}April. It's turning green outside. Window seats are back in demand.</item>
+        <item>{april}April. Best to pack an umbrella and sunglasses.</item>
+        <item>{may}May. Everything is in bloom. The timetable usually isn't.</item>
+        <item>{may}May. Shorts already, or better wait a bit?</item>
+        <item>{may}May. The evenings are properly light now.</item>
+        <item>{june}June. Light before the alarm and light after dinner.</item>
+        <item>{june}June. Strawberries are at their best right now.</item>
+        <item>{june}June. Which subject has been the best this school year?</item>
+        <item>{july}July. Outdoor pool or lake?</item>
+        <item>{july}July. Afternoons feel twice as long now.</item>
+        <item>{july}July. Barefoot now counts as footwear.</item>
+        <item>{august}August. Somewhere in Germany, it's definitely the holidays right now.</item>
+        <item>{august}August. What's been the best thing about this summer so far?</item>
+        <item>{august}August. Watermelon now counts as a drink.</item>
+        <item>{august}August is shooting star season. Worth looking up one evening.</item>
+        <item>{september}{newTimetable}New timetable. Which day is the best?</item>
+        <item>{september}{newTimetable}The first page of an exercise book is always the neatest.</item>
+        <item>{september}September. Time for the first conker in your coat pocket.</item>
+        <item>{october}October is one hour longer than any other month.</item>
+        <item>{october}October. Walking through leaves is fun at any age.</item>
+        <item>{october}October. Fly a kite or find a blanket?</item>
+        <item>{november}November. Gingerbread is now officially acceptable.</item>
+        <item>{november}November. The days are short, so the films can be longer.</item>
+        <item>{november}November. Cocoa tastes twice as good now.</item>
+        <item>{december}{christmasDays} days until Christmas Eve. Wish list ready?</item>
+        <item>{december}December. Who's bringing in biscuits this year?</item>
+        <item>{december}December. Dark early, but fairy lights everywhere.</item>
+        <item>{summer}Summer. If there have to be lessons, then preferably outside.</item>
+        <item>{summer}Summer. Which ice cream flavour wins this year?</item>
+    </string-array>
+
+    <string-array name="greeting_dates">
+        <item>{newYear}Happy New Year. Not a scratch on {year} yet.</item>
+        <item>{valentine}Valentine's Day. Chocolate also works without an occasion.</item>
+        <item>{leapDay}February 29. The next one isn't for four years.</item>
+        <item>{friday13}Friday the 13th. If in doubt, focus on the Friday.</item>
+        <item>{piDay}It's Pi Day. All very well rounded.</item>
+        <item>{summerTime}The clocks went forward. There's an hour missing, and from a Sunday too.</item>
+        <item>{aprilFools}April 1. Best to read everything twice today.</item>
+        <item>{labourDay}Labour Day. Celebrated, of course, by taking the day off.</item>
+        <item>{starWars}May 4. May the Force be with you.</item>
+        <item>{unity}Day of German Unity. One thing unites us all: it's a day off.</item>
+        <item>{winterTime}25 hours of Sunday. Thank you, winter time.</item>
+        <item>{halloween}Halloween. Treat or treat?</item>
+        <item>{reformation}Reformation Day. 95 theses, zero lessons.</item>
+        <item>{carnival}November 11. Helau, Alaaf or just plain hello?</item>
+        <item>{repentance}Day of Repentance and Prayer. A public holiday in Saxony only.</item>
+        <item>{nicholas}St Nicholas Day. Checked your shoes yet?</item>
+        <item>{shortestDay}Shortest day of the year. The timetable hasn't noticed.</item>
+        <item>{christmasEve}Christmas Eve. Time for the last door.</item>
+        <item>{newYearsEve}New Year's Eve. {year} is running out of hours.</item>
+        <item>{newYear}New Year's Day. Sleeping in is a tradition today.</item>
+        <item>{epiphany}Three Kings' Day. The Bible never actually says there were three.</item>
+        <item>{epiphany}January 6. Three kings, and a holiday in exactly three German states.</item>
+        <item>{valentine}Valentine's Day. A nice note costs less than roses.</item>
+        <item>{leapDay}A bonus day. What will you do with February 29?</item>
+        <item>{womensDay}Women's Day. In Berlin and Mecklenburg-Vorpommern, it's a public holiday.</item>
+        <item>{womensDay}International Women's Day. It's been around for over 100 years.</item>
+        <item>{piDay}March 14 is 3/14 in the US. That's why it's Pi Day.</item>
+        <item>{spring}First day of spring. Day and night are almost the same length today.</item>
+        <item>{spring}From today, every ray of sun counts as spring sunshine.</item>
+        <item>{aprilFools}April 1. Who are you going to fool today?</item>
+        <item>{earthDay}Earth Day. The only known planet with a playground.</item>
+        <item>{earthDay}Earth Day. Around 4.5 billion years old and in good shape.</item>
+        <item>{labourDay}May 1. Today, most of the work happens at the barbecue.</item>
+        <item>{starWars}“May the Fourth” sounds almost like “May the Force”. Hence Star Wars Day.</item>
+        <item>{childrensDay}Children's Day. Still counts if you're already quite tall.</item>
+        <item>{childrensDay}Children's Day. An ice cream would be appropriate.</item>
+        <item>{longestDay}Longest day of the year. Even the evening is running over.</item>
+        <item>{longestDay}No other day of the year has as much daylight as today.</item>
+        <item>{emojiDay}World Emoji Day. Which one do you use most?</item>
+        <item>{emojiDay}The calendar emoji usually shows July 17. Hence World Emoji Day.</item>
+        <item>{unity}October 3. It's reunified Germany's birthday today.</item>
+        <item>{teachersDay}It's World Teachers' Day. A thank you never hurts.</item>
+        <item>{teachersDay}World Teachers' Day. Whose lessons are the most fun?</item>
+        <item>{halloween}October 31. Pumpkin with a face, or rather as soup?</item>
+        <item>{reformation}October 31, 1517: Luther sends out his theses. Hence the day off.</item>
+        <item>{wallDay}November 9. On this day in 1989, the Berlin Wall fell.</item>
+        <item>{wallDay}The Berlin Wall fell on November 9, 1989. Who can tell you about it?</item>
+        <item>{carnival}November 11, 11:11: that's when carnival season begins.</item>
+        <item>{repentance}Day of Repentance and Prayer. A Wednesday that feels like a Sunday.</item>
+        <item>{nicholas}December 6. Boots are having their big day.</item>
+        <item>{shortestDay}Shortest day of the year. It'll soon stay light for longer again.</item>
+        <item>{christmasEve}Christmas Eve. Potato salad, goose or something else entirely?</item>
+        <item>{christmasDay}Merry Christmas. Pyjamas can stay on longer today.</item>
+        <item>{christmasDay}Christmas Day. Yesterday's leftovers count as a feast.</item>
+        <item>{secondChristmasDay}Second day of Christmas. Because one wasn't enough.</item>
+        <item>{secondChristmasDay}December 26. Any biscuits left?</item>
+        <item>{newYearsEve}December 31. Raclette, fondue or just crisps?</item>
+        <item>{friday13}Friday the 13th. Statistically, a perfectly normal Friday.</item>
+        <item>{summerTime}Clock change. In return, evenings now stay light an hour longer.</item>
+        <item>{winterTime}Clock change. Today we get back the hour from March.</item>
+        <item>{pancakeDay}Shrove Tuesday. Pancakes or doughnuts?</item>
+        <item>{pancakeDay}Carnival. What would you dress up as today?</item>
+        <item>{easterSunday}Happy Easter. It's worth looking behind the sofa today.</item>
+        <item>{easterSunday}Easter Sunday. Who has the best hiding places?</item>
+        <item>{easterMonday}Easter Monday. More Mondays should be like this.</item>
+        <item>{easterMonday}Easter Monday. There's surely a forgotten egg somewhere.</item>
+        <item>{mothersDay}Mother's Day. Breakfast in bed has never done any harm.</item>
+        <item>{mothersDay}Mother's Day. Homemade counts at any age.</item>
+        <item>{fathersDay}Ascension Day. A Thursday, and still a day off.</item>
+        <item>{fathersDay}Father's Day. Handcart hike, barbecue or just breakfast together?</item>
+    </string-array>
+
+    <string-array name="greeting_before_school">
+        <item>{monday}Monday, {start}, {firstSubject}. No comment.</item>
+        <item>{sevenStart}Whose idea was {start}, actually?</item>
+        <item>School's out at {end}. Sadly, it's only {time}.</item>
+        <item>{start} in room {firstRoom}. Sounds top secret, but it's {firstSubject}.</item>
+        <item>{friday}Friday. {lessons} more lessons, then that'll do.</item>
+        <item>{yesterdayLessons} lessons yesterday, only {fewerLessons} today. See, it can be done.</item>
+        <item>{sevenStart}The early bird could have come at nine.</item>
+        <item>{dark}School starts at {start}. Even the sun finds that early.</item>
+        <item>{sevenStart}Not even eight and already {firstSubject}. Impressive.</item>
+        <item>Good plan for today: out again at {end}.</item>
+        <item>Straight into {firstSubject}. No opening credits.</item>
+        <item>{lateStart}School starts at {start}. It could be like this every day.</item>
+        <item>Which subject are you looking forward to most today?</item>
+        <item>By {end} you'll know at least one thing you don't know now.</item>
+        <item>{lessons} lessons today. One of them is bound to be really good.</item>
+        <item>The most important question of the morning: who's in today?</item>
+        <item>{minutesLeft} minutes to go, then it's {firstSubject}.</item>
+        <item>At {start}, room {firstRoom} comes to life.</item>
+        <item>{firstSubject} at {start}. Any idea what's coming up?</item>
+        <item>The best stories often get told before the first lesson.</item>
+        <item>{monday}Monday. At least there's plenty to talk about after a weekend.</item>
+        <item>{friday}Friday. Starts with {firstSubject}, ends with the weekend.</item>
+        <item>{lateStart}Doesn't start until {start}. The timetable was having a good day.</item>
+        <item>{moreLessons} lessons, up from {yesterdayLessons} yesterday. Someone's feeling generous.</item>
+        <item>Until {end}, the day belongs to school. After that, it's yours.</item>
+    </string-array>
+
+    <string-array name="greeting_during_school">
+        <item>{break}Break. The one subject everyone's good at.</item>
+        <item>{lastLesson}Last lesson. Famously the longest.</item>
+        <item>Only {lastSubject} still to come, then freedom.</item>
+        <item>{lessonsLeft} more lessons. Any lower bids?</item>
+        <item>Is it {soonEnd} yet? No. But soon.</item>
+        <item>Only {time}? Feels later.</item>
+        <item>{ninetyMinutes}Another 90 minutes of lessons. Like the cinema, minus the popcorn.</item>
+        <item>{shortBreak}{breakMinutes}-minute break. So, one deep breath.</item>
+        <item>{bigBreak}Long break, {breakMinutes} minutes. Sounds longer than it is.</item>
+        <item>{bigBreak}{breakMinutes} minutes of break. Practically a holiday.</item>
+        <item>{halfMonday}Half of Monday is gone. Nobody will miss it.</item>
+        <item>{fridayLastLesson}Friday, last lesson. As close to the weekend as lessons get.</item>
+        <item>{break}Break. Time for the latest news.</item>
+        <item>{break}You learn things at break too. They just don't end up in a book.</item>
+        <item>{break}What's today's number one topic at break?</item>
+        <item>{bigBreak}Long break. The most popular part of the timetable is on now.</item>
+        <item>{bigBreak}{breakMinutes}-minute break: one sandwich, two jokes, everyone talking at once.</item>
+        <item>{shortBreak}{breakMinutes}-minute break. Please keep all stories brief.</item>
+        <item>So, anything interesting in {currentSubject} today?</item>
+        <item>{halfDay}First half of the school day is done. What's been the best bit?</item>
+        <item>{lessonsLeft} more lessons. Maybe the best one is still to come.</item>
+        <item>{lastSubject} to finish. For some, that's dessert.</item>
+        <item>{lastLesson}Last lesson. Someone is surely packing up already.</item>
+        <item>You can make it to {soonEnd} from here.</item>
+        <item>{fridayLastLesson}The last lesson of the week. After that, it's a very long break.</item>
+    </string-array>
+
+    <string-array name="greeting_after_school">
+        <item>{time}. And nobody can call on you any more.</item>
+        <item>School's out. You can talk without putting your hand up again.</item>
+        <item>How was school? “Fine.” That's all anyone ever gets.</item>
+        <item>{shortDay}Only {lessons} lessons? That was more of a visit.</item>
+        <item>{friday}Friday, {end}. Best time of the week.</item>
+        <item>{lessons} lessons on a chair. Now it's the sofa's turn.</item>
+        <item>{lunch}Food first. Then we'll see.</item>
+        <item>{tomorrowSubject} isn't back until tomorrow. Radio silence till then.</item>
+        <item>No more lessons until tomorrow, {tomorrowStart}. Plenty of time for nothing.</item>
+        <item>{wednesday}Wednesday's done. More of the week is behind you than ahead.</item>
+        <item>{longDay}Finished at {end}. The afternoon is down to leftovers today.</item>
+        <item>Done for today. {lessons} lessons were enough.</item>
+        <item>Off duty since {end}.</item>
+        <item>{lessons} lessons, {subjects} subjects, done.</item>
+        <item>That was {lastSubject}, and that's school done for {weekday}.</item>
+        <item>So, how was {anySubject}?</item>
+        <item>Next appointment with school: tomorrow, {tomorrowStart}.</item>
+        <item>{lastSubject} earlier, nothing at all now. Good swap.</item>
+        <item>School's over, the day isn't.</item>
+        <item>{subjects} subjects today. Which one won?</item>
+        <item>What was the funniest thing at school today?</item>
+        <item>Any surprises at school today?</item>
+        <item>Learn anything today that wasn't part of a lesson?</item>
+        <item>Another {lessons} lessons wiser. On paper, at least.</item>
+        <item>School's out. Who else are you seeing today?</item>
+        <item>Something from today is bound to be worth a story.</item>
+        <item>{breaks}Which break was the best today?</item>
+        <item>To be continued: {tomorrowSubject} is back tomorrow.</item>
+        <item>Finished with {lastSubject}, carried on with free time.</item>
+        <item>{lessons} lessons of listening. Now someone else can have a go.</item>
+        <item>After {lessons} lessons, doing nothing counts as a plan.</item>
+        <item>School bag off, headphones on.</item>
+        <item>{lunch}School's out. What's for lunch today?</item>
+        <item>{shortDay}{lunch}Short school day, long afternoon. Nice split.</item>
+        <item>{longDay}School until {end}. Dinner is closer than breakfast now.</item>
+        <item>{wednesday}Wednesday, school's out. Weekend-bound from here.</item>
+        <item>{friday}School week over. What was the best part, apart from Friday?</item>
+        <item>{friday}Weekend since {end}. Well done, Friday.</item>
+    </string-array>
+
+    <string-array name="greeting_evening">
+        <item>{tomorrowFree}No school tomorrow. So today is secretly Friday.</item>
+        <item>Double {tomorrowDouble} tomorrow. Double sofa today.</item>
+        <item>First up tomorrow: {tomorrowSubject}. That's a job for future you.</item>
+        <item>First lesson today was {todayFirst}. Feels like last week.</item>
+        <item>{monday}Monday evening. The worst part of Monday was the morning.</item>
+        <item>{twoDaysLeft}Two more school days, and one of them is Friday.</item>
+        <item>Not until {lateStart} tomorrow. The alarm clock gets a lie-in too.</item>
+        <item>{fridayLessons} lessons tomorrow, then it's the weekend. Sounds doable.</item>
+        <item>{tomorrowLessons} lessons tomorrow. The breaks in between are a bonus.</item>
+        <item>Tomorrow kicks off with {tomorrowSubject}. Someone, somewhere, can't wait.</item>
+        <item>Tomorrow, {tomorrowStart}: {tomorrowSubject}. Until then, you're off duty.</item>
+        <item>{tomorrowDouble} comes as a double tomorrow. Lucky you, if you like it.</item>
+        <item>The day started with {todayFirst}. And what will it end with?</item>
+        <item>What from today would you happily have again tomorrow?</item>
+        <item>{monday}Monday's done, the week is rolling.</item>
+        <item>{twoDaysLeft}Wednesday evening. From tomorrow, you may quietly mention the weekend.</item>
+        <item>Not until {lateStart} tomorrow. That leaves room for another chapter tonight.</item>
+        <item>{fridayLessons} lessons tomorrow. They feel shorter on Fridays.</item>
+        <item>{tomorrowFree}No school tomorrow. So the evening can run a bit longer.</item>
+    </string-array>
+
+    <string-array name="greeting_weekend">
+        <item>{saturday}Saturday. Friday behind it, Sunday ahead. No day is better placed.</item>
+        <item>Today's timetable: breakfast, a double period of nothing, home time.</item>
+        <item>{saturday}{time}. This time yesterday it was {fridaySubject}. Not today.</item>
+        <item>{saturday}{early}Saturday, {time}, and up already? Pure reflex.</item>
+        <item>{saturday}Next appointment: {mondaySubject}. Luckily not until Monday.</item>
+        <item>{sunday}From about 17:00, Sunday starts to taste of Monday.</item>
+        <item>{sunday}Sunday. A day off with an expiry date.</item>
+        <item>{saturday}{evening}Saturday evening. And there's still no school tomorrow.</item>
+        <item>{breakfast}Breakfast at {time}? Perfectly acceptable at the weekend.</item>
+        <item>{sunday}{hoursLeft} more hours of weekend. Sounds better than “school tomorrow”.</item>
+        <item>Team Saturday or team Sunday?</item>
+        <item>School gets some peace today. It has visitors again on Monday.</item>
+        <item>Monday starts with {mondaySubject}. Not a bad opening.</item>
+        <item>{early}Only {time}. Turning over and going back to sleep is an option today.</item>
+        <item>{saturday}The timetable is empty. Hopefully the fridge isn't.</item>
+        <item>{saturday}{hoursLeft} more hours of weekend. There's even room for boredom.</item>
+        <item>{saturday}{afternoon}Saturday afternoon. The heart of the weekend.</item>
+        <item>{saturday}{evening}Saturday evening. Popcorn counts as dinner today.</item>
+        <item>{sunday}{afternoon}Sunday afternoon. Go out, play something or just stay put?</item>
+        <item>{sunday}{evening}Sunday evening still counts. It's the weekend until midnight.</item>
+    </string-array>
+
+    <string-array name="greeting_holidays">
+        <item>{monday}Monday. But one of the good ones.</item>
+        <item>{monday}{schoolMorning}Monday, {time}, and nothing happens.</item>
+        <item>Next lesson in {daysToSchool} days. No need to rush.</item>
+        <item>{workWeek}The timetable is empty. Its best work yet.</item>
+        <item>Day {holidayDay} of {holidays}. All going to plan, seeing as there isn't one.</item>
+        <item>In the holidays, a week has seven Saturdays.</item>
+        <item>{sunday}A Sunday with no school the next day. A holiday special.</item>
+        <item>Halfway through {halfway}. Could the second half go a bit slower, please?</item>
+        <item>Day one of {firstDay}. Mondays no longer get a say.</item>
+        <item>The last day of {lastDay}. Feels like one very long Sunday evening.</item>
+        <item>You're on holiday. Hopefully your alarm clock is too.</item>
+        <item>Holidays, day {holidayDay} of {holidayLength}.</item>
+        <item>{daysLeft} more days of {holidays}.</item>
+        <item>More than half of {mostLeft} is still left.</item>
+        <item>School? Not until {backDate}.</item>
+        <item>First day of {firstDay}. {daysLeft} more to come.</item>
+        <item>{weeksLeft} whole weeks of {holidays} still ahead of you.</item>
+        <item>{nextWeekFree}No school next week either.</item>
+        <item>{workWeek}Holidays. The timetable is completely empty this week.</item>
+        <item>{workWeek}0 lessons this week. It can stay that way.</item>
+        <item>So, got any nothing done today?</item>
+        <item>{workWeek}Five days without lessons, plus the weekend on top.</item>
+        <item>Holidays. Time for everything that doesn't fit into a timetable.</item>
+        <item>What absolutely has to happen before {holidays} is over?</item>
+        <item>Day {holidayDay} of {holidays}. What's the plan?</item>
+        <item>New idea, old series or nothing at all? Anything goes in the holidays.</item>
+        <item>Do you still remember what the school bell sounds like?</item>
+        <item>On {backDate}, everyone will talk about the holidays at once.</item>
+        <item>You'll see everyone again in {daysToSchool} days. Also nice.</item>
+        <item>School is back on {backDate}. It's not going anywhere.</item>
+        <item>{daysLeft} more days of holiday. Enough for a plan, or for none at all.</item>
+        <item>{daysLeft} days off left. One of them is allowed to be boring.</item>
+        <item>{weeksLeft} full weeks of holiday left. Enough for a new hobby.</item>
+        <item>{monday}Monday in the holidays. A chance to see its nicer side.</item>
+        <item>{sunday}Tomorrow is Monday, and it doesn't matter at all.</item>
+        <item>{schoolMorning}Normally, this would be school time. Today it's just {weekday}.</item>
+        <item>{schoolMorning}Breakfast without watching the clock. Good {weekday}.</item>
+        <item>{workWeek}A {weekday} without a single school bell.</item>
+        <item>{workWeek}Off on a {weekday}. Always feels slightly illegal.</item>
+        <item>Today is the start of {firstDay}. What comes first?</item>
+        <item>Last day of {lastDay}. It deserves to be a really good one.</item>
+        <item>The exact middle of {halfway}. A good spot to stop for a while.</item>
+        <item>The bigger half of {mostLeft} is still to come. Yes, that's a thing.</item>
+        <item>{workWeek}{nextWeekFree}Off this week, off next week. Nice streak.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_jokes">
+        <item>{math} today. All the signs pointed to it. Plus and minus, mostly.</item>
+        <item>{math} today. They're still looking for x.</item>
+        <item>Double {mathDouble}. That makes two, no calculator needed.</item>
+        <item>It's {sport} today. So where's the sports kit?</item>
+        <item>{physics} today. Lots of potential.</item>
+        <item>45 minutes of {physicsSingle}. Relatively long, as Einstein would say.</item>
+        <item>{art} today. Wonky lines are intentional there.</item>
+        <item>{chemistry} is on today. Let's hope the chemistry is right.</item>
+        <item>{english} today. By reading this, you've already started.</item>
+        <item>{english} today. It is what it is.</item>
+        <item>{latin} today. Dead, but punctual.</item>
+        <item>{latin} today. Veni, vidi, vocab.</item>
+        <item>Spoiler for {history} today: Rome falls.</item>
+        <item>{history} today. After that, the lesson is history too.</item>
+        <item>Last lesson: {musicLast}. Ending on a high note.</item>
+        <item>{music} today. The only subject where A flat isn't a place to live.</item>
+        <item>{computer} today. Have you tried turning it off and on again?</item>
+        <item>True or false? It's {ethics} today, so: it depends.</item>
+        <item>{geography} today in room {geographyRoom}. You'll find that without a map.</item>
+        <item>{biology} today. It's only natural.</item>
+        <item>{biology} today. Mitochondria are still the powerhouse of the cell.</item>
+        <item>{german} today. Beginning, middle, bell.</item>
+        <item>{german} today. What is the timetable trying to tell us?</item>
+        <item>{french} today. C'est la vie.</item>
+        <item>{french} today. Lots of letters are staying silent again.</item>
+        <item>{spanish} today. Every question comes with two question marks.</item>
+        <item>{threeLanguages}. Half of Europe in one school day.</item>
+        <item>{math} today. You can count on it.</item>
+        <item>{math} today. Luckily, square roots don't need a dentist.</item>
+        <item>45 minutes of {mathSingle}, rounded to the nearest bell.</item>
+        <item>{math} today. At least you get a result at the end.</item>
+        <item>Last lesson: {mathLast}. The bottom line: school's out.</item>
+        <item>{german} today. Everyone gets a word in, even a very long one.</item>
+        <item>{german} today. Full stop.</item>
+        <item>Double {germanDouble}. More of a novel than a short story.</item>
+        <item>First lesson: {germanFirst}. The day starts with a capital letter.</item>
+        <item>{english} today. Sounds good.</item>
+        <item>First lesson: {englishFirst}. First things first.</item>
+        <item>Last lesson: {englishLast}. Last but not least.</item>
+        <item>Double {englishDouble}. Twice as nice.</item>
+        <item>{english} today. Same procedure as every lesson.</item>
+        <item>{french} today. A croissant would go well with that.</item>
+        <item>First lesson: {frenchFirst}. Bonjour, says the timetable.</item>
+        <item>Double {frenchDouble}. Déjà vu included.</item>
+        <item>Last lesson: {frenchLast}. After that, it's au revoir.</item>
+        <item>{latin} today. All roads lead to Rome, and so does the timetable.</item>
+        <item>{latin} today. Carpe diem, the rest is in the dictionary.</item>
+        <item>First lesson: {latinFirst}. Salve!</item>
+        <item>{latin} today. That would have got you pretty far in ancient Rome.</item>
+        <item>{spanish} today. ¡Vamos!</item>
+        <item>{spanish} today. If it all sounds Greek, you're in the wrong room.</item>
+        <item>First lesson: {spanishFirst}. ¡Hola!</item>
+        <item>Last lesson: {spanishLast}. After that: hasta la vista.</item>
+        <item>{russian} today. Six cases, not a detective in sight.</item>
+        <item>{russian} today. The P is an R, the H is an N. All perfectly normal.</item>
+        <item>{russian} today. 33 letters, so there's one for everyone.</item>
+        <item>First lesson: {russianFirst}. Privet!</item>
+        <item>{biology} today. That brings the timetable to life.</item>
+        <item>Double {biologyDouble}. Well, cells keep doubling too.</item>
+        <item>First lesson: {biologyFirst}. A natural start to the day.</item>
+        <item>{biology} today. Lots of nature, no mosquito bites.</item>
+        <item>{chemistry} today. Everyone's in their element.</item>
+        <item>{chemistry} today. They have a solution for almost everything.</item>
+        <item>Double {chemistryDouble}. A classic double bond.</item>
+        <item>{chemistry} today. Let's see what gets a reaction.</item>
+        <item>{physics} today. The subject has a certain pull.</item>
+        <item>First lesson: {physicsFirst}. Bodies at rest like to stay at rest.</item>
+        <item>{physics} today. They even have a formula for momentum.</item>
+        <item>Last lesson: {physicsLast}. Then home at the speed of light.</item>
+        <item>{astronomy} today. It was written in the stars, and on the timetable.</item>
+        <item>Infinite space in 45 minutes: it's {astronomySingle} today.</item>
+        <item>{astronomy} today. A subject that never runs out of space.</item>
+        <item>{astronomy} today. Reaching for the stars is allowed.</item>
+        <item>{history} today. All of it was the present once.</item>
+        <item>Double {historyDouble}. History repeats itself.</item>
+        <item>{history} today. Like “once upon a time”, only with dates.</item>
+        <item>{history} today. The best stories are the ones that really happened.</item>
+        <item>{geography} today. A subject with a sense of direction.</item>
+        <item>{geography} today. Once around the world, no suitcase required.</item>
+        <item>First lesson: {geographyFirst}. The sun rises in the east.</item>
+        <item>{geography}, room {geographyRoom}. No further coordinates needed.</item>
+        <item>{politics} today. Nobody got to vote on that.</item>
+        <item>{politics} today. Everyone has a voice.</item>
+        <item>Double {politicsDouble}. Speaking time has been extended.</item>
+        <item>Last lesson: {politicsLast}. There's a majority in favour of going home.</item>
+        <item>{art} today. That adds some color to the day.</item>
+        <item>{art} today. Stains count as technique there.</item>
+        <item>{art} today. You get the picture.</item>
+        <item>Double {artDouble}. Enough time for the paint to dry.</item>
+        <item>First lesson: {artFirst}. The day starts as a blank page.</item>
+        <item>{music} today. That has a nice ring to it.</item>
+        <item>First lesson: {musicFirst}. Starting the day on the right note.</item>
+        <item>Double {musicDouble}. The encore is already included.</item>
+        <item>{music} today. There, even the rests are part of the piece.</item>
+        <item>{sport} today. Up and running.</item>
+        <item>First lesson: {sportFirst}. Nobody asked your circulation.</item>
+        <item>Double {sportDouble}. Two halves, just no stadium.</item>
+        <item>Last lesson: {sportLast}. A sprint finish, quite literally.</item>
+        <item>{sport} today. Sitting is for the other lessons.</item>
+        <item>{computer} today. Plenty of ones to go round. And zeros.</item>
+        <item>First lesson: {computerFirst}. The day is booting up.</item>
+        <item>Double {computerDouble}. Copy and paste in the timetable.</item>
+        <item>Last lesson: {computerLast}. Then it's time to shut down.</item>
+        <item>{computer} today. Please don't crash.</item>
+        <item>{ethics} today. Why, why and why?</item>
+        <item>Double {ethicsDouble}. On the one hand. On the other hand.</item>
+        <item>{ethics} today. Good question. Next good question.</item>
+        <item>First lesson: {ethicsFirst}. Was getting up the right decision?</item>
+        <item>{religion} today. So the timetable has been blessed.</item>
+        <item>First lesson: {religionFirst}. In the beginning was the Word.</item>
+        <item>Double {religionDouble}. Everything came in pairs on the ark, too.</item>
+        <item>{religion} today. Believe it or not.</item>
+        <item>{economics} today. That'll pay off.</item>
+        <item>Double {economicsDouble}. Two for the price of one.</item>
+        <item>{economics} today. Supply is sorted, now we just need demand.</item>
+        <item>Last lesson: {economicsLast}. Going home comes as a bonus.</item>
+        <item>Double {technologyDouble}. Measure twice, cut once.</item>
+        <item>{technology} today. Let's hope it runs like clockwork.</item>
+        <item>{technology} today. As always, the instructions get read afterwards.</item>
+        <item>First lesson: {technologyFirst}. The day gets into gear.</item>
+        <item>{threeLanguages} today. There's bound to be a word for that.</item>
+    </string-array>
+
+    <string-array name="greeting_plan_jokes">
+        <item>{manyLessons} lessons today. Some people call that a working day.</item>
+        <item>Only {fewLessons} lessons today. Hardly worth packing a bag.</item>
+        <item>Double {double}. For everyone who thought one was too short.</item>
+        <item>Free period until {gapEnd}. No room, no subject, no problem.</item>
+        <item>First lesson is canceled. {canceledStart} is just a time of day today.</item>
+        <item>{lastCanceled}The last lesson is canceled. Trimmed at the right end.</item>
+        <item>{split} twice today, with a gap in between. So nobody notices.</item>
+        <item>{afterLunch} straight after the lunch break. Someone has a sense of humour.</item>
+        <item>{lessons} lessons, {rooms} rooms. That almost counts as PE.</item>
+        <item>Room {onlyRoom} all day. Almost worth putting up a name plate.</item>
+        <item>{manyLessons} lessons, from {start} to {end}. One of everything, please.</item>
+        <item>{lessons} lessons, only {fewSubjects} subjects. Nice and tidy.</item>
+        <item>Friday with {fridayLessons} lessons. The weekend will have to wait a bit.</item>
+        <item>Who actually puts {fridayMath} in the last lesson on a Friday?</item>
+        <item>{noScience}No math, physics or chemistry today. The calculator gets a day off.</item>
+        <item>{manyLessons} lessons today. On the bright side: plenty of breaks.</item>
+        <item>{fewLessons} lessons today. Barely there and off again.</item>
+        <item>Double {double}. At least there's time to get into it.</item>
+        <item>{split} comes round twice today. By the second time you know each other.</item>
+        <item>Free period until {gapEnd}. Who's got a pack of cards?</item>
+        <item>School would normally start at {canceledStart}. The new plan is nicer.</item>
+        <item>{lastCanceled}Last lesson canceled. Home time just moved a little closer.</item>
+        <item>{afterLunch} after the lunch break. At least nobody will nod off.</item>
+        <item>{rooms} different rooms today. That's one way to see the world.</item>
+        <item>Everything in room {onlyRoom} today. Sit down once, job done.</item>
+        <item>Only {fewSubjects} subjects today. Your bag says thank you.</item>
+        <item>{fridayLessons} lessons on a Friday. The final bell will sound even better.</item>
+        <item>Friday, last lesson: {fridayMath}. The answer is the weekend.</item>
+        <item>{noScience}The only thing to work out today is when break starts.</item>
+        <item>{lessons} lessons today. Which one could happily go on a bit longer?</item>
+        <item>The timetable says {lessons} lessons. It never lists the funny bits in between.</item>
+    </string-array>
+
+    <string-array name="greeting_start_later">
+        <item>Not until {start} today. Everything before that is canceled.</item>
+        <item>{start} instead of {plannedStart}. That's how a {weekday} should start.</item>
+        <item>{early}Up already? According to the timetable, school doesn't start until {start}.</item>
+        <item>{minutes} minutes later than planned. Thank you, {subject}.</item>
+        <item>First lesson: canceled. First item on the agenda: breakfast.</item>
+        <item>{early}Feel free to roll over again. {subject} is canceled.</item>
+        <item>Later start today: {start}, {nextSubject}, room {nextRoom}.</item>
+        <item>The first {canceled} lessons are canceled. {weekday} is making an effort.</item>
+        <item>According to the timetable, you don't start until lesson {lesson} today.</item>
+        <item>First up today is {nextSubject}, and not until {start}.</item>
+        <item>{minutes} minutes for free. Enough for breakfast sitting down.</item>
+        <item>Forget {plannedStart}. Today it's {start}.</item>
+        <item>Meeting point today: room {nextRoom}, but not before {start}.</item>
+        <item>{subject} is having a lie-in today. School starts at {start}.</item>
+        <item>Your first lesson today is lesson {lesson}.</item>
+        <item>A {weekday} that eases you in: school doesn't start until {start}.</item>
+        <item>{canceled} lessons canceled, first thing in the morning. Good place for them.</item>
+        <item>No school until {start}. Everyone will look so much more awake.</item>
+    </string-array>
+
+    <string-array name="greeting_end_earlier">
+        <item>School's out at {end} today. {subject} is canceled.</item>
+        <item>{end} instead of {plannedEnd}. I'll take it.</item>
+        <item>According to the timetable, you're done after lesson {lesson} today.</item>
+        <item>Early finish: {end}.</item>
+        <item>What will you do with {minutes} extra minutes? {subject} is canceled.</item>
+        <item>Finishing {minutes} minutes early today. No returns, no exchanges.</item>
+        <item>Meeting anyone today? You could make it earlier, school ends at {end}.</item>
+        <item>Only until {end} today. {subject} sends its apologies.</item>
+        <item>Planned: {planned} lessons. Actual: {left}.</item>
+        <item>{subject} is canceled. That makes {lastSubject} your last subject today.</item>
+        <item>After {lastSubject} you're already done for the day, at {end}.</item>
+        <item>The day is yours from {end}, not from {plannedEnd}.</item>
+        <item>{minutes} more minutes of {weekday} for you.</item>
+        <item>{left} lessons instead of {planned}. Fine by me.</item>
+        <item>Lesson {lesson} is the last one today. Good time to stop.</item>
+        <item>The best cancellations come at the end. Today it's {subject}.</item>
+        <item>School ends at {end} today. Who's free afterwards?</item>
+        <item>{end} to {plannedEnd} would normally be school. Not today.</item>
+        <item>{subject} gets the end of the day off. So do you, from {end}.</item>
+        <item>Done by {end}. There's still plenty of {weekday} left after that.</item>
+    </string-array>
+
+    <string-array name="greeting_gap">
+        <item>{subject} is canceled. Free period from {from} to {to}.</item>
+        <item>There's a hole in the timetable: {from} to {to}.</item>
+        <item>{minutes} minutes off in one go. Courtesy of {subject}.</item>
+        <item>Any plans between {from} and {to}? {subject} is canceled.</item>
+        <item>Free period instead of {subject}. Then it's on to {nextSubject}.</item>
+        <item>Lesson {lesson} is canceled. Someone should bring snacks.</item>
+        <item>{subject} is canceled, sadly right in the middle. Back to it at {next}.</item>
+        <item>A day of two halves: until {before} and from {next}.</item>
+        <item>Canceled, yes. Early finish, no. {subject} is stuck in the middle.</item>
+        <item>Extra-large break: {before} to {next}.</item>
+        <item>{minutes} minutes to chat instead of {subject} today.</item>
+        <item>First a break, then {nextSubject}. The order is right, at least.</item>
+        <item>{nextSubject} is at {next}. Before that, there's breathing space.</item>
+        <item>Lesson {lesson} goes by the name of free period today.</item>
+        <item>Where does everyone meet from {from} to {to}? {subject} is canceled.</item>
+        <item>Time off in the middle of a {weekday}, from {from} to {to}.</item>
+        <item>Less {subject} today, more break.</item>
+        <item>{minutes} minutes without lessons, right in the middle of the school day.</item>
+    </string-array>
+
+    <string-array name="greeting_plan_changed">
+        <item>Change of plan: today starts at {start}, not {announced}.</item>
+        <item>Yesterday it said {announced}, now the timetable says {start}.</item>
+        <item>Forget yesterday's {announced}. School starts at {start}.</item>
+        <item>Still set for {announced}? The timetable now says {start}.</item>
+        <item>The timetable has changed its mind: school starts at {start}.</item>
+        <item>New time for today: {start}. Ignore the {announced} from before.</item>
+        <item>{announced} has turned into {start}. That's what the timetable says now.</item>
+        <item>School starts at {earlier} today after all, not at {announced}.</item>
+        <item>Good news from the timetable: no start before {later} today.</item>
+        <item>{later} instead of {announced}. The timetable has made some improvements.</item>
+    </string-array>
+
+    <string-array name="greeting_tomorrow_later">
+        <item>Not until {start} tomorrow. {subject} is canceled.</item>
+        <item>Time to change the alarm: school doesn't start until {start} tomorrow.</item>
+        <item>There's room for {minutes} more minutes of sleep tomorrow.</item>
+        <item>{evening}One more episode? School doesn't start until {start} tomorrow.</item>
+        <item>Good news for tomorrow morning: {subject} is canceled.</item>
+        <item>Not until lesson {lesson} tomorrow. Sounds nicer already.</item>
+        <item>Tomorrow morning: free until {start}.</item>
+        <item>Tomorrow, lesson 1: bed. Lesson {lesson}: {nextSubject}.</item>
+        <item>Tomorrow starts with {nextSubject}, and not before {start}.</item>
+        <item>{subject} tomorrow morning? Canceled. So says the timetable.</item>
+        <item>{subject} is canceled tomorrow morning. Your alarm doesn't know yet.</item>
+        <item>{minutes} minutes to spare tomorrow morning. What will you use them for?</item>
+        <item>{nextSubject} goes first tomorrow, but not until lesson {lesson}.</item>
+        <item>Nothing happens at {plannedStart} tomorrow. Things start at {start}.</item>
+        <item>{evening}No rush tonight. School doesn't start until {start} tomorrow.</item>
+        <item>Breakfast without the rush tomorrow: school starts at {start}.</item>
+        <item>Plan for tomorrow morning: nothing at first, then {nextSubject}.</item>
+        <item>School from {start} tomorrow. Maybe everyone will even be awake.</item>
+        <item>Tomorrow starts {minutes} minutes later. Complaints? None.</item>
+        <item>{start} instead of {plannedStart}. Nobody will say no to that tomorrow.</item>
+    </string-array>
+
+    <string-array name="greeting_day_overview">
+        <item>Today: {lessons} lessons, {subjects} subjects, done at {end}.</item>
+        <item>{start} to {end}, with {lessons} lessons in between.</item>
+        <item>{firstSubject} opens the day, {lastSubject} closes it.</item>
+        <item>{list}. And that's the lot.</item>
+        <item>What's first? {firstSubject}, at {start} in room {firstRoom}.</item>
+        <item>Double {onlyDouble} today. Everything else comes in singles.</item>
+        <item>{firstSubject} at {start}. {weekday} doesn't mess about.</item>
+        <item>Half-time is at {half} today, full time at {end}.</item>
+        <item>{lessons} lessons, none canceled. The timetable means business.</item>
+        <item>{lessons} lessons today, yesterday it was {yesterdayLessons}.</item>
+        <item>Got your PE kit? PE is lesson {sportLesson} today.</item>
+        <item>Almost everything is in room {mainRoom} today. Not much walking.</item>
+        <item>{otherSubject} is in room {otherRoom} today, everything else in {mainRoom}.</item>
+        <item>{subjects} subjects today. Is your favorite one of them?</item>
+        <item>{lessons} lessons, {subjects} subjects. There's bound to be something new.</item>
+        <item>It all starts at {start}. Who will you see first today?</item>
+        <item>A change from sitting down: PE in lesson {sportLesson}.</item>
+        <item>More time for {onlyDouble} today: it's a double lesson.</item>
+        <item>{long} lessons today. That justifies extra food.</item>
+        <item>First stop today: room {firstRoom}, {firstSubject}.</item>
+        <item>{lastSubject} rounds off the day today. Happy with that?</item>
+        <item>Short list today: {list}.</item>
+        <item>By {end} you'll have {subjects} subjects behind you.</item>
+        <item>School is on until {end} today. And after that: outside or sofa?</item>
+        <item>Today's wake-up call: {firstSubject}.</item>
+        <item>Nothing is canceled today. Not even {lastSubject}.</item>
+    </string-array>
+
+    <string-array name="greeting_next_lesson">
+        <item>Coming up: {subject}, room {room}.</item>
+        <item>{minutes} more minutes, then {subject}.</item>
+        <item>Next up is {subject} in room {room}, until {end}.</item>
+        <item>Where to? Room {room}, {subject} starts at {start}.</item>
+        <item>Room change: from {fromRoom} to {room}, {subject} is next.</item>
+        <item>{sameRoom}Just stay put, {subject} is in the same room.</item>
+        <item>{subject} in {minutes} minutes. Enough time for half a sandwich.</item>
+        <item>{double}{subject} is next, and it's a double.</item>
+        <item>{previousSubject} a moment ago, {subject} in a moment.</item>
+        <item>Looking forward to {subject}? It's about to start.</item>
+        <item>Let's see what comes up in {subject} today.</item>
+        <item>{subject} is next. Where did you leave off?</item>
+        <item>{minutes} more minutes to chat, then {subject}.</item>
+        <item>Meeting point: room {room}. {subject} is about to start.</item>
+        <item>{double}Two lessons of {subject} in a row coming up. Quick drink first?</item>
+        <item>From {previousSubject} to {subject}: a quick change of gear.</item>
+        <item>{sameRoom}Your bag can stay where it is: {subject} is in the same room.</item>
+        <item>Still eating? {subject} starts at {start}.</item>
+    </string-array>
+
+    <string-array name="greeting_last_subject">
+        <item>Just {subject}, then you're done.</item>
+        <item>{subject} and {minutes} minutes stand between you and home time.</item>
+        <item>Final round: {subject} until {end}.</item>
+        <item>{done} of {lessons} lessons done. Only {subject} is left.</item>
+        <item>What's left for today? {subject}. That's all.</item>
+        <item>After {subject}, the only thing left today is the way home.</item>
+        <item>One more time in room {room}, then home.</item>
+        <item>{done} lessons down, {subject} to go.</item>
+        <item>{subject} to finish. There are worse endings.</item>
+        <item>Last subject: {subject}. Let's see what else sticks.</item>
+        <item>{subject} as the last subject: good idea or bad idea?</item>
+        <item>Free after {subject}. Are you all going anywhere?</item>
+        <item>School ends at {end}. Until then, {subject} has the floor.</item>
+        <item>{minutes} more minutes and that's the school day done.</item>
+    </string-array>
+
+    <string-array name="greeting_almost_weekend">
+        <item>Just {subject}, then it's the weekend.</item>
+        <item>{subject} once more, then at least two days of nothing at all.</item>
+        <item>{minutes} minutes until the weekend.</item>
+        <item>The weekend starts at {end}. Officially.</item>
+        <item>Friday, last subject. This is when the clock gets really slow.</item>
+        <item>{done} of this week's {weekLessons} lessons are done. Only {subject} is left.</item>
+        <item>First {subject}, then Saturday.</item>
+        <item>Friday, and only {subject} left. Could be worse.</item>
+        <item>After {done} lessons, here comes the finale of the week: {subject}.</item>
+        <item>After {subject}, everyone gets to say: have a good weekend!</item>
+        <item>{minutes} more minutes. Got your weekend plans sorted?</item>
+        <item>{subject} to see out the week. After that, you're free.</item>
+        <item>The school week ends with {subject}. Good finish?</item>
+        <item>At {end}, that's it for this week.</item>
+    </string-array>
+
+    <string-array name="greeting_tomorrow">
+        <item>{lessons} lessons tomorrow, starting at {start} with {firstSubject}.</item>
+        <item>First thing tomorrow: {firstSubject}, room {firstRoom}.</item>
+        <item>What's on tomorrow? {list}.</item>
+        <item>You have {fewer} fewer lessons tomorrow than today.</item>
+        <item>Good to know: school ends as early as {earlyEnd} tomorrow.</item>
+        <item>Do you know where your PE kit is? {sport} is on tomorrow.</item>
+        <item>Tomorrow starts with {firstSubject}. Tonight doesn't.</item>
+        <item>No surprises in tomorrow's timetable. So far, anyway.</item>
+        <item>It's {tomorrowWeekday} tomorrow already. With only {fewLessons} lessons.</item>
+        <item>No {todayOnly} tomorrow for a change. It's back on {todayOnlyDay}.</item>
+        <item>Tomorrow is {tomorrowWeekday}. Which lesson are you looking forward to?</item>
+        <item>Tomorrow: {list}. Which one's your favorite?</item>
+        <item>See everyone again tomorrow, at {start} in room {firstRoom}.</item>
+        <item>{sport} tomorrow. A bit of movement in the timetable.</item>
+        <item>{fewer} fewer lessons tomorrow. What will you do with the time?</item>
+        <item>School ends at {earlyEnd} tomorrow. That leaves a lot of day.</item>
+        <item>Only {fewLessons} lessons tomorrow. {tomorrowWeekday} is being kind.</item>
+        <item>You're free until {start} tomorrow.</item>
+        <item>{evening}Alarm set yet? Tomorrow starts at {start}.</item>
+        <item>School is from {start} to {end} tomorrow. Not before and not after.</item>
+    </string-array>
+
+    <string-array name="greeting_sunday_evening">
+        <item>Monday, {start}, {firstSubject}. Now you know.</item>
+        <item>One more evening, then {firstSubject}.</item>
+        <item>{lessons} lessons tomorrow. Today: zero.</item>
+        <item>Monday has {lessons} lessons and opens with {firstSubject}.</item>
+        <item>Not until lesson {lateLesson} tomorrow. Very decent for a Monday.</item>
+        <item>{start} tomorrow. A time that didn't matter all weekend.</item>
+        <item>{weekLessons} lessons next week. The first one is {firstSubject}.</item>
+        <item>{firstSubject} first thing on Monday, but you're done by {earlyEnd}.</item>
+        <item>Everyone's back together tomorrow. It starts at {start}.</item>
+        <item>Your weekend in three words? Someone is bound to ask tomorrow.</item>
+        <item>{weekLessons} lessons next week. Which one are you curious about?</item>
+        <item>Tomorrow starts with {firstSubject}. Looking forward to it?</item>
+        <item>Only until {earlyEnd} on Monday. A gentle way into the week.</item>
+        <item>Not until lesson {lateLesson} on Monday. That makes Sunday feel longer.</item>
+        <item>What's been the best bit of the weekend so far?</item>
+        <item>It's still Sunday. Monday takes over at {start} tomorrow.</item>
+    </string-array>
+
+    <string-array name="greeting_special_day">
+        <item>Shortest day of the week: only {shortest} lessons.</item>
+        <item>Today is your longest day of the week: {longest} lessons, done at {longestEnd}.</item>
+        <item>No other day this week ends as early as today: {earliestEnd}.</item>
+        <item>{longest} lessons. No other day this week has more.</item>
+        <item>At {longest} lessons, the longest day of the week. It won't get any longer.</item>
+        <item>Until {yesterdayEnd} yesterday, only until {todayEnd} today. Fair.</item>
+        <item>Today is the only day this week that doesn't start until {onlyLate}.</item>
+        <item>{easyDay} is one to look forward to: only {easyLessons} lessons.</item>
+        <item>Today is the only day of the week without {without}.</item>
+        <item>{longest} lessons today. On the plus side, all the other days are shorter.</item>
+        <item>You'll be seeing a lot of each other today: until {longestEnd}.</item>
+        <item>Only {shortest} lessons today. {weekday} won't take long to sum up.</item>
+        <item>Done at {earliestEnd}. What will you do with the rest of {weekday}?</item>
+        <item>One unhurried start this week: today, not until {onlyLate}.</item>
+        <item>{without} is taking the day off today.</item>
+        <item>You're out much earlier than yesterday: at {todayEnd}.</item>
+        <item>The shortest day of the week is still to come: {easyDay}.</item>
+        <item>{longest} lessons today, then the longest day of the week is behind you.</item>
+    </string-array>
+
+    <string-array name="greeting_week_numbers">
+        <item>{lessons} lessons this week, {done} of them already over.</item>
+        <item>{left} more lessons until the weekend.</item>
+        <item>This week: {subjects} subjects, {lessons} lessons, {rooms} rooms.</item>
+        <item>Your most frequent subject this week? {top}, {topLessons} lessons.</item>
+        <item>{topLessons} lessons of {top}, one of {rare}. Hardly fair.</item>
+        <item>This week you have as much {top} as {pairA} and {pairB} combined.</item>
+        <item>Half-time: {half} of this week's {lessons} lessons are done.</item>
+        <item>{roomChanges} room changes on the timetable this week.</item>
+        <item>Room {topRoom} sees you the most this week: {topRoomLessons} lessons.</item>
+        <item>{canceled} lessons are canceled this week. Missing any of them?</item>
+        <item>{lessons} school lessons this week. In real hours, that's about {hours}.</item>
+        <item>Get up {mornings} more times, then it's the weekend.</item>
+        <item>{early} days starting at {earlyStart} this week. Only {lateDay} is kinder.</item>
+        <item>{rareToday} is on just once this week, and that's today.</item>
+        <item>About {share}% of your school week is {top}.</item>
+        <item>{fourDays} on 4 out of 5 days. Only {freeOf} is spared.</item>
+        <item>{subjects} subjects in one week. Which one's yours?</item>
+        <item>{subjects} subjects, {lessons} lessons: it won't be a monotonous week.</item>
+        <item>{done} lessons are already over this week. Which was the best?</item>
+        <item>{lessons} lessons this week. One of them is bound to stick in your mind.</item>
+        <item>{topLessons} lessons of {top} this week. Too much or just right?</item>
+        <item>{top} comes up most often this week. Would you have planned it that way?</item>
+        <item>Only one lesson of {rare} this week. Is that a shame?</item>
+        <item>{rareToday} today, then not again until next week at the earliest.</item>
+        <item>About {share}% {top} this week, the rest is variety.</item>
+        <item>{rooms} rooms in one week. Could you find them all blindfolded?</item>
+        <item>{roomChanges} room changes this week. You always meet someone in the corridor.</item>
+        <item>You'll soon know room {topRoom} by heart: {topRoomLessons} lessons this week.</item>
+        <item>{half} lessons of this week are over, {half} are still to come.</item>
+        <item>{left} of this week's {lessons} lessons are still to go.</item>
+        <item>A week has 168 hours. About {hours} of them are lessons.</item>
+        <item>Canceled this week: {canceled} lessons, as of now.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_done">
+        <item>That's it for {finished} this week.</item>
+        <item>{finished} this week: {total} out of {total} lessons done.</item>
+        <item>{finalToday} once more today, then it leaves you in peace for the week.</item>
+        <item>No more {finished} this week. {still}, on the other hand, isn't done yet.</item>
+        <item>Last time you had {rested}: {restDays} days ago. The streak ends today.</item>
+        <item>Remember where you left off in {rested}? It's been {restDays} days.</item>
+        <item>Long time no see: {rested}, today at {restedStart}.</item>
+        <item>{rested} again at last. The last time was {restDays} days ago.</item>
+        <item>{rested} was last on {restDays} days ago. It continues at {restedStart}.</item>
+        <item>{finished} is done for this week. What stuck?</item>
+        <item>{finished} clocks off: that was {total} lessons this week.</item>
+        <item>{still} is still to come this week. Looking forward to it?</item>
+        <item>Last {finalToday} of the week today. Any questions?</item>
+        <item>Back next week at the earliest: {finished}.</item>
+    </string-array>
+
+    <string-array name="greeting_test_today">
+        <item>{subject} test today, lesson {lesson}.</item>
+        <item>{beforeStart}The {subject} test starts at {start} and is over by {end}.</item>
+        <item>Good luck with the {subject} test.</item>
+        <item>{beforeStart}Got a pen? The {subject} test is today.</item>
+        <item>First the {subject} test, then just {after}.</item>
+        <item>Two tests today: {subject} at {start}, {second} at {secondStart}.</item>
+        <item>{firstLesson}The {subject} test comes right at the start today. At least that gets it out of the way.</item>
+        <item>By tonight, the {subject} test will be behind you.</item>
+        <item>{onlyThisWeek}The only test entered for this week is today: {subject}.</item>
+        <item>Fingers crossed for the {subject} test.</item>
+        <item>Will the right questions come up? The {subject} test is today.</item>
+        <item>The {subject} test will be over by {end} at the latest.</item>
+        <item>{onlyThisWeek}After the {subject} test, there's no other test entered for this week.</item>
+        <item>Today: {exam} in {examSubject}, lesson {lesson}.</item>
+        <item>Good luck with the {exam} in {examSubject}.</item>
+        <item>The {exam} in {examSubject} is today. After that, you can breathe out.</item>
+        <item>First the {exam} in {examSubject}, then just {after}.</item>
+        <item>{firstLesson}First thing today: the {exam} in {examSubject}.</item>
+    </string-array>
+
+    <string-array name="greeting_entries_tomorrow">
+        <item>Down for tomorrow: {homework} homework and a test in {test}.</item>
+        <item>{count} entries for tomorrow, {done} already ticked off.</item>
+        <item>Just one thing down for tomorrow: {single}.</item>
+        <item>{homework} is for tomorrow, {later} can wait until {laterDay}.</item>
+        <item>{none}Nothing entered for tomorrow. Makes a nice change.</item>
+        <item>Something in {open} is still open for tomorrow, the rest is ticked off.</item>
+        <item>{dayAfterFree}{count} entries for tomorrow, none for the day after.</item>
+        <item>You made yourself a note about {note} for tomorrow.</item>
+        <item>The {test} test is tomorrow. Good luck in advance.</item>
+        <item>Just {open} left, then everything for tomorrow is ticked off.</item>
+        <item>Wasn't there something in {note}? You left yourself a note for tomorrow.</item>
+        <item>{later} is on the list, but there's time until {laterDay}.</item>
+        <item>Ticked off for tomorrow: {done} of {count}.</item>
+        <item>Still open for tomorrow: {openCount} entries.</item>
+        <item>{none}There's nothing on the list for tomorrow. You can live with that.</item>
+        <item>{none}Entries for tomorrow: zero. Sounds relaxed.</item>
+    </string-array>
+
+    <string-array name="greeting_entries_done">
+        <item>Everything for tomorrow is ticked off.</item>
+        <item>{count} out of {count} done. Bring on tomorrow.</item>
+        <item>All done for tomorrow. As of {time}.</item>
+        <item>Anything left for tomorrow? Nope.</item>
+        <item>Close the books, everything for tomorrow is done.</item>
+        <item>There were {count} entries for tomorrow, now they're all done.</item>
+        <item>{evening}Everything for tomorrow is done. The evening is yours.</item>
+        <item>All entries for tomorrow ticked off. What will you do with the free time?</item>
+        <item>{count} entries for tomorrow, {count} ticks. Lovely.</item>
+        <item>Everything ticked off for tomorrow. The morning panic is canceled.</item>
+        <item>Not a single open entry for tomorrow. Good feeling, isn't it?</item>
+        <item>Done with tomorrow before tomorrow has even started.</item>
+        <item>Nothing left to do for tomorrow. Time to clock off.</item>
+        <item>{evening}All ticked off for tomorrow. Have a good evening!</item>
+    </string-array>
+
+    <string-array name="greeting_free_today">
+        <item>No school today. On a {weekday}.</item>
+        <item>{midweek}A day off, right in the middle of the week.</item>
+        <item>{morning}Set the alarm for nothing? There's no school today.</item>
+        <item>A {weekday} that behaves like a Saturday.</item>
+        <item>0 lessons today. Hard to beat.</item>
+        <item>Off today, back tomorrow at {tomorrowStart} with {tomorrowSubject}.</item>
+        <item>What's on today? According to the timetable, nothing at all.</item>
+        <item>{yesterdayLessons} lessons yesterday, not a single one today.</item>
+        <item>{fourDays}No school today. Four days a week is plenty.</item>
+        <item>{longWeekend}A three-day weekend, and today is only day one.</item>
+        <item>A free {weekday}. What do you do with one of those?</item>
+        <item>Have the day off today, tell everyone about it from {tomorrowStart} tomorrow.</item>
+        <item>{morning}Not even noon yet, and all of {weekday} is free.</item>
+        <item>{midweek}A mini weekend, in the middle of the week.</item>
+        <item>{monday}Monday off. The weekend got an extension.</item>
+        <item>{longWeekend}Friday off. The weekend couldn't wait any longer.</item>
+        <item>School is taking a break today. For a whole {weekday}.</item>
+        <item>{fourDays}Four days of school, one day off. You could get used to that.</item>
+        <item>{tomorrowSubject} again tomorrow. Today is just {weekday}.</item>
+        <item>A day off is a good reason to do something. Or nothing.</item>
+    </string-array>
+
+    <string-array name="greeting_free_tomorrow">
+        <item>Not a single lesson on the timetable for tomorrow. So it's a day off.</item>
+        <item>Alarm off, there's no school tomorrow.</item>
+        <item>{todayLessons} lessons today, zero tomorrow.</item>
+        <item>What are you doing tomorrow? Not school, that's for sure.</item>
+        <item>Tomorrow: nothing. {backDay}: {backSubject}.</item>
+        <item>After {lastSubject} you're done, all the way until {backDay}.</item>
+        <item>{hours} hours until the next lesson. Tomorrow is a day off.</item>
+        <item>No school tomorrow. Any ideas yet?</item>
+        <item>Break tomorrow, everyone's back on {backDay}.</item>
+        <item>{backSubject} is back on {backDay}. Tomorrow it's a lie-in.</item>
+        <item>{lastSubject} today, then whatever you like all day tomorrow.</item>
+        <item>Even the timetable gets a break tomorrow.</item>
+        <item>{evening}An evening without a thought for the alarm. No school tomorrow.</item>
+        <item>{thursday}The weekend starts tomorrow. One day ahead of schedule.</item>
+    </string-array>
+
+    <string-array name="greeting_next_week_free">
+        <item>There's nothing on the timetable next week. Nothing at all.</item>
+        <item>There's no school on Monday. None on Tuesday either.</item>
+        <item>{saturday}This weekend has nine days. At least.</item>
+        <item>Monday? You can ignore it this time.</item>
+        <item>Next week: holidays.</item>
+        <item>Forget the timetable, there's no school next week.</item>
+        <item>Next week is all yours. What's on the list?</item>
+        <item>A weekend that simply doesn't stop on Sunday.</item>
+        <item>{saturday}Saturday today, Sunday tomorrow, then a whole week off.</item>
+        <item>Next week has zero lessons. Good number.</item>
+        <item>Lie-ins on weekdays? There's room for five of them next week.</item>
+        <item>A slow breakfast on Monday? Sure, no school next week.</item>
+    </string-array>
+
+    <string-array name="greeting_holiday_countdown">
+        <item>{days} days until {holidays}.</item>
+        <item>{schoolDays} school days, then {holidays}.</item>
+        <item>This time next week: {nextWeek}.</item>
+        <item>{mondays} more Mondays at school, then it's {holidays}.</item>
+        <item>How many more trips to school before {holidays}? {schoolDays}.</item>
+        <item>Last week of school before {lastWeek}.</item>
+        <item>This is the last Monday before {lastMonday}.</item>
+        <item>From {startDay}, it's {holidays}.</item>
+        <item>Just tomorrow, then {tomorrowLast}.</item>
+        <item>Just today, then {todayLast}: {length} days off.</item>
+        <item>In sight: {holidays}, {weeks} weeks to go.</item>
+        <item>This weekend runs straight into {weekend}.</item>
+        <item>{closerThanLast}The next holidays are now closer than the last ones.</item>
+        <item>Last day of school before {holidays}: {lastWeekday}, {lastDay}.</item>
+        <item>About {lessons} more lessons, then {holidays}.</item>
+        <item>Single digits: {singleDigit} days to go until {holidays}.</item>
+        <item>Not that anyone's counting: {days} days until {holidays}.</item>
+        <item>In {days} days, {holidays} starts. Got any plans?</item>
+        <item>{days} more sleeps until {holidays}.</item>
+        <item>What are you looking forward to most about {holidays}? {days} days to go.</item>
+        <item>You'll all meet at school {schoolDays} more times, then it's {holidays}.</item>
+        <item>First {schoolDays} school days, then {length} days of {holidays}.</item>
+        <item>About {lessons} lessons until {holidays}. Room for a few new things.</item>
+        <item>You can count them on your fingers: {singleDigit} days until {holidays}.</item>
+        <item>{weeks} weeks to go. Plenty of time to plan {holidays}.</item>
+        <item>How long is {holidays}? {length} days. Is that enough?</item>
+        <item>On {startDay}, {holidays} starts. Are you counting down?</item>
+        <item>On {lastDay}, the bell rings for the last time before {holidays}.</item>
+        <item>The next Monday at school won't be until after {lastMonday}.</item>
+        <item>Last week of school before {lastWeek}. Often one of the relaxed ones.</item>
+        <item>Set the alarm one more time, then it's {tomorrowLast}.</item>
+        <item>Wish everyone a good break today, then it's {todayLast}.</item>
+        <item>Last day of school before {todayLast}. Better empty that lunchbox.</item>
+        <item>The weekend is only the beginning: {weekend} comes right after.</item>
+        <item>{closerThanLast}More than half of the stretch between holidays is behind you.</item>
+    </string-array>
+
+    <string-array name="greeting_free_days">
+        <item>No school on {day}, {date}.</item>
+        <item>{midweek}A day off in the middle of the week: {day}, {date}.</item>
+        <item>{day} off, {twoSecond} too. That makes a four-day weekend.</item>
+        <item>{longWeekend}The next weekend has three days.</item>
+        <item>{schoolDays} more school days, then there's a day off.</item>
+        <item>When's the next day off? As soon as {soon}.</item>
+        <item>Short week: only {shortWeek} school days.</item>
+        <item>{mondayFree}Next week comes without a Monday. Nobody will miss it.</item>
+        <item>{longWeekend}Long weekend in sight: {day} is a day off.</item>
+        <item>There are {extra} extra days off before the summer holidays.</item>
+        <item>{tomorrow}Off tomorrow, but not the day after.</item>
+        <item>{monday}The next day off is a Monday. Good choice.</item>
+        <item>There's no school on {soon}. Any plans?</item>
+        <item>The alarm can stay off on {date}: no school.</item>
+        <item>{midweek}{date} is a Wednesday, and still a day off.</item>
+        <item>{day} and {twoSecond} off. That's practically a small holiday.</item>
+        <item>{longWeekend}A three-day weekend is coming. What will you do with day three?</item>
+        <item>Only {shortWeek} early mornings this week.</item>
+        <item>{mondayFree}Next Monday is a day off. That helps Sunday evening too.</item>
+        <item>{extra} extra days off to go before the summer holidays, one of them on {date}.</item>
+        <item>{schoolDays} more school days, then a little break on {date}.</item>
+        <item>{tomorrow}A day's break tomorrow, back together the day after.</item>
+        <item>{tomorrow}Day off tomorrow. Time for something that never gets done otherwise.</item>
+        <item>{monday}{date} may be a Monday, but it's not a school day.</item>
+    </string-array>
+
+    <string-array name="greeting_new_grade">
+        <item>New grade in {subject}.</item>
+        <item>Something new has turned up in {subject}.</item>
+        <item>Seen it yet? There's a new grade in {subject}.</item>
+        <item>{subject} grade number {number} has landed.</item>
+        <item>{subject} has delivered.</item>
+        <item>{corrected} has been marked.</item>
+        <item>First {before}, now {subject}: yet another new grade.</item>
+        <item>{weeks} weeks of nothing, now a grade in {subject}.</item>
+        <item>Your first grade in {first} has arrived.</item>
+        <item>“{title}” now has a grade.</item>
+        <item>Post from {subject}: a new grade.</item>
+        <item>{subject} is one grade richer.</item>
+        <item>The {corrected} {exam} result is in.</item>
+        <item>New grade. Which subject? {subject}.</item>
+        <item>That makes {number} grades in {subject}.</item>
+        <item>After {weeks} weeks without a grade, {subject} gets in touch.</item>
+        <item>{first} now has an average: the first grade is in.</item>
+        <item>Curious? There's a new grade waiting in {subject}.</item>
+        <item>Small drum roll: {subject} has a new grade.</item>
+        <item>“{title}” has been marked and entered.</item>
+        <item>Remember the {exam} in {corrected}? The grade is in.</item>
+        <item>New since last time: a grade in {subject}.</item>
+    </string-array>
+
+    <string-array name="greeting_new_grades">
+        <item>{count} new grades in {subjects} subjects.</item>
+        <item>New: {list}.</item>
+        <item>Which one first? {first} and {second} are new.</item>
+        <item>Nothing for days, now {afterPause} new grades at once.</item>
+        <item>Grades rarely come alone. This time there are {count}.</item>
+        <item>Bulk delivery: {many} new grades.</item>
+        <item>Two new grades in {same} at once.</item>
+        <item>News from two subjects: {first} and {second}.</item>
+        <item>{count} grades have been added since last time.</item>
+        <item>{same} comes as a twin pack: two new grades.</item>
+        <item>Things have been piling up: {many} new grades.</item>
+        <item>{subjects} subjects with news, {count} grades in total.</item>
+        <item>Time for a browse? {count} new grades are waiting.</item>
+        <item>Where's the news? In {list}.</item>
+    </string-array>
+
+    <string-array name="greeting_grade_effect">
+        <item>{subject} is now at {better}. Before that, it was {before}.</item>
+        <item>{difference} better thanks to a single grade in {subject}.</item>
+        <item>{subject} overtakes {overtaken}: {better} against {overtakenAverage}.</item>
+        <item>New grade, same average: {subject} stubbornly sticks to {same}.</item>
+        <item>Grade number {number} in {subject} changes nothing: still {same}.</item>
+        <item>{leadingOne} in {subject}. There's the 1 before the decimal point.</item>
+        <item>And that makes it double digits: {subject} is at {twoDigits}.</item>
+        <item>The new grade in {subject} paid off: now {better}.</item>
+        <item>The {subject} grade made it all the way to your overall average: {overall}.</item>
+        <item>From {before} to {better}: that was the new grade in {subject}.</item>
+        <item>And the average in {subject}? Now {better}, thanks to the new grade.</item>
+        <item>{overtaken} is now behind {subject}. One grade was enough.</item>
+        <item>{number} grades in {subject}, and the average stays where it was: {same}.</item>
+        <item>{subject} before: {same}. {subject} after: {same}.</item>
+        <item>{subject} now starts with a 1: {leadingOne}.</item>
+        <item>An average of {twoDigits} points: {subject} is now in double digits.</item>
+        <item>Overall average {overall}, thanks to the new grade in {subject}.</item>
+        <item>{subject} is {difference} better since the new grade.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_better">
+        <item>{subject}: {weeks} weeks ago it was {before}, now it's {now}.</item>
+        <item>You're better in {subject} than last semester. Back then it was {firstHalf}.</item>
+        <item>{difference} better in {subject} than in {month}.</item>
+        <item>Remember {before} in {subject}? It's {now} now.</item>
+        <item>{lastThree}Your last 3 grades in {subject} were better than the 3 before.</item>
+        <item>Semester 2 beats semester 1: {secondHalf} to {firstHalf} in {subject}.</item>
+        <item>In {weakestIn}, {subject} was your weakest subject. Not any more.</item>
+        <item>{monthOne}, {monthTwo}, {now}. That's {subject}, month by month.</item>
+        <item>{subject} has overtaken {passed} other subjects in {weeks} weeks.</item>
+        <item>Good news from {subject}: {now} instead of {before}.</item>
+        <item>Quietly getting better: {subject}, by {difference} since {month}.</item>
+        <item>First grade in {subject}: {firstGrade}. Latest: {lastGrade}.</item>
+        <item>{subject} has never looked better this school year: {best}.</item>
+        <item>{subject} has been going well since {holidays}: {now} instead of {beforeHolidays}.</item>
+        <item>That was quick: {subject} went from {before} to {now} in {quickWeeks} weeks.</item>
+        <item>Something's happening: {subject} went from {before} to {now}.</item>
+        <item>{subject} is in better shape than in {month}.</item>
+        <item>What {weeks} weeks can do: {difference} better in {subject}.</item>
+        <item>{subject} has left at least one subject behind since {weakestIn}.</item>
+        <item>{passed} subjects used to be ahead of {subject}. Now they're behind it.</item>
+        <item>{subject} in fast forward: first {monthOne}, then {monthTwo}, now {now}.</item>
+        <item>From {firstGrade} to {lastGrade}: your first and latest grades in {subject}.</item>
+        <item>When was {subject} at its best this school year? Right now: {best}.</item>
+        <item>Looks like {holidays} did {subject} good: {now} instead of {beforeHolidays}.</item>
+        <item>{subject}, semester by semester: first {firstHalf}, now {secondHalf}.</item>
+        <item>{lastThree}{subject} has some momentum. The last three grades say so.</item>
+        <item>{difference} better in {quickWeeks} weeks. {subject} is in a hurry.</item>
+        <item>{subject} is coming along nicely: {now} instead of {before}.</item>
+        <item>In case nobody's told you: {subject} is going better than in {month}.</item>
+        <item>{subject} is on a roll: {difference} better than {weeks} weeks ago.</item>
+    </string-array>
+
+    <string-array name="greeting_subjects_better">
+        <item>Climber of the month: {riser}, {riserDifference} better.</item>
+        <item>{count} subjects are better than a month ago.</item>
+        <item>{first} and {second} are both better than {weeks} weeks ago.</item>
+        <item>{count} subjects on the up. Leading the way: {riser}.</item>
+        <item>Double progress: {first} and {second} are in better shape than {weeks} weeks ago.</item>
+        <item>Monthly review: {count} subjects have improved.</item>
+        <item>Where was the biggest step forward over the last four weeks? In {riser}.</item>
+    </string-array>
+
+    <string-array name="greeting_overall_trend">
+        <item>Overall average: {before} in {month}, {now} now.</item>
+        <item>{difference} better than {weeks} weeks ago, across all subjects.</item>
+        <item>Your average has got a little better every month since {steadily}.</item>
+        <item>Best overall average so far this school year: {best}.</item>
+        <item>It began at {start}, now it's {now}. Feel free to carry on.</item>
+        <item>{lastMonth} better than a month ago. That's worth a mention.</item>
+        <item>The 3 before the decimal point is gone: overall average {threeGone}.</item>
+        <item>{monthA}, {monthB}, {monthC}: overall average always around {stable}. Very steady.</item>
+        <item>Your subjects since semester 1: {betterCount} better, {equalCount} level, {worseCount} worse.</item>
+        <item>{driver} has improved your overall average the most since {month}.</item>
+        <item>Semester 1 ended on {firstHalf}. You're at {current} now.</item>
+        <item>All subjects together: from {before} to {now} in {weeks} weeks.</item>
+        <item>Which subject is pulling your overall average forward? {driver}.</item>
+        <item>Thanks to {driver}, your overall average is now {now}.</item>
+        <item>Your record this school year: overall average {best}.</item>
+        <item>Better month after month: that's your overall average since {steadily}.</item>
+        <item>A good month for your overall average: {lastMonth} better.</item>
+        <item>There's a 2 before the decimal point now: {threeGone} overall.</item>
+        <item>{monthA} to {monthC}: overall average around {stable}. Nothing rattles it.</item>
+        <item>What has semester 2 brought so far? {current} instead of {firstHalf}.</item>
+        <item>{start} was the beginning, {now} is your overall average today.</item>
+        <item>All added up: {difference} better than in {month}.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_stable">
+        <item>{subject} has been at around {average} for {weeks} weeks.</item>
+        <item>{weeks} weeks, {newGrades} new grades, almost the same average in {subject}.</item>
+        <item>Anything new in {subject}? No, still around {average}.</item>
+        <item>Forecast for {subject}: {average} again.</item>
+        <item>{repeated}, {repeated}, {repeated}. {subject} is sticking to it.</item>
+        <item>Semester 1: {halves}. Semester 2: {halves}. {subject} is nothing if not consistent.</item>
+        <item>Your steadiest subject: {steadiest}.</item>
+        <item>You can rely on {subject}: around {average}, just like in {month}.</item>
+        <item>{subject} is holding steady: around {average} since {month}.</item>
+        <item>Three in a row in {subject}: {repeated} each time. It can stay that way.</item>
+        <item>No subject of yours wobbles as little as {steadiest}.</item>
+        <item>{newGrades} more grades, and {subject} is still at around {average}.</item>
+        <item>New semester, familiar average: {subject} is at {halves} again.</item>
+        <item>A fixed point: {subject} at around {average}.</item>
+        <item>Where was {subject} {weeks} weeks ago? Around {average}, same as now.</item>
+        <item>{subject} is going well, and steadily so: around {average}.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_worse">
+        <item>{subject} is at {now}, {weeks} weeks ago it was {before}.</item>
+        <item>{subject} has had better weeks. Currently {now}.</item>
+        <item>A dip in {subject}: from {before} to {now}.</item>
+        <item>{only}Only {subject} is worse than {weeks} weeks ago. The rest is holding up.</item>
+        <item>{halfYear}{subject} has slipped since last semester.</item>
+        <item>{subject} is wobbling a bit at the moment: {now} instead of {before}.</item>
+        <item>{before} in {subject} was only {weeks} weeks ago. Right now it's {now}.</item>
+        <item>{halfYear}{subject} went better last semester.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_average">
+        <item>{subject} is currently at {average}.</item>
+        <item>{average} in {subject}, after {count} grades.</item>
+        <item>And {subject}? At {average}.</item>
+        <item>{dinner}In case anyone asks over dinner: {subject} is at {average}.</item>
+        <item>{subject} is {ahead} better than your overall average.</item>
+        <item>{subject} is exactly on your overall average: {onAverage}.</item>
+        <item>{subject} is at {smooth}. A perfectly round number.</item>
+        <item>If the year ended today, {subject} would be at {average}.</item>
+        <item>{average} in {subject}. There are {count} grades in that.</item>
+        <item>Current rate for {subject}: {average}.</item>
+        <item>{subject} is good for your overall average: {ahead} better.</item>
+        <item>Overall average {onAverage}, {subject} {onAverage}. A perfect match.</item>
+        <item>{subject} has a zero after the decimal point right now: {smooth}.</item>
+        <item>Until the next grade, {subject} stands at {average}.</item>
+        <item>{dinner}End-of-the-day fact: {subject} is at {average}.</item>
+        <item>Quick note: {subject}, average {average}.</item>
+    </string-array>
+
+    <string-array name="greeting_overall_average">
+        <item>Overall average: {overall}.</item>
+        <item>{subjects} subjects, {grades} grades, one average: {overall}.</item>
+        <item>{holidays}In case the relatives ask: overall average {overall}.</item>
+        <item>You're better than {limit} in {goodSubjects} of {subjects} subjects.</item>
+        <item>Number of the day: {overall}, your overall average.</item>
+        <item>All in all, you're currently at {overall}.</item>
+        <item>{grades} grades turn into one number: {overall}.</item>
+        <item>{holidays}School is on a break, and so is your overall average: {overall}.</item>
+        <item>{subjects} subjects under one roof: {overall}.</item>
+        <item>Overall average {leadingOne}. Has a nice ring to it.</item>
+        <item>A 1 before the decimal point, across all subjects: {leadingOne}.</item>
+    </string-array>
+
+    <string-array name="greeting_best_subject">
+        <item>Your best subject right now: {best} at {average}.</item>
+        <item>{average}. None of your subjects is doing better than {best} right now.</item>
+        <item>{best} leads, {second} is {lead} behind.</item>
+        <item>Your best subject? Still {best}, just like in {month}.</item>
+        <item>New leader: {newBest} takes over from {formerBest}.</item>
+        <item>Lesson {lesson} today: {best}, your best subject.</item>
+        <item>Your podium: {best}, {second}, {third}.</item>
+        <item>{best} has been your best subject since {month}.</item>
+        <item>{tiedA} and {tiedB} share first place at {tiedAverage}.</item>
+        <item>Top for written work: {written}. Top for oral: {oral}.</item>
+        <item>Nothing in {best} has been worse than a {worst} so far this school year.</item>
+        <item>Never fewer than {worstPoints} points in {best} this school year.</item>
+        <item>Something to look forward to today: {best} in lesson {lesson}.</item>
+        <item>Your strongest subject is on today too: {best}, lesson {lesson}.</item>
+        <item>{lead} ahead of {second}: first place goes to {best}.</item>
+        <item>Gold for {best}, silver for {second}, bronze for {third}.</item>
+        <item>Joint leaders: {tiedA} and {tiedB} at {tiedAverage} each.</item>
+        <item>Change at the top: {formerBest} before, {newBest} now.</item>
+        <item>Unbeaten since {month}: {best}.</item>
+        <item>What are you best at right now? {best}.</item>
+        <item>{written} is your best written subject, {oral} your best oral one.</item>
+        <item>At the very top of your list: {best}, at {average}.</item>
+    </string-array>
+
+    <string-array name="greeting_comparison">
+        <item>{equalA} {equal}, {second} {equal}. It's a draw.</item>
+        <item>{ahead} against {second}: {firstAverage} to {secondAverage}.</item>
+        <item>Which is going better, {second} or {ahead}? {ahead}, by {difference}.</item>
+        <item>{unlikely}{equalA} and {second}, of all things, are neck and neck: {equal}.</item>
+        <item>{overtaker} has overtaken {second}: {firstAverage} to {secondAverage}.</item>
+        <item>Another 0.1 and {second} draws level with {closeA}.</item>
+        <item>Close race: {closeA} {firstAverage}, {second} {secondAverage}.</item>
+        <item>3 subjects, one average: {trio} at {trioAverage}.</item>
+        <item>Languages {languages}, sciences {sciences}.</item>
+        <item>In {month}, {second} was still ahead of {overtaker}. Not any more.</item>
+        <item>{equalA} or {second}? Both are at {equal}.</item>
+        <item>{unlikely}{equalA} and {second} have little in common. Just the average: {equal}.</item>
+        <item>A lead of {difference}: {ahead} is ahead of {second}.</item>
+        <item>There's just a tenth between {closeA} and {second} right now.</item>
+        <item>Nearly level: {closeA} and {second}. One grade could flip that.</item>
+        <item>Overtaking maneuver complete: {overtaker} is now ahead of {second}.</item>
+        <item>{trio} all agree: {trioAverage}.</item>
+        <item>Languages against sciences, current score: {languages} to {sciences}.</item>
+        <item>{firstAverage} in {ahead}, {secondAverage} in {second}. Everyone has their subjects.</item>
+        <item>Different topics, same average: {equalA} and {second} at {equal}.</item>
+    </string-array>
+
+    <string-array name="greeting_streaks">
+        <item>{streak} grades in a row better than your average.</item>
+        <item>When did things go best? In {bestMonth}, with an average of {bestMonthAverage}.</item>
+        <item>{betterMonth} beats {worseMonth}: {betterMonthAverage} to {worseMonthAverage}.</item>
+        <item>On a run in {subject}: {goodInRow} times in a row, you got a 1 or a 2.</item>
+        <item>No grade worse than {limit} for {weeks} weeks.</item>
+        <item>New best in {record}: your latest grade is the top one this school year.</item>
+        <item>One week, {onesWeek} subjects, a 1 in each.</item>
+        <item>A 2 in {subject}, {twos} times in a row. That counts as a streak too.</item>
+        <item>Your current streak is {currentStreak} good grades, your record is {recordStreak}.</item>
+        <item>All {monthCount} grades this month were better than your average.</item>
+        <item>Best week so far: the one starting {bestWeek}, average {bestWeekAverage}.</item>
+        <item>Not a single subject is worse than {worstSubject}.</item>
+        <item>Double digits {goodPointsInRow} times in a row in {subject}.</item>
+        <item>What do your last {streak} grades have in common? All better than your average.</item>
+        <item>{bestMonth} is your best month so far: average {bestMonthAverage}.</item>
+        <item>{betterMonth} is going better than {worseMonth}: average {betterMonthAverage}.</item>
+        <item>One 1 or 2 after another: {goodInRow} of them in {subject}.</item>
+        <item>{limit} or better for {weeks} weeks. No exceptions.</item>
+        <item>Best till last: your latest grade in {record} is the best one so far.</item>
+        <item>This week you got a 1 {onesWeek} times, and never twice in the same subject.</item>
+        <item>{subject} seems to like 2s: {twos} of them in a row.</item>
+        <item>{recordStreak} good grades in a row is your record. You're on {currentStreak} right now.</item>
+        <item>A good month so far: {monthCount} grades, all better than your average.</item>
+        <item>Your best week for grades so far started on {bestWeek}.</item>
+        <item>All your subjects are at {worstSubject} or better.</item>
+    </string-array>
+
+    <string-array name="greeting_grade_count">
+        <item>{count} grades this school year.</item>
+        <item>{thisWeek} new grades this week already.</item>
+        <item>{count} grades in {weeks} weeks. That's about {perWeek} a week.</item>
+        <item>Which subject gives you the most grades? {top}, {topCount} of them.</item>
+        <item>{top} has {topCount} grades, {rare} has one.</item>
+        <item>Last grade: {days} days ago, in {lastSubject}.</item>
+        <item>One grade last week, {jump} already this week.</item>
+        <item>{lastMonth}: {lastMonthCount} grades. {month} so far: {monthCount}.</item>
+        <item>Busiest month for grades so far: {topMonth} with {topMonthCount}.</item>
+        <item>A small milestone: grade number {jubilee} this school year.</item>
+        <item>Your next grade will be number {nextJubilee} this school year.</item>
+        <item>{quiet} hasn't handed out a grade in {quietWeeks} weeks.</item>
+        <item>{noneYet}No grades yet this week. Then again, it's only {weekday}.</item>
+        <item>Longest gap between two grades: {longestPause} days.</item>
+        <item>{dayCount} grades in a single day. That was {dayDate}.</item>
+        <item>{allSubjects} subjects, and at least one grade in each.</item>
+        <item>The second semester is {halfWeeks} weeks old and already has {halfCount} grades.</item>
+        <item>{count} grades have piled up since the school year began.</item>
+        <item>This week in numbers: {thisWeek} new grades.</item>
+        <item>On average, you get about {perWeek} new grades a week.</item>
+        <item>No subject has given you more grades than {top}: {topCount}.</item>
+        <item>{rare} is keeping quiet: just one grade so far.</item>
+        <item>Your last grade came {days} days ago. All quiet since then.</item>
+        <item>From one to {jump}: this week has more grades than last week.</item>
+        <item>{monthCount} grades in {month}, and the month isn't over yet.</item>
+        <item>Record month {topMonth}: {topMonthCount} grades.</item>
+        <item>And that makes {jubilee} grades for the school year so far.</item>
+        <item>One more grade and you're at {nextJubilee}.</item>
+        <item>{quiet} has been taking a break from grades for {quietWeeks} weeks.</item>
+        <item>{noneYet}A week without grades, at least so far.</item>
+        <item>{longestPause} days without a new grade: this school year has seen that too.</item>
+        <item>What happened on {dayDate}? {dayCount} grades in one day.</item>
+        <item>No subject left out: all {allSubjects} have a grade by now.</item>
+        <item>The second semester already has {halfCount} grades to its name.</item>
+    </string-array>
+
+    <string-array name="greeting_distribution">
+        <item>Your most common grade: {most}.</item>
+        <item>1s this school year: {ones}.</item>
+        <item>{goodShare}% of your grades are a 1 or a 2.</item>
+        <item>{twoDigits} of {total} grades are in double digits.</item>
+        <item>You've had 15 points {fifteens} times already.</item>
+        <item>Roughly every second grade you get is a {half}.</item>
+        <item>More 1s than 3s: {ones} to {threes}.</item>
+        <item>1s: {sameThrees}, 3s: {sameThrees}. Perfectly balanced.</item>
+        <item>You seem to be collecting 2s: {twos} so far.</item>
+        <item>You get more 1s in {oneSubject} than anywhere else: {oneSubjectCount}.</item>
+        <item>You've had 1s in {oneSubjects} different subjects.</item>
+        <item>The result you get most often: {mostPoints} points.</item>
+        <item>Which grade do you get most often? A {most}.</item>
+        <item>{ones} of {total} grades are 1s.</item>
+        <item>A 1 or a 2? True for {goodShare}% of your grades.</item>
+        <item>Full marks {fifteens} times this school year.</item>
+        <item>Double digits {twoDigits} times this school year.</item>
+        <item>Anyone guessing you got a {half} is right about half the time.</item>
+        <item>3s: {threes}, 1s: {ones}. The 1s are winning.</item>
+        <item>1s and 3s are level: {sameThrees} each.</item>
+        <item>Number of 2s so far: {twos}. No complaints there.</item>
+        <item>1s so far: {ones}. From {oneSubject} alone: {oneSubjectCount}.</item>
+        <item>{oneSubjects} subjects have parted with a 1 so far.</item>
+    </string-array>
+
+    <string-array name="greeting_written_oral">
+        <item>Written {written}, oral {oral}.</item>
+        <item>Your oral grades are {oralAhead} better than your written ones.</item>
+        <item>In {talker} you talk better than you write: {talkerOral} to {talkerWritten}.</item>
+        <item>Better on paper: {writer}, written {writerWritten}, oral {writerOral}.</item>
+        <item>A gap of {equal} between written and oral. Practically the same.</item>
+        <item>Class tests {classTestAverage}, short tests {shortTestAverage}. Short suits you.</item>
+        <item>{classTests} class tests so far, the best one in {bestClassTest}.</item>
+        <item>Your class tests average {classTestAverage}.</item>
+        <item>{exams} exams so far, the best one in {bestExam}.</item>
+        <item>Your exams average {examAverage} points.</item>
+        <item>Best exam this school year: {bestExam} with {bestExamPoints} points.</item>
+        <item>{exams} exams are back: {examAverage} points on average.</item>
+        <item>Your best class test this school year was in {bestClassTest}.</item>
+        <item>{classTests} class tests are back. Average: {classTestAverage}.</item>
+        <item>Short tests go better than class tests: {shortTestAverage} to {classTestAverage}.</item>
+        <item>Pen beats voice: written is {writtenAhead} better than oral.</item>
+        <item>Talking suits you: oral {oral}, which is {oralAhead} better than written.</item>
+        <item>{talker} is a talking subject for you: oral {talkerOral}, written {talkerWritten}.</item>
+        <item>{writer} suits you better in writing: {writerWritten} to {writerOral}.</item>
+        <item>Talking or writing? Hardly matters for you: {equal} apart.</item>
+    </string-array>
+
+    <string-array name="greeting_weekday_grades">
+        <item>{top}s are when you get the most grades.</item>
+        <item>{isTop}{weekday}. Statistically, your day for new grades.</item>
+        <item>{topCount} of {total} grades came on a {top}.</item>
+        <item>Which day brings the best grades? {best}, with {bestAverage}.</item>
+        <item>Your average on {weak}s: {weakAverage}. On {best}s: {bestAverage}.</item>
+        <item>{fewest}: the school day with the fewest grades so far.</item>
+        <item>{bestMonday}Your best grades come on Mondays. Mondays, of all days.</item>
+        <item>{isTop}It's {weekday}, the day that brings you the most grades.</item>
+        <item>Your best day for grades is {best}: average {bestAverage}.</item>
+        <item>{fewest}s are when you get the fewest grades.</item>
+        <item>{bestMonday}In defence of Mondays: that's when you get your best grades.</item>
+        <item>Number one day for grades: {top}, with {topCount} so far.</item>
+        <item>{best} beats {weak}: {bestAverage} to {weakAverage}.</item>
+        <item>{isTop}{topCount} of your grades came on a {weekday} like today.</item>
+    </string-array>
+
+    <string-array name="greeting_earlier_years">
+        <item>{subject}: {last} last school year, {now} this year.</item>
+        <item>{difference} better in {subject} than last year.</item>
+        <item>You're doing better in {subject} than in any of the last {years} school years.</item>
+        <item>Your best subject last year: {lastBest}. This year: {nowBest}.</item>
+        <item>{nowBest} is your best subject, {inRow} years running.</item>
+        <item>Remember your best subject {agoYears} years ago? {agoBest}.</item>
+        <item>{total} grades in {yearCount} school years.</item>
+        <item>{lastTotal} grades in all of last school year, {nowTotal} already this year.</item>
+        <item>Overall average a year ago: {overallLast}. Today: {overallNow}.</item>
+        <item>{threeYears}: your averages for the last three school years.</item>
+        <item>{weakYears} years ago, {weakSubject} was your weakest subject. Now it's at {weakNow}.</item>
+        <item>{equalSubject}: {now} last year, {now} this year. Copy and paste.</item>
+        <item>Your first 1 in {firstOne} for {firstOneYears} years.</item>
+        <item>{moreOnes}Already more 1s than in the whole of last school year.</item>
+        <item>Which school year went best? So far, {bestYear} with {bestYearAverage}.</item>
+        <item>{betterCount} subjects are going better than last year, {betterMost} most of all.</item>
+        <item>{neverWorse}: no yearly average worse than {neverWorseAverage} in {neverWorseYears} school years.</item>
+        <item>You and {subject} are getting on better this year: {now} instead of {last}.</item>
+        <item>From {last} to {now}: something has changed in {subject} since last school year.</item>
+        <item>{subject} at {now}: better than at the end of the last {years} school years.</item>
+        <item>{nowBest} has replaced {lastBest} as your best subject.</item>
+        <item>{inRow} years, same best subject every time: {nowBest}.</item>
+        <item>A little time travel: {agoYears} years ago, {agoBest} was going best.</item>
+        <item>{yearCount} school years, {total} grades. It all adds up.</item>
+        <item>How many grades were there in all of last school year? {lastTotal}.</item>
+        <item>Your average has had a good year: from {overallLast} to {overallNow}.</item>
+        <item>Three school years, three averages: {threeYears}.</item>
+        <item>Remember {weakSubject}, {weakYears} years ago? It's at {weakNow} today.</item>
+        <item>{equalSubject} is nothing if not consistent: {now}, same as last year.</item>
+        <item>{firstOneYears} years without a 1 in {firstOne}. That's over now.</item>
+        <item>{moreOnes}You've overtaken last school year, at least when it comes to 1s.</item>
+        <item>The {bestYear} school year holds your record: an average of {bestYearAverage}.</item>
+        <item>Biggest leap forward since last year: {betterMost}.</item>
+        <item>{neverWorseYears} school years of {neverWorse}, each averaging {neverWorseAverage} or better.</item>
+    </string-array>
+
+    <string-array name="greeting_look_back">
+        <item>A year ago today, {yearSubject} was at {yearAverage}. Now it's at {now}.</item>
+        <item>A year ago today, you got a 1 in {oneSubject}.</item>
+        <item>One year ago: {agoType} in {agoSubject}. Long forgotten, right?</item>
+        <item>{agoYears} years ago today, you got {agoCount} grades in one day.</item>
+        <item>How did this school year kick off? With a grade in {firstSubject}.</item>
+        <item>Just {firstDays} days after the first day of school, the first grade was in.</item>
+        <item>A month ago you had {monthBefore} grades, today it's {count}.</item>
+        <item>Your very first grade on beste.schule: {veryFirst}, {veryFirstDate}.</item>
+        <item>{yearSubject}, one year apart: {yearAverage} then, {now} today.</item>
+        <item>A small birthday: your 1 in {oneSubject} turns one today.</item>
+        <item>A year ago today: {topPoints} points in {topSubject}.</item>
+        <item>What happened a year ago today? {agoType} in {agoSubject}.</item>
+        <item>{agoYears} years ago today was a busy one: {agoCount} grades in one day.</item>
+        <item>Remember the first grade of this school year? It came in {firstSubject}.</item>
+        <item>The first grade of this school year took {firstDays} days to arrive.</item>
+        <item>From {monthBefore} to {count} grades in a month.</item>
+        <item>On beste.schule, it all started with {veryFirst} in {veryFirstDate}.</item>
+    </string-array>
+
+    <string-array name="greeting_dry_grades">
+        <item>15 points in {fifteen}. There are no more to be had, even if you ask.</item>
+        <item>Exactly {smooth} in {smoothSubject}. The decimals could have stayed at home.</item>
+        <item>{almostTwo} in {almostSubject}. A 2 is a 2.</item>
+        <item>Overall average {leadingOne}. It starts with a 1, the rest is small print.</item>
+        <item>{twinA} and {twinB} are both at {twin}. Did they plan that?</item>
+        <item>{mondayOne}A 1 on a Monday. So Mondays are good for something after all.</item>
+        <item>No grade in {none} yet. Technically, you're unbeaten.</item>
+        <item>No new grade for {days} days. Makes a pleasant change.</item>
+        <item>{deadlineTomorrow}Grading deadline tomorrow. Suddenly every hand is up.</item>
+        <item>{deadlineYesterday}The grading deadline was yesterday. Raising your hand is now just good manners.</item>
+        <item>15 points in {fifteen}. That'll do nicely.</item>
+        <item>Exactly {smooth} in {smoothSubject}. No rounding required.</item>
+        <item>{almost} in {almostSubject}. Rounded down is rounded down.</item>
+        <item>One point something. More precisely: an overall average of {leadingOne}.</item>
+        <item>{twinA} {twin}, {twinB} {twin}. No favorites here.</item>
+        <item>{mondayOne}Monday, and there's a 1 already. Good start to the week.</item>
+        <item>No grade in {none} yet. Everything is still possible.</item>
+        <item>{days} days without a new grade. The red pen must be on a break.</item>
+        <item>{deadlineTomorrow}Grading deadline tomorrow. Then it's all signed and sealed.</item>
+        <item>{deadlineYesterday}The grading deadline was yesterday. Now lessons are just lessons.</item>
+    </string-array>
+
+    <string-array name="greeting_dry_year">
+        <item>{percent}% of the school year is over. No point turning back now.</item>
+        <item>{startPercent}% of the school year. We're still in the opening credits.</item>
+        <item>{newHalf}New semester, zero grades. It will never be this balanced again.</item>
+        <item>{newYear}New school year. All the exercise books are still tidy.</item>
+        <item>{reportDay}Report card day. The one sheet of paper that should get home uncreased.</item>
+        <item>{daysToSummer} school days until summer. You can count them on your fingers now.</item>
+        <item>{daysToHolidays} school days until the break. No time to start anything big.</item>
+        <item>School day number {repdigit}. At least it looks good.</item>
+        <item>{afterNewYear}Happy New Year. The school year is still the old one.</item>
+        <item>{lessons} lessons this school year. Just as well they weren't back to back.</item>
+        <item>How many school days left? {daysLeft}. Weekends are thrown in for free.</item>
+        <item>{percent}% of the school year. It's downhill from here, no pedalling needed.</item>
+        <item>{startPercent}% of the school year is done. Plenty more where that came from.</item>
+        <item>{newHalf}Second half of the school year. No need to change ends.</item>
+        <item>{newYear}First week of school. Let's see what this year has in store.</item>
+        <item>{reportDay}Report card day. The report folder finally gets its big moment.</item>
+        <item>{daysToSummer} school days until summer. Might as well enjoy those too.</item>
+        <item>{daysToHolidays} more school days, then the alarm clock gets time off.</item>
+        <item>School day {repdigit}. With a number like that, you get to make a wish.</item>
+        <item>{afterNewYear}New year. The old one will turn up in exercise books a few more times.</item>
+        <item>{lessons} lessons since summer break. Quite a bit sticks along the way.</item>
+        <item>{daysLeft} school days left this school year. And even more break times.</item>
+    </string-array>
+
+    <string-array name="greeting_dry_abi">
+        <item>Your Abi is at {grade}. There are worse numbers.</item>
+        <item>{points} Abi points. On a driving licence, that would be a problem.</item>
+        <item>{esc} Abi points. That's usually enough to win Eurovision too.</item>
+        <item>{noExam}Abi at {grade}, with not a single exam entered yet.</item>
+        <item>You need 300 points to pass the Abi. The rest of your {points} is a bonus.</item>
+        <item>{frame} in the Abi. One for the picture frame.</item>
+        <item>Your Abi is one point short of {onePointTo}. Just the one, of course.</item>
+        <item>{coursesLeft} courses still need points, then the course list is full.</item>
+        <item>{dropped} {droppedHalf} doesn't count towards the Abi. Nice while it lasted.</item>
+        <item>{perfect}Abi at 1.0. It doesn't get better than that, it really doesn't.</item>
+        <item>{leadingOne}A 1 before the decimal point. It suits your Abi.</item>
+        <item>The Abi calculator says {grade}, and it knows its math.</item>
+        <item>Abi, current score: {grade}. Nothing to hide there.</item>
+        <item>Abi at {grade}. It's welcome to stay that way.</item>
+        <item>{points} Abi points. A supermarket would have given you a saucepan by now.</item>
+        <item>{points} points for the Abi. They stop counting at 900.</item>
+        <item>Twelve points? Your Abi already has {esc}.</item>
+        <item>{frame} in the Abi. People clear space on the fridge for that.</item>
+        <item>Your Abi needs one more point for {onePointTo}. It must be around here somewhere.</item>
+        <item>{coursesLeft} courses still without points. So there's plenty more to come.</item>
+        <item>{dropped} {droppedHalf} stays out of the Abi. You don't have to take everything along.</item>
+        <item>{perfect}Abi at 1.0. Suggestions for improvement? None.</item>
+        <item>{leadingOne}Your Abi starts with a 1. Good start.</item>
+        <item>{noExam}No exams entered yet, but the forecast is already in: {grade}.</item>
+    </string-array>
+
+    <string-array name="greeting_subject_facts">
+        <item>How many hearts does an octopus have? Three. {biology} today.</item>
+        <item>{biology} today. Wombats produce cube-shaped poo.</item>
+        <item>{biology} today. Botanically, bananas are berries and strawberries aren't.</item>
+        <item>{biology} today. Sharks are older than the dinosaurs.</item>
+        <item>Today: {biology}. Flamingos are only pink because of what they eat.</item>
+        <item>After 3.14, pi goes on forever. Luckily, {math} today doesn't.</item>
+        <item>{math} today. 111,111 times 111,111 is 12,345,654,321.</item>
+        <item>Today: {math}. The ancient Romans had no numeral for zero.</item>
+        <item>{math} today. 23 people, two sharing a birthday? The odds are over 50 percent.</item>
+        <item>{sport} today. Tug of war used to be an Olympic sport.</item>
+        <item>{sport} today. Someone has already played golf on the Moon.</item>
+        <item>Today: {sport}. The first basketball hoop was a peach basket.</item>
+        <item>Sunlight takes 8 minutes to get here. {physics} takes longer.</item>
+        <item>{physics} today. Lightning is hotter than the surface of the Sun.</item>
+        <item>Today: {physics}. Sound travels over four times as fast in water as in air.</item>
+        <item>{chemistry} today. Bananas are very slightly radioactive.</item>
+        <item>{chemistry} today. There's a metal that melts in your hand: gallium.</item>
+        <item>How many natural elements are liquid at 20 degrees? Two. {chemistry} today.</item>
+        <item>Today: {chemistry}. Diamond and graphite are both just carbon.</item>
+        <item>The shortest war in history was shorter than a double lesson of {historyDouble}.</item>
+        <item>Cleopatra lived closer to the smartphone than to the Great Pyramid. {history} today.</item>
+        <item>When the pyramids were built, there were still mammoths. {history} today.</item>
+        <item>{history} today. Oxford University is older than the Aztec Empire.</item>
+        <item>{geography} today. Africa is bigger than China, India and the USA combined.</item>
+        <item>{geography} today. Vatican City would fit into Dresden's Großer Garten three times.</item>
+        <item>{geography} today. With its overseas territories, France has more time zones than Russia.</item>
+        <item>Today: {geography}. Most of the Sahara isn't actually sand.</item>
+        <item>Germans call a phone a “Handy”. In English, that just means useful. {english} today.</item>
+        <item>{english} today. In “queue”, four of the five letters are just waiting in line.</item>
+        <item>{english} today. “Goodbye” used to be “God be with ye”.</item>
+        <item>{german} today. The capital ß has only been official since 2017.</item>
+        <item>{german} today. About one in six letters in German texts is an E.</item>
+        <item>{latin} today. “Video” is Latin too. It means “I see”.</item>
+        <item>{french} today. In France, 99 is literally four-twenty-ten-nine.</item>
+        <item>Today: {french}. In France, a magic wand is a “baguette” too.</item>
+        <item>{art} today. Look closely: the Mona Lisa has no eyebrows.</item>
+        <item>Today: {art}. The Mona Lisa was once stolen and stayed missing for two years.</item>
+        <item>{music} today. There's a piece in which not a single note is played.</item>
+        <item>{music} today. An organ piece in Halberstadt will keep playing until 2640.</item>
+        <item>Today: {music}. Beethoven was almost deaf when he wrote his Ninth.</item>
+        <item>{computer} today. In 1947, one computer bug turned out to be an actual moth.</item>
+        <item>{computer} today. Konrad Zuse built his first computer in his parents' living room.</item>
+        <item>How many books did Socrates write? None. {ethics} today.</item>
+        <item>Today: {russian}. Babushka means grandma. The wooden doll is a matryoshka.</item>
+        <item>{russian} today. “The” or “a”? Russian manages without either.</item>
+        <item>Russian borrowed “buterbrod” from German, usually without the butter. {russian} today.</item>
+        <item>Today: {russian}. “Sputnik” translates as companion.</item>
+        <item>{russian} today. The word for station comes from Vauxhall, a London pleasure garden.</item>
+        <item>{spanish} today. “Siesta” comes from the Latin for “sixth hour”.</item>
+        <item>Laughing in a Spanish chat looks like this: jajaja. {spanish} today.</item>
+        <item>Today: {spanish}. It has more native speakers than English.</item>
+        <item>Today: {spanish}. “Mosquito” literally means little fly.</item>
+        <item>{spanish} today. The ñ started out as a plain double n.</item>
+        <item>Today: {politics}. The eagle in the Bundestag is nicknamed the Fat Hen.</item>
+        <item>{politics} today. In 1949, Germany's Basic Law was only meant to be temporary.</item>
+        <item>Today: {politics}. Iceland's parliament was founded around the year 930.</item>
+        <item>{politics} today. In Austria, you can vote for parliament at 16.</item>
+        <item>{astronomy} today. Sunsets on Mars are blue.</item>
+        <item>Today: {astronomy}. A day on Jupiter lasts less than ten hours.</item>
+        <item>A single year on Pluto lasts about 248 Earth years. {astronomy} today.</item>
+        <item>{astronomy} today. The Moon drifts almost four centimetres further away every year.</item>
+        <item>{religion} today. The Bible never actually says there were three kings.</item>
+        <item>Today: {religion}. The Bible never says Adam and Eve's fruit was an apple.</item>
+        <item>A year with 13 months? The Jewish calendar has them. {religion} today.</item>
+        <item>{religion} today. Ramadan starts about eleven days earlier every year.</item>
+        <item>Today: {religion}. The complete Bible is available in over 700 languages.</item>
+        <item>{economics} today. The first paper money came from China.</item>
+        <item>The first product ever scanned at a till was chewing gum. {economics} today.</item>
+        <item>{economics} today. The forerunner of Monopoly was meant to criticize monopolies.</item>
+        <item>Today: {economics}. The bridges on the first euro notes were all made up.</item>
+        <item>{technology} today. Carl Benz's first car had only three wheels.</item>
+        <item>The tin can came decades before the tin opener. {technology} today.</item>
+        <item>Today: {technology}. Velcro was inspired by real burrs.</item>
+        <item>{technology} today. Lego bricks from 1958 still fit new ones.</item>
+        <item>{ethics} today. Philosophy literally means love of wisdom.</item>
+        <item>What do you need in life? Diogenes supposedly made do with a barrel. {ethics} today.</item>
+        <item>Today: {biology}. Jellyfish have no brain and get by just fine.</item>
+        <item>{biology} today. With seahorses, it's the dads who have the babies.</item>
+        <item>What color is a polar bear's skin? Black. {biology} today.</item>
+        <item>{math} today. Fold a sheet of paper 42 times and it would reach the Moon.</item>
+        <item>All the numbers from 1 to 100 add up to 5050. {math} today.</item>
+        <item>Today: {math}. A 1 with 100 zeros is a googol. That's where Google got its name.</item>
+        <item>{sport} today. The Olympics used to award medals for painting too.</item>
+        <item>Yellow and red cards were inspired by traffic lights. {sport} today.</item>
+        <item>Today: {physics}. The Eiffel Tower grows a few centimetres in summer.</item>
+        <item>{physics} today. On the Moon, a hammer and a feather fall equally fast.</item>
+        <item>{chemistry} today. Helium was discovered on the Sun first, and only later on Earth.</item>
+        <item>Who discovered phosphorus? An alchemist, in urine. {chemistry} today.</item>
+        <item>Today: {history}. The Hundred Years' War lasted 116 years.</item>
+        <item>{history} today. Nintendo and the Eiffel Tower both date from 1889.</item>
+        <item>The ancient Romans already had underfloor heating. {history} today.</item>
+        <item>{geography} today. Australia is wider than the Moon.</item>
+        <item>Today: {geography}. Russia and the USA are only about 4 kilometres apart.</item>
+        <item>Denmark's highest hill? Shorter than Dresden's TV tower. {geography} today.</item>
+        <item>{english} today. “OK” was a joke in 1839, short for “oll korrect”.</item>
+        <item>Today: {english}. What Germans call a “Beamer” is a projector.</item>
+        <item>{german} today. The Brothers Grimm only got as far as F with their dictionary.</item>
+        <item>First Duden: 27,000 words. Latest Duden: over 150,000. {german} today.</item>
+        <item>{latin} today. “Bus” is short for “omnibus”, which means “for everyone”.</item>
+        <item>Today: {latin}. Ancient Rome got by without the letters J, U and W.</item>
+        <item>{french} today. In French, “pommes” are apples. Chips are “frites”.</item>
+        <item>There's a whole French novel without the letter e. {french} today.</item>
+        <item>{art} today. Greek marble statues used to be brightly painted.</item>
+        <item>Michelangelo painted the Sistine Chapel ceiling standing up. {art} today.</item>
+        <item>{music} today. Bach is travelling through space aboard the Voyager probes.</item>
+        <item>There are over 200 strings inside a piano. {music} today.</item>
+        <item>{computer} today. The first computer mouse was made of wood.</item>
+        <item>The first webcam filmed a coffee machine. {computer} today.</item>
+        <item>Today: {computer}. You can still visit the very first website.</item>
+    </string-array>
+
+    <string-array name="greeting_facts">
+        <item>{schoolDay}“School” comes from the Greek word for free time. No joke.</item>
+        <item>{holidaysSoon}Not long until the break. The word “holiday” started out as “holy day”.</item>
+        <item>{reportDay}Report card day. In Switzerland, a 6 would be the best grade.</item>
+        <item>{newGrade}New grade added. In Denmark, the scale runs from minus 3 to 12.</item>
+        <item>{summerHolidays}Summer break. In Italy, it lasts about three months.</item>
+        <item>{april}April. That's when the new school year starts in Japan.</item>
+        <item>{wednesday}Wednesday. Many schools in France have the afternoon off.</item>
+        <item>{december}December actually means “tenth month”. It's the twelfth, though.</item>
+        <item>{longYear} has 53 calendar weeks. One more than usual.</item>
+        <item>{friday13}Friday the 13th. Every year has at least one.</item>
+        <item>{timeForward}An hour gets canceled tonight. Sadly not one from your timetable.</item>
+        <item>{timeBack}Summer time ends tomorrow. Sunday has 25 hours, none of them school.</item>
+        <item>{schoolDay}The 45-minute lesson was laid down in Prussia in 1911.</item>
+        <item>{schoolDay}What's inside a pencil? Graphite and clay, but no lead.</item>
+        <item>{schoolDay}What did people use before erasers? Bread.</item>
+        <item>{schoolDay}Einstein was bad at math? Just a myth. He was always good at it.</item>
+        <item>{schoolDay}{sekTwo}“Abitur” comes from the Latin word for leaving.</item>
+        <item>{schoolDay}Blackboard chalk is often not chalk at all, but gypsum.</item>
+        <item>{schoolDay}“Kindergarten” is a German word that English simply kept.</item>
+        <item>{september}September actually means “seventh month”. It's the ninth, though.</item>
+        <item>{october}October actually means “eighth month”. It's the tenth, though.</item>
+        <item>{november}November actually means “ninth month”. It's the eleventh, though.</item>
+        <item>{september}September. In Russia, the school year traditionally starts on the 1st.</item>
+        <item>{october}In many parts of Germany, fall break used to be called potato break.</item>
+        <item>{december}The first Advent wreath didn't have four candles, but more than 20.</item>
+        <item>{april}Easter moves around every year, but never past April 25.</item>
+        <item>{holidaysSoon}Break soon. “Ferien” comes from Latin and once meant feast days.</item>
+        <item>{reportDay}Report card day. In France, the scale goes up to 20.</item>
+        <item>{newGrade}New grade added. In the Netherlands, a 10 would be the best.</item>
+        <item>{summerHolidays}Summer break. Every German state gets about six weeks, just not the same six.</item>
+        <item>{friday13}Friday the 13th. In Spain, it's Tuesday the 13th that's unlucky.</item>
+        <item>{wednesday}Wednesday is named after the god Woden. That explains the silent d.</item>
+        <item>{timeForward}Tonight the clock jumps straight from 2 to 3.</item>
+        <item>{timeBack}Tonight, the hour between 2 and 3 happens twice.</item>
+        <item>{longYear} ends with week 53. That only happens every five or six years.</item>
+        <item>{schoolDay}The big cone of sweets for first-graders started in Saxony and Thuringia.</item>
+        <item>{schoolDay}St. Thomas School in Leipzig has been around since 1212.</item>
+        <item>{schoolDay}Who invented braille? Louis Braille, at the age of 15.</item>
+        <item>{schoolDay}In Japan, many classes clean their own classroom.</item>
+        <item>{schoolDay}16 sheets of A4 make almost exactly one square meter.</item>
+        <item>{schoolDay}{sekTwo}England's answer to the Abi usually takes just three subjects.</item>
+        <item>The @ sign is a snail in Italy and a little monkey's tail in the Netherlands.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_forecast">
+        <item>Abi forecast: {grade}.</item>
+        <item>{points} of 900 points. Right now, that makes your Abi a {grade}.</item>
+        <item>As of today, your Abi would be a {grade}.</item>
+        <item>{percent}% of all possible Abi points. That comes to {grade}.</item>
+        <item>More than twice the points you need to pass the Abi: {double}.</item>
+        <item>A clean {smooth} in the Abi calculator.</item>
+        <item>If things carry on like this, your Abi will be a {grade}.</item>
+        <item>Your Abi in one number, as of today: {grade}.</item>
+        <item>{points} Abi points. As a grade: {grade}.</item>
+        <item>Where does your Abi stand right now? At {grade}.</item>
+        <item>The Abi has 900 points to give. You're at {percent}% of them right now.</item>
+        <item>With {double} points, you could mathematically pass the Abi twice.</item>
+        <item>Abi forecast {smooth}. It doesn't get any rounder.</item>
+        <item>Courses and exams together put your Abi at {grade} right now.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_tenth">
+        <item>{missing} more points to {next} in the Abi.</item>
+        <item>{missing} points. That's all there is between {grade} and {next} in the Abi.</item>
+        <item>From {needed} points, your Abi says {next}. You have {points}.</item>
+        <item>Just short of {next}: {close} Abi points to go.</item>
+        <item>Only {close} points and your Abi jumps to {next}.</item>
+        <item>Next stop for your Abi: {next}, in {missing} points.</item>
+        <item>{examPoints} more points in one Abi exam, and {grade} becomes {next}.</item>
+        <item>{next} is closer than {previous} in your Abi right now.</item>
+        <item>Your {grade} in the Abi has {buffer} points to spare.</item>
+        <item>What's missing for {next} in the Abi? {missing} points.</item>
+        <item>From {points} to {needed} points, and your Abi says {next}.</item>
+        <item>{next} in the Abi is within sight: {close} points to go.</item>
+        <item>Almost {next}. Your Abi is {close} points away.</item>
+        <item>One Abi exam can be enough: {examPoints} more points, then {next}.</item>
+        <item>Your Abi is leaning more towards {next} than {previous} right now.</item>
+        <item>{buffer} Abi points fewer, and it would still be a {grade}.</item>
+        <item>Abi arithmetic: {points} plus {missing} equals {next}.</item>
+        <item>A tenth of a grade in the Abi is 18 points wide. {missing} to go until {next}.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_history">
+        <item>Abi forecast since {month}: from {before} to {grade}.</item>
+        <item>{gain} more Abi points than {weeks} weeks ago.</item>
+        <item>Remember {before} in the Abi? It's {grade} now.</item>
+        <item>{best}. The Abi calculator has never shown you anything better.</item>
+        <item>Abi at {grade} instead of {before}. That works.</item>
+        <item>The 2 before the decimal point is gone. Your Abi is at {twoGone}.</item>
+        <item>Your Abi has been steady at {grade} for {stableWeeks} weeks.</item>
+        <item>Since your last grade in {subject}: {gradeGain} more Abi points.</item>
+        <item>{before} in {month}, {grade} now: your Abi is coming along.</item>
+        <item>{weeks} weeks ago, your Abi had {gain} points fewer.</item>
+        <item>{best} is the best your Abi has been so far.</item>
+        <item>Your Abi now has a 1 before the decimal point: {twoGone}.</item>
+        <item>{stableWeeks} weeks, one number: your Abi is staying at {grade}.</item>
+        <item>{subject} is good for your Abi: {gradeGain} more points since the last grade.</item>
+        <item>{before} has turned into {grade} in the Abi. Right direction.</item>
+        <item>Your Abi has made itself comfortable at {grade} for {stableWeeks} weeks.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_courses">
+        <item>{counted} courses count towards the Abi, {left} stay out.</item>
+        <item>Best course so far: {best} {bestHalf} with {bestPoints} points.</item>
+        <item>As things stand, {dropped} {droppedHalf} drops out of your Abi result.</item>
+        <item>{doubledA} and {doubledB} count double in your Abi.</item>
+        <item>{doubledPoints} points in {doubledA} {doubledHalf} are worth {doubledResult} in the Abi.</item>
+        <item>{withPoints} Abi courses already have points, {open} are still open.</item>
+        <item>Half-time for your Abi courses: {half} of {counted} already have points.</item>
+        <item>Strongest Abi subject: {strongest}, averaging {strongestAverage} points.</item>
+        <item>{mostPoints} has brought in the most Abi points so far.</item>
+        <item>{noneUnderFive} courses, none below 5 points.</item>
+        <item>{thirteen} of your Abi courses are at 13 points or more.</item>
+        <item>{otherLk} or {betterLk}, which advanced course is ahead? {betterLk}.</item>
+        <item>{left} courses don't make it into the Abi. The other {counted} do.</item>
+        <item>Top of your courses: {best} {bestHalf}, {bestPoints} points.</item>
+        <item>Not in the Abi as things stand: {dropped} {droppedHalf}.</item>
+        <item>Twice as nice: {doubledA} and {doubledB} count double in the Abi.</item>
+        <item>{doubledPoints} points in {doubledA} {doubledHalf} turn into {doubledResult} in the Abi.</item>
+        <item>{open} Abi courses are still open. So there's more to come.</item>
+        <item>{half} Abi courses with points, {half} still without. Right in the middle.</item>
+        <item>Your Abi likes {strongest}: {strongestAverage} points on average.</item>
+        <item>Which subject does the most for your Abi? So far, {mostPoints}.</item>
+        <item>How many of your {noneUnderFive} courses are below 5 points? Not one.</item>
+        <item>{thirteen} Abi courses with 13 points or more. Worth showing off.</item>
+        <item>Advanced course duel: {betterLk} is currently ahead of {otherLk}.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_goals">
+        <item>For {goal} in the Abi: {needed} points on average from here on.</item>
+        <item>An average of {needed} points is enough for {goal} in the Abi.</item>
+        <item>{oneZero}Even 1.0 in the Abi is still mathematically possible.</item>
+        <item>{average} points on average so far. For {goal} in the Abi, {needed} will do.</item>
+        <item>Average {needed} points from now on, and your Abi says {goal}.</item>
+        <item>{oneZero}1.0 in the Abi is still on the table.</item>
+        <item>Aiming for {goal} in the Abi? Doable on paper, averaging {needed} points from now on.</item>
+        <item>Your average so far is {average} points. For {goal} in the Abi, less than that is enough.</item>
+    </string-array>
+
+    <string-array name="greeting_abi_blocks">
+        <item>Block I: {one} of 600 points.</item>
+        <item>Abi forecast: {one} points from courses, {two} from exams.</item>
+        <item>Courses make up two thirds of the Abi. You're at {one} points there.</item>
+        <item>Block I needs at least 200 points. You have {oneOver}.</item>
+        <item>{fiveExams}One more point in an Abi exam is worth 4 points in the Abi.</item>
+        <item>{estimated}Abi exams: {two} points, with anything still open estimated from your courses.</item>
+        <item>{one} plus {two}: courses and exams in your Abi forecast.</item>
+        <item>Your courses currently bring {one} points to the Abi.</item>
+        <item>Block I asks for 200 points. With {oneOver}, you're past that.</item>
+        <item>{fiveExams}Every Abi exam counts four times. 10 points become 40.</item>
+        <item>Block II, meaning the exams: {two} of 300 points in the forecast.</item>
+        <item>The Abi offers up to 600 points for courses and up to 300 for exams.</item>
+    </string-array>
+
+    <string-array name="greeting_year_progress">
+        <item>{percent}% of the school year is over.</item>
+        <item>School year {percent}% loaded.</item>
+        <item>{half}Half-time in the school year.</item>
+        <item>{justHalf}More of the school year is now behind you than ahead.</item>
+        <item>{third}One third of the school year is done.</item>
+        <item>{quarter}The first quarter of the school year is gone. Wasn't so bad.</item>
+        <item>{threeQuarters}One quarter of the school year to go.</item>
+        <item>How much school year is left? {left}%.</item>
+        <item>If the school year were a football match, we'd be in minute {minute}.</item>
+        <item>If the school year were a battery, it would still be at {left}%.</item>
+        <item>{wrapped}% of the school year. Still practically in its original packaging.</item>
+        <item>{finish}% of the school year. The rest is report cards.</item>
+        <item>{weeks} weeks of school year done, {weeksLeft} to go.</item>
+        <item>How far along is the school year? {percent}%.</item>
+        <item>If the school year were a 100-page book, you'd be on page {percent}.</item>
+        <item>{percent}% of the school year has gone by. What's been the best bit so far?</item>
+        <item>{half}Over the hump: half the school year is done.</item>
+        <item>{justHalf}Most of the school year is done, if only just.</item>
+        <item>{third}First third of the school year done. It's starting to feel familiar.</item>
+        <item>{quarter}A quarter of the school year. The timetable is starting to stick.</item>
+        <item>{threeQuarters}Three quarters of the school year done. The rest is almost summer.</item>
+        <item>{wrapped}% of the school year. Still smells of new exercise books.</item>
+        <item>{wrapped}% of the school year. Let's see what else it has in store.</item>
+        <item>{finish}% of the school year. The last days are often the nicest.</item>
+        <item>{weeks} weeks of the school year are already over. Where did they go?</item>
+        <item>{weeksLeft} weeks of school year left, weekends included.</item>
+    </string-array>
+
+    <string-array name="greeting_days_left">
+        <item>{days} school days left this school year.</item>
+        <item>{hundred}Exactly 100 school days to go.</item>
+        <item>{ninetyNine}99 school days to go. Down to two digits now.</item>
+        <item>{done} school days behind you, {days} still ahead.</item>
+        <item>{mondays} more Mondays with school, then it's summer.</item>
+        <item>{weeks} weeks of school left, holidays not included.</item>
+        <item>Single digits: {singleDigit} school days until summer break.</item>
+        <item>Last day of school before summer: {lastWeekday}, {lastDate}.</item>
+        <item>{days} school days to go, with plenty of break times in between.</item>
+        <item>{hundred}100 school days until summer. A nice round number.</item>
+        <item>{ninetyNine}Under 100: just 99 school days until summer break.</item>
+        <item>{done} school days so far, all with a happy ending: home time.</item>
+        <item>{mondays} more Mondays with school. Luckily, there are Fridays to come too.</item>
+        <item>{weeks} more school weeks with everyone, then it's summer break.</item>
+        <item>Only {singleDigit} school days left. Time for trips, films and ice cream.</item>
+        <item>{lastDate} is the last day of school before summer. A {lastWeekday}.</item>
+    </string-array>
+
+    <string-array name="greeting_term_end">
+        <item>Grading deadline for this semester: {deadline}.</item>
+        <item>Semester {halfNumber} ends on {end}.</item>
+        <item>{days} days until the grading deadline.</item>
+        <item>{deadlineToday}Grading deadline today. What's in is in.</item>
+        <item>{weeks} weeks left in this semester.</item>
+        <item>The grading deadline has passed, but the semester runs for another {afterDeadline} weeks.</item>
+        <item>{grades} grades in the first semester. That's the final count.</item>
+        <item>{lastDay}Last day of semester {halfNumber}.</item>
+        <item>The grading deadline is in {days} days, on {deadline} to be precise.</item>
+        <item>Grading deadline in {days} days. Things usually calm down after that.</item>
+        <item>Semester {halfNumber}, final whistle on {end}.</item>
+        <item>{deadlineToday}Grading deadline today. After that, lessons are just lessons for a while.</item>
+        <item>{weeks} more weeks, then semester {halfNumber} is done.</item>
+        <item>The grades are in, the semester has {afterDeadline} weeks to go. Rather pleasant.</item>
+        <item>The first semester in grades: {grades} of them.</item>
+        <item>{lastDay}Semester {halfNumber} ends today. What was the best thing about it?</item>
+    </string-array>
+
+    <string-array name="greeting_lesson_totals">
+        <item>{lessons} lessons since the school year began.</item>
+        <item>{lessons} lessons are {hours} hours by the clock.</item>
+        <item>How long are {lessons} lessons back to back? {daysNonstop} days, nights included.</item>
+        <item>Your lessons this school year: as long as {movies} films.</item>
+        <item>{lessons} lessons, or {matches} football matches without stoppage time.</item>
+        <item>Your lessons this school year: about {workWeeks} working weeks of 40 hours.</item>
+        <item>In your lesson time, you could have walked {kilometers} kilometres.</item>
+        <item>{moreThanMoon}Lesson time this school year: {hours} hours. Apollo 11 got to the Moon in just 76.</item>
+        <item>All eight Harry Potter films fit into your lesson time {potter} times.</item>
+        <item>{songs} three-minute songs would have fitted into your lessons.</item>
+        <item>During your lessons, the ISS went round the Earth about {orbits} times.</item>
+        <item>At 10 euros an hour, lessons would have earned you {euros} euros by now.</item>
+        <item>Lessons this school year: {minutes} minutes.</item>
+        <item>Your average school day has {perDay} lessons.</item>
+        <item>Lesson number {milestone} of this school year is done.</item>
+        <item>{toMilestone} more lessons and you'll be at {nextMilestone} this school year.</item>
+        <item>This school year still has about {remaining} lessons to go.</item>
+        <item>Your lesson time would have been enough to bake {pizzas} pizzas, one after another.</item>
+        <item>Your lessons as a series: {episodes} episodes of 20 minutes each.</item>
+        <item>Your lesson time would cover {flights} flights to New York.</item>
+        <item>{marathons} marathons at four hours each: that's your lessons this school year.</item>
+        <item>{lessons} lessons. Something must have stuck.</item>
+        <item>Out of {lessons} lessons this school year, which was the best so far?</item>
+        <item>{lessons} lessons. By now you could find every classroom half asleep.</item>
+        <item>{hours} hours of lessons by the clock. Breaks not included.</item>
+        <item>Nice and round: {milestone} lessons this school year.</item>
+        <item>Next round number: {nextMilestone} lessons. {toMilestone} to go.</item>
+        <item>About {remaining} lessons still to come. Let's see what's in there.</item>
+        <item>How long is your average school day? {perDay} lessons.</item>
+        <item>{hours} hours of lessons this school year. Hardly any phone battery lasts that long.</item>
+        <item>{minutes} minutes of lessons. Surely a few exciting ones among them.</item>
+        <item>A playlist as long as your lessons would have about {songs} songs.</item>
+        <item>Hiking instead of lessons? That would be {kilometers} kilometres by now.</item>
+        <item>{moreThanMoon}In your lesson time, Apollo 11 would have reached the Moon already.</item>
+    </string-array>
+
+    <string-array name="greeting_attendance">
+        <item>{percent}% attendance this school year.</item>
+        <item>You were there for {present} of {lessons} lessons.</item>
+        <item>{high}% attendance. In a test, that would be the top grade.</item>
+        <item>Seen live: {present} lessons.</item>
+        <item>Your chair is rarely empty: {high}% attendance.</item>
+        <item>{full}{percent}% attendance. Mathematically, that's the limit.</item>
+        <item>Attendance this year: {percent}%. Across all years: {total}%.</item>
+        <item>You were there on {presentDays} of {days} school days.</item>
+        <item>You've seen {percent}% of this school year's lessons live.</item>
+        <item>{full}A full {percent}% attendance. Not one lesson without you.</item>
+        <item>{full}{lessons} lessons held, {lessons} attended.</item>
+        <item>School is a reliable place to find you: {high}% attendance.</item>
+        <item>{presentDays} days at school, and {presentDays} times you got to see the others.</item>
+        <item>{total}% attendance across all school years, currently {percent}%.</item>
+        <item>{present} lessons attended. You pick up a thing or two that way.</item>
+        <item>How often were you at school this year? On {presentDays} of {days} days.</item>
+    </string-array>
+
+    <string-array name="greeting_attendance_slots">
+        <item>{safest} is the day you miss least.</item>
+        <item>First lesson on Mondays, of all things: {mondayFirst}% attendance.</item>
+        <item>Which day are you most likely to be there? {safest}, at {safestPercent}%.</item>
+        <item>Fridays, period {fridayLesson}, and still {fridayPercent}% attendance.</item>
+        <item>You haven't missed period {neverLesson} on a {neverDay} once this school year.</item>
+        <item>A {safest} without you? The rarest sight of the week.</item>
+        <item>Monday, first lesson: you're there {mondayFirst}% of the time.</item>
+        <item>{safest} leads your attendance table: {safestPercent}%.</item>
+        <item>Who's there for period {fridayLesson} on Fridays? You, {fridayPercent}% of the time.</item>
+        <item>{neverDay}s, period {neverLesson}: you've always been there this school year.</item>
+    </string-array>
+
+    <string-array name="greeting_school_career">
+        <item>Your school life on beste.schule: {days} days, {lessons} lessons.</item>
+        <item>{lessons} lessons since {since}.</item>
+        <item>According to beste.schule, you've completed {dayNumber} school days.</item>
+        <item>{lessons} lessons back to back would take {nonstop} days, around the clock.</item>
+        <item>This is school year number {yearNumber} for you on beste.schule.</item>
+        <item>Attendance across all school years: {attendance}%.</item>
+        <item>{toMilestone} more lessons and beste.schule will have you at {milestone}.</item>
+        <item>According to beste.schule, you have about {mondays} school Mondays behind you.</item>
+        <item>Since {since}, beste.schule has counted {days} school days for you.</item>
+        <item>A small anniversary: {dayNumber} school days on beste.schule.</item>
+        <item>Your lessons since {since}, back to back: {nonstop} days, no breaks at all.</item>
+        <item>School year number {yearNumber} on beste.schule. You know each other by now.</item>
+        <item>Since {since}, you've been there for {attendance}% of all lessons.</item>
+        <item>{toMilestone} lessons to go until beste.schule reaches {milestone}.</item>
+        <item>About {mondays} Mondays with school since {since}. And about as many Fridays.</item>
+        <item>beste.schule counts {days} school days for you so far. Which was the nicest?</item>
+    </string-array>
+
+    <string-array name="greeting_absence">
+        <item>{none}No days missed since the school year began.</item>
+        <item>{none}{days} school days, there {days} times.</item>
+        <item>Days missed this school year: {absentDays}.</item>
+        <item>{absentDays} days missed out of {days} school days.</item>
+        <item>{excused} lessons missed, all excused.</item>
+        <item>{none}You've been there every day of this school year so far.</item>
+        <item>{none}Days missed so far: 0 out of {days} school days.</item>
+        <item>{none}{days} school days without a single one missed. A lovely run.</item>
+        <item>Out of {days} school days, you've missed {absentDays}.</item>
+        <item>All excused: {excused} lessons missed, none still open.</item>
     </string-array>
 </resources>

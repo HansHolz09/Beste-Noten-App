@@ -1,9 +1,13 @@
 package com.hansholz.bestenotenapp.main
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,6 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -37,10 +43,8 @@ import com.composables.icons.materialsymbols.rounded.Nest_clock_farsight_analog
 import com.composables.icons.materialsymbols.rounded.Pinboard
 import com.composables.icons.materialsymbols.rounded.School
 import com.composables.icons.materialsymbols.rounded.Stylus
-import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastSwipeDirections
 import com.dokar.sonner.Toaster
-import com.dokar.sonner.ToasterDefaults
 import com.hansholz.bestenotenapp.components.LocalAppBackgroundCapture
 import com.hansholz.bestenotenapp.components.LocalScatterColors
 import com.hansholz.bestenotenapp.components.ProvideCupertinoOverscrollEffect
@@ -63,14 +67,13 @@ import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.theme.LocalUseSystemIsDark
 import com.hansholz.bestenotenapp.updates.StoreUpdateHost
 import com.hansholz.bestenotenapp.updates.UpdateDialogHost
-import com.hansholz.bestenotenapp.utils.LocalizedText
-import com.hansholz.bestenotenapp.utils.resolve
 import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(
+    toastModifier: Modifier = Modifier,
     theme: (Boolean, Boolean) -> Unit = { _, _ -> },
     colors: (ColorScheme) -> Unit = {},
     onNavHostReady: suspend (NavController) -> Unit = {},
@@ -176,15 +179,22 @@ fun App(
                     if (isStoreDistribution()) StoreUpdateHost(viewModel.toaster) else UpdateDialogHost()
 
                     val verticalBarInsetReduction = LocalVerticalBarInsetReduction.current?.asPaddingValues()
+                    val toastLift by animateDpAsState(LocalNativeToastLift.current, tween(320))
+                    val toastLayers = remember { generateSequence(1f) { it + 1f }.iterator() }
                     Toaster(
                         state = viewModel.toaster,
+                        modifier = toastModifier.padding(bottom = toastLift),
                         richColors = true,
                         darkTheme = isDark,
                         swipeDirections = ToastSwipeDirections.Down + ToastSwipeDirections.Horizontal,
-                        messageSlot = { toast ->
-                            val message = toast.message
-                            ToasterDefaults.messageSlot(if (message is LocalizedText) Toast(message = message.resolve()) else toast)
-                        },
+                        shape = { ToastShape },
+                        elevation = 8.dp,
+                        background = { SolidColor(Color.Transparent) },
+                        border = { BorderStroke(0.dp, Color.Transparent) },
+                        contentPadding = { PaddingValues(0.dp) },
+                        iconSlot = {},
+                        actionSlot = {},
+                        messageSlot = { toast -> AppToast(toast, remember(toast.id) { toastLayers.next() }) },
                         toastBox = { _, content ->
                             if (verticalBarInsetReduction == null) {
                                 content()

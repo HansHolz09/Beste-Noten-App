@@ -14,6 +14,9 @@
     <string name="grades_edit_weightings">Edit weightings</string>
 
     <string name="grades_average_points">∅ %1$s pts (grade %2$s)</string>
+    <string name="grades_overall_average">Overall average</string>
+    <string name="grades_overall_average_text">Each subject average in the selected period counts equally toward your overall average.</string>
+    <string name="grades_overall_average_rounded_text">Points are rounded for each subject and semester first. Each result then counts equally toward your overall average.</string>
     <string name="grades_average_error">∅ Error</string>
 
     <string name="grades_search">Search</string>
@@ -56,6 +59,7 @@
     <string name="grades_charts_no_grades">No grades yet</string>
     <string name="grades_charts_not_enough_space">Not enough space for the charts. Rotate your device or enlarge the window.</string>
     <string name="grades_charts_grade_value">Grade %1$s</string>
+    <string name="grades_charts_average_text">Every grade shown here counts equally, regardless of subject or weighting.</string>
     <string name="grades_charts_axis_year">Year</string>
     <string name="grades_charts_axis_count">Count</string>
     <string name="grades_charts_axis_grade">Grade</string>

@@ -2,15 +2,23 @@ import UIKit
 
 final class NavigationTitleView: UIView {
     private let font: UIFont
-    private let preferredSize: CGSize
+    weak var navigationController: UINavigationController?
+    var centerOffset: CGFloat = 0 {
+        didSet { centerConstraint?.constant = centerOffset }
+    }
+    // UIKit moves the title view when bar buttons change, so the labels are centered in the visible content area
+    private let labels = UIView()
+    private let leadingGuide = UILayoutGuide()
+    private var centerConstraint: NSLayoutConstraint?
+    private var trailingConstraint: NSLayoutConstraint?
     private var titleLabel: UILabel?
 
-    init(font: UIFont, titles: [String]) {
+    init(font: UIFont) {
         self.font = font
-        let width = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
-        preferredSize = CGSize(width: ceil(width) + 40, height: ceil(font.lineHeight))
-        super.init(frame: CGRect(origin: .zero, size: preferredSize))
-        clipsToBounds = true
+        super.init(frame: CGRect(x: 0, y: 0, width: 220, height: ceil(font.lineHeight)))
+        labels.translatesAutoresizingMaskIntoConstraints = false
+        labels.isUserInteractionEnabled = false
+        labels.addLayoutGuide(leadingGuide)
         isUserInteractionEnabled = false
         isAccessibilityElement = true
         accessibilityTraits = .header
@@ -23,44 +31,81 @@ final class NavigationTitleView: UIView {
     }
 
     override var intrinsicContentSize: CGSize {
-        preferredSize
+        CGSize(width: 220, height: ceil(font.lineHeight))
     }
 
-    func update(title: String, backwards: Bool, animated: Bool) {
-        guard titleLabel?.text != title else { return }
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        labels.removeFromSuperview()
+        guard window != nil, let navigationController else { return }
+        navigationController.navigationBar.addSubview(labels)
+        let guide = navigationController.view.safeAreaLayoutGuide
+        let centerConstraint = labels.centerXAnchor.constraint(equalTo: guide.centerXAnchor, constant: centerOffset)
+        self.centerConstraint = centerConstraint
+        var barGuide = guide
+        if #available(iOS 26.0, *) {
+            // Excludes the window controls on iPad
+            barGuide = navigationController.view.layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+        }
+        NSLayoutConstraint.activate([
+            leadingGuide.leadingAnchor.constraint(equalTo: barGuide.leadingAnchor, constant: 64),
+            centerConstraint,
+            labels.centerYAnchor.constraint(equalTo: centerYAnchor),
+            labels.widthAnchor.constraint(equalTo: guide.widthAnchor),
+            labels.heightAnchor.constraint(equalToConstant: ceil(font.lineHeight)),
+        ])
+    }
+
+    func update(title: String, trailingInset: CGFloat, backwards: Bool, animated: Bool) {
+        guard titleLabel?.text != title else {
+            trailingConstraint?.constant = -trailingInset
+            return
+        }
         let outgoingLabel = titleLabel
-        let incomingLabel = UILabel(frame: bounds)
+        let incomingLabel = UILabel()
+        incomingLabel.translatesAutoresizingMaskIntoConstraints = false
         incomingLabel.font = font
         incomingLabel.textColor = .label
-        incomingLabel.textAlignment = .center
         incomingLabel.lineBreakMode = .byTruncatingTail
+        incomingLabel.adjustsFontSizeToFitWidth = true
+        incomingLabel.minimumScaleFactor = 0.75
         incomingLabel.text = title
         incomingLabel.isAccessibilityElement = false
-        incomingLabel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(incomingLabel)
+        labels.addSubview(incomingLabel)
+        let centerConstraint = incomingLabel.centerXAnchor.constraint(equalTo: labels.centerXAnchor)
+        centerConstraint.priority = .defaultLow
+        let trailingConstraint = incomingLabel.trailingAnchor.constraint(lessThanOrEqualTo: labels.trailingAnchor, constant: -trailingInset)
+        self.trailingConstraint = trailingConstraint
+        NSLayoutConstraint.activate([
+            centerConstraint,
+            trailingConstraint,
+            incomingLabel.centerYAnchor.constraint(equalTo: labels.centerYAnchor),
+            incomingLabel.leadingAnchor.constraint(greaterThanOrEqualTo: leadingGuide.leadingAnchor),
+        ])
+        UIView.performWithoutAnimation { labels.layoutIfNeeded() }
         titleLabel = incomingLabel
         accessibilityLabel = title
 
         guard animated, outgoingLabel != nil, !UIAccessibility.isReduceMotionEnabled else {
-            for subview in subviews where subview !== incomingLabel {
+            for subview in labels.subviews where subview !== incomingLabel {
                 subview.layer.removeAllAnimations()
                 subview.removeFromSuperview()
             }
             return
         }
 
-        let direction: CGFloat = backwards ? -1 : 1
+        let distance: CGFloat = backwards ? -16 : 16
         incomingLabel.alpha = 0
-        incomingLabel.transform = CGAffineTransform(translationX: direction * 20, y: 0)
+        incomingLabel.transform = CGAffineTransform(translationX: distance, y: 0)
         UIView.animate(
-            withDuration: 0.3,
+            withDuration: 0.28,
             delay: 0,
             options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction]
         ) {
             incomingLabel.alpha = 1
             incomingLabel.transform = .identity
             outgoingLabel?.alpha = 0
-            outgoingLabel?.transform = CGAffineTransform(translationX: -direction * 20, y: 0)
+            outgoingLabel?.transform = CGAffineTransform(translationX: -distance, y: 0)
         } completion: { _ in
             outgoingLabel?.removeFromSuperview()
         }

@@ -14,6 +14,9 @@
     <string name="grades_edit_weightings">Gewichtungen bearbeiten</string>
 
     <string name="grades_average_points">∅ %1$s P. (Note %2$s)</string>
+    <string name="grades_overall_average">Gesamtschnitt</string>
+    <string name="grades_overall_average_text">Für den Gesamtschnitt zählt jeder Fachschnitt im ausgewählten Zeitraum gleich viel.</string>
+    <string name="grades_overall_average_rounded_text">Für den Gesamtschnitt werden die Punkte je Fach und Halbjahr zuerst gerundet. Dann zählen alle Werte gleich viel.</string>
     <string name="grades_average_error">∅ Fehler</string>
 
     <string name="grades_search">Suchen</string>
@@ -56,6 +59,7 @@
     <string name="grades_charts_no_grades">Noch keine Noten vorhanden</string>
     <string name="grades_charts_not_enough_space">Zu wenig Platz für die Diagramme. Drehe dein Gerät oder vergrößere das Fenster.</string>
     <string name="grades_charts_grade_value">Note %1$s</string>
+    <string name="grades_charts_average_text">Hier zählt jede angezeigte Einzelnote gleich viel, unabhängig von Fach und Gewichtung.</string>
     <string name="grades_charts_axis_year">Jahr</string>
     <string name="grades_charts_axis_count">Anzahl</string>
     <string name="grades_charts_axis_grade">Note</string>

@@ -6,10 +6,7 @@ import UIKit
 final class NativeChromeViewController: UIViewController, UISplitViewControllerDelegate, UITabBarDelegate, UIGestureRecognizerDelegate {
     private let splitController = UISplitViewController(style: .doubleColumn)
     private let tabBar = UITabBar()
-    private lazy var navigationTitleView = NavigationTitleView(
-        font: registerComposeTitleFont(),
-        titles: AppSection.allCases.map(\.title)
-    )
+    private lazy var navigationTitleView = NavigationTitleView(font: registerComposeTitleFont())
     private lazy var offlineItem: UIBarButtonItem = {
         let item = UIBarButtonItem(
             image: UIImage(named: "material-cloud-off")?.withRenderingMode(.alwaysTemplate),
@@ -19,6 +16,18 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         )
         item.isEnabled = false
         item.accessibilityLabel = String(localized: "offline")
+        return item
+    }()
+    private lazy var topBarActionItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(
+            title: nil,
+            style: .plain,
+            target: self,
+            action: #selector(topBarActionTapped)
+        )
+        let attributes: [NSAttributedString.Key: Any] = [.font: nativeBodyFont(ofSize: 17)]
+        item.setTitleTextAttributes(attributes, for: .normal)
+        item.setTitleTextAttributes(attributes, for: .highlighted)
         return item
     }()
     private lazy var composeBackItem: UIBarButtonItem = {
@@ -93,6 +102,10 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     }
     private let sectionTabsHost = SectionTabBarHostView()
     private var isWebsiteAvailable = false
+    private var isOffline = false
+    private var displaysTopBarAction = false
+    private var pendingLeftRemoval = false
+    private var pendingBarUpdate: DispatchWorkItem?
     private var sectionTabSections: [AppSection] {
         [.home, .grades, .timetable] + (isWebsiteAvailable ? [.website] : []) + [.settings]
     }
@@ -172,6 +185,20 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         bridge.setWebsiteAvailabilityCallback { [weak self] available in
             DispatchQueue.main.async { self?.setWebsiteAvailable(available.boolValue) }
         }
+        bridge.setInfoPopoverCallback { [weak self] text, anchor in
+            self?.showInfoPopover(text, anchor: anchor?.cgRectValue)
+        }
+        bridge.setTopBarActionCallback { [weak self] title, description in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let title {
+                    self.topBarActionItem.title = title
+                    self.topBarActionItem.accessibilityLabel = "\(description): \(title)"
+                }
+                self.displaysTopBarAction = title != nil
+                self.scheduleChromeUpdate()
+            }
+        }
         bridge.setStickyHeaderColorCallback { [weak self] argb, isDark in
             let value = UInt32(bitPattern: argb.int32Value)
             let color = UIColor(
@@ -219,13 +246,59 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             onOfflineStatusChanged: { [weak self] offline in
                 DispatchQueue.main.async {
                     guard let self else { return }
-                    self.contentHostController.navigationItem.setRightBarButton(
-                        offline.boolValue ? self.offlineItem : nil,
-                        animated: true
-                    )
+                    self.isOffline = offline.boolValue
+                    if let title = self.navigationTitleView.accessibilityLabel {
+                        self.updateNavigationTitle(title)
+                    }
+                    self.scheduleChromeUpdate()
                 }
             }
         )
+    }
+
+    private func updateRightBarButtonItems(animated: Bool) {
+        let items = (isOffline ? [offlineItem] : []) + (displaysTopBarAction ? [topBarActionItem] : [])
+        let item = contentHostController.navigationItem
+        guard item.rightBarButtonItems ?? [] != items else { return }
+        item.setRightBarButtonItems(items, animated: animated)
+    }
+
+    @objc private func topBarActionTapped() {
+        bridge.performTopBarAction()
+    }
+
+    private func showInfoPopover(_ text: String, anchor: CGRect?) {
+        guard #available(iOS 26.0, *), presentedViewController == nil else { return }
+        let info = UIViewController()
+        info.modalPresentationStyle = .popover
+        guard let popover = info.popoverPresentationController else { return }
+        popover.delegate = self
+        if let anchor {
+            popover.permittedArrowDirections = .down
+            popover.sourceView = view
+            popover.sourceRect = view.convert(anchor, from: view.window)
+        } else {
+            popover.permittedArrowDirections = .up
+            popover.sourceItem = topBarActionItem
+        }
+
+        let label = UILabel()
+        label.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: nativeBodyFont(ofSize: 17))
+        label.numberOfLines = 0
+        label.text = text
+        label.translatesAutoresizingMaskIntoConstraints = false
+        info.view.addSubview(label)
+        let guide = info.view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 18),
+            label.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -18),
+            label.topAnchor.constraint(equalTo: guide.topAnchor, constant: 14),
+            label.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -14),
+        ])
+        let width = min(300, view.safeAreaLayoutGuide.layoutFrame.width - 44)
+        let size = label.sizeThatFits(CGSize(width: width - 36, height: .greatestFiniteMagnitude))
+        info.preferredContentSize = CGSize(width: width, height: ceil(size.height) + 28)
+        present(info, animated: true)
     }
 
     private func configureSplitView() {
@@ -244,6 +317,10 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         contentNavigationController.navigationBar.isTranslucent = true
         contentNavigationController.navigationBar.prefersLargeTitles = false
         contentNavigationController.navigationBar.titleTextAttributes = [.font: registerComposeTitleFont()]
+        navigationTitleView.navigationController = contentNavigationController
+        if #available(iOS 27.2, *) {
+            contentHostController.navigationItem.titleAlignment = .center
+        }
         contentHostController.navigationItem.titleView = navigationTitleView
         composeBackGesture.edges = .left
         composeBackGesture.cancelsTouchesInView = false
@@ -435,6 +512,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     private func updateNavigationTitle(_ title: String, backwards: Bool = false) {
         navigationTitleView.update(
             title: title,
+            // Keeps the title clear of the average and the offline icon on narrow screens
+            trailingInset: (title == AppSection.grades.title ? 110 : 16) + (isOffline ? 54 : 0),
             backwards: backwards,
             animated: view.window != nil && !contentNavigationController.isNavigationBarHidden
         )
@@ -637,11 +716,38 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         let leftBarButtonItem = sidebarVisible
             ? sidebarToggleItem
             : (compactChromeVisible && canNavigateBack ? composeBackItem : nil)
-        if contentHostController.navigationItem.leftBarButtonItem !== leftBarButtonItem {
-            contentHostController.navigationItem.setLeftBarButton(
-                leftBarButtonItem,
-                animated: animated && view.window != nil && !UIAccessibility.isReduceMotionEnabled
-            )
+        let item = contentHostController.navigationItem
+        let animateItems = animated && view.window != nil && !UIAccessibility.isReduceMotionEnabled
+        // UIKit interrupts the first transition if both sides change together
+        var staggerItems = animateItems
+        if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
+            staggerItems = false
+        }
+        let deferLeft = staggerItems && leftBarButtonItem == nil && item.rightBarButtonItems?.isEmpty == false
+        if !staggerItems || leftBarButtonItem != nil && pendingLeftRemoval {
+            pendingBarUpdate?.cancel()
+            pendingBarUpdate = nil
+        }
+        if pendingBarUpdate == nil && item.leftBarButtonItem !== leftBarButtonItem {
+            if !deferLeft {
+                item.setLeftBarButton(leftBarButtonItem, animated: animateItems)
+            }
+            if staggerItems && (deferLeft || leftBarButtonItem != nil) {
+                pendingLeftRemoval = deferLeft
+                let update = DispatchWorkItem { [weak self] in
+                    guard let self else { return }
+                    self.pendingBarUpdate = nil
+                    if deferLeft {
+                        self.contentHostController.navigationItem.setLeftBarButton(nil, animated: true)
+                    }
+                    self.scheduleChromeUpdate()
+                }
+                pendingBarUpdate = update
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14, execute: update)
+            }
+        }
+        if pendingBarUpdate == nil || pendingLeftRemoval {
+            updateRightBarButtonItems(animated: animateItems)
         }
         composeBackGesture.isEnabled = compactChromeVisible && canNavigateBack
         sidebarRevealGesture.isEnabled = sidebarVisible && !canNavigateBack
@@ -678,6 +784,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             let isRightBar = (traitCollection.verticalBarEdge == .trailing) == (traitCollection.layoutDirection == .leftToRight)
             contentHostController.additionalSafeAreaInsets.left = isRightBar ? 0 : -min(barMargin, view.safeAreaInsets.left)
             contentHostController.additionalSafeAreaInsets.right = isRightBar ? -min(barMargin, view.safeAreaInsets.right) : 0
+            navigationTitleView.centerOffset =
+                (contentHostController.additionalSafeAreaInsets.left - contentHostController.additionalSafeAreaInsets.right) / 2
         }
         bridge.verticalBarInsetReductionChanged(
             left: Double(-contentHostController.additionalSafeAreaInsets.left),
@@ -687,7 +795,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         let barSpacing = tabBar.subviews.map { tabBar.bounds.maxY - $0.frame.maxY }.min() ?? view.safeAreaInsets.bottom
         let barsBottom = bottomBarHeight + barSpacing
         contentHostController.additionalSafeAreaInsets.bottom = bottomBarHeight > 0 ? barsBottom - view.safeAreaInsets.bottom : 0
-        bridge.contentBottomBarInsetChanged(points: Double(barsBottom))
+        let toastLift = max(0, bottomBarHeight - view.safeAreaInsets.bottom)
+        bridge.contentBottomBarInsetChanged(points: Double(barsBottom), toastLift: Double(toastLift))
         storeUpdateBannerBottomConstraint?.constant = view.safeAreaInsets.bottom - barsBottom
     }
 
@@ -847,5 +956,11 @@ extension UIColor {
         traits.userInterfaceStyle == .dark
             ? .systemYellow.resolvedColor(with: traits)
             : UIColor(red: 0.85, green: 0.66, blue: 0.0, alpha: 1)
+    }
+}
+
+extension NativeChromeViewController: UIPopoverPresentationControllerDelegate {
+    func adaptivePresentationStyle(for controller: UIPresentationController) -> UIModalPresentationStyle {
+        .none
     }
 }

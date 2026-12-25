@@ -129,7 +129,7 @@ fun KSafeProvider.deviceSyncItems(viewModel: ViewModel): List<SyncItem> {
         syncItem("timetableNotificationsLookahead", LocalTimetableNotificationsLookahead.current, TimetableNotificationNotifier.isSupported),
         syncItem("timetableNotificationsNextWeekFrom", LocalTimetableNotificationsNextWeekFrom.current, TimetableNotificationNotifier.isSupported),
         syncItem("timetableNotificationsDetailLimit", LocalTimetableNotificationsDetailLimit.current, TimetableNotificationNotifier.isSupported),
-        syncItem("showGreetings", LocalShowGreetings.current),
+        syncItem("showGreetings", LocalShowGreetings.current) { if (it) viewModel.viewModelScope.launch { viewModel.loadIntervals() } },
         syncItem("showNewestGrades", LocalShowNewestGrades.current) { if (it) viewModel.viewModelScope.launch { viewModel.loadGradeCollections() } },
         syncItem("newestGradesCount", LocalNewestGradesCount.current),
         syncItem("showCurrentLesson", LocalShowCurrentLesson.current) {
