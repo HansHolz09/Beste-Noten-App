@@ -34,6 +34,7 @@ import com.hansholz.bestenotenapp.utils.weekOfYear
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
@@ -155,8 +156,159 @@ object DemoDataGenerator {
             "14:20" to "15:05",
         )
 
-    private val firstNames = listOf("Anna", "Ben", "Clara", "David", "Eva", "Finn", "Julia", "Lukas", "Mia", "Noah")
+    private val firstNames = listOf("Anna", "Ben", "Clara", "David", "Emma", "Finn", "Hannah", "Jonas", "Lina", "Lukas", "Mia", "Noah")
     private val lastNames = listOf("Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer")
+    private val adultFirstNames =
+        listOf("Andrea", "Anja", "Eva", "Henrik", "Jens", "Julia", "Katrin", "Lars", "Mara", "Miriam", "Nina", "Paul", "Sarah", "Stefan", "Timo", "Tobias")
+    private val teacherLastNames =
+        listOf(
+            "Arnold",
+            "Berger",
+            "Brandt",
+            "Dietrich",
+            "Falk",
+            "Hoffmann",
+            "Krause",
+            "Kühn",
+            "Lindner",
+            "Neumann",
+            "Peters",
+            "Roth",
+            "Seidel",
+            "Sommer",
+            "Thiele",
+            "Vogel",
+            "Winkler",
+            "Ziegler",
+        )
+
+    private val rooms =
+        mapOf(
+            "DE" to "112",
+            "MA" to "204",
+            "SU" to "108",
+            "EN" to "115",
+            "BIO" to "B12",
+            "CH" to "C03",
+            "PH" to "P07",
+            "GE" to "210",
+            "GEO" to "208",
+            "GRW" to "211",
+            "KU" to "K1",
+            "MU" to "M2",
+            "ETH" to "209",
+            "SPO" to "TH",
+            "INF" to "I05",
+            "TC" to "I04",
+        )
+
+    private val dayNotes =
+        listOf(
+            "Die Programmier-AG muss heute leider ausfallen.",
+            "Die Robotik-AG trifft sich heute erst um 15:15 Uhr.",
+            "Die Chorprobe findet heute in der Aula statt.",
+            "Heute findet ab 15:00 Uhr der Nachschreibetermin im Raum 100 statt.",
+            "Diese Woche entfällt der Nachschreibetermin.",
+            "Aufgrund einer Schulveranstaltung kann es heute vermehrt zu Ausfällen kommen.",
+            "Heute ist der Fotograf in der Mittagspause im Schulclub am Hauptstandort. Schülerinnen und Schüler, " +
+                "die sich noch nicht fotografieren lassen konnten, haben nun die Chance, dies nachzuholen.",
+            "Der Schulclub ist heute geschlossen.",
+            "Die Schulbibliothek hat heute bis 16:00 Uhr geöffnet.",
+            "Bitte denkt an die Rückgabe der unterschriebenen Elternbriefe.",
+        )
+
+    private val lessonEvents =
+        listOf(
+            "Der Unterricht findet heute in der Schulbibliothek statt.",
+            "Vorstellung der Gruppenarbeiten",
+            "Besuch eines Gastreferenten",
+            "Exkursion, Treffpunkt ist der Haupteingang",
+        )
+
+    private val topicsByGrade: List<Pair<IntRange, Map<String, List<String>>>> =
+        listOf(
+            4..6 to
+                mapOf(
+                    "DE" to listOf("Diktat", "Märchen", "Wortarten", "Steckbrief", "Satzglieder", "Fabeln", "Bildergeschichte", "Zeitformen"),
+                    "MA" to listOf("Bruchrechnung", "Schriftliche Division", "Flächeninhalt", "Koordinatensystem", "Einmaleins", "Größen umrechnen", "Symmetrie", "Rechengesetze"),
+                    "SU" to listOf("Wetter", "Verkehrszeichen", "Heimische Tiere", "Kartenkunde", "Gesunde Ernährung", "Wasserkreislauf"),
+                    "EN" to listOf("Vocabulary Unit 2", "My Family", "Simple Present", "At School", "Listening", "Daily Routine", "Simple Past", "Pets"),
+                    "BIO" to listOf("Säugetiere", "Vögel", "Aufbau der Blütenpflanze", "Fische", "Skelett und Muskeln", "Lebensraum Wald"),
+                    "GEO" to listOf("Deutschland im Überblick", "Maßstab", "Küste und Meer", "Alpen", "Landwirtschaft", "Himmelsrichtungen"),
+                    "GE" to listOf("Steinzeit", "Altes Ägypten", "Griechische Antike", "Römisches Reich", "Zeitleiste", "Olympische Spiele"),
+                    "KU" to listOf("Farbkreis", "Tierzeichnung", "Collage", "Fantasielandschaft", "Schriftgestaltung"),
+                    "MU" to listOf("Instrumentenkunde", "Liedvortrag", "Notenwerte", "Peter und der Wolf", "Rhythmus"),
+                    "SPO" to listOf("Weitsprung", "Bodenturnen", "50-m-Lauf", "Schwimmen", "Ballspiele", "Seilspringen"),
+                    "TC" to listOf("Textverarbeitung", "Werkstoffe", "Technisches Zeichnen", "Modellbau", "Sicheres Internet"),
+                ),
+            7..8 to
+                mapOf(
+                    "DE" to listOf("Balladen", "Inhaltsangabe", "Kommasetzung", "Buchvorstellung", "Argumentation", "Zeitungsartikel", "Konjunktiv", "Jugendroman"),
+                    "MA" to
+                        listOf(
+                            "Prozentrechnung",
+                            "Lineare Funktionen",
+                            "Satz des Thales",
+                            "Terme und Gleichungen",
+                            "Zinsrechnung",
+                            "Kreisberechnung",
+                            "Rationale Zahlen",
+                            "Wahrscheinlichkeit",
+                        ),
+                    "EN" to listOf("Vocabulary Unit 3", "Reading Comprehension", "London", "If-Clauses", "Listening", "Present Perfect", "The Passive", "A Letter to a Friend"),
+                    "BIO" to listOf("Atmung", "Blutkreislauf", "Verdauung", "Insekten", "Ernährung", "Sinnesorgane"),
+                    "CH" to listOf("Stoffeigenschaften", "Stofftrennung", "Verbrennung", "Metalle", "Periodensystem", "Luft"),
+                    "PH" to listOf("Lichtbrechung", "Stromkreis", "Kraft und Masse", "Dichte", "Druck", "Temperatur"),
+                    "GE" to listOf("Ritter und Burgen", "Reformation", "Französische Revolution", "Absolutismus", "Stadt im Mittelalter", "Dreißigjähriger Krieg"),
+                    "GEO" to listOf("Klimazonen", "Tropischer Regenwald", "Afrika", "Wüsten", "Nordamerika", "Vulkane"),
+                    "GRW" to listOf("Jugend und Recht", "Gemeinde und Stadtrat", "Taschengeld und Konsum", "Medien", "Kinderrechte"),
+                    "KU" to listOf("Zentralperspektive", "Porträt", "Stillleben", "Comic", "Tonarbeit"),
+                    "MU" to listOf("Dreiklänge", "Filmmusik", "Mozart", "Liedvortrag", "Jazz"),
+                    "SPO" to listOf("Hochsprung", "Volleyball", "75-m-Sprint", "Geräteturnen", "Handball", "Ausdauerlauf"),
+                    "INF" to listOf("Tabellenkalkulation", "Algorithmen", "Programmieren mit Scratch", "Präsentation", "Datenschutz"),
+                ),
+            9..10 to
+                mapOf(
+                    "DE" to listOf("Gedichtanalyse", "Erörterung", "Kurzgeschichten", "Buchvorstellung", "Rechtschreibung", "Dramenszene", "Sachtextanalyse", "Expressionismus"),
+                    "MA" to
+                        listOf(
+                            "Trigonometrie",
+                            "Quadratische Funktionen",
+                            "Sinussatz",
+                            "Stochastik",
+                            "Gleichungssysteme",
+                            "Potenzen und Wurzeln",
+                            "Satz des Pythagoras",
+                            "Körperberechnung",
+                        ),
+                    "EN" to listOf("Vocabulary Unit 4", "Essay: City Life", "Listening", "Australia", "Reported Speech", "Mediation", "Reading", "Globalisation"),
+                    "BIO" to listOf("Zellteilung", "Genetik", "Ökosystem Wald", "Immunsystem", "Mendelsche Regeln", "Nervensystem"),
+                    "CH" to listOf("Säuren und Basen", "Redoxreaktionen", "Alkane", "Atombau", "Titration", "Ionenbindung"),
+                    "PH" to listOf("Elektromagnetismus", "Magnetfelder", "Radioaktivität", "Optik", "Energieerhaltung", "Gleichförmige Bewegung"),
+                    "GE" to listOf("Weimarer Republik", "Industrialisierung", "Erster Weltkrieg", "Quellenanalyse", "Kalter Krieg", "Deutsche Teilung"),
+                    "GEO" to listOf("Stadtentwicklung", "Plattentektonik", "Klimawandel", "Europäische Union", "Asien", "Globale Handelswege"),
+                    "GRW" to listOf("Grundgesetz", "Gewaltenteilung", "Wahlrecht", "Soziale Marktwirtschaft", "Bundestag", "Strafrecht"),
+                    "KU" to listOf("Linolschnitt", "Plakatgestaltung", "Architektur", "Selbstporträt", "Fotografie"),
+                    "MU" to listOf("Musik der Romantik", "Songanalyse", "Musical", "Quintenzirkel", "Beethoven"),
+                    "SPO" to listOf("800-m-Lauf", "Volleyball", "Kugelstoßen", "Geräteturnen", "Basketball", "Badminton"),
+                    "INF" to listOf("Python-Projekt", "Datenbanken", "Webseite", "Netzwerke", "Verschlüsselung"),
+                ),
+            11..13 to
+                mapOf(
+                    "DE" to listOf("Faust I", "Lyrik der Romantik", "Materialgestütztes Schreiben", "Kafka: Der Prozess", "Sprachwandel", "Exilliteratur", "Gedichtvergleich"),
+                    "MA" to listOf("Kurvendiskussion", "Integralrechnung", "Vektoren", "Binomialverteilung", "Ebenengleichungen", "Exponentialfunktionen", "Hypothesentest"),
+                    "EN" to listOf("Shakespeare", "The American Dream", "Comment: Social Media", "Mediation", "Short Stories", "Great Britain Today", "Listening"),
+                    "BIO" to listOf("Proteinbiosynthese", "Evolution", "Fotosynthese", "Neurobiologie", "Populationsökologie", "Enzyme"),
+                    "CH" to listOf("Elektrochemie", "Chemisches Gleichgewicht", "Aromaten", "Kunststoffe", "Puffersysteme", "Reaktionsgeschwindigkeit"),
+                    "PH" to listOf("Elektrisches Feld", "Induktion", "Schwingungen und Wellen", "Quantenphysik", "Wechselstromkreis", "Kreisbewegung"),
+                    "GE" to listOf("Deutsches Kaiserreich", "Weimarer Verfassung", "Nationalsozialismus", "Kalter Krieg", "Friedliche Revolution", "Quellenanalyse"),
+                    "GEO" to listOf("Globalisierung", "Raumplanung", "Ressourcen und Nachhaltigkeit", "Demografischer Wandel", "Bodenarten", "Megastädte"),
+                    "GRW" to listOf("Wirtschaftspolitik", "Vereinte Nationen", "Parteiensystem", "Europäische Integration", "Demokratietheorien"),
+                    "KU" to listOf("Bildanalyse", "Bauhaus", "Impressionismus", "Plastik", "Mappe: Raum und Licht"),
+                    "ETH" to listOf("Utilitarismus", "Kant", "Gerechtigkeit", "Freiheit und Verantwortung", "Menschenbilder"),
+                    "SPO" to listOf("Volleyball", "Kugelstoßen", "Badminton", "5000-m-Lauf", "Fitnesstraining", "Tanz"),
+                ),
+        )
 
     private val subjectsByGrade: Map<Int, List<Pair<String, String>>> =
         mapOf(
@@ -294,6 +446,10 @@ object DemoDataGenerator {
         val weekPlan = mutableListOf<List<Subject>>()
         val groupsByYear = mutableMapOf<Int, List<Group>>()
         val leistungskurse = listOf(listOf("DE", "MA").random(), listOf("EN", "PH", "GE").random())
+        val teacherNames = adultFirstNames.shuffled() zip teacherLastNames.shuffled()
+        val currentWeek = now.plus(2, DateTimeUnit.DAY).let { day -> List(7) { day.plus(it + 1 - day.dayOfWeek.isoDayNumber, DateTimeUnit.DAY).toString() } }
+        val noSchoolDates = mutableListOf<String>()
+        val schoolDaysByYear = mutableMapOf<Int, List<LocalDate>>()
         val student =
             Student(
                 id = 4321,
@@ -317,15 +473,22 @@ object DemoDataGenerator {
                     intervals = null,
                 )
             years.add(year)
+            noSchoolDates += generateNoSchoolDatesForYear(year) - currentWeek.toSet()
+            val schoolDays =
+                List(from.daysUntil(minOf(to, now)).coerceAtLeast(0) + 1) { from.plus(it, DateTimeUnit.DAY) }
+                    .filter { it.dayOfWeek.isoDayNumber <= 5 && it.toString() !in noSchoolDates }
+                    .ifEmpty { listOf(from) }
+            schoolDaysByYear[year.id] = schoolDays
+            val topics = topicsByGrade.first { grade in it.first }.second
+            val remainingTopics = mutableMapOf<String, MutableList<String>>()
             val gradeSubjects = subjectsByGrade[minOf(grade, 11)] ?: subjectsByGrade[10]!!
             gradeSubjects.forEach { [name, local] ->
                 if (subjectMap[name] == null) {
-                    val firstName = firstNames.random()
-                    val lastName = lastNames.random()
+                    val [firstName, lastName] = teacherNames[(subjectId - 1) % teacherNames.size]
                     val teacher =
                         Teacher(
-                            id = 0,
-                            localId = "${firstName.take(1)}${lastName.take(1)}",
+                            id = subjectId,
+                            localId = lastName.take(3).uppercase(),
                             forename = firstName,
                             name = lastName,
                         )
@@ -356,31 +519,47 @@ object DemoDataGenerator {
                                 subjects = listOf(subjectMap.getValue(name)),
                             )
                         }
-                    gradeSubjects.flatMap { [name, _] ->
+                    gradeSubjects.flatMap { [name, local] ->
                         halfYears
-                            .map { LocalDate.parse(it.from) to minOf(LocalDate.parse(it.to), now) }
-                            .filter { [start, end] -> start <= end }
-                            .flatMap { [start, end] ->
-                                (
-                                    listOf(
-                                        "Klausur",
-                                    ) + List(listOf(0..1, 2..3, 4..6)[options.gradeAmount].random()) { listOf("Leistungskontrolle", "Mündlich", "Sonstige").random() }
-                                ).map { type ->
-                                    Triple(subjectMap.getValue(name), start.plus(Random.nextInt(start.daysUntil(end) + 1), DateTimeUnit.DAY), type)
+                            .map { interval -> schoolDays.filter { it.toString() in interval.from..interval.to } }
+                            .filter { it.isNotEmpty() }
+                            .flatMap { days ->
+                                List(1 + listOf(0..1, 2..3, 4..6)[options.gradeAmount].random()) { index ->
+                                    val type =
+                                        when {
+                                            local == "SPO" -> "Sonstige"
+                                            index == 0 -> "Klausur"
+                                            else -> listOf("Leistungskontrolle", "Mündlich", "Sonstige").random()
+                                        }
+                                    Triple(subjectMap.getValue(name), days.random(), type)
                                 }
                             }
                     }
                 } else {
                     List(listOf(15..30, 30..100, 100..150)[options.gradeAmount].random()) {
-                        Triple(
-                            gradeSubjects.random().let { subjectMap.getValue(it.first) },
-                            from.plus(Random.nextInt(from.daysUntil(minOf(to, now)).coerceAtLeast(0) + 1), DateTimeUnit.DAY),
-                            listOf("Klassenarbeit", "Test", "Mündlich", "Sonstige").random(),
-                        )
+                        val [name, local] = gradeSubjects.random()
+                        val type =
+                            when (local) {
+                                "DE", "MA", "EN" -> listOf("Klassenarbeit", "Test", "Mündlich", "Sonstige")
+                                "KU", "SPO" -> listOf("Sonstige")
+                                else -> listOf("Test", "Test", "Mündlich", "Sonstige")
+                            }.random()
+                        Triple(subjectMap.getValue(name), schoolDays.random(), type)
                     }
                 }
             entries.forEach { [subject, gradeDate, gradeType] ->
                 val teacher = subject.teachers?.first()
+                val subjectTopics = remainingTopics.getOrPut(subject.localId!!) { mutableListOf() }
+                if (subjectTopics.isEmpty()) subjectTopics += topics.getValue(subject.localId).shuffled()
+                val topic = subjectTopics.removeAt(0)
+                val gradeName =
+                    when {
+                        subject.localId in listOf("KU", "MU", "SPO") -> topic
+                        subject.localId == "EN" -> if (gradeType == "Mündlich") listOf("Presentation", "Role Play", "Mitarbeit").random() else topic
+                        gradeType == "Mündlich" -> listOf("Vortrag: $topic", "Mündliche Kontrolle: $topic", "Mitarbeit").random()
+                        gradeType == "Sonstige" -> listOf("Hausaufgabe: $topic", "Projekt: $topic", "Gruppenarbeit: $topic").random()
+                        else -> topic
+                    }
                 val interval = halfYears.first { gradeDate <= LocalDate.parse(it.to) }
                 val points = (subjectLevels.getValue(subject.name!!) + Random.nextInt(-options.variation, options.variation + 1)).coerceIn(0, 15)
                 val gradeValue = if (isSecondaryTwoYear) points.toString() else ((17 - points) / 3f).roundToInt().coerceIn(1, 6).toString()
@@ -402,7 +581,7 @@ object DemoDataGenerator {
                         id = collectionId++,
                         type = gradeType,
                         weighting = 0,
-                        name = "Name der Leistung",
+                        name = gradeName,
                         givenAt = gradeDate.toString(),
                         intervalId = interval.id,
                         subjectId = subject.id!!,
@@ -427,18 +606,25 @@ object DemoDataGenerator {
                 )
             }
             if (i == numYears - 1) {
-                repeat(5) {
-                    val lessonsCount = Random.nextInt(5, 9)
-                    val subjectsForDay = mutableListOf<Subject>()
-                    while (subjectsForDay.size < lessonsCount) {
-                        val subj = gradeSubjects.random().let { subjectMap[it.first]!! }
-                        subjectsForDay.add(subj)
-                        if (isSecondaryTwoUser && subjectsForDay.size < lessonsCount && Random.nextInt(100) < 80) {
-                            subjectsForDay.add(subj)
-                        }
-                    }
-                    weekPlan.add(subjectsForDay)
+                val lessonUnits =
+                    gradeSubjects
+                        .flatMap { [name, local] ->
+                            val subject = subjectMap.getValue(name)
+                            when {
+                                isSecondaryTwoUser && local in leistungskurse -> listOf(2, 2, 1)
+                                local in listOf("DE", "MA", "EN") -> if (isSecondaryTwoUser) listOf(2, 2) else listOf(2, 1, 1)
+                                isSecondaryTwoUser -> listOf(2)
+                                local == "GE" -> listOf(1, 1)
+                                local in listOf("GEO", "GRW", "MU") -> listOf(1)
+                                else -> listOf(2)
+                            }.map { subject to it }
+                        }.shuffled()
+                        .sortedByDescending { it.second }
+                val days = List(5) { mutableListOf<Pair<Subject, Int>>() }
+                lessonUnits.forEach { unit ->
+                    days.minBy { day -> day.sumOf { it.second } + if (day.any { it.first == unit.first }) 10 else 0 }.add(unit)
                 }
+                weekPlan += days.shuffled().map { day -> day.shuffled().flatMap { [subject, hours] -> List(hours) { subject } } }
             }
         }
         val timeTable =
@@ -448,9 +634,7 @@ object DemoDataGenerator {
                 validFrom = "?",
                 validTo = "?",
                 weeks = null,
-                noSchoolDates =
-                    years.flatMap(::generateNoSchoolDatesForYear) -
-                        now.plus(2, DateTimeUnit.DAY).let { day -> List(7) { day.plus(it + 1 - day.dayOfWeek.isoDayNumber, DateTimeUnit.DAY).toString() }.toSet() },
+                noSchoolDates = noSchoolDates,
                 lessons =
                     generateJournalWeek(
                         Clock.System
@@ -458,19 +642,20 @@ object DemoDataGenerator {
                             .toLocalDateTime(TimeZone.currentSystemDefault())
                             .date,
                         weekPlan,
-                    ).days?.flatMap { it.lessons.orEmpty() }?.map {
-                        TimeTableLesson(0, 0, it.nr, it.subject, null, it.teachers, it.rooms)
+                        options.grade,
+                    ).days?.flatMapIndexed { index, day ->
+                        day.lessons.orEmpty().map { TimeTableLesson(0, index + 1, it.nr, it.subject, null, it.teachers, it.rooms) }
                     },
             )
 
         val intervalsByYear = years.associate { year -> year.id to generateIntervalsForYear(year) }
-        val absencesByYear = years.associate { year -> year.id to generateAbsencesForYear(year, student, subjects, weekPlan, now) }
+        val absencesByYear = years.associate { year -> year.id to generateAbsencesForYear(year, student, subjects, weekPlan, schoolDaysByYear.getValue(year.id), now) }
 
         val dayStudentCountsByYear = mutableMapOf<Int, JournalDayStudentCount>()
         val lessonStudentCountsByYear = mutableMapOf<Int, JournalLessonStudentCount>()
         val lessonStudentBySlotByYear = mutableMapOf<Int, List<JournalLessonStudentBySlot>>()
         years.forEachIndexed { index, year ->
-            val attendanceData = generateAttendanceData(isCurrentYear = index == years.lastIndex)
+            val attendanceData = generateAttendanceData(schoolDaysByYear.getValue(year.id).size, weekPlan.sumOf { it.size }, isCurrentYear = index == years.lastIndex)
             dayStudentCountsByYear[year.id] = attendanceData.toDayStudentCount(student)
             lessonStudentCountsByYear[year.id] = attendanceData.toLessonStudentCount(student)
             lessonStudentBySlotByYear[year.id] = generateLessonStudentBySlot(student, weekPlan, attendanceData)
@@ -577,7 +762,7 @@ object DemoDataGenerator {
                     listOf(
                         Guardian(
                             id = 2345,
-                            forename = "Peter",
+                            forename = adultFirstNames.random(),
                             name = student.name ?: "",
                         ),
                     ),
@@ -609,121 +794,85 @@ object DemoDataGenerator {
     fun generateJournalWeek(
         date: LocalDate,
         weekPlan: List<List<Subject>>,
+        grade: Int,
         noSchoolDates: List<String> = emptyList(),
     ): JournalWeek {
         val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
-        val nowDate =
-            Clock.System
-                .now()
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-                .date
+        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val topics = topicsByGrade.first { grade in it.first }.second
         val days = mutableListOf<JournalDay>()
         weekPlan.forEachIndexed { dayIndex, plan ->
             val dayDate = monday.plus(dayIndex, DateTimeUnit.DAY)
             val dayRnd = Random.nextInt(100)
             val dayNotes =
-                when {
-                    dayRnd < 25 -> {
-                        listOf(
-                            JournalNote(
-                                description =
-                                    listOf(
-                                        "Die Programmier-AG muss heute leider ausfallen.",
-                                        "Die Informatik-AG muss heute leider ausfallen.",
-                                        "Die Robotik-AG muss heute leider ausfallen.",
-                                        "Heute findet ab 15:00 Uhr der Nachschreibetermin im Zimmer R100 statt.",
-                                        "Diese Woche entfällt der Nachschreibetermin.",
-                                        "Aufgrund einer Schulveranstaltung kann es heute vermehrt zu Ausfällen kommen.",
-                                    ).random(),
-                            ),
-                        )
-                    }
-
-                    dayRnd < 40 -> {
-                        listOf(
-                            JournalNote(
-                                description =
-                                    listOf(
-                                        "Die Programmier-AG muss heute leider ausfallen.",
-                                        "Die Informatik-AG muss heute leider ausfallen.",
-                                        "Die Robotik-AG muss heute leider ausfallen.",
-                                        "Heute findet ab 15 Uhr der Nachschreibetermin im Zimmer R100 statt.",
-                                        "Diese Woche entfällt der Nachschreibetermin.",
-                                        "Aufgrund einer Schulveranstaltung kann es heute vermehrt zu Ausfällen kommen.",
-                                    ).random(),
-                            ),
-                            JournalNote(
-                                description =
-                                    listOf(
-                                        "Heute ist der Fotograf in Mittagspause im Schulclub am Hauptstandort. Schülerinnen und Schüler, " +
-                                            "die sich noch nicht fotografieren lassen konnten, haben nun die Chance, dies nachzuholen.",
-                                        "Der Schulclub ist heute geschlossen.",
-                                    ).random(),
-                            ),
-                        )
-                    }
-
-                    else -> {
-                        emptyList()
-                    }
-                }
+                dayNotes
+                    .shuffled()
+                    .take(
+                        if (dayRnd < 25) {
+                            1
+                        } else if (dayRnd < 40) {
+                            2
+                        } else {
+                            0
+                        },
+                    ).map { JournalNote(description = it) }
             var previousSubject: Subject? = null
             var previousNotes: List<JournalNote> = emptyList()
             var previousRoom: Room? = null
+            var previousRndStatus = 0
             val lessons =
                 plan.mapIndexed { lessonIndex, subject ->
                     val slot = timeSlots[lessonIndex]
                     val isDoubleLesson = subject == previousSubject
-                    val rndStatus = Random.nextInt(100)
+                    val rndStatus = if (isDoubleLesson) previousRndStatus else Random.nextInt(100)
                     val status =
-                        if (dayDate < nowDate) {
+                        if (dayDate < now.date || (dayDate == now.date && LocalTime.parse(slot.second) <= now.time)) {
                             when {
-                                rndStatus < 90 -> "hold"
-                                rndStatus < 98 -> "canceled"
-                                else -> "initial"
-                            }
-                        } else if (dayDate > nowDate) {
-                            when {
-                                rndStatus < 85 -> "initial"
-                                rndStatus < 92 -> "planned"
-                                else -> "canceled"
+                                rndStatus < 6 -> "canceled"
+                                rndStatus < 8 -> "initial"
+                                else -> "hold"
                             }
                         } else {
                             when {
-                                rndStatus < 70 -> "hold"
-                                rndStatus < 80 -> "canceled"
-                                else -> "planned"
+                                rndStatus < 6 -> "canceled"
+                                rndStatus < 14 -> "planned"
+                                else -> "initial"
                             }
                         }
                     val rndNote = Random.nextInt(100)
+                    val isMainSubject = subject.localId in listOf("DE", "MA", "EN")
                     val notes =
                         when {
                             isDoubleLesson -> {
                                 previousNotes
                             }
 
-                            rndNote < 5 -> {
+                            status == "canceled" || subject.localId in listOf("KU", "SPO") -> {
+                                emptyList()
+                            }
+
+                            rndNote < 6 -> {
                                 listOf(
                                     JournalNote(
-                                        description = "Thema des Tests",
+                                        description = topics.getValue(subject.localId!!).random(),
                                         type = JournalNoteType(name = "Test", color = "#27F54D"),
                                     ),
                                 )
                             }
 
-                            rndNote < 8 -> {
+                            rndNote < 11 && (isMainSubject || grade >= 11) -> {
                                 listOf(
                                     JournalNote(
-                                        description = "Thema der Klassenarbeit",
-                                        type = JournalNoteType(name = "Klassenarbeit", color = "#F54927"),
+                                        description = topics.getValue(subject.localId!!).random(),
+                                        type = JournalNoteType(name = if (grade >= 11) "Klausur" else "Klassenarbeit", color = "#F54927"),
                                     ),
                                 )
                             }
 
-                            rndNote < 10 -> {
+                            rndNote in 11..13 -> {
                                 listOf(
                                     JournalNote(
-                                        description = "In dieser Stunde findet irgendein besonderes Ereignis statt",
+                                        description = lessonEvents.random(),
                                         type = JournalNoteType(name = "Ereignis"),
                                     ),
                                 )
@@ -734,14 +883,15 @@ object DemoDataGenerator {
                             }
                         }
                     val room =
-                        if (isDoubleLesson) {
-                            previousRoom!!
-                        } else {
-                            Room(id = lessonIndex, localId = "R${Random.nextInt(100, 300)}")
+                        when {
+                            isDoubleLesson -> previousRoom!!
+                            subject.localId != "SPO" && Random.nextInt(20) == 0 -> Random.nextInt(101, 120).let { Room(id = it, localId = it.toString()) }
+                            else -> Room(id = subject.id!!, localId = rooms.getValue(subject.localId!!))
                         }
                     previousSubject = subject
                     previousNotes = notes
                     previousRoom = room
+                    previousRndStatus = rndStatus
 
                     JournalLesson(
                         id = "demo-$dayIndex-$lessonIndex",
@@ -825,13 +975,16 @@ object DemoDataGenerator {
         )
     }
 
-    private fun generateAttendanceData(isCurrentYear: Boolean): DemoAttendanceData {
-        val schoolDays = if (isCurrentYear) Random.nextInt(72, 138) else Random.nextInt(170, 196)
-        val lessonsPerDay = Random.nextInt(5, 8)
-        val lessonCount = (schoolDays * lessonsPerDay + Random.nextInt(-8, 13)).coerceAtLeast(1)
+    private fun generateAttendanceData(
+        schoolDays: Int,
+        lessonsPerWeek: Int,
+        isCurrentYear: Boolean,
+    ): DemoAttendanceData {
+        val lessonsPerDay = lessonsPerWeek / 5
+        val lessonCount = schoolDays * lessonsPerWeek / 5
 
-        val notPresentDaysWithAbsence = if (isCurrentYear) Random.nextInt(1, 8) else Random.nextInt(2, 13)
-        val notPresentDaysWithoutAbsence = Random.nextInt(0, if (isCurrentYear) 3 else 5)
+        val notPresentDaysWithAbsence = (if (isCurrentYear) Random.nextInt(1, 8) else Random.nextInt(2, 13)).coerceAtMost(schoolDays / 10)
+        val notPresentDaysWithoutAbsence = Random.nextInt(0, 3).coerceAtMost(schoolDays / 50)
 
         var notPresentLessonsWithAbsence =
             (notPresentDaysWithAbsence * lessonsPerDay + Random.nextInt(0, lessonsPerDay + 2))
@@ -924,6 +1077,7 @@ object DemoDataGenerator {
         student: Student,
         subjects: List<Subject>,
         weekPlan: List<List<Subject>>,
+        schoolDays: List<LocalDate>,
         nowDate: LocalDate,
     ): List<Absence> {
         val fromDate = LocalDate.parse(year.from)
@@ -934,16 +1088,6 @@ object DemoDataGenerator {
             val safeLessonIndex = lessonIndex.coerceIn(0, timeSlots.lastIndex)
             val slot = timeSlots[safeLessonIndex]
             return "${slot.first}:00" to "${slot.second}:00"
-        }
-
-        fun randomSchoolDay(): LocalDate {
-            val span = fromDate.daysUntil(toDate).coerceAtLeast(1)
-            var date = fromDate.plus(Random.nextInt(span + 1), DateTimeUnit.DAY)
-            while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY) {
-                date = date.plus(1, DateTimeUnit.DAY)
-                if (date > toDate) date = date.minus(3, DateTimeUnit.DAY)
-            }
-            return date
         }
 
         fun addSchoolDays(
@@ -962,13 +1106,14 @@ object DemoDataGenerator {
         }
 
         val entries = mutableListOf<Absence>()
-        val entriesCount = Random.nextInt(20, 30)
+        val previousSchoolDays = schoolDays.filter { it < nowDate.minus(nowDate.dayOfWeek.isoDayNumber + 2, DateTimeUnit.DAY) }.ifEmpty { schoolDays }
+        val entriesCount = Random.nextInt(7, 14)
         repeat(entriesCount) { index ->
             val id = (year.id * 1000) + index + 1
             val teacher = teacherPool.random()
 
             val kindRoll = Random.nextInt(100)
-            val startDate = randomSchoolDay()
+            val startDate = previousSchoolDays.random()
             val from: String
             val to: String
             when {
@@ -1079,7 +1224,7 @@ object DemoDataGenerator {
                     from = "$referenceDate 00:00:00",
                     to = "$fullDayTo 23:59:59",
                     recordedAt = "${referenceDate.minus(1, DateTimeUnit.DAY)} 07:20:00",
-                    type = AbsenceType(id = 1, name = "Krankheit", default = 0, editableAs = "absence"),
+                    type = AbsenceType(id = 1, name = "Krank", default = 0, editableAs = "absence"),
                     teacher = teacher,
                     student = student,
                     verificationRecordedAt = "$referenceDate 08:00:00",

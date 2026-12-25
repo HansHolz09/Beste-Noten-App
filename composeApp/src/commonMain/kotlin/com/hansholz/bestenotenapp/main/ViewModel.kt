@@ -1271,7 +1271,7 @@ class ViewModel : ViewModel() {
         val nr = targetDate.weekNr
         if (isDemoAccount.value) {
             val cachedWeek = if (useCached) journalWeeks.firstOrNull { it.first == nr }?.second else null
-            val week = cachedWeek ?: DemoDataGenerator.generateJournalWeek(targetDate, demoWeekPlan, currentTimetable.value?.noSchoolDates.orEmpty())
+            val week = cachedWeek ?: DemoDataGenerator.generateJournalWeek(targetDate, demoWeekPlan, level.value!!.id, currentTimetable.value?.noSchoolDates.orEmpty())
             if (cachedWeek == null) {
                 delay(1.seconds)
                 journalWeeks.removeAll { it.first == nr }
