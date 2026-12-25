@@ -200,6 +200,7 @@ class ViewModel : ViewModel() {
     val mediumExpandedDrawerState = mutableStateOf(DrawerState(DrawerValue.Open))
 
     val user = mutableStateOf<User?>(null)
+    val cachedUser = mutableStateOf<User?>(null)
     val level = mutableStateOf<Level?>(null)
     val levelsByYear = mutableStateMapOf<Int, Level>()
     val studentGroupsByYear = mutableStateMapOf<Int, List<Group>>()
@@ -1479,6 +1480,9 @@ class ViewModel : ViewModel() {
             }
         }
         viewModelScope.launch {
+            runIgnoringErrors { cachedUser.value = readBesteSchuleCache("user") }
+        }
+        viewModelScope.launch {
             TimetableNotificationEngine.freshWeeks.collect { [student, weeks] ->
                 if (student != studentId.value) return@collect
                 val loadedAt = Clock.System.now().toEpochMilliseconds()
@@ -1501,6 +1505,7 @@ class ViewModel : ViewModel() {
         dataGeneration++
         journalWeekRequests.clear()
         user.value = null
+        cachedUser.value = null
         subjects.clear()
         gradeCollections.clear()
         allGradeCollectionsLoaded.value = false

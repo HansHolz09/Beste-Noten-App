@@ -142,17 +142,15 @@ class GreetingContext(
 ) {
     val today = now.date
     val time = SimpleTime(now.hour, now.minute)
-    val year = viewModel.user.value?.year
+    private val user = viewModel.user.value ?: viewModel.cachedUser.value
+    val year = user?.year
     val stage = viewModel.level.value?.secondaryStage()
     val isSekTwo = stage == SecondaryStage.TWO
     val step = if (isSekTwo) 1f else 0.3f
     val good = if (isSekTwo) 7f else 3f
     val exam = if (isSekTwo) strings.exam else strings.classTest
     val holidayNames = strings.holidays
-    val state =
-        viewModel.user.value
-            ?.school
-            ?.state
+    val state = user?.school?.state
     val yearStart = parseDateOrNull(year?.from)
     val yearEnd = parseDateOrNull(year?.to)
     val freeDates = noSchoolDates?.filter { yearStart != null && yearEnd != null && it in yearStart..yearEnd }?.takeIf { it.isNotEmpty() }

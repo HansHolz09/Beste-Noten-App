@@ -73,7 +73,7 @@ fun SettingsProvider(
     viewModel: ViewModel,
     content: @Composable () -> Unit,
 ) = kSafeProviderCompose {
-    val role = viewModel.user.value?.role
+    val role = (viewModel.user.value ?: viewModel.cachedUser.value)?.role
     val backgroundEnabledState = remember { mutableStateOf(get("backgroundEnabled", true)) }
     val scrollZoomAnimationEnabledState = remember { mutableStateOf(get("scrollZoomAnimationEnabled", getPlatform() == Platform.ANDROID)) }
     val hapticsEnabledState = remember { mutableStateOf(get("hapticsEnabled", hapticsEnabledByDefault())) }

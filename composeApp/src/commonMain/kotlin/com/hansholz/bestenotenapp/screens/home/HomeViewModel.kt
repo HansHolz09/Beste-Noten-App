@@ -38,6 +38,7 @@ import com.hansholz.bestenotenapp.screens.home.greetings.GreetingHistory
 import com.hansholz.bestenotenapp.screens.home.greetings.GreetingLine
 import com.hansholz.bestenotenapp.screens.home.greetings.URGENT_GREETING_WEIGHT
 import com.hansholz.bestenotenapp.screens.home.greetings.greetings
+import com.hansholz.bestenotenapp.screens.home.greetings.helloGreetings
 import com.hansholz.bestenotenapp.screens.home.greetings.isMeaningful
 import com.hansholz.bestenotenapp.screens.home.greetings.line
 import com.hansholz.bestenotenapp.screens.home.greetings.loadGreetingStrings
@@ -186,7 +187,7 @@ class HomeViewModel(
         try {
             val studentId = viewModel.studentId.value
             val student =
-                viewModel.user.value
+                (viewModel.user.value ?: viewModel.cachedUser.value)
                     ?.students
                     ?.find { it.id.toString() == studentId } ?: return@withLock
             if (isNew) introGreeting = null
@@ -207,6 +208,7 @@ class HomeViewModel(
             }
             val now = Clock.System.now().toLocalDateTime(currentTimeZone)
             if (greetingHistory.studentId != studentId) {
+                noSchoolDates = viewModel.getCachedNoSchoolDates()
                 greetingHistory =
                     kSafeProvider(viewModel.kSafe) { get("greetingHistory", GreetingHistory()) }.takeIf { it.studentId == studentId && !viewModel.isDemoAccount.value }
                         ?: GreetingHistory(studentId)
@@ -250,15 +252,17 @@ class HomeViewModel(
                         }
 
                     suspend fun updated(line: GreetingLine?) =
-                        greetings.find { it.texts.key == line?.key?.substringBefore(":") && it.id == line.id && it.weight > 0 }?.let {
-                            context.line(it, getStringArray(it.texts), line!!.key.substringAfter(":").toInt())
-                        }
+                        (greetings + context.helloGreetings(isHolidays = false, isFreeDay = false, hasStarted = false, isBreak = false))
+                            .find { it.texts.key == line?.key?.substringBefore(":") && it.id == line.id && it.weight > 0 }
+                            ?.let {
+                                context.line(it, getStringArray(it.texts), line!!.key.substringAfter(":").toInt())
+                            }
 
                     val [helloGreetings, otherGreetings] = greetings.partition { it.texts.key.startsWith("greeting_hello") }
                     val [recentHellos, recentLines] = greetingHistory.recent.partition { it.startsWith("greeting_hello") }
                     val urgentGreetings = otherGreetings.filter { it.weight == URGENT_GREETING_WEIGHT && !isLoading }
                     val shownLine = shown.find { !it.isHello }
-                    val hello = updated(shown.find { it.isHello }).takeIf { !isNew } ?: context.randomLine(helloGreetings, recentHellos.takeLast(5))
+                    val hello = updated(shown.find { it.isHello }).takeIf { !isNew && !isOffline } ?: context.randomLine(helloGreetings, recentHellos.takeLast(5))
                     val line =
                         context.randomLine(urgentGreetings, recentLines)
                             ?: context.randomLine(urgentGreetings, emptyList())

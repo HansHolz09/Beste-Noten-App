@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -60,6 +61,7 @@ import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -368,12 +370,14 @@ fun Home(
             }
         }
 
+        var greetingClicks by remember { mutableIntStateOf(0) }
         if (showGreetings) {
             val time by rememberCurrentSimpleTime()
             LaunchedEffect(time, formats, gradeWeightings, roundHalfYears, showOnlyRelevantData, homeworkEnabled, homeworkRevision) {
                 snapshotFlow {
                     listOf(
                         viewModel.user.value,
+                        viewModel.cachedUser.value,
                         viewModel.level.value,
                         viewModel.studentGroupsByYear.toMap(),
                         viewModel.isUsingOfflineCache.value,
@@ -579,9 +583,8 @@ fun Home(
                                             style = typography.bodyLarge,
                                         )
                                     } else {
-                                        EnhancedAnimatedContent(homeViewModel.greeting, contentKey = { lines -> lines.map { it.key to it.id } }) { lines ->
-                                            Text(
-                                                text = lines.joinToString("\n\n") { it.text },
+                                        EnhancedAnimatedContent(greetingClicks to homeViewModel.greeting, contentKey = { it.first }) { [_, lines] ->
+                                            Column(
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
@@ -600,13 +603,30 @@ fun Home(
                                                                     homeworkEnabled = homeworkEnabled,
                                                                     isNew = true,
                                                                 )
+                                                                greetingClicks++
                                                             }
                                                             vibrator.enhancedVibrateN(EnhancedVibrations.SPIN)
                                                         },
-                                                textAlign = TextAlign.Center,
-                                                fontFamily = FontFamilies.Schoolbell,
-                                                style = typography.titleLarge,
-                                            )
+                                            ) {
+                                                listOf(true, false).forEach { isHello ->
+                                                    EnhancedAnimatedContent(
+                                                        targetState = lines.find { it.isHello == isHello },
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        transitionSpec = { fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
+                                                        contentKey = { line -> line?.let { it.key to it.id } },
+                                                    ) { line ->
+                                                        if (line != null) {
+                                                            Text(
+                                                                text = if (!isHello && lines.size > 1) "\n${line.text}" else line.text,
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                textAlign = TextAlign.Center,
+                                                                fontFamily = FontFamilies.Schoolbell,
+                                                                style = typography.titleLarge,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
