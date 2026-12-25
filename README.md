@@ -19,30 +19,34 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 ## Funktionen
 - Direkte Anmeldung mit Benutzername/E-Mail und Passwort inklusive Zwei-Faktor-Authentifizierung sowie alternative Anmeldung über Private-Access-Token oder den Browser
 - Demo-Account zum Ausprobieren der App
-- Startseite mit Tagesübersicht, aktuellen Noten und dem Jahresfortschritt
-- Einfache Notenübersicht mit Möglichkeit zum Ansehen der Noten-Historien und konfigurierbarer Durchschnittsberechnung
+- Startseite mit frei anordenbaren Karten für Tagesübersicht, aktuelle Noten und Jahresfortschritt sowie Begrüßungen passend zu Noten und Stundenplan
+- Einfache Notenübersicht mit Möglichkeit zum Ansehen der Noten-Historien, konfigurierbarer Durchschnittsberechnung und Gesamtschnitt
+- Abiturrechner für die Sekundarstufe 2 mit Prognose, Zielrechner und Punkteplanung (für Gymnasien in Sachsen mit vollständigen Regeln, für andere Schularten und Bundesländer vereinfacht)
 - Noten als gelesen bestätigen bei Elternkonten
 - Noten-Diagramme mit Gesamtdurchschnitt zum Vergleich der verschiedenen Schuljahre
 - Übersichtliche Stundenplan-Ansicht mit Vertretungsplan-Änderungen, Abwesenheits-Einträgen und aktuellen Tagesnotizen
 - Alternative Blockansicht für den Stundenplan (in Sek. 2 automatisch aktiv) mit automatischer Ausfilterung unnötiger Stunden
-- Digitales Hausaufgabenheft mit anpassbaren Eintragsarten und Farben, verschiebbaren Einträgen sowie optionaler Google-Kalender-Synchronisierung, auch beim Zurückkehren in die App
+- Digitales Hausaufgabenheft mit anpassbaren Eintragsarten und Farben, verschiebbaren Einträgen sowie optionaler Google-Kalender-Synchronisierung mit mehreren Erinnerungen pro Eintrag
 - Übersicht aktueller Fächer und Lehrer mit ihren Abkürzungen
 - Integrierte beste.schule-Webseite für alle weiteren Funktionen, direkt angemeldet und optional an das App-Design angepasst, mit Direktlinks auf der Startseite
 - Jahresinformationen zu Halbjahres-Zeiträumen, Ferien und verbleibenden Schultagen sowie Abwesenheits-Statistiken inklusive Heatmap zur Anwesenheit nach Stunden
 - Dialoge zum Einsehen der Unterrichtszeiten sowie Account- und Schuldaten
 - Direkte Unterstützung zum Wechsel des Schuljahres
-- Import/Export von App-Einstellungen, Hausaufgaben-Eintragstypen und Noten-Gewichtungen sowie der Noten mit Möglichkeit zur späteren Ansicht ohne beste.schule-Account
+- Import/Export von App-Einstellungen, Hausaufgaben-Eintragstypen, Noten-Gewichtungen und Abiturrechner sowie der Noten mit Möglichkeit zur späteren Ansicht ohne beste.schule-Account
 - Optionale Synchronisierung von App-Einstellungen, Noten-Gewichtungen, Eintragstypen und Abiturrechner zwischen mehreren Geräten über Google Drive
 - Vollständiger Offline-Modus dank Caching mit automatischem Wechsel bei Serverausfällen
-- Adaptives Material-3-Expressive-Design auf allen Plattformen mit dynamisch generierten Hintergrundbildern
+- Adaptives Material-3-Expressive-Design auf allen Plattformen und Bildschirmgrößen, vom Smartphone über Foldables wie das iPhone Duo bis zum Desktop, mit dynamisch generierten Hintergrundbildern
 - Native Bedienelemente mit Liquid Glass auf iOS/iPadOS 26+
 - Schöne Animationen und Übergänge
 - Immersives haptisches Feedback auf unterstützten Geräten
 - Unterstützung von Bedienungshilfen wie VoiceOver und TalkBack
 - Benachrichtigungen über neue Noten mit anpassbarem Überprüfungsintervall für Android und iOS/iPadOS (auf iOS/iPadOS bestimmt das System den tatsächlichen Prüfzeitpunkt)
-- Optionale biometrische Authentifizierung bei jedem Start der App auf Android, iOS und unterstützten Desktop-Geräten
+- Benachrichtigungen über Stundenplanänderungen wie Ausfälle, Vertretungen und Raumwechsel für Android
+- Schnellzugriff auf Noten, Stundenplan und beste.schule-Webseite über das App-Symbol auf Android und iOS/iPadOS
+- Optionale biometrische Authentifizierung bei jedem Start der App auf Android, iOS/iPadOS und unterstützten Desktop-Geräten
 - Native Desktop-Apps (u. a. über GraalVM) mit plattformspezifischem Rechtsklickmenü
-- Einige Anpassungsmöglichkeiten
+- Verfügbar auf Deutsch und Englisch
+- Viele weitere Anpassungsmöglichkeiten
 - und mehr...
 
 
@@ -82,7 +86,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 
 
 ## Genutzte Bibliotheken und Plugins
-- [Ktor Client](https://github.com/ktorio/ktor) - Apache 2.0 - Zugriff auf Api von beste.schule
+- [Ktor Client](https://github.com/ktorio/ktor) - Apache 2.0 - Zugriff auf die API von beste.schule
 - [Kotlin Multiplatform OIDC](https://github.com/kalinjul/kotlin-multiplatform-oidc) - Apache 2.0 - OpenID Connect Unterstützung für Authentifizierung über beste.schule
 - [KSafe](https://github.com/ioannisa/KSafe) - Apache 2.0 - Speichern von Einstellungen und Anmeldedaten
 - [KoalaPlot Core](https://github.com/koalaplot/koalaplot-core) - MIT - Diagramm-Bibliothek
@@ -109,9 +113,9 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 ## Bauen/Starten der App
 
 1. Klone den Quellcode
-2. Öffne ihn mit [Android Studio](https://developer.android.com/studio) oder [Intellij IDEA](https://www.jetbrains.com/idea/download)
-3. Zum bauen bzw. starten der iOS/iPadOS App öffne `/iosApp` in XCode (Nur unter macOS)
-4. Starte eine beliebige Konfiguration in Android Studio/Intellij IDEA:
+2. Öffne ihn mit [Android Studio](https://developer.android.com/studio) oder [IntelliJ IDEA](https://www.jetbrains.com/idea/download)
+3. Zum Bauen bzw. Starten der iOS/iPadOS-App öffne `/iosApp` in Xcode (nur unter macOS)
+4. Starte eine beliebige Konfiguration in Android Studio/IntelliJ IDEA:
     - Run Desktop App / `./gradlew run`
     - Run Web App / `./gradlew wasmJsBrowserDevelopmentRun`
     - Run Android App

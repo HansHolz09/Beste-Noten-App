@@ -18,31 +18,35 @@ This cross-platform client for beste.schule makes everyday school life more orga
 
 ## Features
 - Direct login with username/email and password, including two-factor authentication, with alternative login via private access token or browser
-- Demo account to try out the app
-- Home page with daily overview, current grades, and annual progress
-- Simple grade overview with the option to view grade history and configurable average calculation
+- Demo account to try out the app, customizable by long-pressing or right-clicking (e.g. grade level and federal state)
+- Home page with freely arrangeable cards for daily overview, current grades, and annual progress, plus greetings based on grades and timetable
+- Simple grade overview with the option to view grade history, configurable average calculation, and overall average
+- Abitur calculator for upper secondary school with forecast, target calculator, and points planning (complete rules for Gymnasium schools in Saxony, simplified for other school types and federal states)
 - Mark grades as read when using a guardian account
 - Grade charts with overall average for comparing different school years
 - Clear timetable view with substitute teacher schedule changes, absence entries, and current daily notes
 - Alternative block view for the timetable (automatically enabled in upper secondary school) with automatic filtering of unnecessary lessons
-- Digital homework planner with customizable entry types and colors, movable entries and optional Google Calendar synchronization including when returning to the app
+- Digital homework planner with customizable entry types and colors, movable entries, and optional Google Calendar synchronization with multiple reminders per entry
 - Overview of current subjects and teachers with their abbreviations
 - Integrated beste.schule website for all other features, signed in automatically and optionally adapted to the app design, with direct links on the home page
 - Annual information on half-year periods, holidays and remaining school days, as well as absence statistics including a heatmap of attendance by lesson
 - Dialogs for viewing lesson times as well as account and school data
 - Direct support for changing the school year
-- Import/export of app settings, homework entry types and grade weightings as well as grades with the option to view them later without a beste.schule account
+- Import/export of app settings, homework entry types, grade weightings, and the Abitur calculator as well as grades with the option to view them later without a beste.schule account
 - Optional synchronization of app settings, grade weightings, entry types and the Abitur calculator between multiple devices via Google Drive
 - Full offline mode thanks to caching with automatic switching during server outages
-- Adaptive Material 3 Expressive design on all platforms with dynamically generated background images
+- Adaptive Material 3 Expressive design on all platforms and screen sizes, from phones and foldables such as the iPhone Duo to desktops, with dynamically generated background images
 - Native controls with Liquid Glass on iOS/iPadOS 26+
 - Beautiful animations and transitions
 - Immersive haptic feedback on supported devices
 - Support for accessibility features such as VoiceOver and TalkBack
 - Notifications for new grades with a customizable check interval for Android and iOS/iPadOS (on iOS/iPadOS, the system determines when checks actually run)
-- Optional biometric authentication on every app launch for Android, iOS, and supported desktop devices
+- Notifications for timetable changes such as cancellations, substitutions, and room changes on Android
+- Quick access to grades, timetable, and the beste.schule website from the app icon on Android and iOS/iPadOS
+- Optional biometric authentication on every app launch for Android, iOS/iPadOS, and supported desktop devices
 - Native desktop apps (including via GraalVM) with platform-specific context menus
-- Some customization options
+- Available in German and English
+- Many more customization options
 - and more...
 
 
@@ -57,7 +61,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 <details>
     <summary>iOS/iPadOS</summary>
     <img src="screenshots/ios.png" height="500"/>
-    <img src="screenshots/ipados.png" height="500">
+    <img src="screenshots/ipados.png" height="500"/>
 </details>
 
 <details>
