@@ -48,8 +48,8 @@ composeMultiplatformIos = "1.14.0-alpha01"
 
 # App configurations
 appName = "Beste-Noten-App"
-appVersion = "4.1.0"
-appVersionCode = "15"
+appVersion = "5.0.0"
+appVersionCode = "16"
 android-compileSdk = "37"
 android-compileSdkMinor = "2"
 android-minSdk = "24"
