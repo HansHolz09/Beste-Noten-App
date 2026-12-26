@@ -7,6 +7,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import platform.CoreHaptics.CHHapticEngine
+import platform.Foundation.NSArgumentDomain
+import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
 import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIImpactFeedbackGenerator
@@ -90,4 +92,25 @@ actual fun hapticsEnabledByDefault(): Boolean = IosHaptics.isSupported
 // The "System Haptics" switch in the sound settings, which UIKit reads without public API
 private val soundPreferences by lazy { NSUserDefaults(suiteName = "com.apple.preferences.sounds") }
 
-actual fun systemHapticsEnabled(): Boolean = (soundPreferences.objectForKey("effects-haptic") as? NSNumber)?.boolValue ?: true
+private var nativeHapticsEnabled = true
+
+actual fun systemHapticsEnabled(): Boolean {
+    if (!nativeHapticsEnabled) overrideSystemHaptics(false)
+    return ((soundPreferences.objectForKey("effects-haptic") as? NSNumber)?.boolValue ?: true)
+        .also { if (!nativeHapticsEnabled) overrideSystemHaptics(true) }
+}
+
+internal fun setNativeHapticsEnabled(enabled: Boolean) {
+    if (nativeHapticsEnabled == enabled) return
+    nativeHapticsEnabled = enabled
+    overrideSystemHaptics(!enabled)
+}
+
+// UIKit's controls have no API to mute their haptics, but follow the system switch, which the argument domain overrides for this process only
+private fun overrideSystemHaptics(disabled: Boolean) {
+    val defaults = NSUserDefaults.standardUserDefaults
+    val arguments = defaults.volatileDomainForName(NSArgumentDomain) - "effects-haptic"
+    defaults.setVolatileDomain(if (disabled) arguments + ("effects-haptic" to false) else arguments, NSArgumentDomain)
+    // UIKit caches the switch and doesn't observe this change on real devices, but re-reads it on this notification
+    NSNotificationCenter.defaultCenter.postNotificationName("UIAccessibilityForceTouchStatusChangedNotification", `object` = null)
+}

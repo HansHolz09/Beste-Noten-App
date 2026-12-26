@@ -28,6 +28,7 @@ import com.hansholz.bestenotenapp.components.NativeSlider
 import com.hansholz.bestenotenapp.components.NativeSwitch
 import com.hansholz.bestenotenapp.components.NativeTimePicker
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedNativeTextInputProvider
+import com.hansholz.bestenotenapp.components.enhanced.setNativeHapticsEnabled
 import com.hansholz.bestenotenapp.components.hideNativeSwitches
 import com.hansholz.bestenotenapp.components.hideVisibleNativeDateTimePickers
 import com.hansholz.bestenotenapp.components.nativeDropdownIcon
@@ -186,6 +187,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                             onCanNavigateBackChanged = { canNavigateBack -> nativeBridge?.canNavigateBackChanged(canNavigateBack) },
                             onOfflineStatusChanged = { offline -> nativeBridge?.offlineStatusChanged(offline) },
                             onAnimationsEnabledChanged = { enabled -> nativeBridge?.updateAnimationsEnabled(enabled) },
+                            onNativeHapticsEnabledChanged = { enabled -> setNativeHapticsEnabled(enabled) },
                         )
                     }
                 }

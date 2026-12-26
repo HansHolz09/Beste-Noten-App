@@ -82,6 +82,7 @@ fun App(
     onCanNavigateBackChanged: (Boolean) -> Unit = {},
     onOfflineStatusChanged: (Boolean) -> Unit = {},
     onAnimationsEnabledChanged: (Boolean) -> Unit = {},
+    onNativeHapticsEnabledChanged: (Boolean) -> Unit = {},
 ) {
     KSafeBiometrics.defaultTitle = stringResource(Res.string.authenticate)
 
@@ -110,6 +111,10 @@ fun App(
                     }
                     LaunchedEffect(viewModel.isUsingOfflineCache.value) {
                         onOfflineStatusChanged(viewModel.isUsingOfflineCache.value)
+                    }
+                    val nativeHapticsEnabled = LocalHapticsEnabled.current.value || !LocalNativeComponentsEnabled.current.value
+                    LaunchedEffect(nativeHapticsEnabled) {
+                        onNativeHapticsEnabledChanged(nativeHapticsEnabled)
                     }
 
                     val backgroundCapture =
