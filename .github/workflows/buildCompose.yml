@@ -830,6 +830,7 @@ jobs:
       GOOGLE_CLIENT_ID_DESKTOP: ${{ secrets.GOOGLE_CLIENT_ID_DESKTOP }}
       GOOGLE_CLIENT_SECRET_DESKTOP: ${{ secrets.GOOGLE_CLIENT_SECRET_DESKTOP }}
       QUICK_BUILD: ${{ inputs.quick_build }}
+      SIGN_MACOS: ${{ !inputs.quick_build && secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.MACOS_NOTARY_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -857,13 +858,68 @@ jobs:
         with:
           node-version: ${{ inputs.node_version }}
 
+      - name: Setup macOS signing certificate
+        id: signing
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.10
+        with:
+          certificate-base64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          certificate-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+
+      - name: Configure macOS signing and notarization
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        shell: bash
+        env:
+          KEYCHAIN: ${{ steps.signing.outputs.keychain-path }}
+          NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"Developer ID Application: \(.*\)"$/\1/p' | head -n1)"
+          [ -n "$IDENTITY" ] || { echo "No Developer ID Application certificate found."; exit 1; }
+
+          (umask 077; printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary-key.p8")
+
+          GRADLE_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GRADLE_HOME"
+          {
+            echo
+            echo "compose.desktop.mac.sign=true"
+            echo "compose.desktop.mac.signing.identity=$IDENTITY"
+            echo "compose.desktop.mac.signing.keychain=$KEYCHAIN"
+            echo "compose.desktop.mac.notarization.apiKey=$RUNNER_TEMP/notary-key.p8"
+            echo "compose.desktop.mac.notarization.apiKeyId=$NOTARY_KEY_ID"
+            echo "compose.desktop.mac.notarization.apiIssuer=$NOTARY_ISSUER_ID"
+          } >> "$GRADLE_HOME/gradle.properties"
+
       - name: Build DMG (Apple Silicon)
         run: |
           set -e
-          ./gradlew :${MODULE_PATH}:packageReleaseDmg
+          if [ "$SIGN_MACOS" = "true" ]; then
+            ./gradlew :${MODULE_PATH}:notarizeReleaseDmg
+          else
+            ./gradlew :${MODULE_PATH}:packageReleaseDmg
+          fi
           mkdir -p artifacts
           DMG=$(find "${MODULE_PATH}/build" -type f -name "*.dmg" | head -n1)
           cp "$DMG" "artifacts/macos-x64.dmg"
+
+      - name: Verify macOS signature and notarization
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG="$(find artifacts -type f -name "*.dmg" | head -n1)"
+          MOUNT="$RUNNER_TEMP/dmg-verify"
+          mkdir -p "$MOUNT"
+          xcrun stapler validate "$DMG"
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MOUNT"
+          trap 'hdiutil detach "$MOUNT" -quiet || true' EXIT
+          APP="$(find "$MOUNT" -maxdepth 1 -type d -name "*.app" | head -n1)"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          spctl --assess --type execute --verbose=2 "$APP"
 
       - name: Smoke test macOS app
         if: ${{ inputs.run_smoke_tests }}
@@ -952,6 +1008,7 @@ jobs:
       GOOGLE_CLIENT_ID_DESKTOP: ${{ secrets.GOOGLE_CLIENT_ID_DESKTOP }}
       GOOGLE_CLIENT_SECRET_DESKTOP: ${{ secrets.GOOGLE_CLIENT_SECRET_DESKTOP }}
       QUICK_BUILD: ${{ inputs.quick_build }}
+      SIGN_MACOS: ${{ !inputs.quick_build && secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.MACOS_NOTARY_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -964,13 +1021,68 @@ jobs:
           setup-gradle: 'true'
           setup-node: 'true'
 
+      - name: Setup macOS signing certificate
+        id: signing
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.10
+        with:
+          certificate-base64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          certificate-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+
+      - name: Configure macOS signing and notarization
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        shell: bash
+        env:
+          KEYCHAIN: ${{ steps.signing.outputs.keychain-path }}
+          NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"Developer ID Application: \(.*\)"$/\1/p' | head -n1)"
+          [ -n "$IDENTITY" ] || { echo "No Developer ID Application certificate found."; exit 1; }
+
+          (umask 077; printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary-key.p8")
+
+          GRADLE_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GRADLE_HOME"
+          {
+            echo
+            echo "compose.desktop.mac.sign=true"
+            echo "compose.desktop.mac.signing.identity=$IDENTITY"
+            echo "compose.desktop.mac.signing.keychain=$KEYCHAIN"
+            echo "compose.desktop.mac.notarization.apiKey=$RUNNER_TEMP/notary-key.p8"
+            echo "compose.desktop.mac.notarization.apiKeyId=$NOTARY_KEY_ID"
+            echo "compose.desktop.mac.notarization.apiIssuer=$NOTARY_ISSUER_ID"
+          } >> "$GRADLE_HOME/gradle.properties"
+
       - name: Build DMG (Apple Silicon)
         run: |
           set -e
-          ./gradlew :${MODULE_PATH}:packageGraalvmDmg
+          if [ "$SIGN_MACOS" = "true" ]; then
+            ./gradlew :${MODULE_PATH}:notarizeGraalvmDmg
+          else
+            ./gradlew :${MODULE_PATH}:packageGraalvmDmg
+          fi
           mkdir -p artifacts
           DMG=$(find "${MODULE_PATH}/build" -type f -name "*.dmg" | head -n1)
           cp "$DMG" "artifacts/macos-arm64.dmg"
+
+      - name: Verify macOS signature and notarization
+        if: ${{ env.SIGN_MACOS == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG="$(find artifacts -type f -name "*.dmg" | head -n1)"
+          MOUNT="$RUNNER_TEMP/dmg-verify"
+          mkdir -p "$MOUNT"
+          xcrun stapler validate "$DMG"
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MOUNT"
+          trap 'hdiutil detach "$MOUNT" -quiet || true' EXIT
+          APP="$(find "$MOUNT" -maxdepth 1 -type d -name "*.app" | head -n1)"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          spctl --assess --type execute --verbose=2 "$APP"
 
       - name: Smoke test macOS app
         if: ${{ inputs.run_smoke_tests }}

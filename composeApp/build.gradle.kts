@@ -245,6 +245,7 @@ nucleus.application {
         macOS {
             iconFile.set(project.file("src/desktopMain/icons/icon.icns"))
             layeredIconDir.set(layout.projectDirectory.dir("../iosApp/iosApp/Beste-Noten-App.icon"))
+            bundleID = "dev.hansholz.bestenotenapp"
             dockName = appName
             packageBuildVersion = libs.versions.appVersionCode.get()
             minimumSystemVersion =
@@ -268,6 +269,7 @@ nucleus.application {
                 title = "$appName $appVersion"
                 badgeIcon = iconFile
                 iconSize = 128
+                sign = signing.sign.get()
             }
         }
     }

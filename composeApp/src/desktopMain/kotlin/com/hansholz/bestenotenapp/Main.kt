@@ -45,7 +45,6 @@ import com.hansholz.bestenotenapp.utils.appLanguageTag
 import dev.hansholz.advancedmenubar.DefaultMacMenuBar
 import dev.hansholz.advancedmenubar.NativeTextContextMenuProvider
 import dev.nucleusframework.aot.runtime.AotRuntime
-import dev.nucleusframework.core.runtime.NucleusApp
 import dev.nucleusframework.core.runtime.SingleInstanceManager
 import dev.nucleusframework.graalvm.GraalVmInitializer
 import dev.nucleusframework.window.DecoratedWindowDefaults
@@ -74,10 +73,10 @@ fun main() {
     System.setProperty("java.awt.headless", "false")
     GraalVmInitializer.initialize()
     Locale.setDefault(Locale.forLanguageTag(appLanguageTag(listOf(Locale.getDefault().toLanguageTag()))))
-    System.setProperty("ksafe.jvm.keyVault", "software") // because no signed macOS app
+    System.setProperty("ksafe.jvm.keyVault", "software") // because not every macOS build is signed
     Graphics.fontCacheLimit = 32 shl 20 // Skia's 2 MB default is too small for retina glyphs, so animated text keeps getting re-rasterized
     Graphics.fontCacheCountLimit = 8192
-    FileKit.init(NucleusApp.appId)
+    FileKit.init("Beste-Noten-App")
     taoApplication {
         val backNavigationInput =
             remember {
@@ -164,7 +163,7 @@ fun main() {
                         var navController by remember { mutableStateOf<NavController?>(null) }
                         val uriHandler = LocalUriHandler.current
                         DefaultMacMenuBar(
-                            appName = NucleusApp.appId,
+                            appName = "Beste-Noten-App",
                             onSettingsClick = {
                                 scope.launch {
                                     navController?.takeIf { it.graph.findNode(Fragment.Settings.route) != null }?.navigate(Fragment.Settings.route) { launchSingleTop = true }
