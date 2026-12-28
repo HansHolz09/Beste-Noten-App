@@ -31,6 +31,12 @@
     <string name="message_google_unreachable">Google ist gerade nicht erreichbar.</string>
     <string name="message_google_connect_failed">Google konnte nicht verbunden werden</string>
     <string name="message_google_connect_failed_reason">Google konnte nicht verbunden werden: %1$s</string>
+    <string name="message_google_login_cancelled">Die Anmeldung wurde abgebrochen.</string>
+    <string name="message_google_login_denied">Der Zugriff wurde verweigert.</string>
+    <string name="message_google_login_invalid">Die Anmeldung ist ungültig oder abgelaufen. Bitte melde dich erneut an.</string>
+    <string name="message_google_login_failed">Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
+    <string name="message_google_login_blocked">Die Anmeldung ist für dieses Konto gesperrt.</string>
+    <string name="message_google_login_browser">Der Browser konnte nicht geöffnet werden.</string>
     <string name="message_google_login_timeout">Zeitüberschreitung bei der Anmeldung.</string>
     <string name="message_google_permissions_missing">Nicht alle benötigten Berechtigungen erteilt.</string>
     <string name="message_google_account_mismatch">Die App ist bereits mit einem anderen Google-Konto verbunden. Wähle dasselbe Konto oder deaktiviere zuerst die andere Google-Synchronisierung.</string>

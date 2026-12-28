@@ -1,10 +1,17 @@
 package com.hansholz.bestenotenapp.google
 
 import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.language_tag
 import bestenotenapp.composeapp.generated.resources.message_google_account_mismatch
 import bestenotenapp.composeapp.generated.resources.message_google_connect_failed
 import bestenotenapp.composeapp.generated.resources.message_google_connect_failed_reason
 import bestenotenapp.composeapp.generated.resources.message_google_connection_expired
+import bestenotenapp.composeapp.generated.resources.message_google_login_blocked
+import bestenotenapp.composeapp.generated.resources.message_google_login_browser
+import bestenotenapp.composeapp.generated.resources.message_google_login_cancelled
+import bestenotenapp.composeapp.generated.resources.message_google_login_denied
+import bestenotenapp.composeapp.generated.resources.message_google_login_failed
+import bestenotenapp.composeapp.generated.resources.message_google_login_invalid
 import bestenotenapp.composeapp.generated.resources.message_google_login_timeout
 import bestenotenapp.composeapp.generated.resources.message_google_permissions_missing
 import bestenotenapp.composeapp.generated.resources.message_google_unreachable
@@ -136,12 +143,30 @@ class KSafeGoogleAuthProvider(
             throw MissingGoogleAuthException(getString(Res.string.message_google_unreachable))
         } catch (e: Exception) {
             throw MissingGoogleAuthException(
-                e.message?.let { getString(Res.string.message_google_connect_failed_reason, it) } ?: getString(Res.string.message_google_connect_failed),
+                e.loginFailureReason()?.let { getString(Res.string.message_google_connect_failed_reason, it) }
+                    ?: getString(Res.string.message_google_connect_failed),
             )
         } finally {
             request.cancel()
             // Frees the port of the local server for the next attempt
             if (getPlatform() == Platform.DESKTOP) withContext(NonCancellable) { request.join() }
+        }
+    }
+
+    private suspend fun Exception.loginFailureReason(): String? {
+        if (getString(Res.string.language_tag) != "de") return message
+        if (this is OpenIdConnectException.AuthenticationCancelled) return getString(Res.string.message_google_login_cancelled)
+        if (cause is IOException) return getString(Res.string.message_google_unreachable)
+        val code = (this as? OpenIdConnectException.UnsuccessfulTokenRequest)?.errorResponse?.error?.name ?: message?.trim()?.lowercase()
+        return when (code) {
+            "authentication cancelled", "authentication canceled", "authentification cancelled", "user_cancelled" -> getString(Res.string.message_google_login_cancelled)
+            "access_denied", "access denied", "consent_required" -> getString(Res.string.message_google_login_denied)
+            "admin_policy_enforced", "org_internal" -> getString(Res.string.message_google_login_blocked)
+            "invalid_grant", "bad_verification_code", "invalid state", "invalid nonce", "login_required" -> getString(Res.string.message_google_login_invalid)
+            "timeout", "timed out", "authentication timed out" -> getString(Res.string.message_google_login_timeout)
+            "server_error", "temporarily_unavailable", "network_error" -> getString(Res.string.message_google_unreachable)
+            "desktop does not support browse action" -> getString(Res.string.message_google_login_browser)
+            else -> if (this is OpenIdConnectException) getString(Res.string.message_google_login_failed) else message
         }
     }
 
