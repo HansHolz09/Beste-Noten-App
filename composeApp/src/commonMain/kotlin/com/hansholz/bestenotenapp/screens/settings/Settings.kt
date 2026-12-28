@@ -1247,12 +1247,11 @@ fun Settings(
                             vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                         },
                         position = PreferencePosition.Bottom,
-                        trailingContent =
-                            if (settingsViewModel.homeworkSyncInProgress) {
-                                { CircularWavyProgressIndicator(Modifier.size(32.dp)) }
-                            } else {
-                                null
-                            },
+                        trailingContent = {
+                            EnhancedAnimatedVisibility(settingsViewModel.homeworkSyncInProgress) {
+                                CircularWavyProgressIndicator(Modifier.size(24.dp))
+                            }
+                        },
                     )
                 }
             }
@@ -1570,12 +1569,11 @@ fun Settings(
                                     vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                                 },
                                 position = PreferencePosition.Middle,
-                                trailingContent =
-                                    if (settingsViewModel.deviceSyncInProgress) {
-                                        { CircularWavyProgressIndicator(Modifier.size(32.dp)) }
-                                    } else {
-                                        null
-                                    },
+                                trailingContent = {
+                                    EnhancedAnimatedVisibility(settingsViewModel.deviceSyncInProgress) {
+                                        CircularWavyProgressIndicator(Modifier.size(24.dp))
+                                    }
+                                },
                             )
                             PreferenceItem(
                                 modifier = Modifier.padding(horizontal = 16.dp),
