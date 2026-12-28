@@ -15,7 +15,7 @@ import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-internal const val HOMEWORK_SYNC_SCHEMA_VERSION = 2
+internal const val HOMEWORK_SYNC_SCHEMA_VERSION = 3
 internal const val MAX_HOMEWORK_REMINDERS = 5
 
 @Serializable
@@ -45,6 +45,7 @@ data class HomeworkEntry(
     val reminderAt: LocalDateTime? = null,
     val color: Int? = null,
     val additionalReminders: List<LocalDateTime> = emptyList(),
+    val studentId: String? = null,
 )
 
 @Serializable
@@ -132,6 +133,7 @@ fun HomeworkEntry.hasManualOrigin(): Boolean = source == HomeworkSource.USER && 
 fun HomeworkEntry.stableSyncHash(): String =
     listOf(
         localId,
+        studentId.orEmpty(),
         title,
         description.orEmpty(),
         type.value,

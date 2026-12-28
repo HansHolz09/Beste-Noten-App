@@ -25,7 +25,7 @@ class LoginViewModel : ViewModel() {
         loginError = null
     }
 
-    var chooseStudentDialog by mutableStateOf<Pair<Boolean, List<Student>?>>(false to null)
+    var students by mutableStateOf(emptyList<Student>())
     var chosenStudent by mutableStateOf<String?>(null)
 
     override fun onCleared() {

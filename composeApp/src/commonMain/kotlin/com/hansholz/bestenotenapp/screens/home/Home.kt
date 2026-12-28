@@ -129,6 +129,7 @@ import bestenotenapp.composeapp.generated.resources.home_website_hint
 import bestenotenapp.composeapp.generated.resources.home_website_timetable
 import bestenotenapp.composeapp.generated.resources.home_year_choose
 import bestenotenapp.composeapp.generated.resources.home_year_selected
+import bestenotenapp.composeapp.generated.resources.login_choose_student_title
 import bestenotenapp.composeapp.generated.resources.nav_grades
 import bestenotenapp.composeapp.generated.resources.nav_home
 import bestenotenapp.composeapp.generated.resources.nav_subjects_and_teachers
@@ -189,6 +190,7 @@ import com.composables.icons.materialsymbols.rounded.Timelapse
 import com.composables.icons.materialsymbols.rounded.Trending_up
 import com.composables.icons.materialsymbols.rounded.Workspace_premium
 import com.hansholz.bestenotenapp.api.models.GradeCollection
+import com.hansholz.bestenotenapp.components.AdaptiveTopBarAction
 import com.hansholz.bestenotenapp.components.GradeValueBox
 import com.hansholz.bestenotenapp.components.InsetAwareBringIntoViewSpec
 import com.hansholz.bestenotenapp.components.MasonryItem
@@ -240,6 +242,7 @@ import com.hansholz.bestenotenapp.screens.grades.abitur.abiTenths
 import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
 import com.hansholz.bestenotenapp.screens.grades.abitur.formatTenths
 import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
+import com.hansholz.bestenotenapp.screens.login.ChooseStudentDialog
 import com.hansholz.bestenotenapp.screens.website.BesteSchuleWebsite
 import com.hansholz.bestenotenapp.screens.website.isBesteSchuleWebViewSupported
 import com.hansholz.bestenotenapp.theme.FontFamilies
@@ -286,6 +289,12 @@ fun Home(
 ) {
     with(sharedTransitionScope) {
         val homeViewModel = viewModel { HomeViewModel(viewModel) }
+
+        val students =
+            viewModel.user.value
+                ?.students
+                .orEmpty()
+        var showStudentDialog by remember { mutableStateOf(false) }
 
         ReviewAfterDismiss(
             visible = homeViewModel.isStatsDialogShown || homeViewModel.isTimesDialogShown || homeViewModel.isAccountSchoolDialogShown,
@@ -424,6 +433,24 @@ fun Home(
                     )
                 }
             },
+            actions = {
+                if (students.size > 1) {
+                    val student = students.firstOrNull { it.id.toString() == viewModel.studentId.value }
+                    val name = student?.forename?.takeIf { it.isNotBlank() } ?: student?.name ?: stringResource(Res.string.login_choose_student_title)
+                    val limit =
+                        when {
+                            !isCompactWindow -> 12
+                            viewModel.isUsingOfflineCache.value -> 5
+                            else -> 9
+                        }
+                    AdaptiveTopBarAction(
+                        text = if (name.length > limit) name.take(limit - 1) + "…" else name,
+                        description = stringResource(Res.string.login_choose_student_title),
+                        onClick = { showStudentDialog = true },
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                }
+            },
             sideMenuExpanded = viewModel.mediumExpandedDrawerState.value.isOpen,
             hazeState = viewModel.hazeBackgroundState1,
         ) { innerPadding, topAppBarBackground ->
@@ -539,10 +566,9 @@ fun Home(
                         MasonryItem("switch-to-current-year") {
                             EnhancedAnimatedVisibility(
                                 visible =
-                                    viewModel.user.value
+                                    viewModel.canWrite && viewModel.user.value
                                         ?.config
-                                        ?.yearId
-                                        ?.let { true } ?: false,
+                                        ?.yearId != null,
                                 enter = fadeIn() + expandVertically(),
                                 exit = fadeOut() + shrinkVertically(),
                             ) {
@@ -1602,7 +1628,7 @@ fun Home(
                                 }
                             }
                         }
-                        if (!viewModel.isDemoAccount.value) {
+                        if (!viewModel.isDemoAccount.value && viewModel.canWrite) {
                             MasonryItem("year-selection") {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 20.dp),
@@ -1632,6 +1658,17 @@ fun Home(
         StatsDialog(viewModel, homeViewModel)
         TimesDialog(viewModel, homeViewModel)
         AccountSchoolDialog(viewModel, homeViewModel)
-        YearSelectionDialog(viewModel, homeViewModel)
+        if (viewModel.canWrite) YearSelectionDialog(viewModel, homeViewModel)
+        if (students.size > 1) {
+            ChooseStudentDialog(
+                visible = showStudentDialog,
+                students = students,
+                currentStudent = viewModel.studentId.value,
+                onDismissRequest = { showStudentDialog = false },
+            ) {
+                showStudentDialog = false
+                viewModel.viewModelScope.launch { viewModel.switchStudent(it) }
+            }
+        }
     }
 }

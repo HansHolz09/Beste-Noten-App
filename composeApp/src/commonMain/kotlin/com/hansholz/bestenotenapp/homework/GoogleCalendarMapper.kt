@@ -18,7 +18,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-fun HomeworkEntry.toGoogleCalendarEvent(studentId: String?): GoogleCalendarEvent {
+fun HomeworkEntry.toGoogleCalendarEvent(): GoogleCalendarEvent {
     val timeZone = TimeZoneContext.System.currentTimeZone()
     val start =
         if (dueDateTime == null) {
@@ -40,7 +40,7 @@ fun HomeworkEntry.toGoogleCalendarEvent(studentId: String?): GoogleCalendarEvent
         transparency = "transparent",
         visibility = "private",
         reminders = toGoogleReminders(timeZone),
-        extendedProperties = GoogleCalendarExtendedProperties(privateProperties = toPrivateProperties(studentId)),
+        extendedProperties = GoogleCalendarExtendedProperties(privateProperties = toPrivateProperties()),
     )
 }
 
@@ -62,6 +62,7 @@ fun GoogleCalendarEvent.toHomeworkEntryOrNull(): HomeworkEntry? {
     val reminderMetadata = metadata.takeUnless { reminders?.overrides.isNullOrEmpty() }.orEmpty()
     return HomeworkEntry(
         localId = localId,
+        studentId = metadata["studentId"],
         title = metadata["title"] ?: summary.orEmpty(),
         description = description?.ifEmpty { null } ?: metadata["description"],
         type = metadata["type"]?.let(::HomeworkType) ?: HomeworkType.HOMEWORK,
@@ -119,7 +120,7 @@ private fun HomeworkEntry.eventSummary(): String =
         "$subjectName: $title"
     }
 
-private fun HomeworkEntry.toPrivateProperties(studentId: String?): Map<String, String?> =
+private fun HomeworkEntry.toPrivateProperties(): Map<String, String?> =
     buildMap {
         put("app", "beste-noten-app")
         put("schemaVersion", HOMEWORK_SYNC_SCHEMA_VERSION.toString())

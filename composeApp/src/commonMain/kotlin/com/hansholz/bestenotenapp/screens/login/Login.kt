@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -143,11 +144,11 @@ import com.hansholz.bestenotenapp.utils.resolve
 import dev.chrisbanes.haze.hazeSource
 import eu.anifantakis.lib.ksafe.biometrics.KSafeBiometrics
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -231,11 +232,10 @@ fun Login(
             isLoading = { loginViewModel.isLoading = it },
             applySettings = { timetableBlockViewEnabled = it },
             onNavigateHome = onNavigateHome,
-            chooseStudent = { students, callback ->
+            chooseStudent = { students ->
                 loginViewModel.chosenStudent = null
-                loginViewModel.chooseStudentDialog = true to students
-                while (loginViewModel.chosenStudent == null) delay(100.milliseconds)
-                callback(loginViewModel.chosenStudent!!)
+                loginViewModel.students = students
+                snapshotFlow { loginViewModel.chosenStudent }.filterNotNull().first()
             },
             handleToken = handleToken,
         )
@@ -714,7 +714,13 @@ fun Login(
         topAppBarBackground(innerPadding.calculateTopPadding())
     }
 
-    ChooseStudentDialog(loginViewModel)
+    ChooseStudentDialog(
+        visible = loginViewModel.students.isNotEmpty(),
+        students = loginViewModel.students,
+    ) {
+        loginViewModel.chosenStudent = it
+        loginViewModel.students = emptyList()
+    }
     DemoOptionsDialog(
         visible = demoOptionsVisible,
         options = demoOptions,

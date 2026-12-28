@@ -951,7 +951,7 @@ private fun HomeworkEntry.movedTo(
         newDayHomeworkEntry(date, title, description, type)
     } else {
         newLessonHomeworkEntry(date, lesson, timetableId, title, description, type)
-    }.copy(localId = localId, status = status, createdAt = createdAt, color = color)
+    }.copy(localId = localId, studentId = studentId, status = status, createdAt = createdAt, color = color)
 
 @Composable
 private fun HomeworkTypeEditorDialog(

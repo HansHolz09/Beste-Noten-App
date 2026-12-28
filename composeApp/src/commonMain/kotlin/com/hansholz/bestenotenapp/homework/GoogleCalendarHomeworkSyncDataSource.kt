@@ -15,7 +15,6 @@ import org.jetbrains.compose.resources.getString
 
 class GoogleCalendarHomeworkSyncDataSource(
     private val api: GoogleCalendarApi,
-    private val studentIdProvider: () -> String?,
 ) {
     suspend fun getOrCreateCalendar(preferredCalendarId: String?): GoogleCalendar {
         val calendars = mutableListOf<GoogleCalendarListEntry>()
@@ -82,7 +81,7 @@ class GoogleCalendarHomeworkSyncDataSource(
         entry: HomeworkEntry,
         mapping: CalendarSyncMapping?,
     ): CalendarSyncMapping {
-        val event = entry.toGoogleCalendarEvent(studentIdProvider())
+        val event = entry.toGoogleCalendarEvent()
         val eventId =
             mapping?.googleEventId
                 ?: loadManagedEvents(calendarId, entry.localId)

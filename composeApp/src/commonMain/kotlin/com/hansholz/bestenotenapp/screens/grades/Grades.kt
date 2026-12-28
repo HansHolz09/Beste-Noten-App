@@ -564,7 +564,7 @@ fun Grades(
                                                         }
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                                             val grade = collection.grades?.getOrNull(0)
-                                                            val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
+                                                            val notRead = grade?.read == false && viewModel.canMarkGradesAsRead && showReadMarking
                                                             ListItem(
                                                                 modifier = Modifier.weight(1f),
                                                                 supportingContent = {
@@ -868,7 +868,7 @@ fun Grades(
                                                             }
                                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                                 val grade = collection.grades?.getOrNull(0)
-                                                                val notRead = grade?.read == false && viewModel.user.value?.role == "guardian" && showReadMarking
+                                                                val notRead = grade?.read == false && viewModel.canMarkGradesAsRead && showReadMarking
                                                                 ListItem(
                                                                     supportingContent = {
                                                                         Column {
@@ -1608,7 +1608,7 @@ fun Grades(
                                                             controlVisible = settingsControlsVisible,
                                                             nativeControlFadeIn = true,
                                                         )
-                                                        if (viewModel.user.value?.role == "guardian") {
+                                                        if (viewModel.canMarkGradesAsRead) {
                                                             settingsToggleItem(
                                                                 checked = showReadMarking,
                                                                 onCheckedChange = {

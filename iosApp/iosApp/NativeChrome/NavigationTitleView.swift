@@ -48,7 +48,7 @@ final class NavigationTitleView: UIView {
             barGuide = navigationController.view.layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
         }
         NSLayoutConstraint.activate([
-            leadingGuide.leadingAnchor.constraint(equalTo: barGuide.leadingAnchor, constant: 64),
+            leadingGuide.leadingAnchor.constraint(equalTo: barGuide.leadingAnchor),
             centerConstraint,
             labels.centerYAnchor.constraint(equalTo: centerYAnchor),
             labels.widthAnchor.constraint(equalTo: guide.widthAnchor),
@@ -67,7 +67,7 @@ final class NavigationTitleView: UIView {
         incomingLabel.font = font
         incomingLabel.textColor = .label
         incomingLabel.lineBreakMode = .byTruncatingTail
-        incomingLabel.adjustsFontSizeToFitWidth = true
+        incomingLabel.adjustsFontSizeToFitWidth = title != AppSection.home.title
         incomingLabel.minimumScaleFactor = 0.75
         incomingLabel.text = title
         incomingLabel.isAccessibilityElement = false
@@ -80,7 +80,7 @@ final class NavigationTitleView: UIView {
             centerConstraint,
             trailingConstraint,
             incomingLabel.centerYAnchor.constraint(equalTo: labels.centerYAnchor),
-            incomingLabel.leadingAnchor.constraint(greaterThanOrEqualTo: leadingGuide.leadingAnchor),
+            incomingLabel.leadingAnchor.constraint(greaterThanOrEqualTo: leadingGuide.leadingAnchor, constant: title == AppSection.home.title ? 16 : 64),
         ])
         UIView.performWithoutAnimation { labels.layoutIfNeeded() }
         titleLabel = incomingLabel

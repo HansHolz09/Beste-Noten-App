@@ -175,6 +175,9 @@ class ViewModel : ViewModel() {
     private val besteSchuleAuth = BesteSchuleAuth(authClient, kSafe, authToken)
 
     val studentId = mutableStateOf<String?>(null)
+    private val readOnlyToken = mutableStateOf(kSafeProvider(kSafe) { get("readOnlyToken", false) })
+    val canWrite get() = !readOnlyToken.value
+    val canMarkGradesAsRead get() = canWrite && user.value?.role == "guardian"
     val isBesteSchuleNotReachable = mutableStateOf(false)
     val isUsingOfflineCache = mutableStateOf(false)
     val isBesteSchuleDown = mutableStateOf(false)
@@ -186,8 +189,9 @@ class ViewModel : ViewModel() {
     private val homeworkRepository =
         KSafeHomeworkRepository(
             kSafe,
-            GoogleCalendarHomeworkSyncDataSource(GoogleCalendarApi(httpClient, googleAuthProvider)) { studentId.value },
+            GoogleCalendarHomeworkSyncDataSource(GoogleCalendarApi(httpClient, googleAuthProvider)),
             homeworkSyncSettings,
+            studentId = { if (isDemoAccount.value) "demo" else studentId.value },
             canAutoSync = { !isUsingOfflineCache.value },
         )
 
@@ -288,7 +292,7 @@ class ViewModel : ViewModel() {
 
     fun onForeground() {
         viewModelScope.launch { syncDevices() }
-        if (isDemoAccount.value || studentId.value == null ||
+        if (studentId.value == null ||
             !homeworkSyncSettings.homeworkEnabled || !homeworkSyncSettings.googleSyncEnabled ||
             foregroundHomeworkSyncJob?.isActive == true
         ) {
@@ -524,11 +528,12 @@ class ViewModel : ViewModel() {
     private suspend inline fun <reified T> readBesteSchuleCache(key: String): T? {
         if (!offlineCacheAvailable) return null
         val student = studentId.value ?: return null
+        val generation = dataGeneration
         return withContext(Dispatchers.Default) {
             readStoredBesteSchuleCache(student, key)?.let {
                 runCatching { cacheJson.decodeFromString<T>(it) }.getOrNull()
             }
-        }
+        }?.takeIf { generation == dataGeneration }
     }
 
     private suspend inline fun <reified T> writeBesteSchuleCache(
@@ -547,38 +552,36 @@ class ViewModel : ViewModel() {
         crossinline request: suspend () -> T,
     ): T? {
         if (isUsingOfflineCache.value) return readBesteSchuleCache(key)
-        if (currentCoroutineContext()[OptionalRequest] != null) {
-            return runCatching { withTimeoutOrNull(10.seconds) { request() } }
-                .onFailure { if (it is CancellationException) throw it }
-                .getOrNull()
-                ?.also { runIgnoringErrors { writeBesteSchuleCache(key, it) } }
-        }
+        val generation = dataGeneration
+        val optional = currentCoroutineContext()[OptionalRequest] != null
         return try {
-            withTimeout(10.seconds) { request() }.also {
-                runIgnoringErrors { writeBesteSchuleCache(key, it) }
-                couldReachBesteSchule()
-            }
-        } catch (_: TimeoutCancellationException) {
-            readBesteSchuleCache<T>(key)?.also {
-                useOfflineCache()
-            } ?: run {
-                if (!isUsingOfflineCache.value) couldNotReachBesteSchule()
-                null
-            }
-        } catch (e: CancellationException) {
-            throw e
+            val result = withTimeout(10.seconds) { request() }
+            if (generation != dataGeneration) return null
+            if (result != null) runIgnoringErrors { writeBesteSchuleCache(key, result) }
+            if (generation != dataGeneration) return null
+            if (!optional && !isUsingOfflineCache.value) couldReachBesteSchule()
+            result
         } catch (e: Exception) {
-            e.printStackTrace()
-            if (e.isConnectionFailure()) {
-                readBesteSchuleCache<T>(key)?.also {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
+            if (optional || generation != dataGeneration) return null
+            if (isUsingOfflineCache.value) return readBesteSchuleCache(key)
+            if (e !is TimeoutCancellationException) e.printStackTrace()
+            if (e is TimeoutCancellationException || e.isConnectionFailure()) {
+                val cached = readBesteSchuleCache<T>(key)
+                val hasCache =
+                    cached != null ||
+                        (offlineCacheAvailable && user.value != null) ||
+                        (key != "user" && readBesteSchuleCache<User>("user") != null)
+                if (generation != dataGeneration) return null
+                if (hasCache) {
                     useOfflineCache(e is BesteSchuleUnavailableException)
-                } ?: run {
-                    if (!isUsingOfflineCache.value) couldNotReachBesteSchule()
-                    null
+                } else if (!isUsingOfflineCache.value) {
+                    couldNotReachBesteSchule()
                 }
+                cached
             } else {
                 besteSchuleRequestFailed(e)
-                readBesteSchuleCache<T>(key)
+                readBesteSchuleCache(key)
             }
         }
     }
@@ -675,7 +678,7 @@ class ViewModel : ViewModel() {
         isLoading: (Boolean) -> Unit,
         applySettings: (timetableBlockViewEnabled: Boolean) -> Unit,
         onNavigateHome: () -> Unit,
-        chooseStudent: suspend (List<Student>, (String) -> Unit) -> Unit,
+        chooseStudent: suspend (List<Student>) -> String,
         handleToken: suspend () -> Unit,
     ): Boolean =
         kSafeProvider(kSafe) {
@@ -693,30 +696,21 @@ class ViewModel : ViewModel() {
                     isLoading(false)
                     false
                 } else {
-                    user.students!!.size.let { studentCount ->
-                        if (studentCount > 1) {
-                            chooseStudent(user.students) {
-                                put("studentId", it)
-                                studentId.value = it
-                            }
-                        } else {
-                            put(
-                                "studentId",
-                                user.students
-                                    .first()
-                                    .id
-                                    .toString(),
-                            )
-                            studentId.value =
-                                user.students
-                                    .first()
-                                    .id
-                                    .toString()
+                    val students = user.students.orEmpty()
+                    val id = if (students.size > 1) chooseStudent(students) else students.first().id.toString()
+                    studentId.value = id
+                    put("studentId", id)
+                    homeworkRepository.assignUnlinkedHomework(id)
+                    readOnlyToken.value =
+                        try {
+                            withTimeoutOrNull(5.seconds) { api.yearSetCurrent(SetCurrentYearRequest(user.config?.yearId)) }
+                            false
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            e is ClientRequestException && e.response.status == HttpStatusCode.Forbidden
                         }
-                    }
-                    setCurrentYear()
                     writeBesteSchuleCache("user", user)
-                    this@ViewModel.user.value = loadBesteSchuleData("user") { fetchUser() }
 
                     loadCurrentLevel()
                     val isSecondaryStage =
@@ -730,6 +724,7 @@ class ViewModel : ViewModel() {
 
                     if (stayLoggedIn) {
                         besteSchuleAuth.persist()
+                        if (readOnlyToken.value) put("readOnlyToken", true)
                         GradeNotifications.onLogin()
                     }
 
@@ -864,6 +859,10 @@ class ViewModel : ViewModel() {
             }
         studentId.value = null
         kSafe.deleteDirect("studentId")
+        if (readOnlyToken.value) {
+            readOnlyToken.value = false
+            kSafe.deleteDirect("readOnlyToken")
+        }
         deviceSync.discardConflict()
         besteSchuleAuth.clear()
         isDemoAccount.value = false
@@ -960,6 +959,7 @@ class ViewModel : ViewModel() {
     suspend fun loadStudentGroups(yearIds: Collection<Int>) {
         if (isDemoAccount.value || yearIds.isEmpty()) return
         loadStudentGroupsMutex.withLock {
+            val generation = dataGeneration
             val missingYearIds = (yearIds.toSet() - studentGroupsByYear.keys).sorted()
             if (missingYearIds.isEmpty()) return
             if (isUsingOfflineCache.value) {
@@ -978,6 +978,7 @@ class ViewModel : ViewModel() {
                 } ?: return
             val groupsByYear = groups.groupBy(Group::yearId)
             missingYearIds.forEach { yearId ->
+                if (generation != dataGeneration) return
                 val yearGroups = groupsByYear[yearId].orEmpty()
                 studentGroupsByYear[yearId] = yearGroups
                 runIgnoringErrors { writeBesteSchuleCache("student_groups_$yearId", yearGroups) }
@@ -1065,7 +1066,8 @@ class ViewModel : ViewModel() {
             delay(250.milliseconds)
             return years.lastOrNull()?.let { demoIntervalsByYear[it.id] }.orEmpty()
         }
-        return loadBesteSchuleData("intervals") { api.studentsShow(studentId.value!!, listOf("intervals")).data.intervals }
+        val id = studentId.value ?: return null
+        return loadBesteSchuleData("intervals") { api.studentsShow(id, listOf("intervals")).data.intervals }
     }
 
     suspend fun loadIntervals(refresh: Boolean = false) =
@@ -1219,7 +1221,7 @@ class ViewModel : ViewModel() {
     }
 
     suspend fun markGradeAsRead(grade: Grade) {
-        if (grade.id in gradesBeingMarkedAsRead) return
+        if (!canMarkGradesAsRead || grade.id in gradesBeingMarkedAsRead) return
         val currentStudentId = studentId.value
         gradesBeingMarkedAsRead.add(grade.id)
         try {
@@ -1437,13 +1439,27 @@ class ViewModel : ViewModel() {
             }
         }
 
-    suspend fun setCurrentYear(year: Int? = null) {
-        check(api.yearSetCurrent(SetCurrentYearRequest(year)).status.isSuccess()) { "Schuljahr konnte nicht gewechselt werden" }
+    suspend fun switchStudent(id: String) {
+        val currentUser = user.value ?: return
+        if (studentId.value == id || currentUser.students.orEmpty().none { it.id.toString() == id }) return
+        val offline = isUsingOfflineCache.value
+        val down = isBesteSchuleDown.value
+        GradeNotifications.onLogout()
+        onCleared()
+        kSafeProvider(kSafe) { put("studentId", id) }
+        studentId.value = id
+        user.value = currentUser
+        if (offline) useOfflineCache(down)
+        GradeNotifications.onLogin()
+        runIgnoringErrors { writeBesteSchuleCache("user", currentUser) }
+        if (studentId.value == id) loadCurrentLevel()
+        if (studentId.value == id && !isUsingOfflineCache.value) syncHomeworkNow(false, false)
     }
 
-    suspend fun changeCurrentYear(year: Int? = null): Boolean =
-        try {
-            setCurrentYear(year)
+    suspend fun changeCurrentYear(year: Int? = null): Boolean {
+        if (!canWrite) return false
+        return try {
+            check(api.yearSetCurrent(SetCurrentYearRequest(year)).status.isSuccess()) { "Schuljahr konnte nicht gewechselt werden" }
             reload()
             true
         } catch (e: Exception) {
@@ -1452,6 +1468,7 @@ class ViewModel : ViewModel() {
             toaster.show(Toast(message = localizedText(Res.string.message_change_year_failed), type = ToastType.Error))
             false
         }
+    }
 
     suspend fun reload() {
         onCleared()
@@ -1460,12 +1477,13 @@ class ViewModel : ViewModel() {
     }
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
+                besteSchuleAuth.restore()
                 kSafeProvider(kSafe) {
                     studentId.value = get<String?>("studentId", null)
                 }
-                besteSchuleAuth.restore()
+                studentId.value?.let { homeworkRepository.assignUnlinkedHomework(it) }
                 init()
                 GradeNotifications.onLogin()
                 if (!isUsingOfflineCache.value) syncHomeworkNow(false)
@@ -1503,6 +1521,7 @@ class ViewModel : ViewModel() {
         besteSchuleRetryJob?.cancel()
         besteSchuleRetryJob = null
         dataGeneration++
+        journalWeekRequests.values.forEach { it.cancel() }
         journalWeekRequests.clear()
         user.value = null
         cachedUser.value = null

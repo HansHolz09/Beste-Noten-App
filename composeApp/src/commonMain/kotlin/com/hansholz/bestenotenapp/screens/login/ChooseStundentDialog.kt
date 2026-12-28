@@ -16,8 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
+import bestenotenapp.composeapp.generated.resources.action_close
 import bestenotenapp.composeapp.generated.resources.login_choose_student_confirm
 import bestenotenapp.composeapp.generated.resources.login_choose_student_title
+import com.hansholz.bestenotenapp.api.models.Student
 import com.hansholz.bestenotenapp.components.PreferenceItem
 import com.hansholz.bestenotenapp.components.PreferencePosition
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
@@ -29,22 +31,25 @@ import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
+fun ChooseStudentDialog(
+    visible: Boolean,
+    students: List<Student>,
+    currentStudent: String? = null,
+    onDismissRequest: () -> Unit = {},
+    onChoose: (String) -> Unit,
+) {
     val vibrator = rememberEnhancedVibrator()
 
-    var selectedStudent by remember(loginViewModel.chooseStudentDialog.second) { mutableStateOf("") }
+    var selectedStudent by remember(visible, currentStudent) { mutableStateOf(currentStudent.orEmpty()) }
     EnhancedAlertDialog(
-        visible = loginViewModel.chooseStudentDialog.first && loginViewModel.chooseStudentDialog.second != null,
-        onDismissRequest = {},
+        visible = visible,
+        onDismissRequest = onDismissRequest,
         confirmButton = {
             EnhancedButton(
-                onClick = {
-                    loginViewModel.chosenStudent = selectedStudent
-                    loginViewModel.chooseStudentDialog = false to null
-                },
+                onClick = { if (currentStudent == null) onChoose(selectedStudent) else onDismissRequest() },
                 enabled = selectedStudent.isNotEmpty(),
             ) {
-                Text(stringResource(Res.string.login_choose_student_confirm))
+                Text(stringResource(if (currentStudent == null) Res.string.login_choose_student_confirm else Res.string.action_close))
             }
         },
         title = {
@@ -61,11 +66,10 @@ fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
                 modifier = Modifier.scrollableEdgeFade(listState),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                val students = loginViewModel.chooseStudentDialog.second.orEmpty()
                 students.forEachIndexed { index, student ->
                     item {
                         PreferenceItem(
-                            title = "${student.forename} ${student.name}",
+                            title = listOfNotNull(student.forename, student.name).joinToString(" ").ifBlank { student.id.toString() },
                             position =
                                 when {
                                     students.size == 1 -> PreferencePosition.Single
@@ -74,7 +78,7 @@ fun ChooseStudentDialog(loginViewModel: LoginViewModel) {
                                     else -> PreferencePosition.Middle
                                 },
                             onClick = {
-                                selectedStudent = student.id.toString()
+                                if (currentStudent == null) selectedStudent = student.id.toString() else onChoose(student.id.toString())
                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             },
                             trailingContent = {

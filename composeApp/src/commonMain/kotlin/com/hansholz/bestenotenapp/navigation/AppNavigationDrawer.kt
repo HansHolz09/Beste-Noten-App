@@ -3,6 +3,7 @@ package com.hansholz.bestenotenapp.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -66,12 +69,15 @@ fun AppNavigationDrawer(
     val showWebsite = isBesteSchuleWebViewSupported && !viewModel.isDemoAccount.value
     LaunchedEffect(showWebsite) { BesteSchuleWebsite.isAvailable = showWebsite }
     val navigationDrawerTopPadding = LocalNavigationDrawerTopPadding.current ?: 15.dp
+    val storeOwner = rememberViewModelStoreOwner()
     val screenContent: @Composable () -> Unit = {
-        FragmentNavigation(
-            viewModel = viewModel,
-            navController = navController,
-            onNavigateToLogin = onNavigateToLogin,
-        )
+        CompositionLocalProvider(LocalViewModelStoreOwner provides storeOwner) {
+            FragmentNavigation(
+                viewModel = viewModel,
+                navController = navController,
+                onNavigateToLogin = onNavigateToLogin,
+            )
+        }
     }
     if (!nativeComponentsEnabled) {
         NavigationDrawer(
@@ -90,7 +96,7 @@ fun AppNavigationDrawer(
                         scope.launch {
                             navController.navigate(screen.route) {
                                 launchSingleTop = true
-                                popUpTo(screen.route)
+                                if (runCatching { navController.getBackStackEntry(screen.route) }.isSuccess) popUpTo(screen.route)
                             }
                             if (isCompactWindow) viewModel.closeOrOpenDrawer(isCompactWindow)
                         }

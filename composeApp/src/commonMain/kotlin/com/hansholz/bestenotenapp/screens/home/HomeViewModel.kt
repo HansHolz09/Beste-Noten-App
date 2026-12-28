@@ -210,7 +210,9 @@ class HomeViewModel(
             if (greetingHistory.studentId != studentId) {
                 noSchoolDates = viewModel.getCachedNoSchoolDates()
                 greetingHistory =
-                    kSafeProvider(viewModel.kSafe) { get("greetingHistory", GreetingHistory()) }.takeIf { it.studentId == studentId && !viewModel.isDemoAccount.value }
+                    kSafeProvider(viewModel.kSafe) {
+                        get("greetingHistory_$studentId", get("greetingHistory", GreetingHistory()))
+                    }.takeIf { it.studentId == studentId && !viewModel.isDemoAccount.value }
                         ?: GreetingHistory(studentId)
                 knownGradesDate = null
             }
@@ -304,7 +306,7 @@ class HomeViewModel(
             if (history != greetingHistory) {
                 if (history.gradeIds != greetingHistory.gradeIds) knownGradeIds = greetingHistory.gradeIds ?: history.gradeIds
                 greetingHistory = history
-                if (!viewModel.isDemoAccount.value) kSafeProvider(viewModel.kSafe) { put("greetingHistory", history) }
+                if (!viewModel.isDemoAccount.value) kSafeProvider(viewModel.kSafe) { put("greetingHistory_$studentId", history) }
             }
         } catch (e: CancellationException) {
             throw e

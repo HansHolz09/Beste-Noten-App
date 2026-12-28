@@ -171,10 +171,13 @@ class KSafeHomeworkRepository(
     kSafe: KSafe,
     googleDataSource: GoogleCalendarHomeworkSyncDataSource,
     settings: HomeworkSyncSettings,
+    private val studentId: () -> String?,
     private val canAutoSync: () -> Boolean = { true },
 ) : HomeworkRepository {
-    private val local = KSafeHomeworkDataSource(kSafe)
-    private val sync = HomeworkSyncManager(local, googleDataSource, settings)
+    private val local = KSafeHomeworkDataSource(kSafe, studentId)
+    private val sync = HomeworkSyncManager(local, googleDataSource, settings, studentId)
+
+    suspend fun assignUnlinkedHomework(id: String) = local.assignUnlinkedHomework(id)
 
     override suspend fun getHomeworkForDate(date: LocalDate) = local.getHomeworkForDate(date)
 
@@ -193,7 +196,7 @@ class KSafeHomeworkRepository(
     ) = local.hasHomeworkForLesson(timetableTimeLessonId, sourceDate)
 
     override suspend fun createHomework(entry: HomeworkEntry) {
-        local.insert(entry)
+        local.insert(entry.copy(studentId = studentId()))
         local.enqueueOutbox(entry.localId, SyncOperation.CREATE, entry.createdAt)
         if (canAutoSync()) sync.syncNow()
     }
@@ -229,6 +232,7 @@ private class HomeworkSyncManager(
     private val local: LocalHomeworkDataSource,
     private val google: GoogleCalendarHomeworkSyncDataSource,
     private val settings: HomeworkSyncSettings,
+    private val studentId: () -> String?,
 ) {
     private val mutex = Mutex()
 
@@ -236,6 +240,7 @@ private class HomeworkSyncManager(
 
     private suspend fun sync() {
         if (!settings.homeworkEnabled || !settings.googleSyncEnabled) return
+        val id = studentId() ?: return
         try {
             if (settings.syncSchemaVersion < HOMEWORK_SYNC_SCHEMA_VERSION) settings.nextSyncToken = null
             val calendarId =
@@ -250,9 +255,9 @@ private class HomeworkSyncManager(
             }
             settings.googleCalendarResolved = true
             if (google.removeDuplicateEvents(calendarId)) settings.nextSyncToken = null
-            pull(calendarId)
-            enqueueUnsynced(calendarId)
-            push(calendarId)
+            pull(calendarId, id)
+            enqueueUnsynced(calendarId, id)
+            push(calendarId, id)
             settings.syncSchemaVersion = HOMEWORK_SYNC_SCHEMA_VERSION
             settings.lastSuccessfulSyncAt = Clock.System.now()
             settings.lastSyncError = null
@@ -275,10 +280,13 @@ private class HomeworkSyncManager(
         }
     }
 
-    private suspend fun enqueueUnsynced(calendarId: String) {
+    private suspend fun enqueueUnsynced(
+        calendarId: String,
+        studentId: String,
+    ) {
         local
             .getAllHomework()
-            .filter { it.status != HomeworkStatus.DELETED }
+            .filter { it.studentId == studentId && it.status != HomeworkStatus.DELETED }
             .forEach { entry ->
                 val mapping = local.getSyncMapping(entry.localId)
                 val needsSync =
@@ -301,14 +309,18 @@ private class HomeworkSyncManager(
             }
     }
 
-    private suspend fun push(calendarId: String) {
+    private suspend fun push(
+        calendarId: String,
+        studentId: String,
+    ) {
         local.getOutboxItems().forEach { item ->
             try {
+                val entry = local.getById(item.localId)
+                if (entry != null && entry.studentId != studentId) return@forEach
                 when (item.operation) {
                     SyncOperation.CREATE,
                     SyncOperation.UPDATE,
                     -> {
-                        val entry = local.getById(item.localId)
                         if (entry == null || entry.status == HomeworkStatus.DELETED) {
                             local.deleteOutboxItem(item.id)
                             return@forEach
@@ -335,11 +347,15 @@ private class HomeworkSyncManager(
         }
     }
 
-    private suspend fun pull(calendarId: String) {
+    private suspend fun pull(
+        calendarId: String,
+        studentId: String,
+    ) {
         val remote = google.loadEvents(calendarId, settings.nextSyncToken)
         remote.events.forEach { event ->
-            val remoteEntry = event.toHomeworkEntryOrNull() ?: return@forEach
-            val localEntry = local.getById(remoteEntry.localId)
+            val entry = event.toHomeworkEntryOrNull() ?: return@forEach
+            val localEntry = local.getById(entry.localId)
+            val remoteEntry = if (entry.studentId != null) entry else entry.copy(studentId = localEntry?.studentId ?: studentId.takeUnless { it == "demo" })
             when {
                 localEntry == null -> {
                     local.upsert(remoteEntry)
@@ -361,7 +377,7 @@ private class HomeworkSyncManager(
                     googleEtag = event.etag,
                     googleUpdatedAt = remoteEntry.updatedAt,
                     syncState = SyncState.SYNCED,
-                    lastSyncedHash = remoteEntry.stableSyncHash(),
+                    lastSyncedHash = entry.stableSyncHash(),
                 ),
             )
         }
@@ -372,8 +388,10 @@ private class HomeworkSyncManager(
 internal class KSafeHomeworkDataSource(
     private val readRaw: () -> String,
     private val writeRaw: (String) -> Unit,
+    private val studentId: () -> String?,
 ) : LocalHomeworkDataSource {
-    constructor(kSafe: KSafe) : this(
+    constructor(kSafe: KSafe, studentId: () -> String?) : this(
+        studentId = studentId,
         readRaw = { kSafeProvider(kSafe) { get(STORAGE_KEY, "") } },
         writeRaw = { raw -> kSafeProvider(kSafe) { put(STORAGE_KEY, raw) } },
     )
@@ -383,22 +401,33 @@ internal class KSafeHomeworkDataSource(
 
     private var cachedStore: HomeworkStore? = null
 
+    suspend fun assignUnlinkedHomework(id: String) {
+        if (read().entries.any { it.studentId == null }) {
+            change { copy(entries = entries.map { if (it.studentId == null) it.copy(studentId = id) else it }) }
+        }
+    }
+
+    private suspend fun studentEntries(): List<HomeworkEntry> {
+        val id = studentId() ?: return emptyList()
+        return read().entries.filter { it.studentId == id }
+    }
+
     override suspend fun getById(localId: String) = read().entries.firstOrNull { it.localId == localId }
 
-    override suspend fun getHomeworkForDate(date: LocalDate) = read().entries.filter { it.dueDate == date && it.status != HomeworkStatus.DELETED }
+    override suspend fun getHomeworkForDate(date: LocalDate) = studentEntries().filter { it.dueDate == date && it.status != HomeworkStatus.DELETED }
 
-    override suspend fun getHomeworkForSubject(subjectId: String) = read().entries.filter { it.subjectId == subjectId && it.status != HomeworkStatus.DELETED }
+    override suspend fun getHomeworkForSubject(subjectId: String) = studentEntries().filter { it.subjectId == subjectId && it.status != HomeworkStatus.DELETED }
 
     override suspend fun getHomeworkForLesson(
         timetableTimeLessonId: String,
         sourceDate: LocalDate,
-    ) = read().entries.filter {
+    ) = studentEntries().filter {
         it.timetableTimeLessonId == timetableTimeLessonId &&
             it.sourceDate == sourceDate &&
             it.status != HomeworkStatus.DELETED
     }
 
-    override suspend fun getOpenHomework() = read().entries.filter { it.status == HomeworkStatus.OPEN }
+    override suspend fun getOpenHomework() = studentEntries().filter { it.status == HomeworkStatus.OPEN }
 
     override suspend fun getDayNotes(date: LocalDate) = getHomeworkForDate(date).filter { it.hasManualOrigin() }
 

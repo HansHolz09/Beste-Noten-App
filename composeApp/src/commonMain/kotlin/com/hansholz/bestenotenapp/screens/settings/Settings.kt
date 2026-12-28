@@ -109,6 +109,7 @@ import bestenotenapp.composeapp.generated.resources.settings_notification_delay_
 import bestenotenapp.composeapp.generated.resources.settings_notification_permission_link
 import bestenotenapp.composeapp.generated.resources.settings_notification_permission_message
 import bestenotenapp.composeapp.generated.resources.settings_notification_permission_title
+import bestenotenapp.composeapp.generated.resources.settings_notification_student
 import bestenotenapp.composeapp.generated.resources.settings_notifications_show_grades
 import bestenotenapp.composeapp.generated.resources.settings_notifications_show_points
 import bestenotenapp.composeapp.generated.resources.settings_notifications_wifi_only
@@ -410,8 +411,15 @@ fun Settings(
     val gradeAverageCalculator = remember { GradeAverageCalculator() }
     val showReminderInfoDialog = remember { mutableStateOf(false) }
     val showNotificationPermissionDialog = remember { mutableStateOf(false) }
-    val showIosNotificationInfoDialog = remember { mutableStateOf(false) }
-    var iosNotificationInfoSeen by remember { mutableStateOf(get("iosNotificationInfoSeen", false)) }
+    val multipleStudents =
+        viewModel.user.value
+            ?.students
+            .orEmpty()
+            .size > 1
+    val hasNotificationInfo = getPlatform() == Platform.IOS || multipleStudents
+    val notificationInfoKey = if (multipleStudents) "studentNotificationInfoSeen" else "iosNotificationInfoSeen"
+    val showNotificationInfoDialog = remember { mutableStateOf(false) }
+    var notificationInfoSeen by remember(notificationInfoKey) { mutableStateOf(get(notificationInfoKey, false)) }
     var offlineCacheSize by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(Unit) {
@@ -652,7 +660,7 @@ fun Settings(
                             val enabled = it && GradeNotifications.requestPermission()
                             notificationsEnabled = enabled
                             if (it && !enabled) showNotificationPermissionDialog.value = true
-                            if (enabled && getPlatform() == Platform.IOS) showIosNotificationInfoDialog.value = true
+                            if (enabled && hasNotificationInfo) showNotificationInfoDialog.value = true
                             if (!viewModel.isDemoAccount.value) {
                                 put("gradeNotificationsEnabled", enabled)
                                 GradeNotifications.onSettingsUpdated()
@@ -692,7 +700,7 @@ fun Settings(
                                 val enabled = it && GradeNotifications.requestPermission()
                                 timetableNotificationsEnabled = enabled
                                 if (it && !enabled) showNotificationPermissionDialog.value = true
-                                if (enabled && getPlatform() == Platform.IOS) showIosNotificationInfoDialog.value = true
+                                if (enabled && hasNotificationInfo) showNotificationInfoDialog.value = true
                                 if (!viewModel.isDemoAccount.value) {
                                     put("timetableNotificationsEnabled", enabled)
                                     if (!enabled) TimetableNotificationEngine.clear()
@@ -814,13 +822,13 @@ fun Settings(
                         enabled = notificationsEnabled || timetableNotificationsEnabled,
                         position = PreferencePosition.Bottom,
                         trailingContent = {
-                            val warningColor by animateColorAsState(if (iosNotificationInfoSeen) colorScheme.onSurfaceVariant else colorScheme.error)
-                            EnhancedAnimatedVisibility(getPlatform() == Platform.IOS && (notificationsEnabled || timetableNotificationsEnabled)) {
+                            val warningColor by animateColorAsState(if (notificationInfoSeen) colorScheme.onSurfaceVariant else colorScheme.error)
+                            EnhancedAnimatedVisibility(hasNotificationInfo && (notificationsEnabled || timetableNotificationsEnabled)) {
                                 EnhancedIconButton(
                                     onClick = {
-                                        showIosNotificationInfoDialog.value = true
-                                        iosNotificationInfoSeen = true
-                                        put("iosNotificationInfoSeen", true)
+                                        showNotificationInfoDialog.value = true
+                                        notificationInfoSeen = true
+                                        put(notificationInfoKey, true)
                                     },
                                 ) {
                                     Icon(
@@ -1012,7 +1020,7 @@ fun Settings(
                 icon = MaterialSymbols.Rounded.History,
                 position = if (viewModel.isDemoAccount.value) PreferencePosition.Bottom else PreferencePosition.Middle,
             )
-            if (viewModel.user.value?.role == "guardian") {
+            if (viewModel.canMarkGradesAsRead) {
                 settingsToggleItem(
                     checked = showReadMarking,
                     onCheckedChange = {
@@ -1727,19 +1735,23 @@ fun Settings(
             },
     )
     InfoDialog(
-        visible = showIosNotificationInfoDialog,
-        title = stringResource(Res.string.settings_notification_delay_title),
+        visible = showNotificationInfoDialog,
+        title = stringResource(if (multipleStudents) Res.string.settings_notification_delay_info else Res.string.settings_notification_delay_title),
         message =
             buildAnnotatedString {
-                append(
-                    stringResource(
-                        if (getExactPlatform() == ExactPlatform.IPADOS) {
-                            Res.string.settings_notification_delay_message_ipados
-                        } else {
-                            Res.string.settings_notification_delay_message_ios
-                        },
-                    ),
-                )
+                if (multipleStudents) append(stringResource(Res.string.settings_notification_student))
+                if (getPlatform() == Platform.IOS) {
+                    if (multipleStudents) append("\n\n")
+                    append(
+                        stringResource(
+                            if (getExactPlatform() == ExactPlatform.IPADOS) {
+                                Res.string.settings_notification_delay_message_ipados
+                            } else {
+                                Res.string.settings_notification_delay_message_ios
+                            },
+                        ),
+                    )
+                }
             },
     )
     InfoDialog(

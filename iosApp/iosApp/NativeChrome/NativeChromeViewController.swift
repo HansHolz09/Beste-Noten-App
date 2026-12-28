@@ -18,18 +18,7 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         item.accessibilityLabel = String(localized: "offline")
         return item
     }()
-    private lazy var topBarActionItem: UIBarButtonItem = {
-        let item = UIBarButtonItem(
-            title: nil,
-            style: .plain,
-            target: self,
-            action: #selector(topBarActionTapped)
-        )
-        let attributes: [NSAttributedString.Key: Any] = [.font: nativeBodyFont(ofSize: 17)]
-        item.setTitleTextAttributes(attributes, for: .normal)
-        item.setTitleTextAttributes(attributes, for: .highlighted)
-        return item
-    }()
+    private var topBarActionItem: UIBarButtonItem?
     private lazy var composeBackItem: UIBarButtonItem = {
         let item = UIBarButtonItem(
             image: UIImage(systemName: "chevron.backward"),
@@ -103,8 +92,6 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     private let sectionTabsHost = SectionTabBarHostView()
     private var isWebsiteAvailable = false
     private var isOffline = false
-    private var displaysTopBarAction = false
-    private var pendingLeftRemoval = false
     private var pendingBarUpdate: DispatchWorkItem?
     private var sectionTabSections: [AppSection] {
         [.home, .grades, .timetable] + (isWebsiteAvailable ? [.website] : []) + [.settings]
@@ -191,11 +178,14 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         bridge.setTopBarActionCallback { [weak self] title, description in
             DispatchQueue.main.async {
                 guard let self else { return }
-                if let title {
-                    self.topBarActionItem.title = title
-                    self.topBarActionItem.accessibilityLabel = "\(description): \(title)"
+                self.topBarActionItem = title.map { title in
+                    let item = UIBarButtonItem(title: title, style: .plain, target: self, action: #selector(self.topBarActionTapped))
+                    let attributes: [NSAttributedString.Key: Any] = [.font: self.nativeBodyFont(ofSize: 17)]
+                    item.setTitleTextAttributes(attributes, for: .normal)
+                    item.setTitleTextAttributes(attributes, for: .highlighted)
+                    item.accessibilityLabel = "\(description): \(title)"
+                    return item
                 }
-                self.displaysTopBarAction = title != nil
                 self.scheduleChromeUpdate()
             }
         }
@@ -247,9 +237,6 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
                 DispatchQueue.main.async {
                     guard let self else { return }
                     self.isOffline = offline.boolValue
-                    if let title = self.navigationTitleView.accessibilityLabel {
-                        self.updateNavigationTitle(title)
-                    }
                     self.scheduleChromeUpdate()
                 }
             }
@@ -257,7 +244,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     }
 
     private func updateRightBarButtonItems(animated: Bool) {
-        let items = (isOffline ? [offlineItem] : []) + (displaysTopBarAction ? [topBarActionItem] : [])
+        var items = isOffline ? [offlineItem] : []
+        if let topBarActionItem { items.append(topBarActionItem) }
         let item = contentHostController.navigationItem
         guard item.rightBarButtonItems ?? [] != items else { return }
         item.setRightBarButtonItems(items, animated: animated)
@@ -510,10 +498,13 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
     }
 
     private func updateNavigationTitle(_ title: String, backwards: Bool = false) {
+        var trailingInset: CGFloat = title == AppSection.grades.title ? 110 : 16
+        if title == AppSection.home.title, let name = topBarActionItem?.title {
+            trailingInset = name.size(withAttributes: [.font: nativeBodyFont(ofSize: 17)]).width + 54
+        }
         navigationTitleView.update(
             title: title,
-            // Keeps the title clear of the average and the offline icon on narrow screens
-            trailingInset: (title == AppSection.grades.title ? 110 : 16) + (isOffline ? 54 : 0),
+            trailingInset: trailingInset + (isOffline ? 54 : 0),
             backwards: backwards,
             animated: view.window != nil && !contentNavigationController.isNavigationBarHidden
         )
@@ -723,30 +714,23 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
             staggerItems = false
         }
-        let deferLeft = staggerItems && leftBarButtonItem == nil && item.rightBarButtonItems?.isEmpty == false
-        if !staggerItems || leftBarButtonItem != nil && pendingLeftRemoval {
+        if item.leftBarButtonItem !== leftBarButtonItem {
+            item.setLeftBarButton(leftBarButtonItem, animated: animateItems)
             pendingBarUpdate?.cancel()
             pendingBarUpdate = nil
-        }
-        if pendingBarUpdate == nil && item.leftBarButtonItem !== leftBarButtonItem {
-            if !deferLeft {
-                item.setLeftBarButton(leftBarButtonItem, animated: animateItems)
-            }
-            if staggerItems && (deferLeft || leftBarButtonItem != nil) {
-                pendingLeftRemoval = deferLeft
+            if staggerItems {
                 let update = DispatchWorkItem { [weak self] in
-                    guard let self else { return }
-                    self.pendingBarUpdate = nil
-                    if deferLeft {
-                        self.contentHostController.navigationItem.setLeftBarButton(nil, animated: true)
-                    }
-                    self.scheduleChromeUpdate()
+                    self?.pendingBarUpdate = nil
+                    self?.scheduleChromeUpdate()
                 }
                 pendingBarUpdate = update
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.14, execute: update)
             }
         }
-        if pendingBarUpdate == nil || pendingLeftRemoval {
+        if let title = navigationTitleView.accessibilityLabel {
+            updateNavigationTitle(title)
+        }
+        if pendingBarUpdate == nil {
             updateRightBarButtonItems(animated: animateItems)
         }
         composeBackGesture.isEnabled = compactChromeVisible && canNavigateBack

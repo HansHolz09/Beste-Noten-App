@@ -61,7 +61,7 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="settings_notification_delay_info">About notification delays</string>
+    <string name="settings_notification_delay_info">About notifications</string>
 
     <string name="settings_show_greetings">Greet student by name</string>
     <string name="settings_show_newest_grades">Show latest grades</string>
@@ -157,6 +157,7 @@
     <string name="settings_reminder_info_mobile">Reminders aren't sent by this app. To get notifications for homework, install the %1$s, use it with the linked Google account, and allow it to send notifications.</string>
     <string name="settings_reminder_info_other">Reminders aren't sent by this app. To get notifications for homework, install the Google Calendar app on a mobile device and use it with the linked Google account.</string>
     <string name="settings_google_calendar_app">Google Calendar app</string>
+    <string name="settings_notification_student">You only receive notifications for the student selected on the home screen.</string>
     <string name="settings_notification_delay_title">Notifications may be delayed</string>
     <string name="settings_notification_delay_message_ios">iOS decides on its own when the app checks for updates in the background, so the interval you set is only a guideline.\n\nTo keep receiving notifications, leave the app running in the background and don't swipe it up in the App Switcher.</string>
     <string name="settings_notification_delay_message_ipados">iPadOS decides on its own when the app checks for updates in the background, so the interval you set is only a guideline.\n\nTo keep receiving notifications, leave the app running in the background and don't swipe it up in the App Switcher.</string>
