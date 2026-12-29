@@ -84,6 +84,65 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
     <img src="screenshots/web.png" height="500"/>
 </details>
 
+<details>
+    <summary>Weitere Screenshots</summary>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/home.webp"><img src="screenshots/gallery/home.webp" width="280" alt="Der Schultag auf einen Blick"></a><br><sub>Der Schultag auf einen Blick</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/years.webp"><img src="screenshots/gallery/years.webp" width="280" alt="Schuljahre vergleichen"></a><br><sub>Schuljahre vergleichen</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/week.webp"><img src="screenshots/gallery/week.webp" width="280" alt="Wochenplan in Blöcken"></a><br><sub>Wochenplan in Blöcken</sub></td>
+</tr></table>
+
+<strong>Noten und Durchschnitte</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/guardian.webp"><img src="screenshots/gallery/guardian.webp" width="280" alt="Ungelesene Noten im Elternkonto"></a><br><sub>Ungelesene Noten im Elternkonto</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/subjects.webp"><img src="screenshots/gallery/subjects.webp" width="280" alt="Nach Fächern"></a><br><sub>Nach Fächern</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/weight.webp"><img src="screenshots/gallery/weight.webp" width="280" alt="Gewichtung in Biologie"></a><br><sub>Gewichtung in Biologie</sub></td>
+</tr></table>
+
+<strong>Abiturrechner</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/abi.webp"><img src="screenshots/gallery/abi.webp" width="280" alt="Prognose"></a><br><sub>Prognose</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/plan.webp"><img src="screenshots/gallery/plan.webp" width="280" alt="Punkte planen"></a><br><sub>Punkte planen</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/target.webp"><img src="screenshots/gallery/target.webp" width="280" alt="Zielrechner"></a><br><sub>Zielrechner</sub></td>
+</tr></table>
+
+<strong>Unterricht und Tagesnotizen</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/lesson.webp"><img src="screenshots/gallery/lesson.webp" width="280" alt="Chemie mit Test und Hausaufgabe"></a><br><sub>Chemie mit Test und Hausaufgabe</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/cancelled.webp"><img src="screenshots/gallery/cancelled.webp" width="280" alt="Unterrichtsausfall"></a><br><sub>Unterrichtsausfall</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/note.webp"><img src="screenshots/gallery/note.webp" width="280" alt="Tagesnotiz am Donnerstag"></a><br><sub>Tagesnotiz am Donnerstag</sub></td>
+</tr></table>
+
+<strong>Hausaufgaben und Erinnerungen</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/edit.webp"><img src="screenshots/gallery/edit.webp" width="280" alt="Hausaufgabe bearbeiten"></a><br><sub>Hausaufgabe bearbeiten</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/types.webp"><img src="screenshots/gallery/types.webp" width="280" alt="Arten und Farben"></a><br><sub>Arten und Farben</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/move.webp"><img src="screenshots/gallery/move.webp" width="280" alt="Aufgabe verschieben"></a><br><sub>Aufgabe verschieben</sub></td>
+</tr></table>
+
+<strong>Schule und Anwesenheit</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/teachers.webp"><img src="screenshots/gallery/teachers.webp" width="280" alt="Fächer und Lehrkräfte"></a><br><sub>Fächer und Lehrkräfte</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/stats.webp"><img src="screenshots/gallery/stats.webp" width="280" alt="Halbjahre und Ferien"></a><br><sub>Halbjahre und Ferien</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/heatmap.webp"><img src="screenshots/gallery/heatmap.webp" width="280" alt="Anwesenheit nach Stunden"></a><br><sub>Anwesenheit nach Stunden</sub></td>
+</tr></table>
+
+<strong>Einstellungen und Daten</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/appearance.webp"><img src="screenshots/gallery/appearance.webp" width="280" alt="Darstellung"></a><br><sub>Darstellung</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/export.webp"><img src="screenshots/gallery/export.webp" width="280" alt="Export zusammenstellen"></a><br><sub>Export zusammenstellen</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/sync.webp"><img src="screenshots/gallery/sync.webp" width="280" alt="Synchronisierung auswählen"></a><br><sub>Synchronisierung auswählen</sub></td>
+</tr></table>
+
+</details>
+
 
 ## Genutzte Bibliotheken und Plugins
 - [Ktor Client](https://github.com/ktorio/ktor) - Apache 2.0 - Zugriff auf die API von beste.schule

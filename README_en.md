@@ -84,6 +84,65 @@ This cross-platform client for beste.schule makes everyday school life more orga
     <img src="screenshots/web.png" height="500"/>
 </details>
 
+<details>
+    <summary>Additional screenshots</summary>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/home.webp"><img src="screenshots/gallery/home.webp" width="280" alt="School day at a glance"></a><br><sub>School day at a glance</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/years.webp"><img src="screenshots/gallery/years.webp" width="280" alt="Compare school years"></a><br><sub>Compare school years</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/week.webp"><img src="screenshots/gallery/week.webp" width="280" alt="Week in blocks"></a><br><sub>Week in blocks</sub></td>
+</tr></table>
+
+<strong>Grades and averages</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/guardian.webp"><img src="screenshots/gallery/guardian.webp" width="280" alt="Unread grades in the parent account"></a><br><sub>Unread grades in the parent account</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/subjects.webp"><img src="screenshots/gallery/subjects.webp" width="280" alt="By subject"></a><br><sub>By subject</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/weight.webp"><img src="screenshots/gallery/weight.webp" width="280" alt="Biology weighting"></a><br><sub>Biology weighting</sub></td>
+</tr></table>
+
+<strong>Abitur calculator</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/abi.webp"><img src="screenshots/gallery/abi.webp" width="280" alt="Forecast"></a><br><sub>Forecast</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/plan.webp"><img src="screenshots/gallery/plan.webp" width="280" alt="Plan points"></a><br><sub>Plan points</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/target.webp"><img src="screenshots/gallery/target.webp" width="280" alt="Target calculator"></a><br><sub>Target calculator</sub></td>
+</tr></table>
+
+<strong>Lessons and daily notes</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/lesson.webp"><img src="screenshots/gallery/lesson.webp" width="280" alt="Chemistry test and assignment"></a><br><sub>Chemistry test and assignment</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/cancelled.webp"><img src="screenshots/gallery/cancelled.webp" width="280" alt="Cancelled lesson"></a><br><sub>Cancelled lesson</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/note.webp"><img src="screenshots/gallery/note.webp" width="280" alt="Thursday note"></a><br><sub>Thursday note</sub></td>
+</tr></table>
+
+<strong>Assignments and reminders</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/edit.webp"><img src="screenshots/gallery/edit.webp" width="280" alt="Edit homework"></a><br><sub>Edit homework</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/types.webp"><img src="screenshots/gallery/types.webp" width="280" alt="Types and colours"></a><br><sub>Types and colours</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/move.webp"><img src="screenshots/gallery/move.webp" width="280" alt="Move an assignment"></a><br><sub>Move an assignment</sub></td>
+</tr></table>
+
+<strong>School and attendance</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/teachers.webp"><img src="screenshots/gallery/teachers.webp" width="280" alt="Subjects and teachers"></a><br><sub>Subjects and teachers</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/stats.webp"><img src="screenshots/gallery/stats.webp" width="280" alt="Terms and holidays"></a><br><sub>Terms and holidays</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/heatmap.webp"><img src="screenshots/gallery/heatmap.webp" width="280" alt="Attendance by period"></a><br><sub>Attendance by period</sub></td>
+</tr></table>
+
+<strong>Settings and data</strong>
+
+<table><tr>
+<td width="33%" align="center"><a href="screenshots/gallery/appearance.webp"><img src="screenshots/gallery/appearance.webp" width="280" alt="Appearance"></a><br><sub>Appearance</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/export.webp"><img src="screenshots/gallery/export.webp" width="280" alt="Choose export data"></a><br><sub>Choose export data</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/sync.webp"><img src="screenshots/gallery/sync.webp" width="280" alt="Select sync categories"></a><br><sub>Select sync categories</sub></td>
+</tr></table>
+
+</details>
+
 
 ## Libraries and Plugins Used
 - [Ktor Client](https://github.com/ktorio/ktor) - Apache 2.0 - Access to the beste.schule API
