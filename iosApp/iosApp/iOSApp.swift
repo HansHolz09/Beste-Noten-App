@@ -18,7 +18,7 @@ struct iOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView().onAppear { MetalWarmup.start() }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
