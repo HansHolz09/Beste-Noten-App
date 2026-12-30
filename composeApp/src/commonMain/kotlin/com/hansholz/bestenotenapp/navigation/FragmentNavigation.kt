@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -52,19 +51,20 @@ fun FragmentNavigation(
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = this,
                     closingCard =
-                        remember {
-                            when (
-                                navController.visibleEntries.value
-                                    .lastOrNull { it.destination.route != Fragment.Home.route }
-                                    ?.destination
-                                    ?.route
-                            ) {
-                                Fragment.Grades.route -> viewModel.gradesSharedKey.value
-                                Fragment.Timetable.route -> "timetable-card"
-                                Fragment.SubjectsAndTeachers.route -> "subjects-and-teachers-card"
-                                Fragment.Website.route -> "website-card"
-                                else -> null
-                            }
+                        when (
+                            navController.visibleEntries.value
+                                .lastOrNull {
+                                    it.destination.route != Fragment.Home.route &&
+                                        it.destination.route != Fragment.Settings.route
+                                }
+                                ?.destination
+                                ?.route
+                        ) {
+                            Fragment.Grades.route -> viewModel.gradesSharedKey.value
+                            Fragment.Timetable.route -> "timetable-card"
+                            Fragment.SubjectsAndTeachers.route -> "subjects-and-teachers-card"
+                            Fragment.Website.route -> "website-card"
+                            else -> null
                         },
                     onNavigateToScreen = {
                         navController.navigate(it.route) { launchSingleTop = true }

@@ -455,7 +455,7 @@ fun Home(
             hazeState = viewModel.hazeBackgroundState1,
         ) { innerPadding, topAppBarBackground ->
             val masonryScrollState = rememberScrollState()
-            val masonryState = remember { homeViewModel.masonryState.also { it.deferItems() } }
+            val masonryState = remember { homeViewModel.masonryState.also { it.deferItems(closingCard) } }
             LaunchedEffect(Unit) { masonryState.composePendingItems((listOfNotNull(closingCard) + homeCardOrder).distinct()) }
             val isLoading = homeViewModel.isGradesLoading || homeViewModel.isTimetableLoading || homeViewModel.isStatsLoading || homeViewModel.isAbiturLoading
             LaunchedEffect(masonryState, isLoading) {

@@ -367,10 +367,10 @@ class StableMasonryState {
         }
     }
 
-    fun deferItems() {
+    fun deferItems(except: String? = null) {
         draggedKey = null
         pendingItems.clear()
-        pendingItems.putAll(itemHeights)
+        pendingItems.putAll(itemHeights.filterKeys { it != except })
     }
 
     suspend fun composePendingItems(order: List<String>) {
