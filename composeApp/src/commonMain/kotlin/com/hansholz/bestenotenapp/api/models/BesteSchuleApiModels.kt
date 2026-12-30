@@ -17,12 +17,16 @@ data class Absence(
     @SerialName("note_teacher") val noteTeacher: String? = null,
     @SerialName("note_guardian") val noteGuardian: String? = null,
     @SerialName("recorded_at") val recordedAt: String? = null,
+    val status: String? = null,
     val type: AbsenceType,
     val teacher: Teacher? = null,
     val batch: AbsenceBatch? = null,
     @SerialName("batch_id") val batchId: Int? = null,
     val student: Student? = null,
     val subjects: List<Subject>? = null,
+    val verification: AbsenceVerification? = null,
+    @SerialName("verification_local_id") val verificationLocalId: String? = null,
+    @SerialName("verification_note") val verificationNote: String? = null,
     @SerialName("verification_recorded_at") val verificationRecordedAt: String? = null,
     val histories: List<History>? = null,
     @SerialName("lesson_students") val lessonStudents: List<JournalLessonStudent>? = null,
@@ -67,7 +71,7 @@ data class AbsenceType(
 
 @Serializable
 data class AbsenceVerification(
-    val id: String? = null,
+    val id: JsonPrimitive? = null,
     val confirmed: Boolean? = null,
     @SerialName("local_id") val localId: String? = null,
     val note: String? = null,

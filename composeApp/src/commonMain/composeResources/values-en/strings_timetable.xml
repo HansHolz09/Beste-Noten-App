@@ -37,15 +37,21 @@
     <string name="timetable_absent_due_to">Absent due to</string>
 
     <string name="timetable_absence_period">Time period:</string>
+    <string name="timetable_absence_status">Status:</string>
     <string name="timetable_absence_created">Created:</string>
     <string name="timetable_absence_confirmed">Confirmed:</string>
+    <string name="timetable_absence_verification_note">Verification note:</string>
     <string name="timetable_absence_period_day">all day on %1$s</string>
     <string name="timetable_absence_period_days">from %1$s to %2$s</string>
     <string name="timetable_absence_period_times">on %1$s from %2$s to %3$s</string>
     <string name="timetable_absence_period_dates_and_times">from %1$s at %2$s to %3$s at %4$s</string>
+    <string name="timetable_absence_status_excused">Excused</string>
+    <string name="timetable_absence_status_pending">Pending</string>
+    <string name="timetable_absence_status_unexcused">Unexcused</string>
     <string name="timetable_absence_created_at">on %1$s at %2$s</string>
     <string name="timetable_absence_created_at_by">on %1$s at %2$s by %3$s</string>
     <string name="timetable_absence_created_by">by %1$s (date unknown)</string>
     <string name="timetable_absence_confirmed_at">on %1$s</string>
+    <string name="timetable_absence_confirmed_date_unknown">yes (date unknown)</string>
     <string name="timetable_absence_not_confirmed">not yet</string>
 </resources>

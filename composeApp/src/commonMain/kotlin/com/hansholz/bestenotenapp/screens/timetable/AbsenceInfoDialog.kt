@@ -14,6 +14,7 @@ import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.action_close
 import bestenotenapp.composeapp.generated.resources.timetable_absence_confirmed
 import bestenotenapp.composeapp.generated.resources.timetable_absence_confirmed_at
+import bestenotenapp.composeapp.generated.resources.timetable_absence_confirmed_date_unknown
 import bestenotenapp.composeapp.generated.resources.timetable_absence_created
 import bestenotenapp.composeapp.generated.resources.timetable_absence_created_at
 import bestenotenapp.composeapp.generated.resources.timetable_absence_created_at_by
@@ -24,6 +25,11 @@ import bestenotenapp.composeapp.generated.resources.timetable_absence_period_dat
 import bestenotenapp.composeapp.generated.resources.timetable_absence_period_day
 import bestenotenapp.composeapp.generated.resources.timetable_absence_period_days
 import bestenotenapp.composeapp.generated.resources.timetable_absence_period_times
+import bestenotenapp.composeapp.generated.resources.timetable_absence_status
+import bestenotenapp.composeapp.generated.resources.timetable_absence_status_excused
+import bestenotenapp.composeapp.generated.resources.timetable_absence_status_pending
+import bestenotenapp.composeapp.generated.resources.timetable_absence_status_unexcused
+import bestenotenapp.composeapp.generated.resources.timetable_absence_verification_note
 import bestenotenapp.composeapp.generated.resources.unknown
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.How_to_reg
@@ -90,6 +96,19 @@ fun AbsenceInfoDialog(
                                 )
                             },
                         )
+                        absence.status?.let { status ->
+                            val localizedStatus =
+                                when (status) {
+                                    "excused" -> stringResource(Res.string.timetable_absence_status_excused)
+                                    "pending" -> stringResource(Res.string.timetable_absence_status_pending)
+                                    "unexcused" -> stringResource(Res.string.timetable_absence_status_unexcused)
+                                    else -> status
+                                }
+                            withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+                                append("\n" + stringResource(Res.string.timetable_absence_status) + " ")
+                            }
+                            append(localizedStatus)
+                        }
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
                             append("\n" + stringResource(Res.string.timetable_absence_created) + " ")
                         }
@@ -114,10 +133,23 @@ fun AbsenceInfoDialog(
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
                             append("\n" + stringResource(Res.string.timetable_absence_confirmed) + " ")
                         }
-                        if (absence.verificationRecordedAt != null) {
-                            append(stringResource(Res.string.timetable_absence_confirmed_at, formateDate(absence.verificationRecordedAt.take(10))))
+                        val verification = absence.verification
+                        val verificationRecordedAt =
+                            (absence.verificationRecordedAt ?: verification?.recordedAt)?.takeIf { it.isNotBlank() }
+                        if (verificationRecordedAt != null || verification?.confirmed == true) {
+                            append(
+                                verificationRecordedAt?.let {
+                                    stringResource(Res.string.timetable_absence_confirmed_at, formateDate(it.take(10)))
+                                } ?: stringResource(Res.string.timetable_absence_confirmed_date_unknown),
+                            )
                         } else {
                             append(stringResource(Res.string.timetable_absence_not_confirmed))
+                        }
+                        (absence.verificationNote ?: verification?.note)?.takeIf { it.isNotBlank() }?.let {
+                            withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+                                append("\n" + stringResource(Res.string.timetable_absence_verification_note) + " ")
+                            }
+                            append(it)
                         }
                     },
                 color = colorScheme.onSurface.copy(0.8f),

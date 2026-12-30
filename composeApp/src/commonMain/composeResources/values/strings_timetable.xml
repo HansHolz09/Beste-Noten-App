@@ -37,15 +37,21 @@
     <string name="timetable_absent_due_to">Abwesenheit durch</string>
 
     <string name="timetable_absence_period">Zeitspanne:</string>
+    <string name="timetable_absence_status">Status:</string>
     <string name="timetable_absence_created">Erstellt:</string>
     <string name="timetable_absence_confirmed">Bestätigt:</string>
+    <string name="timetable_absence_verification_note">Bestätigungsnotiz:</string>
     <string name="timetable_absence_period_day">ganztägig am %1$s</string>
     <string name="timetable_absence_period_days">vom %1$s bis zum %2$s</string>
     <string name="timetable_absence_period_times">am %1$s von %2$s bis %3$s</string>
     <string name="timetable_absence_period_dates_and_times">vom %1$s um %2$s bis zum %3$s um %4$s</string>
+    <string name="timetable_absence_status_excused">Entschuldigt</string>
+    <string name="timetable_absence_status_pending">Ausstehend</string>
+    <string name="timetable_absence_status_unexcused">Unentschuldigt</string>
     <string name="timetable_absence_created_at">am %1$s um %2$s</string>
     <string name="timetable_absence_created_at_by">am %1$s um %2$s von %3$s</string>
     <string name="timetable_absence_created_by">von %1$s (Datum unbekannt)</string>
     <string name="timetable_absence_confirmed_at">am %1$s</string>
+    <string name="timetable_absence_confirmed_date_unknown">ja (Datum unbekannt)</string>
     <string name="timetable_absence_not_confirmed">noch keine Bestätigung</string>
 </resources>
