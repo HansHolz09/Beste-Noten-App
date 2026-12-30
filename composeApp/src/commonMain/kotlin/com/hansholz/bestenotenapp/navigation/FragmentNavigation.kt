@@ -56,8 +56,7 @@ fun FragmentNavigation(
                                 .lastOrNull {
                                     it.destination.route != Fragment.Home.route &&
                                         it.destination.route != Fragment.Settings.route
-                                }
-                                ?.destination
+                                }?.destination
                                 ?.route
                         ) {
                             Fragment.Grades.route -> viewModel.gradesSharedKey.value
