@@ -180,11 +180,11 @@ class GradeAverageCalculator {
         formats: LocalizedFormats,
     ): LocalizedText {
         if (result.hasError) return localizedText(Res.string.grades_average_error)
-        if (result.average == null) return LocalizedText.Raw("∅ -")
+        if (result.average == null) return LocalizedText.Raw("Ø -")
         return if (result.secondaryStage == SecondaryStage.TWO) {
             localizedText(Res.string.grades_average_points, formats.decimal(formatPoints(result.average)), secondaryTwoGrade(result.average))
         } else {
-            LocalizedText.Raw("∅ ${formats.decimal(formatAverage(result.average))}")
+            LocalizedText.Raw("Ø ${formats.decimal(formatAverage(result.average))}")
         }
     }
 

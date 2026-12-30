@@ -372,7 +372,7 @@ fun Grades(
                         },
                     )
                 AdaptiveTopBarAction(
-                    text = overallAverage?.average?.takeIf { pagerState.currentPage != 2 }?.let { "∅ ${formats.decimal(gradeAverageCalculator.formatAverage(it))}" },
+                    text = overallAverage?.average?.takeIf { pagerState.currentPage != 2 }?.let { "Ø ${formats.decimal(gradeAverageCalculator.formatAverage(it))}" },
                     description = stringResource(Res.string.grades_overall_average),
                     onClick = {
                         showPopover?.invoke(info, null) ?: viewModel.toaster.show(Toast(message = info, id = "averageInfo", type = ToastType.Info))

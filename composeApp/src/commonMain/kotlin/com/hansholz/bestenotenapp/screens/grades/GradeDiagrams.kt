@@ -846,7 +846,7 @@ fun GradeDiagrams(
                         contentPadding = PaddingValues(horizontal = 12.dp),
                     ) {
                         Text(
-                            text = "∅ $average",
+                            text = "Ø $average",
                             color = colorScheme.primary,
                             style = typography.bodyLarge,
                         )

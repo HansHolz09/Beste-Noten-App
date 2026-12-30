@@ -13,11 +13,11 @@
     <string name="grades_no_subject">Kein Fach</string>
     <string name="grades_edit_weightings">Gewichtungen bearbeiten</string>
 
-    <string name="grades_average_points">∅ %1$s P. (Note %2$s)</string>
+    <string name="grades_average_points">Ø %1$s P. (Note %2$s)</string>
     <string name="grades_overall_average">Gesamtschnitt</string>
     <string name="grades_overall_average_text">Für den Gesamtschnitt zählt jeder Fachschnitt im ausgewählten Zeitraum gleich viel.</string>
     <string name="grades_overall_average_rounded_text">Für den Gesamtschnitt werden die Punkte je Fach und Halbjahr zuerst gerundet. Dann zählen alle Werte gleich viel.</string>
-    <string name="grades_average_error">∅ Fehler</string>
+    <string name="grades_average_error">Ø Fehler</string>
 
     <string name="grades_search">Suchen</string>
     <string name="grades_close_search">Suche schließen</string>
