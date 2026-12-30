@@ -103,10 +103,11 @@ fun AbiturPage(
     LaunchedEffect(active) {
         if (active && (abiturViewModel.isLoading || !abiConfig.setupDone)) abiturViewModel.loadData(viewModel, abiConfig)
     }
-    LaunchedEffect(abiturViewModel.isLoading, abiConfig, gradeWeightings) {
+    val calculationConfig = remember(abiConfig) { abiConfig.copy(introSeen = false) }
+    LaunchedEffect(abiturViewModel.isLoading, calculationConfig, gradeWeightings) {
         if (abiturViewModel.isLoading) return@LaunchedEffect
         snapshotFlow { viewModel.gradeCollections.toList() to viewModel.currentTimetable.value }.collectLatest {
-            abiturViewModel.evaluation = evaluateAbi(viewModel, abiConfig, gradeWeightings)
+            abiturViewModel.evaluation = evaluateAbi(viewModel, calculationConfig, gradeWeightings)
         }
     }
 
