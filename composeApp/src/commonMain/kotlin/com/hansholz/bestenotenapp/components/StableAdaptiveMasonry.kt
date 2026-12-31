@@ -153,7 +153,7 @@ fun StableAdaptiveMasonry(
         var contentHeight = ((laneHeights.maxOrNull() ?: 0) - verticalSpacingPx).coerceAtLeast(0).toFloat()
         val padding = (scrollPadding.calculateTopPadding() + scrollPadding.calculateBottomPadding()).roundToPx()
         val draggedIndex = keys.indexOf(state.draggedKey)
-        val pickedUp = draggedIndex >= 0 && state.pickupOrder == null
+        val pickupStarted = draggedIndex >= 0 && state.lastStructure.getOrNull(1) != true
         if (draggedIndex >= 0) {
             val pickupOrder =
                 state.pickupOrder ?: keys.also {
@@ -198,7 +198,7 @@ fun StableAdaptiveMasonry(
             val structure = listOf(columnCount, draggedIndex >= 0) + keys + lanes.toList()
             if (structure != state.lastStructure || state.pinNext) {
                 for ([key, base] in bases) {
-                    if (key == state.draggedKey && !pickedUp) continue
+                    if (key == state.draggedKey && !pickupStarted) continue
                     val old = state.lastBases[key] ?: continue
                     val shift = Offset(base.x - old.x, base.y - virtualScroll - old.y + state.lastVirtualScroll)
                     if (shift != Offset.Zero) state.offsets[key] = (state.offsets[key] ?: Offset.Zero) - shift
