@@ -36,7 +36,6 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -143,6 +142,7 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedContent
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAnimatedVisibility
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
+import com.hansholz.bestenotenapp.components.enhanced.EnhancedFilterChip
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedTextField
@@ -267,7 +267,6 @@ fun HomeworkEditorDialog(
     if (!isUsed) return@kSafeProviderCompose
 
     val scope = rememberCoroutineScope()
-    val vibrator = rememberEnhancedVibrator()
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
     val descriptionFocusRequester = remember { FocusRequester() }
@@ -405,12 +404,9 @@ fun HomeworkEditorDialog(
                     displayedTypes.forEach { option ->
                         val selected = type == option
                         val typeColor = typeColorOf(option)?.let { Color(it) } ?: colorScheme.error
-                        FilterChip(
+                        EnhancedFilterChip(
                             selected = selected,
-                            onClick = {
-                                type = option
-                                vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                            },
+                            onClick = { type = option },
                             label = { Text(option.label.resolve(), Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             enabled = !busy,
                             colors =

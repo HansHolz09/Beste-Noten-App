@@ -385,7 +385,6 @@ fun Login(
                                                             }
                                                         },
                                                     lineLimits = TextFieldLineLimits.SingleLine,
-                                                    shape = RoundedCornerShape(18.dp),
                                                 )
                                                 Text(stringResource(Res.string.login_or))
                                                 EnhancedButton(
