@@ -32,7 +32,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -59,8 +58,6 @@ import bestenotenapp.composeapp.generated.resources.subjects_unknown_subject
 import bestenotenapp.composeapp.generated.resources.unknown_subject
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Menu
-import com.hansholz.bestenotenapp.api.models.Subject
-import com.hansholz.bestenotenapp.api.models.Teacher
 import com.hansholz.bestenotenapp.components.AdaptivePrimaryTabRow
 import com.hansholz.bestenotenapp.components.EmptyStateMessage
 import com.hansholz.bestenotenapp.components.TopAppBarScaffold
@@ -171,17 +168,17 @@ fun SubjectsAndTeachers(
                             when (page) {
                                 0 -> {
                                     val items =
-                                        remember(viewModel.subjects, viewModel.subjectsAndTeachers, viewModel.isDemoAccount, showAllSubjects) {
-                                            val subjectsAndTeachers = mutableStateListOf<Pair<Subject?, List<Teacher>?>>()
-                                            subjectsAndTeachers.addAll(viewModel.subjectsAndTeachers)
-                                            if (showAllSubjects && !viewModel.isDemoAccount.value) {
-                                                subjectsAndTeachers.addAll(
-                                                    viewModel.subjects
-                                                        .filter { subject -> !subjectsAndTeachers.map { it.first }.contains(subject) }
-                                                        .map { it to null },
-                                                )
-                                            }
-                                            subjectsAndTeachers.sortedBy { it.first?.name }
+                                        remember(showAllSubjects) {
+                                            buildList {
+                                                addAll(viewModel.subjectsAndTeachers)
+                                                if (showAllSubjects && !viewModel.isDemoAccount.value) {
+                                                    addAll(
+                                                        viewModel.subjects
+                                                            .filter { subject -> viewModel.subjectsAndTeachers.none { it.first == subject } }
+                                                            .map { it to null },
+                                                    )
+                                                }
+                                            }.sortedBy { it.first?.name }
                                         }
                                     if (items.isEmpty()) {
                                         EmptyStateMessage(

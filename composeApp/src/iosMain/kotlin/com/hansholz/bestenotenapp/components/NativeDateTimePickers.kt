@@ -39,6 +39,7 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSBundle
 import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSCalendarUnitHour
 import platform.Foundation.NSCalendarUnitMinute
 import platform.Foundation.NSDate
@@ -49,6 +50,7 @@ import platform.Foundation.NSRunLoop
 import platform.Foundation.NSRunLoopCommonModes
 import platform.Foundation.NSSelectorFromString
 import platform.Foundation.NSTimeZone
+import platform.Foundation.currentLocale
 import platform.Foundation.timeZoneForSecondsFromGMT
 import platform.QuartzCore.CABasicAnimation
 import platform.QuartzCore.CADisplayLink
@@ -119,6 +121,7 @@ private class AppCalendarView : UICalendarView {
     constructor() : super(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
         preservesSuperviewLayoutMargins = false
         insetsLayoutMarginsFromSafeArea = false
+        calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian).apply { locale = NSLocale.currentLocale }
     }
 
     override fun layoutSubviews() {
@@ -256,23 +259,18 @@ internal fun hideVisibleNativeDateTimePickers() {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-internal fun prewarmNativeDateTimePickers() {
-    val mode =
+internal fun prewarmNativeDateTimePickers(calendarView: Boolean) {
+    if (!calendarView) {
         listOf(UIDatePickerMode.UIDatePickerModeDate, UIDatePickerMode.UIDatePickerModeTime)
             .firstOrNull { mode -> nativeDatePickers.none { it.datePickerMode == mode } }
-    when {
-        mode != null -> {
-            nativeDatePickers.add(createDatePicker(mode))
-        }
-
-        nativeCalendarViews.isEmpty() -> {
-            nativeCalendarViews.add(
-                AppCalendarView().apply {
-                    setFrame(CGRectMake(0.0, 0.0, lastCalendarSize.first, lastCalendarSize.second))
-                    layoutIfNeeded()
-                },
-            )
-        }
+            ?.let { nativeDatePickers.add(createDatePicker(it)) }
+    } else if (nativeCalendarViews.isEmpty()) {
+        nativeCalendarViews.add(
+            AppCalendarView().apply {
+                setFrame(CGRectMake(0.0, 0.0, lastCalendarSize.first, lastCalendarSize.second))
+                layoutIfNeeded()
+            },
+        )
     }
 }
 

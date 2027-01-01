@@ -48,6 +48,7 @@ jobs:
           git fetch --tags
           if git ls-remote --exit-code --tags origin "refs/tags/v${APP_VERSION}" >/dev/null 2>&1; then
             echo "Tag exists."
+            [ "$(git rev-list -n1 "v${APP_VERSION}")" = "$(git rev-parse HEAD)" ] || { echo "Tag v${APP_VERSION} points to another commit"; exit 1; }
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -1,11 +1,14 @@
 package com.hansholz.bestenotenapp.screens.timetable
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +39,7 @@ import com.composables.icons.materialsymbols.rounded.How_to_reg
 import com.hansholz.bestenotenapp.api.models.Absence
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
+import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.main.LocalShowTeachersWithFirstname
 import com.hansholz.bestenotenapp.utils.formateDate
 import org.jetbrains.compose.resources.stringResource
@@ -62,7 +66,9 @@ fun AbsenceInfoDialog(
         icon = { Icon(MaterialSymbols.Rounded.How_to_reg, null) },
         title = { Text(absence.type.name, color = colorScheme.error) },
         text = {
+            val scrollState = rememberScrollState()
             Text(
+                modifier = Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState),
                 text =
                     buildAnnotatedString {
                         withStyle(SpanStyle(colorScheme.onSurface, fontWeight = FontWeight.Bold)) {

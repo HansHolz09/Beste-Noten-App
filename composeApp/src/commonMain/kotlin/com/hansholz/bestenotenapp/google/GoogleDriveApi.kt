@@ -23,8 +23,6 @@ import kotlin.time.Duration.Companion.seconds
 @Serializable
 data class GoogleDriveFile(
     val id: String,
-    val name: String = "",
-    val modifiedTime: String? = null,
 )
 
 @Serializable
@@ -58,7 +56,7 @@ class GoogleDriveApi(
                 httpClient.post("$uploadUrl/files") {
                     authorize(forceRefresh)
                     parameter("uploadType", "multipart")
-                    parameter("fields", "id,name,modifiedTime")
+                    parameter("fields", "id")
                     setBody(TextContent("$parts--$boundary--", ContentType.MultiPart.Related.withParameter("boundary", boundary)))
                 }
             }.orThrow().body()
@@ -90,7 +88,7 @@ class GoogleDriveApi(
                             authorize(forceRefresh)
                             header(HttpHeaders.CacheControl, "no-cache, no-store")
                             parameter("spaces", "appDataFolder")
-                            parameter("fields", "nextPageToken,files(id,name,modifiedTime)")
+                            parameter("fields", "nextPageToken,files(id)")
                             parameter("pageSize", 1000)
                             pageToken?.let { parameter("pageToken", it) }
                         }

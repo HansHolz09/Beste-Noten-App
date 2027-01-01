@@ -35,9 +35,11 @@ class TimetableViewModel(
 
     var toolbarState by mutableStateOf(0)
 
+    val yearsJob = viewModelScope.launch { viewModel.loadYears() }
+
     init {
         viewModelScope.launch {
-            viewModel.loadYears()
+            yearsJob.join()
             if (viewModel.absences.isEmpty() && viewModel.showAbsences.value) {
                 viewModel.years.lastOrNull()?.let { viewModel.loadAbsences(it.id.toString()) }
             }

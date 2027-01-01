@@ -36,6 +36,9 @@
     <string name="abitur_check_area_languages">Sprachlich-literarisch-künstlerisches Aufgabenfeld</string>
     <string name="abitur_check_area_social">Gesellschaftswissenschaftliches Aufgabenfeld</string>
     <string name="abitur_check_area_science">Mathematisch-naturwissenschaftliches Aufgabenfeld</string>
+    <string name="abitur_check_fulfilled">erfüllt</string>
+    <string name="abitur_check_not_fulfilled">nicht erfüllt</string>
+    <string name="abitur_check_open">noch offen</string>
 
     <string name="abitur_part_speaking">Sprechprüfung</string>
     <string name="abitur_part_speaking_inline">Sprechprüfung</string>
@@ -49,8 +52,11 @@
     <string name="abitur_warning_too_few_courses">Weniger als %1$d Kurse vorhanden.</string>
     <string name="abitur_warning_too_many_low_courses">Mehr als %1$d Kurse unter 5 Punkten eingebracht.</string>
     <string name="abitur_warning_too_many_low_advanced_courses">Mehr als %1$d Leistungskurse unter 5 Punkten eingebracht.</string>
+    <string name="abitur_warning_too_many_low_basic_courses">Mehr als %1$d Grundkurse unter 5 Punkten eingebracht.</string>
     <string name="abitur_zero_course">Ein Kurs mit 0 Punkten verhindert die Zulassung.</string>
+    <string name="abitur_zero_included_course">Ein eingebrachter Kurs mit 0 Punkten verhindert die Zulassung.</string>
     <string name="abitur_warning_block_one">Block I: mindestens 200 Punkte nötig.</string>
+    <string name="abitur_warning_block_one_parts">Mindestens 80 Punkte in Leistungskursen und 120 Punkte in Grundkursen nötig.</string>
     <string name="abitur_warning_required_courses_missing">Pflichtkurse fehlen: %1$s.</string>
     <string name="abitur_warning_block_two">Block II: mindestens 100 Punkte nötig.</string>
     <string name="abitur_warning_good_exams">Mindestens %1$d Prüfungen mit mindestens 5 Punkten nötig.</string>
@@ -106,7 +112,7 @@
 
     <string name="abitur_exams">Prüfungen</string>
     <string name="abitur_bell">Besondere Lernleistung</string>
-    <string name="abitur_bell_instead_of_fifth">Besondere Lernleistung statt P5</string>
+    <string name="abitur_bell_instead_of_fifth">Besondere Lernleistung als P5</string>
     <string name="abitur_choose_subject">Fach wählen</string>
     <string name="abitur_choose_optional_subject">Freiwillig · Fach wählen</string>
     <string name="abitur_form_bell">Arbeit und Kolloquium</string>
@@ -150,6 +156,9 @@
     <string name="abitur_info_rules">Regeln</string>
     <string name="abitur_info_rules_exact">%1$s: Die Regeln sind vollständig umgesetzt.</string>
     <string name="abitur_info_rules_simplified">%1$s: Es werden vereinfachte Regeln verwendet, das Ergebnis ist eine Orientierung. Das Bundesland lässt sich in den Einstellungen ändern.</string>
+    <string name="abitur_note_core_subjects">Nicht geprüft wird, ob mindestens 5 der 12 Kernfachkurse und mindestens eine Kernfachprüfung 5 Punkte erreichen.</string>
+    <string name="abitur_note_project_work">Die Projektarbeit, die in Block I doppelt zählt, ist nicht berücksichtigt.</string>
+    <string name="abitur_note_vocational_courses">Je nach Fachrichtung sind 4 Kurse in Geschichte/Gemeinschaftskunde oder in einer Naturwissenschaft Pflicht, das wird nicht geprüft.</string>
 
     <string name="abitur_info_semesters">Halbjahre</string>
     <string name="abitur_info_semesters_text">Q1 bis Q4 sind die vier Halbjahre der Qualifikationsphase. Die Punkte sind deine Halbjahresergebnisse aus den eingetragenen Noten.</string>
@@ -162,9 +171,12 @@
     <string name="abitur_advanced_courses">Leistungskurse</string>
     <string name="abitur_info_advanced_courses_text">Die Kurse von %1$d Leistungskursen zählen doppelt und sind mit „2×“ markiert.</string>
     <string name="abitur_info_advanced_courses_text_optional">Die Kurse von %1$d Leistungskursen zählen doppelt und sind mit „2×“ markiert, sofern das dein Ergebnis verbessert.</string>
+    <string name="abitur_info_doubled_semesters">Das gilt nur für die ersten %1$d Halbjahre.</string>
     <string name="abitur_info_low_courses">Unterkurse</string>
     <string name="abitur_info_low_courses_text">Höchstens %1$d eingebrachte Kurse dürfen unter 5 Punkten liegen.</string>
     <string name="abitur_info_low_courses_text_advanced">Höchstens %1$d eingebrachte Kurse dürfen unter 5 Punkten liegen, davon höchstens %2$d in Leistungskursen.</string>
+    <string name="abitur_info_low_courses_basic">In Grundkursen sind höchstens %1$d erlaubt.</string>
+    <string name="abitur_info_low_courses_doubled">Doppelt gewertete Leistungskurse zählen dabei doppelt.</string>
     <string name="abitur_info_block_one">Block I</string>
     <string name="abitur_info_block_one_text">Eingebrachte Punkte × 40 ÷ Anzahl der Kurse, doppelt gewertete Kurse zählen dabei zweimal.</string>
     <string name="abitur_info_planning">Planen</string>
@@ -173,6 +185,7 @@
     <string name="abitur_info_exam_subjects">Prüfungsfächer</string>
     <string name="abitur_info_exam_subjects_text">Du legst %1$d Prüfungen ab. P1 bis P%2$d sind deine Leistungskurse, die übrigen wählst du selbst.</string>
     <string name="abitur_info_fifth_exam_optional">Die fünfte Prüfung ist freiwillig.</string>
+    <string name="abitur_info_fifth_exam_only_bell">Die fünfte Prüfung ist freiwillig und nur als besondere Lernleistung möglich.</string>
     <string name="abitur_info_written_and_oral">Schriftlich und mündlich</string>
     <string name="abitur_info_written_and_oral_text">P1 bis P%1$d werden schriftlich geprüft, die übrigen mündlich. Ein Fach kann nur einmal Prüfungsfach sein.</string>
     <string name="abitur_info_exam_parts">Prüfungsteile</string>
@@ -183,7 +196,9 @@
     <string name="abitur_info_required_exam_subjects">Außerdem Pflicht: %1$s.</string>
     <string name="abitur_info_sport_only_advanced">Sport kann nur als Leistungskurs Prüfungsfach sein.</string>
     <string name="abitur_info_sport_never">Sport ist kein Prüfungsfach.</string>
+    <string name="abitur_info_religion_never">Religion und Ethik sind keine Prüfungsfächer.</string>
     <string name="abitur_info_third_exam_groups">P3 muss aus %1$s stammen.</string>
+    <string name="abitur_info_third_exam_physics">P3 muss Deutsch, Mathematik oder Physik sein.</string>
     <string name="abitur_info_additional_exam_text">In schriftlichen Fächern kannst du dich freiwillig zusätzlich mündlich prüfen lassen. Die schriftliche Note zählt dann doppelt, die mündliche einfach. Das lohnt sich vor allem, wenn die schriftliche Prüfung schlechter als erwartet war.</string>
     <string name="abitur_info_scoring">Wertung</string>
     <string name="abitur_info_scoring_factor">Jede Prüfung zählt %1$d-fach.</string>
@@ -192,8 +207,9 @@
         <item quantity="one">Du brauchst mindestens %1$d Prüfungen mit mindestens 5 Punkten, davon mindestens %2$d in einem Leistungskurs.</item>
         <item quantity="other">Du brauchst mindestens %1$d Prüfungen mit mindestens 5 Punkten, davon mindestens %2$d in Leistungskursen.</item>
     </plurals>
-    <string name="abitur_info_bell_paper_doubled">Statt P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. Die Arbeit zählt doppelt, das Kolloquium einfach.</string>
-    <string name="abitur_info_bell_colloquium_doubled">Statt P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. Das Kolloquium zählt doppelt, die Arbeit einfach.</string>
+    <string name="abitur_info_bell_paper_doubled">Als P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. Die Arbeit zählt doppelt, das Kolloquium einfach.</string>
+    <string name="abitur_info_bell_colloquium_doubled">Als P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. Das Kolloquium zählt doppelt, die Arbeit einfach.</string>
+    <string name="abitur_info_bell_equal">Als P5 kannst du eine eigene Arbeit mit Kolloquium einbringen. Arbeit und Kolloquium zählen gleich viel.</string>
 
     <string name="abitur_info_needed_average">Benötigter Schnitt</string>
     <string name="abitur_info_needed_average_text">Für jede Note siehst du, welchen Punkteschnitt du in allen noch offenen Halbjahren und Prüfungen erreichen musst. Eingetragene und geplante Werte bleiben dabei fest.</string>

@@ -36,6 +36,9 @@
     <string name="abitur_check_area_languages">Languages/literature/arts subject area</string>
     <string name="abitur_check_area_social">Social sciences subject area</string>
     <string name="abitur_check_area_science">Math/natural sciences subject area</string>
+    <string name="abitur_check_fulfilled">met</string>
+    <string name="abitur_check_not_fulfilled">not met</string>
+    <string name="abitur_check_open">still open</string>
 
     <string name="abitur_part_speaking">Speaking exam</string>
     <string name="abitur_part_speaking_inline">speaking exam</string>
@@ -49,8 +52,11 @@
     <string name="abitur_warning_too_few_courses">Fewer than %1$d courses are available.</string>
     <string name="abitur_warning_too_many_low_courses">More than %1$d included courses are below 5 points.</string>
     <string name="abitur_warning_too_many_low_advanced_courses">More than %1$d included courses at advanced level are below 5 points.</string>
+    <string name="abitur_warning_too_many_low_basic_courses">More than %1$d included courses at basic level are below 5 points.</string>
     <string name="abitur_zero_course">A course with 0 points rules out admission to the exams.</string>
+    <string name="abitur_zero_included_course">An included course with 0 points rules out admission to the exams.</string>
     <string name="abitur_warning_block_one">Block I: at least 200 points required.</string>
+    <string name="abitur_warning_block_one_parts">You need at least 80 points in advanced courses and 120 points in basic courses.</string>
     <string name="abitur_warning_required_courses_missing">Required courses missing: %1$s.</string>
     <string name="abitur_warning_block_two">Block II: at least 100 points required.</string>
     <string name="abitur_warning_good_exams">You need at least 5 points in %1$d or more exams.</string>
@@ -106,7 +112,7 @@
 
     <string name="abitur_exams">Exams</string>
     <string name="abitur_bell">Special project</string>
-    <string name="abitur_bell_instead_of_fifth">Special project (BeLL) instead of P5</string>
+    <string name="abitur_bell_instead_of_fifth">Special project (BeLL) as P5</string>
     <string name="abitur_choose_subject">Choose subject</string>
     <string name="abitur_choose_optional_subject">Optional · Choose subject</string>
     <string name="abitur_form_bell">Paper and colloquium</string>
@@ -150,6 +156,9 @@
     <string name="abitur_info_rules">Rules</string>
     <string name="abitur_info_rules_exact">%1$s: The rules are fully implemented.</string>
     <string name="abitur_info_rules_simplified">%1$s: Simplified rules are used, so treat the result as a rough guide. You can change the state in the settings.</string>
+    <string name="abitur_note_core_subjects">It is not checked whether at least 5 of the 12 core subject courses and at least one core subject exam reach 5 points.</string>
+    <string name="abitur_note_project_work">The project work, which counts double in Block I, is not included.</string>
+    <string name="abitur_note_vocational_courses">Depending on your specialization, 4 courses in history/civics or in a science are required, which is not checked.</string>
 
     <string name="abitur_info_semesters">Semesters</string>
     <string name="abitur_info_semesters_text">Q1 to Q4 are the four semesters of the qualification phase, the last two years before the Abitur. One subject in one semester is one course. The points are your semester results, calculated from the grades entered.</string>
@@ -162,9 +171,12 @@
     <string name="abitur_advanced_courses">Advanced courses</string>
     <string name="abitur_info_advanced_courses_text">The semester results of %1$d advanced courses count double and are marked “2×”.</string>
     <string name="abitur_info_advanced_courses_text_optional">The semester results of %1$d advanced courses count double and are marked “2×” if this improves your result.</string>
+    <string name="abitur_info_doubled_semesters">This only applies to the first %1$d semesters.</string>
     <string name="abitur_info_low_courses">Courses below 5 points</string>
     <string name="abitur_info_low_courses_text">No more than %1$d included courses may be below 5 points.</string>
     <string name="abitur_info_low_courses_text_advanced">No more than %1$d included courses may be below 5 points, and no more than %2$d of those at advanced level.</string>
+    <string name="abitur_info_low_courses_basic">No more than %1$d are allowed at basic level.</string>
+    <string name="abitur_info_low_courses_doubled">Advanced courses that count double are counted twice here.</string>
     <string name="abitur_info_block_one">Block I</string>
     <string name="abitur_info_block_one_text">Points of all included courses × 40 ÷ number of courses. Courses that count double are counted twice in both.</string>
     <string name="abitur_info_planning">Planning</string>
@@ -173,6 +185,7 @@
     <string name="abitur_info_exam_subjects">Exam subjects</string>
     <string name="abitur_info_exam_subjects_text">You take %1$d exams. P1 to P%2$d are your advanced courses, and you choose the rest yourself.</string>
     <string name="abitur_info_fifth_exam_optional">The fifth exam is optional.</string>
+    <string name="abitur_info_fifth_exam_only_bell">The fifth exam is optional and can only be a special project (BeLL).</string>
     <string name="abitur_info_written_and_oral">Written and oral</string>
     <string name="abitur_info_written_and_oral_text">P1 to P%1$d are written exams, the rest are oral. Each subject can only be an exam subject once.</string>
     <string name="abitur_info_exam_parts">Exam parts</string>
@@ -183,7 +196,9 @@
     <string name="abitur_info_required_exam_subjects">Also required: %1$s.</string>
     <string name="abitur_info_sport_only_advanced">Physical education can only be an exam subject if it is one of your advanced courses.</string>
     <string name="abitur_info_sport_never">Physical education can't be an exam subject.</string>
+    <string name="abitur_info_religion_never">Religion and ethics can't be exam subjects.</string>
     <string name="abitur_info_third_exam_groups">P3 must be one of the following: %1$s.</string>
+    <string name="abitur_info_third_exam_physics">P3 must be German, math, or physics.</string>
     <string name="abitur_info_additional_exam_text">In subjects with a written exam, you can choose to take an additional oral exam. The written result then counts double and the oral result once. This is mainly worthwhile if the written exam went worse than expected.</string>
     <string name="abitur_info_scoring">Scoring</string>
     <string name="abitur_info_scoring_factor">The points of each exam are multiplied by %1$d.</string>
@@ -192,8 +207,9 @@
         <item quantity="one">You need at least 5 points in %1$d or more exams, including at least %2$d in an advanced course.</item>
         <item quantity="other">You need at least 5 points in %1$d or more exams, including at least %2$d in advanced courses.</item>
     </plurals>
-    <string name="abitur_info_bell_paper_doubled">Instead of P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The paper counts double, the colloquium once.</string>
-    <string name="abitur_info_bell_colloquium_doubled">Instead of P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The colloquium counts double, the paper once.</string>
+    <string name="abitur_info_bell_paper_doubled">As P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The paper counts double, the colloquium once.</string>
+    <string name="abitur_info_bell_colloquium_doubled">As P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The colloquium counts double, the paper once.</string>
+    <string name="abitur_info_bell_equal">As P5, you can submit a paper of your own and defend it in a colloquium (“Besondere Lernleistung”, BeLL). The paper and the colloquium count equally.</string>
 
     <string name="abitur_info_needed_average">Average needed</string>
     <string name="abitur_info_needed_average_text">For each grade, you can see the average number of points you need in all semesters and exams that are still open. Values you have entered or planned stay fixed.</string>

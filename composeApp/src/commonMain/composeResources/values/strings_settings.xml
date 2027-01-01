@@ -13,6 +13,7 @@
 
     <string name="settings_menu">Menü</string>
     <string name="settings_disabled_in_system_settings">In den Systemeinstellungen deaktiviert</string>
+    <string name="settings_open_system_settings">Systemeinstellungen öffnen</string>
 
     <string name="settings_dark_mode">Nachtmodus</string>
     <string name="settings_dark_mode_system">Wie System</string>
@@ -83,6 +84,7 @@
     <string name="settings_show_abitur_calculator">Abiturrechner anzeigen</string>
     <string name="settings_abitur_rule_set">Regelwerk</string>
     <string name="settings_abitur_rule_set_automatic">%1$s (automatisch)</string>
+    <string name="settings_abitur_thirteen_years">Abitur nach 13 Jahren</string>
     <string name="settings_abitur_advanced_courses">Leistungskurse</string>
     <string name="settings_abitur_advanced_courses_none">Nicht festgelegt</string>
     <string name="settings_abitur_round_semesters">Halbjahrespunkte runden</string>

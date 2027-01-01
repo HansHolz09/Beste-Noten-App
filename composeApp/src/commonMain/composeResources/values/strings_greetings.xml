@@ -345,7 +345,7 @@
         <item>{january}Neuer Kalender, und fast alle Seiten sind noch leer.</item>
         <item>{january}Januar. {year} ist noch jung, da geht noch einiges.</item>
         <item>{february}Februar. Wenn Schnee, dann bitte jetzt.</item>
-        <item>{february}Februar. Team Fasching oder Team Winterschlaf?</item>
+        <item>{february}{beforeLent}Februar. Team Fasching oder Team Winterschlaf?</item>
         <item>{february}Februar. Nächsten Monat fängt schon der Frühling an.</item>
         <item>{march}März. Morgens ist die Jacke zu dünn, mittags zu warm.</item>
         <item>{march}März. Pausen draußen machen langsam wieder Spaß.</item>
@@ -427,7 +427,7 @@
         <item>{teachersDay}Heute ist Welttag der Lehrkräfte. Ein Danke passt immer.</item>
         <item>{teachersDay}Welttag der Lehrkräfte. Bei wem macht Unterricht am meisten Spaß?</item>
         <item>{halloween}31. Oktober. Kürbis mit Gesicht oder lieber als Suppe?</item>
-        <item>{reformation}31. Oktober 1517: Luther verschickt seine Thesen. Deshalb ist heute frei.</item>
+        <item>{reformation}31. Oktober 1517: Luther verschickt seine Thesen. Deshalb ist heute Feiertag.</item>
         <item>{wallDay}9. November. An diesem Tag fiel 1989 die Berliner Mauer.</item>
         <item>{wallDay}Mauerfall, 9. November 1989. Wer kann dir davon erzählen?</item>
         <item>{carnival}11.11., 11:11 Uhr: Da beginnt die fünfte Jahreszeit.</item>

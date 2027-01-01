@@ -40,7 +40,7 @@ internal val LocalNativeColorPicker =
 internal val LocalNativeTimePicker =
     compositionLocalOf<(@Composable (Int, Int, (Int, Int) -> Unit, Modifier) -> Unit)?> { null }
 internal val LocalHideNativeDateTimePickers = compositionLocalOf { {} }
-internal val LocalPrewarmNativeDateTimePickers = compositionLocalOf { {} }
+internal val LocalPrewarmNativeDateTimePickers = compositionLocalOf<(calendarView: Boolean) -> Unit> { {} }
 internal val LocalGlobalEasterEgg = compositionLocalOf<((String) -> Unit)?> { null }
 internal val LocalHideNativeInterop = compositionLocalOf { {} }
 internal val LocalNavigationDrawerTopPadding = compositionLocalOf<Dp?> { null }

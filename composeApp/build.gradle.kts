@@ -104,8 +104,6 @@ kotlin {
             implementation(libs.material.symbols.rounded)
             implementation(libs.components.resources)
             implementation(libs.adaptive)
-            implementation(libs.material3.adaptive.layout)
-            implementation(libs.material3.adaptive.navigation)
             implementation(libs.ui.backhandler)
             implementation(libs.navigation.compose)
             implementation(libs.lifecycle.runtime.compose)

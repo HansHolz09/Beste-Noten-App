@@ -103,6 +103,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hintText
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -1055,7 +1056,7 @@ fun Grades(
                         var backProgress by remember { mutableFloatStateOf(0f) }
                         var isBackInProgress by remember { mutableStateOf(false) }
                         @Suppress("DEPRECATION")
-                        PredictiveBackHandler(enabled = gradesViewModel.toolbarState != 0 && !gradesViewModel.isLoading) { progressFlow ->
+                        PredictiveBackHandler(enabled = gradesViewModel.toolbarState != 0) { progressFlow ->
                             try {
                                 isBackInProgress = true
 
@@ -1306,13 +1307,18 @@ fun Grades(
                                                         tint = hazeContentColor,
                                                     )
                                                 }
+                                                val searchText = stringResource(Res.string.grades_search)
                                                 EnhancedBasicTextField(
                                                     state = gradesViewModel.searchQuery,
                                                     modifier =
                                                         Modifier
                                                             .weight(1f)
                                                             .padding(vertical = 15.dp)
-                                                            .focusRequester(focusRequester),
+                                                            .focusRequester(focusRequester)
+                                                            .semantics {
+                                                                // TalkBack reads a content description instead of the typed text
+                                                                if (getPlatform() == Platform.ANDROID) hintText = searchText else contentDescription = searchText
+                                                            },
                                                     lineLimits = TextFieldLineLimits.SingleLine,
                                                     textStyle = TextStyle.Default.copy(hazeContentColor, 20.sp),
                                                     cursorBrush = SolidColor(hazeContentColor),

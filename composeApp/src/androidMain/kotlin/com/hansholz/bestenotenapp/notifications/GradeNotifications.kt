@@ -99,6 +99,7 @@ actual object GradeNotifications {
     actual fun onLogout() {
         scope.coroutineContext.cancelChildren()
         cancelScheduledAlarms()
+        applicationContext?.let { NotificationManagerCompat.from(it).cancelAll() }
         GradeNotificationEngine.clearKnownGrades()
     }
 
@@ -157,10 +158,11 @@ actual object GradeNotifications {
         ensureNotificationServiceInitialized(appContext)
         scheduleNextAlarm(appContext)
         scope.launch {
+            var success = false
             try {
-                runCheckIfPermitted(appContext)
+                success = runCheckIfPermitted(appContext)
             } finally {
-                if (GradeNotificationEngine.shouldSchedule()) scheduleNextAlarm(appContext)
+                if (GradeNotificationEngine.shouldSchedule()) scheduleNextAlarm(appContext, maxDelayMillis = if (success) Long.MAX_VALUE else 60 * 60_000L)
                 pendingResult.finish()
             }
         }
@@ -188,9 +190,10 @@ actual object GradeNotifications {
     private fun scheduleNextAlarm(
         context: Context,
         replace: Boolean = true,
+        maxDelayMillis: Long = Long.MAX_VALUE,
     ) {
         val now = System.currentTimeMillis()
-        val nextCheck = now + GradeNotificationEngine.getNextCheckDelayMillis()
+        val nextCheck = now + GradeNotificationEngine.getNextCheckDelayMillis().coerceAtMost(maxDelayMillis)
         val triggerAtMillis =
             kSafeProvider(GradeNotificationEngine.kSafe) {
                 val scheduled = get(KEY_NEXT_ALARM, 0L)
@@ -205,7 +208,7 @@ actual object GradeNotifications {
         try {
             manager?.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         } catch (_: SecurityException) {
-            manager?.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+            manager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         }
     }
 
@@ -229,19 +232,19 @@ actual object GradeNotifications {
         }
     }
 
-    private suspend fun runCheckIfPermitted(context: Context) {
+    private suspend fun runCheckIfPermitted(context: Context): Boolean {
         if (!hasPermission()) {
             GradeNotificationEngine.disable()
             cancelScheduledAlarms()
-            return
+            return true
         }
         if (isWifiRequiredAndUnavailable(context)) {
-            return
+            return false
         }
-        GradeNotificationEngine.runCheck(
+        return GradeNotificationEngine.runCheck(
             grades = isNotificationChannelEnabled(context, GRADE_CHANNEL_ID),
             timetable = isNotificationChannelEnabled(context, TIMETABLE_CHANNEL_ID),
-        )
+        ) == GradeNotificationOutcome.Success
     }
 
     private fun isWifiRequiredAndUnavailable(context: Context): Boolean {

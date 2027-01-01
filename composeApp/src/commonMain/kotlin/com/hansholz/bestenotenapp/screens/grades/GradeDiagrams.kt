@@ -73,6 +73,7 @@ import bestenotenapp.composeapp.generated.resources.grades_charts_no_grades
 import bestenotenapp.composeapp.generated.resources.grades_charts_not_enough_space
 import bestenotenapp.composeapp.generated.resources.grades_charts_show_filter
 import bestenotenapp.composeapp.generated.resources.grades_charts_title
+import bestenotenapp.composeapp.generated.resources.grades_no_subject
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Remove
@@ -191,15 +192,20 @@ fun GradeDiagrams(
                 viewModel.gradeCollections
                     .asSequence()
                     .distinctBy { it.id }
-                    .filter { it.interval?.yearId != null && !it.grades.isNullOrEmpty() }
-                    .filter { viewModel.levelFor(it)?.secondaryStage() == SecondaryStage.ONE }
+                    .filter {
+                        it.interval?.yearId != null && it.grades
+                            ?.firstOrNull()
+                            ?.value
+                            ?.trim()
+                            ?.matches(comparableGradeRegex) == true
+                    }.filter { viewModel.levelFor(it)?.secondaryStage() == SecondaryStage.ONE }
                     .toList()
             }
         }
         val visibleFilteredGrades by remember {
             derivedStateOf {
                 if (gradesViewModel.filterSubjects) {
-                    filteredGrades.filter { it.subject?.name !in deselectedSubjects }
+                    filteredGrades.filter { it.subject?.name.orEmpty() !in deselectedSubjects }
                 } else {
                     filteredGrades
                 }
@@ -338,10 +344,8 @@ fun GradeDiagrams(
                                         val allGradesByYear =
                                             allFilteredGrades
                                                 .filter {
-                                                    !gradesViewModel.filterSubjects || it.subject?.name !in deselectedSubjects
-                                                }.flatMap { gc -> gc.grades!!.map { gc.interval!!.yearId to normalizeGrade(it.value) } }
-                                                .filter { it.second != "N/A" }
-                                                .toList()
+                                                    !gradesViewModel.filterSubjects || it.subject?.name.orEmpty() !in deselectedSubjects
+                                                }.map { it.interval!!.yearId to normalizeGrade(it.grades!!.first().value) }
 
                                         val groupedByYear =
                                             allGradesByYear
@@ -449,16 +453,6 @@ fun GradeDiagrams(
                                         val maxCount = grouped.values.maxOfOrNull { it.values.maxOrNull() ?: 0 }?.toFloat() ?: 1f
                                         if (barEntries.isEmpty() || uniqueGrades.isEmpty() || !maxCount.isFinite() || maxCount < 1f) return@item
 
-                                        val gradeColors =
-                                            listOf(
-                                                Color(0xFF4CAF50),
-                                                Color(0xFF8BC34A),
-                                                Color(0xFFCDDC39),
-                                                Color(0xFFFFEB3B),
-                                                Color(0xFFFF9800),
-                                                Color(0xFFF44336),
-                                            )
-
                                         ChartLayout(
                                             modifier = Modifier.padding(10.dp).height(chartHeight),
                                             legend = {
@@ -467,13 +461,7 @@ fun GradeDiagrams(
                                                     symbol = { i ->
                                                         Symbol(
                                                             modifier = Modifier.size(12.dp).clip(CircleShape),
-                                                            fillBrush =
-                                                                SolidColor(
-                                                                    gradeColors[
-                                                                        i %
-                                                                            gradeColors.size,
-                                                                    ],
-                                                                ),
+                                                            fillBrush = SolidColor(gradeColors[uniqueGrades[i].toInt() - 1]),
                                                         )
                                                     },
                                                     label = { i -> Text(stringResource(Res.string.grades_charts_grade_value, uniqueGrades[i])) },
@@ -499,7 +487,7 @@ fun GradeDiagrams(
                                                     data = barEntries,
                                                     bar = { _, groupIndex, _ ->
                                                         DefaultVerticalBar(
-                                                            brush = SolidColor(gradeColors[groupIndex % gradeColors.size]),
+                                                            brush = SolidColor(gradeColors[uniqueGrades[groupIndex].toInt() - 1]),
                                                             shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
                                                         )
                                                     },
@@ -598,16 +586,6 @@ fun GradeDiagrams(
                                             val radialMaxRounded = ceil(radialMax / tick) * tick
                                             val ticks = (0..radialMaxRounded.toInt() step tick).map { it.toFloat() }
 
-                                            val gradeColors =
-                                                listOf(
-                                                    Color(0xFF4CAF50),
-                                                    Color(0xFF8BC34A),
-                                                    Color(0xFFCDDC39),
-                                                    Color(0xFFFFEB3B),
-                                                    Color(0xFFFF9800),
-                                                    Color(0xFFF44336),
-                                                )
-
                                             ChartLayout(
                                                 modifier =
                                                     Modifier
@@ -620,7 +598,7 @@ fun GradeDiagrams(
                                                         symbol = { i ->
                                                             Symbol(
                                                                 modifier = Modifier.size(12.dp).clip(CircleShape),
-                                                                fillBrush = SolidColor(gradeColors[i % gradeColors.size]),
+                                                                fillBrush = SolidColor(gradeColors[uniqueGrades[i].toInt() - 1]),
                                                             )
                                                         },
                                                         label = { Text(stringResource(Res.string.grades_charts_grade_value, uniqueGrades[it])) },
@@ -648,9 +626,9 @@ fun GradeDiagrams(
                                                     polarData.forEachIndexed { index, series ->
                                                         PolarPlotSeries(
                                                             data = series,
-                                                            lineStyle = LineStyle(SolidColor(gradeColors[index % gradeColors.size]), strokeWidth = 2.dp),
-                                                            areaStyle = AreaStyle(SolidColor(gradeColors[index % gradeColors.size]), alpha = 0.3f),
-                                                            symbols = { Symbol(shape = CircleShape, fillBrush = SolidColor(gradeColors[index % gradeColors.size])) },
+                                                            lineStyle = LineStyle(SolidColor(gradeColors[uniqueGrades[index].toInt() - 1]), strokeWidth = 2.dp),
+                                                            areaStyle = AreaStyle(SolidColor(gradeColors[uniqueGrades[index].toInt() - 1]), alpha = 0.3f),
+                                                            symbols = { Symbol(shape = CircleShape, fillBrush = SolidColor(gradeColors[uniqueGrades[index].toInt() - 1])) },
                                                         )
                                                     }
                                                 }
@@ -785,7 +763,7 @@ fun GradeDiagrams(
                                     gradesViewModel.deselectedSubjects.add(subject)
                                 }
                             },
-                            label = { Text(label) },
+                            label = { Text(label.ifEmpty { stringResource(Res.string.grades_no_subject) }) },
                         )
                     }
                 }
@@ -864,6 +842,18 @@ fun GradeDiagrams(
         }
     }
 }
+
+private val comparableGradeRegex = Regex("[1-6][+-]?")
+
+private val gradeColors =
+    listOf(
+        Color(0xFF4CAF50),
+        Color(0xFF8BC34A),
+        Color(0xFFCDDC39),
+        Color(0xFFFFEB3B),
+        Color(0xFFFF9800),
+        Color(0xFFF44336),
+    )
 
 private fun comparisonYearName(name: String): String = if (name.matches(Regex("\\d{4}/\\d{4}"))) name.removeRange(0, 2).removeRange(3, 5) else name
 

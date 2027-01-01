@@ -1,8 +1,5 @@
 package com.hansholz.bestenotenapp.components
 
-import androidx.annotation.FloatRange
-import androidx.annotation.IntDef
-import androidx.annotation.RestrictTo
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -275,7 +272,7 @@ internal fun DrawerPredictiveBackHandler(
                 progress.collect { backEvent ->
                     drawerPredictiveBackState.update(
                         PredictiveBack.transform(backEvent.progress),
-                        backEvent.swipeEdge == BackEventCompat.EDGE_LEFT,
+                        backEvent.swipeEdge == EDGE_LEFT,
                         isRtl,
                         maxScaleXDistanceGrow,
                         maxScaleXDistanceShrink,
@@ -348,24 +345,7 @@ object PredictiveBack {
     internal fun transform(progress: Float) = CubicBezierEasing(0.1f, 0.1f, 0f, 1f).transform(progress)
 }
 
-data class BackEventCompat(
-    val touchX: Float,
-    val touchY: Float,
-    @param:FloatRange(from = 0.0, to = 1.0)
-    val progress: Float,
-    val swipeEdge: @SwipeEdge Int,
-) {
-    @Target(AnnotationTarget.TYPE)
-    @RestrictTo(RestrictTo.Scope.LIBRARY)
-    @Retention(AnnotationRetention.SOURCE)
-    @IntDef(EDGE_LEFT, EDGE_RIGHT)
-    annotation class SwipeEdge
-
-    companion object {
-        const val EDGE_LEFT = 0
-        const val EDGE_RIGHT = 1
-    }
-}
+private const val EDGE_LEFT = 0
 
 private val MinimumDrawerWidth = 240.dp
 

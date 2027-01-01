@@ -35,6 +35,8 @@ internal actual object StoreUpdate {
     private var availableVersion: String? = null
 
     actual suspend fun checkForUpdate(onDownloaded: () -> Unit): StoreUpdateStatus {
+        // The update banner needs iOS 26
+        if (isNewerVersion("26", UIDevice.currentDevice.systemVersion)) return StoreUpdateStatus.None
         val client = createHttpClient()
         return try {
             val response = client.get("https://itunes.apple.com/lookup?id=$APP_STORE_ID&country=de&t=${Clock.System.now().toEpochMilliseconds()}")

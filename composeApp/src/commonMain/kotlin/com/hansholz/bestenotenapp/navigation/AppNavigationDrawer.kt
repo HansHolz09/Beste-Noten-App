@@ -124,7 +124,7 @@ fun AppNavigationDrawer(
         navController.currentBackStackEntryFlow.first()
         withFrameNanos {}
         AppShortcuts.pendingRoute.value = null
-        if (route == Fragment.Website.route && !showWebsite) return@LaunchedEffect
+        if (route == navController.currentDestination?.route || (route == Fragment.Website.route && !showWebsite)) return@LaunchedEffect
         if (route == Fragment.Grades.route) viewModel.gradesSharedKey.value = "grades-card"
         navController.navigate(route) {
             launchSingleTop = true

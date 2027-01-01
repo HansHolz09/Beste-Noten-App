@@ -74,6 +74,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -273,23 +275,25 @@ fun HomeworkEditorDialog(
     var titleFocused by remember { mutableStateOf(false) }
     var descriptionFocused by remember { mutableStateOf(false) }
 
-    val titleState = remember(initialEntry, visible.value) { TextFieldState(initialEntry?.takeUnless { it.hasTypeAsTitle }?.title.orEmpty()) }
-    val descriptionState = remember(initialEntry, visible.value) { TextFieldState(initialEntry?.description.orEmpty()) }
+    val openingCounter = remember { intArrayOf(0) }
+    val opening = remember(visible.value) { if (visible.value) ++openingCounter[0] else openingCounter[0] }
+    val titleState = remember(initialEntry, opening) { TextFieldState(initialEntry?.takeUnless { it.hasTypeAsTitle }?.title.orEmpty()) }
+    val descriptionState = remember(initialEntry, opening) { TextFieldState(initialEntry?.description.orEmpty()) }
     val homeworkTypeColorsState = LocalHomeworkTypeColors.current
     val homeworkTypesState = LocalHomeworkTypes.current
     val homeworkTypes = homeworkTypesState.value
-    var type by remember(initialEntry, visible.value) { mutableStateOf(initialEntry?.type ?: homeworkTypes.firstOrNull() ?: HomeworkType.HOMEWORK) }
+    var type by remember(initialEntry, opening) { mutableStateOf(initialEntry?.type ?: homeworkTypes.firstOrNull() ?: HomeworkType.HOMEWORK) }
     val defaultTitle = if (type == HomeworkType.NOTE) stringResource(Res.string.homework_untitled_note) else type.label.resolve()
     val typeColorOf = { option: HomeworkType ->
         homeworkTypeColorsState.value[option.value] ?: initialEntry?.color?.takeIf { initialEntry.type == option }
     }
     var typeEditorVisible by remember(visible.value) { mutableStateOf(false) }
     val reminders =
-        remember(initialEntry, visible.value) {
+        remember(initialEntry, opening) {
             mutableStateListOf(*Array(MAX_HOMEWORK_REMINDERS) { initialEntry?.reminders?.getOrNull(it) })
         }
-    var selectedReminderIndex by remember(initialEntry, visible.value) { mutableIntStateOf(0) }
-    var selectedReminderDate by remember(initialEntry, visible.value) { mutableStateOf<LocalDate?>(null) }
+    var selectedReminderIndex by remember(initialEntry, opening) { mutableIntStateOf(0) }
+    var selectedReminderDate by remember(initialEntry, opening) { mutableStateOf<LocalDate?>(null) }
     var datePickerVisible by remember(visible.value) { mutableStateOf(false) }
     var timePickerVisible by remember(visible.value) { mutableStateOf(false) }
     val moveDialogVisible = remember(visible.value) { mutableStateOf(false) }
@@ -298,7 +302,7 @@ fun HomeworkEditorDialog(
         if (visible.value) {
             repeat(2) {
                 delay(500.milliseconds)
-                prewarmNativeDateTimePickers()
+                prewarmNativeDateTimePickers(false)
             }
         }
     }
@@ -657,7 +661,7 @@ fun HomeworkEditorDialog(
     if (initialEntry != null) {
         HomeworkMoveDialog(
             visible = moveDialogVisible,
-            entry = if (moveDialogVisible.value) editedEntry() else initialEntry,
+            editedEntry = ::editedEntry,
             viewModel = viewModel,
             onMoved = { visible.value = false },
         )
@@ -737,7 +741,7 @@ private fun HomeworkDatePickerDialog(
 @Composable
 private fun HomeworkMoveDialog(
     visible: MutableState<Boolean>,
-    entry: HomeworkEntry,
+    editedEntry: () -> HomeworkEntry,
     viewModel: ViewModel,
     onMoved: () -> Unit,
 ) {
@@ -745,11 +749,14 @@ private fun HomeworkMoveDialog(
     val vibrator = rememberEnhancedVibrator()
     val showOnlyRelevantData by LocalShowOnlyRelevantData.current
     val timetableBlockViewEnabled by LocalTimetableBlockViewEnabled.current
-    var selectedDate by remember(entry, visible.value) { mutableStateOf(entry.dueDate) }
+    val openingCounter = remember { intArrayOf(0) }
+    val opening = remember(visible.value) { if (visible.value) ++openingCounter[0] else openingCounter[0] }
+    val entry = remember(opening) { editedEntry() }
+    var selectedDate by remember(opening) { mutableStateOf(entry.dueDate) }
     var lessonBlocks by remember { mutableStateOf<List<TimetableLessonBlock>?>(null) }
-    var nextLesson by remember(entry, visible.value) { mutableStateOf<Pair<LocalDate, JournalLesson>?>(null) }
-    var nextLessonLoading by remember(entry, visible.value) { mutableStateOf(true) }
-    var target by remember(entry, visible.value) { mutableStateOf<Pair<LocalDate, JournalLesson?>?>(null) }
+    var nextLesson by remember(opening) { mutableStateOf<Pair<LocalDate, JournalLesson>?>(null) }
+    var nextLessonLoading by remember(opening) { mutableStateOf(true) }
+    var target by remember(opening) { mutableStateOf<Pair<LocalDate, JournalLesson?>?>(null) }
     var datePickerVisible by remember(visible.value) { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
 
@@ -807,6 +814,7 @@ private fun HomeworkMoveDialog(
                             target = next
                             vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                         },
+                        modifier = Modifier.semantics { selected = next != null && target == next },
                         backgroundColor = animateColorAsState(if (next != null && target == next) colorScheme.secondaryContainer else colorScheme.surfaceContainerLow).value,
                     )
                 }
@@ -852,6 +860,7 @@ private fun HomeworkMoveDialog(
                                         target = selectedDate to lesson
                                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                     },
+                                    modifier = Modifier.semantics { selected = target == selectedDate to lesson },
                                     position =
                                         when {
                                             options.size == 1 -> PreferencePosition.Single
@@ -963,10 +972,12 @@ private fun HomeworkTypeEditorDialog(
 ) {
     val scope = rememberCoroutineScope()
     val vibrator = rememberEnhancedVibrator()
-    val draft = remember(visible) { types.toMutableStateList() }
-    var draftColors by remember(visible) { mutableStateOf(colors) }
+    val openingCounter = remember { intArrayOf(0) }
+    val opening = remember(visible) { if (visible) ++openingCounter[0] else openingCounter[0] }
+    val draft = remember(opening) { types.toMutableStateList() }
+    var draftColors by remember(opening) { mutableStateOf(colors) }
     val listState = rememberLazyListState()
-    val newType = remember(visible) { TextFieldState() }
+    val newType = remember(opening) { TextFieldState() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
     var draggedType by remember(visible) { mutableStateOf<HomeworkType?>(null) }
@@ -1144,7 +1155,12 @@ private fun HomeworkTypeEditorDialog(
             }
         },
         confirmButton = {
-            EnhancedButton(onClick = { onSave(draft.toList(), draftColors.filterKeys { key -> draft.any { it.value == key } }) }) {
+            EnhancedButton(
+                onClick = {
+                    addType()
+                    onSave(draft.toList(), draftColors.filterKeys { key -> draft.any { it.value == key } })
+                },
+            ) {
                 Text(stringResource(Res.string.action_done))
             }
         },

@@ -45,7 +45,7 @@ fun TimesDialog(
                 viewModel.getTimes()?.let { viewModel.times.addAll(it) }
             }
         }
-        homeViewModel.isTimesDialogLoading = false
+        if (homeViewModel.isTimesDialogShown) homeViewModel.isTimesDialogLoading = false
     }
 
     EnhancedAlertDialog(

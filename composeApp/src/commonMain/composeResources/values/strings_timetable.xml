@@ -24,6 +24,7 @@
     <string name="timetable_lesson_numbers">%1$s.-%2$s. Stunde</string>
     <string name="timetable_status_held">gehalten</string>
     <string name="timetable_status_canceled">abgesagt</string>
+    <string name="timetable_status_absent">abwesend</string>
     <string name="timetable_status_open">offen</string>
     <string name="timetable_status_planned">geplant</string>
     <string name="timetable_status_unknown">unbekannter Status</string>

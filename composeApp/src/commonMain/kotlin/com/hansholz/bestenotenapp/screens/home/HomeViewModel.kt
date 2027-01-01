@@ -147,6 +147,7 @@ class HomeViewModel(
             val isAbiturNeeded = isAbiturLoaded || kSafeProvider(viewModel.kSafe) { get("abiturEnabled", true) && get("showAbiturCard", false) }
             isGradesLoading = true
             isAbiturLoading = isAbiturNeeded
+            if (viewModel.user.value == null) viewModel.init()
             viewModel.reloadGradeCollections {
                 it.interval?.yearId ==
                     viewModel.user.value
@@ -444,6 +445,7 @@ class HomeViewModel(
                     .filter { !it && !viewModel.isBesteSchuleNotReachable.value && viewModel.studentId.value != null }
                     .take(3)
                     .collect {
+                        viewModel.journalWeeks.removeAll { [_, week] -> week.id !in viewModel.journalWeekLoadedAt }
                         refreshGrades(viewModel)
                         refreshTimetable(viewModel)
                         refreshStats(viewModel)

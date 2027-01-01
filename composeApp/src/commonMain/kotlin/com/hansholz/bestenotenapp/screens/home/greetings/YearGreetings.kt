@@ -2,6 +2,7 @@ package com.hansholz.bestenotenapp.screens.home.greetings
 
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one
+import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one_parts
 import bestenotenapp.composeapp.generated.resources.abitur_warning_block_two
 import bestenotenapp.composeapp.generated.resources.abitur_warning_choose_advanced_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_exam_subjects_missing
@@ -9,6 +10,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_warning_good_advanced
 import bestenotenapp.composeapp.generated.resources.abitur_warning_good_exams
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_few_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_basic_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_courses
 import bestenotenapp.composeapp.generated.resources.abitur_zero_course
 import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
@@ -53,7 +55,9 @@ private val blockingAbiWarnings =
         Res.string.abitur_warning_too_few_courses,
         Res.string.abitur_warning_too_many_low_courses,
         Res.string.abitur_warning_too_many_low_advanced_courses,
+        Res.string.abitur_warning_too_many_low_basic_courses,
         Res.string.abitur_warning_block_one,
+        Res.string.abitur_warning_block_one_parts,
         Res.string.abitur_warning_block_two,
         Res.string.abitur_warning_good_exams,
         Res.string.abitur_warning_good_advanced_exams,
@@ -73,7 +77,7 @@ fun GreetingContext.yearGreetings(): List<Greeting> =
         add(
             Res.array.greeting_year_progress,
             if (isOutsideLessons) 0 else 6,
-            "percent" to percent.from(1),
+            "percent" to percent.from(2),
             "left" to (100 - percent).from(2),
             "half" to flag(abs(progress - 0.5f) < dayLength),
             "justHalf" to flag(progress - 0.5f in dayLength..3 * dayLength),
@@ -306,7 +310,7 @@ fun GreetingContext.abiGreetings(): List<Greeting> =
         val withPoints = countedCourses.filter { it.third.source == PointSource.CALCULATED }
         val hasOpenExam = result.exams.any { it.estimated }
 
-        fun halfYear(slot: Int) = "${rules.qStartGrade + slot / 2}/${slot % 2 + 1}"
+        fun halfYear(slot: Int) = "${rules.qStartGrade + (slot + rules.qStartHalf) / 2}/${(slot + rules.qStartHalf) % 2 + 1}"
 
         add(
             Res.array.greeting_abi_forecast,

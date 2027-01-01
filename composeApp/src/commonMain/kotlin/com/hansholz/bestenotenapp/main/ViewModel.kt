@@ -314,6 +314,11 @@ class ViewModel : ViewModel() {
         }
         if (!homeworkSyncSettings.homeworkEnabled) return
         homeworkRepository.syncNow()
+        homeworkRevision.intValue++
+        if (!homeworkSyncSettings.googleSyncEnabled) {
+            homeworkSyncSettings.lastSyncError = null
+            return
+        }
         homeworkSyncSettings.lastSyncError?.let {
             if (showErrorToast) {
                 toaster.show(
@@ -325,7 +330,6 @@ class ViewModel : ViewModel() {
                 )
             }
         } ?: run {
-            homeworkRevision.intValue++
             if (showSuccessToast) {
                 toaster.show(
                     Toast(
@@ -497,7 +501,7 @@ class ViewModel : ViewModel() {
 
     private fun besteSchuleRequestFailed(e: Exception) {
         couldReachBesteSchule()
-        if (hasShownBesteSchuleError) return
+        if (hasShownBesteSchuleError || studentId.value == null) return
         hasShownBesteSchuleError = true
         val unauthorized = e is ClientRequestException && e.response.status == HttpStatusCode.Unauthorized
         toaster.show(
@@ -646,7 +650,7 @@ class ViewModel : ViewModel() {
     ) {
         val revoked =
             try {
-                withTimeout(15.seconds) { BesteSchulePasswordLogin.revoke(credential.id, credential.sessionCookies) }
+                withTimeout(5.seconds) { BesteSchulePasswordLogin.revoke(credential.id, credential.sessionCookies) }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 false
@@ -683,6 +687,7 @@ class ViewModel : ViewModel() {
     ): Boolean =
         kSafeProvider(kSafe) {
             isLoading(true)
+            clearOpenedGrades()
             try {
                 handleToken()
                 val user = init() ?: error("User could not be loaded")
@@ -852,14 +857,6 @@ class ViewModel : ViewModel() {
         openTokenManagement: () -> Unit,
     ) {
         val managedPat = besteSchuleAuth.managedPatSession()
-        val revoked =
-            managedPat?.let {
-                try {
-                    withTimeout(15.seconds) { BesteSchulePasswordLogin.revoke(it.id, it.cookies) }
-                } catch (_: Exception) {
-                    false
-                }
-            }
         kSafe.deleteDirect("studentId")
         if (readOnlyToken.value) kSafe.deleteDirect("readOnlyToken")
         besteSchuleAuth.clear()
@@ -870,6 +867,14 @@ class ViewModel : ViewModel() {
         isDemoAccount.value = false
         GradeNotifications.onLogout()
         onCleared()
+        val revoked =
+            managedPat?.let {
+                try {
+                    withTimeout(5.seconds) { BesteSchulePasswordLogin.revoke(it.id, it.cookies) }
+                } catch (_: Exception) {
+                    false
+                }
+            }
         if (revoked == false) {
             toaster.show(
                 Toast(
@@ -932,7 +937,7 @@ class ViewModel : ViewModel() {
         }
     }
 
-    private suspend fun init(): User? {
+    suspend fun init(): User? {
         if (isDemoAccount.value) {
             return user.value
         }
@@ -1265,6 +1270,7 @@ class ViewModel : ViewModel() {
                 .now()
                 .toLocalDateTime(currentTimeZone)
                 .date
+        if (currentJournalDay.value?.date != today.toString()) currentJournalDay.value = null
         val targetDate =
             date
                 ?: when (today.dayOfWeek) {
@@ -1359,7 +1365,18 @@ class ViewModel : ViewModel() {
             ?.flatMap { lesson -> lesson.teachers.orEmpty().map { it to lesson.subject } }
             ?.groupBy({ it.first }, { it.second })
             ?.map { it.key to it.value.distinct() }
-            ?.sortedWith(compareBy({ it.first.name }, { it.first.forename }))
+            ?.sortedWith(
+                compareBy(
+                    {
+                        it.first.name
+                            ?.lowercase()
+                            ?.replace('ä', 'a')
+                            ?.replace('ö', 'o')
+                            ?.replace('ü', 'u')
+                    },
+                    { it.first.forename },
+                ),
+            )
     }
 
     suspend fun getSubjects(): List<Subject>? {
@@ -1475,7 +1492,9 @@ class ViewModel : ViewModel() {
     }
 
     suspend fun reload() {
+        val currentUser = user.value
         onCleared()
+        cachedUser.value = currentUser
         init()
         viewModelScope.launch { loadYears() }
     }
@@ -1485,12 +1504,12 @@ class ViewModel : ViewModel() {
             try {
                 besteSchuleAuth.restore()
                 kSafeProvider(kSafe) {
-                    studentId.value = get<String?>("studentId", null)
+                    if (!authToken.value.isNullOrEmpty()) studentId.value = get<String?>("studentId", null)
                 }
                 studentId.value?.let { homeworkRepository.assignUnlinkedHomework(it) }
                 init()
                 GradeNotifications.onLogin()
-                if (!isUsingOfflineCache.value) syncHomeworkNow(false)
+                if (studentId.value != null && !isUsingOfflineCache.value) syncHomeworkNow(false)
             } catch (e: Exception) {
                 e.printStackTrace()
                 toaster.show(

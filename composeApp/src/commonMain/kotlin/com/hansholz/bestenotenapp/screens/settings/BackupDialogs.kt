@@ -1,5 +1,7 @@
 package com.hansholz.bestenotenapp.screens.settings
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -7,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewModelScope
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.action_apply
@@ -29,6 +32,7 @@ import com.hansholz.bestenotenapp.components.ListDialogOption
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedAlertDialog
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
+import com.hansholz.bestenotenapp.components.scrollableEdgeFade
 import com.hansholz.bestenotenapp.main.LocalGradeWeightings
 import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.screens.grades.GradeAverageCalculator
@@ -82,7 +86,10 @@ fun BackupDialogs(
         onDismissRequest = { settingsViewModel.showDeviceSyncDeleteDialog = false },
         icon = { Icon(MaterialSymbols.Rounded.Delete, null) },
         title = { Text(stringResource(Res.string.settings_device_sync_delete)) },
-        text = { Text(stringResource(Res.string.settings_device_sync_delete_text)) },
+        text = {
+            val scrollState = rememberScrollState()
+            Text(stringResource(Res.string.settings_device_sync_delete_text), Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState))
+        },
         dismissButton = {
             EnhancedOutlinedButton(onClick = { settingsViewModel.showDeviceSyncDeleteDialog = false }) {
                 Text(stringResource(Res.string.action_cancel))

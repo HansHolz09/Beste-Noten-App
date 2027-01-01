@@ -52,7 +52,7 @@ class GradesViewModel(
     var closeBarHeight by mutableStateOf(0.dp)
 
     fun refreshGrades(viewModel: AppViewModel) {
-        viewModelScope.launch {
+        viewModel.viewModelScope.launch {
             isLoading = true
             try {
                 if (viewModel.isDemoAccount.value) {
@@ -90,6 +90,7 @@ class GradesViewModel(
         viewModel: AppViewModel,
         halfYear: Interval,
     ) {
+        selectedSecondaryStage = SecondaryStage.TWO
         if (!selectedHalfYears.removeAll { it.id == halfYear.id }) selectedHalfYears.add(halfYear)
         selectedYears.clear()
         selectedYears.addAll(viewModel.years.filter { year -> selectedHalfYears.any { it.yearId == year.id } })
@@ -219,8 +220,8 @@ fun halfYearsByYear(viewModel: AppViewModel): Map<Int, List<Interval>> {
                         val from = parseDateOrNull(year.from) ?: return@ifEmpty emptyList()
                         val middle = from.plus(from.daysUntil(parseDateOrNull(year.to) ?: from) / 2, DateTimeUnit.DAY)
                         listOf(
-                            Interval(-(year.id * 10 + 1), "1. Halbjahr ${year.name}", "", year.from, middle.toString(), "", null, emptyList(), year.id),
-                            Interval(-(year.id * 10 + 2), "2. Halbjahr ${year.name}", "", middle.plus(1, DateTimeUnit.DAY).toString(), year.to, "", null, emptyList(), year.id),
+                            Interval(-(year.id * 10 + 1), "1. Halbjahr ${year.name}", "", year.from, middle.toString(), "", emptyList(), year.id),
+                            Interval(-(year.id * 10 + 2), "2. Halbjahr ${year.name}", "", middle.plus(1, DateTimeUnit.DAY).toString(), year.to, "", emptyList(), year.id),
                         )
                     }
         }

@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
@@ -82,7 +84,11 @@ fun ChooseStudentDialog(
                                 vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                             },
                             trailingContent = {
-                                RadioButton(selected = student.id.toString() == selectedStudent, onClick = null)
+                                RadioButton(
+                                    selected = student.id.toString() == selectedStudent,
+                                    onClick = null,
+                                    modifier = Modifier.semantics { selected = student.id.toString() == selectedStudent },
+                                )
                             },
                             backgroundColor = colorScheme.surfaceContainerLow,
                         )

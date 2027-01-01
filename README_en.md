@@ -17,7 +17,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 </p>
 
 ## Features
-- Direct login with username/email and password, including two-factor authentication, with alternative login via private access token or browser
+- Direct login with username/email and password, including two-factor authentication, with alternative login via personal access token or browser
 - Demo account to try out the app, customizable by long-pressing or right-clicking (e.g. grade level and federal state)
 - Home page with freely arrangeable cards for daily overview, current grades, and annual progress, plus greetings based on grades and timetable
 - Simple grade overview with the option to view grade history, configurable average calculation, and overall average
@@ -96,7 +96,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 <strong>Grades and averages</strong>
 
 <table><tr>
-<td width="33%" align="center"><a href="screenshots/gallery/guardian.webp"><img src="screenshots/gallery/guardian.webp" width="280" alt="Unread grades in the parent account"></a><br><sub>Unread grades in the parent account</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/guardian.webp"><img src="screenshots/gallery/guardian.webp" width="280" alt="Unread grades in the guardian account"></a><br><sub>Unread grades in the guardian account</sub></td>
 <td width="33%" align="center"><a href="screenshots/gallery/subjects.webp"><img src="screenshots/gallery/subjects.webp" width="280" alt="By subject"></a><br><sub>By subject</sub></td>
 <td width="33%" align="center"><a href="screenshots/gallery/weight.webp"><img src="screenshots/gallery/weight.webp" width="280" alt="Biology weighting"></a><br><sub>Biology weighting</sub></td>
 </tr></table>
@@ -113,7 +113,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 
 <table><tr>
 <td width="33%" align="center"><a href="screenshots/gallery/lesson.webp"><img src="screenshots/gallery/lesson.webp" width="280" alt="Chemistry test and assignment"></a><br><sub>Chemistry test and assignment</sub></td>
-<td width="33%" align="center"><a href="screenshots/gallery/cancelled.webp"><img src="screenshots/gallery/cancelled.webp" width="280" alt="Cancelled lesson"></a><br><sub>Cancelled lesson</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/cancelled.webp"><img src="screenshots/gallery/cancelled.webp" width="280" alt="Canceled lesson"></a><br><sub>Canceled lesson</sub></td>
 <td width="33%" align="center"><a href="screenshots/gallery/note.webp"><img src="screenshots/gallery/note.webp" width="280" alt="Thursday note"></a><br><sub>Thursday note</sub></td>
 </tr></table>
 
@@ -121,7 +121,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 
 <table><tr>
 <td width="33%" align="center"><a href="screenshots/gallery/edit.webp"><img src="screenshots/gallery/edit.webp" width="280" alt="Edit homework"></a><br><sub>Edit homework</sub></td>
-<td width="33%" align="center"><a href="screenshots/gallery/types.webp"><img src="screenshots/gallery/types.webp" width="280" alt="Types and colours"></a><br><sub>Types and colours</sub></td>
+<td width="33%" align="center"><a href="screenshots/gallery/types.webp"><img src="screenshots/gallery/types.webp" width="280" alt="Types and colors"></a><br><sub>Types and colors</sub></td>
 <td width="33%" align="center"><a href="screenshots/gallery/move.webp"><img src="screenshots/gallery/move.webp" width="280" alt="Move an assignment"></a><br><sub>Move an assignment</sub></td>
 </tr></table>
 
@@ -163,7 +163,7 @@ This cross-platform client for beste.schule makes everyday school life more orga
 - [FileKit](https://github.com/vinceglb/FileKit) - MIT - File dialogs for import/export
 - [multihaptic](https://github.com/xfqwdsj/multihaptic) - MIT - Highly customizable haptic feedback
 - [Advanced MenuBar for Compose Desktop](https://github.com/HansHolz09/Advanced-MenuBar) - Apache 2.0 - German macOS menu bar with more options
-- [Nucleus](https://github.com/NucleusFramework/Nucleus) - MIT - Creating optimized Tao windows and app installers, detecting system colors and the WebView on desktop targets
+- [Nucleus](https://github.com/NucleusFramework/Nucleus) - MIT - Creating optimized Tao windows and app installers, detecting system colors, and providing the WebView on desktop targets
 - [Oracle GraalVM](https://www.oracle.com/de/developer/graalvm-developers/) - [GFTC](https://www.oracle.com/downloads/licenses/graal-free-license.html) - Compiling desktop apps to native code
 - [Ktlint Gradle](https://github.com/JLLeitschuh/ktlint-gradle) - MIT - Wrapper plugin for [ktlint](https://github.com/pinterest/ktlint)
 - [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) - Apache 2.0 - Automatic generation of BuildConfig class for app version

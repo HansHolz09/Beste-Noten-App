@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.BackgroundTasks.BGAppRefreshTaskRequest
@@ -132,6 +133,7 @@ actual object GradeNotifications {
     actual fun onLogout() {
         scope.coroutineContext.cancelChildren()
         cancelScheduledTasks()
+        UNUserNotificationCenter.currentNotificationCenter().removeAllDeliveredNotifications()
         GradeNotificationEngine.clearKnownGrades()
     }
 
@@ -239,7 +241,7 @@ actual object GradeNotifications {
                     if (GradeNotificationEngine.isWifiOnlyEnabled() && withTimeoutOrNull(3.seconds) { isOnWifi() } != true) {
                         return@withLock false
                     }
-                    val outcome = GradeNotificationEngine.runCheck()
+                    val outcome = withContext(Dispatchers.Default) { GradeNotificationEngine.runCheck() }
                     outcome == GradeNotificationOutcome.Success
                 }
             }

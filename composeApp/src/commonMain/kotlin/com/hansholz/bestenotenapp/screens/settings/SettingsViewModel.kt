@@ -34,6 +34,7 @@ import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.readString
 import io.ktor.utils.io.core.toByteArray
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZoneContext
@@ -188,6 +189,8 @@ class SettingsViewModel : ViewModel() {
                     extension = "json",
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             viewModel.toaster.show(
@@ -243,6 +246,8 @@ class SettingsViewModel : ViewModel() {
                 if (data.gradeWeights != null || useWeighting != null) applyGradeWeights(data.gradeWeights, useWeighting)
                 abiConfig?.let(applyAbiConfig)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             viewModel.toaster.show(

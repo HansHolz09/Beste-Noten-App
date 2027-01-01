@@ -83,10 +83,12 @@ internal actual fun BesteSchuleWebView(
 
     val filePicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isEmpty()) storage.put("attachmentSource", "")
             finishFileChooser(uris.toTypedArray())
         }
     val galleryPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri == null) storage.put("attachmentSource", "")
             finishFileChooser(uri?.let { arrayOf(it) })
         }
     val camera =
@@ -97,6 +99,7 @@ internal actual fun BesteSchuleWebView(
                 finishFileChooser(arrayOf(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)))
             } else {
                 file?.delete()
+                storage.put("attachmentSource", "")
                 finishFileChooser(null)
             }
         }
@@ -118,7 +121,10 @@ internal actual fun BesteSchuleWebView(
                     filePicker.launch(fileTypes)
                 }
             }
-        }.onFailure { finishFileChooser(null) }
+        }.onFailure {
+            storage.put("attachmentSource", "")
+            finishFileChooser(null)
+        }
     }
 
     BackHandler(enabled = canGoBack) {

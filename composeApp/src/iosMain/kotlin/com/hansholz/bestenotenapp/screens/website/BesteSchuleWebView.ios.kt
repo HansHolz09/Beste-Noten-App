@@ -1,5 +1,6 @@
 package com.hansholz.bestenotenapp.screens.website
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -8,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
@@ -122,7 +124,8 @@ internal actual fun BesteSchuleWebView(
                 NSURL.URLWithString(url)?.let { loadRequest(NSURLRequest.requestWithURL(it)) }
             }
         },
-        modifier = modifier,
+        // The overlay would take the touches of the error message, and changing its interop properties would reload the page
+        modifier = if (transparent && bridge.unavailableReason != null) modifier.offset(x = 10_000.dp) else modifier,
         onRelease = {
             bridge.attach(null)
             bridge.snapshot = null

@@ -12,13 +12,16 @@ import bestenotenapp.composeapp.generated.resources.abitur_info_additional_exam_
 import bestenotenapp.composeapp.generated.resources.abitur_info_advanced_courses_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_advanced_courses_text_optional
 import bestenotenapp.composeapp.generated.resources.abitur_info_bell_colloquium_doubled
+import bestenotenapp.composeapp.generated.resources.abitur_info_bell_equal
 import bestenotenapp.composeapp.generated.resources.abitur_info_bell_paper_doubled
 import bestenotenapp.composeapp.generated.resources.abitur_info_block_one
 import bestenotenapp.composeapp.generated.resources.abitur_info_block_one_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_doubled_semesters
 import bestenotenapp.composeapp.generated.resources.abitur_info_exam_parts
 import bestenotenapp.composeapp.generated.resources.abitur_info_exam_parts_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_exam_subjects
 import bestenotenapp.composeapp.generated.resources.abitur_info_exam_subjects_text
+import bestenotenapp.composeapp.generated.resources.abitur_info_fifth_exam_only_bell
 import bestenotenapp.composeapp.generated.resources.abitur_info_fifth_exam_optional
 import bestenotenapp.composeapp.generated.resources.abitur_info_forecast
 import bestenotenapp.composeapp.generated.resources.abitur_info_forecast_text
@@ -29,6 +32,8 @@ import bestenotenapp.composeapp.generated.resources.abitur_info_including_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_including_text_range
 import bestenotenapp.composeapp.generated.resources.abitur_info_last_grade_from
 import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses
+import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_basic
+import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_doubled
 import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_low_courses_text_advanced
 import bestenotenapp.composeapp.generated.resources.abitur_info_needed_average
@@ -38,6 +43,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_info_passing_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_planning
 import bestenotenapp.composeapp.generated.resources.abitur_info_planning_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_religion_covers_social
+import bestenotenapp.composeapp.generated.resources.abitur_info_religion_never
 import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses
 import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses_additional
 import bestenotenapp.composeapp.generated.resources.abitur_info_required_courses_text
@@ -58,6 +64,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_info_semesters_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_sport_never
 import bestenotenapp.composeapp.generated.resources.abitur_info_sport_only_advanced
 import bestenotenapp.composeapp.generated.resources.abitur_info_third_exam_groups
+import bestenotenapp.composeapp.generated.resources.abitur_info_third_exam_physics
 import bestenotenapp.composeapp.generated.resources.abitur_info_total_points
 import bestenotenapp.composeapp.generated.resources.abitur_info_total_points_text
 import bestenotenapp.composeapp.generated.resources.abitur_info_unreachable
@@ -66,8 +73,10 @@ import bestenotenapp.composeapp.generated.resources.abitur_info_written_and_oral
 import bestenotenapp.composeapp.generated.resources.abitur_info_written_and_oral_text
 import bestenotenapp.composeapp.generated.resources.abitur_requirement
 import bestenotenapp.composeapp.generated.resources.abitur_targets
+import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one_parts
 import bestenotenapp.composeapp.generated.resources.abitur_zero_course
 import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
+import bestenotenapp.composeapp.generated.resources.abitur_zero_included_course
 import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.resolve
 import org.jetbrains.compose.resources.pluralStringResource
@@ -93,7 +102,8 @@ fun abiInfoSections(
                         .joinToString(" · ") + " · " + stringResource(Res.string.abitur_info_last_grade_from, formatTenths(40, LocalFormats.current), 300),
                 stringResource(Res.string.abitur_info_forecast) to stringResource(Res.string.abitur_info_forecast_text),
                 stringResource(Res.string.abitur_info_rules) to
-                    stringResource(if (rules.exact) Res.string.abitur_info_rules_exact else Res.string.abitur_info_rules_simplified, rules.name.resolve()),
+                    stringResource(if (rules.exact) Res.string.abitur_info_rules_exact else Res.string.abitur_info_rules_simplified, rules.name.resolve()) +
+                    (rules.note?.let { " " + stringResource(it) } ?: ""),
             )
         }
 
@@ -119,7 +129,7 @@ fun abiInfoSections(
                         stringResource(
                             if (rules.lkDoubleOptional) Res.string.abitur_info_advanced_courses_text_optional else Res.string.abitur_info_advanced_courses_text,
                             rules.doubledLks,
-                        )
+                        ) + if (rules.lkDoubledSlots < 4) " " + stringResource(Res.string.abitur_info_doubled_semesters, rules.lkDoubledSlots) else ""
                 } else {
                     null
                 },
@@ -127,8 +137,13 @@ fun abiInfoSections(
                     (
                         rules.maxUnderLk?.let { stringResource(Res.string.abitur_info_low_courses_text_advanced, rules.maxUnder(rules.courses), it) }
                             ?: stringResource(Res.string.abitur_info_low_courses_text, rules.maxUnder(rules.courses))
-                    ) + " " + stringResource(Res.string.abitur_zero_course),
-                stringResource(Res.string.abitur_info_block_one) to stringResource(Res.string.abitur_info_block_one_text),
+                    ) +
+                    (rules.maxUnderGk?.let { " " + stringResource(Res.string.abitur_info_low_courses_basic, it) } ?: "") +
+                    (if (rules.underWeighted) " " + stringResource(Res.string.abitur_info_low_courses_doubled) else "") +
+                    " " + stringResource(if (rules.zeroInAnyCourse) Res.string.abitur_zero_course else Res.string.abitur_zero_included_course),
+                stringResource(Res.string.abitur_info_block_one) to
+                    stringResource(Res.string.abitur_info_block_one_text) +
+                    if (rules.averageOfFive) " " + stringResource(Res.string.abitur_warning_block_one_parts) else "",
                 stringResource(Res.string.abitur_info_planning) to stringResource(Res.string.abitur_info_planning_text),
             )
         }
@@ -137,7 +152,11 @@ fun abiInfoSections(
             listOfNotNull(
                 stringResource(Res.string.abitur_info_exam_subjects) to
                     stringResource(Res.string.abitur_info_exam_subjects_text, rules.examCount, rules.lkCount) +
-                    if (rules.fifthOptional) " " + stringResource(Res.string.abitur_info_fifth_exam_optional) else "",
+                    if (rules.fifthOptional) {
+                        " " + stringResource(if (rules.fifthOnlyBell) Res.string.abitur_info_fifth_exam_only_bell else Res.string.abitur_info_fifth_exam_optional)
+                    } else {
+                        ""
+                    },
                 stringResource(Res.string.abitur_info_written_and_oral) to stringResource(Res.string.abitur_info_written_and_oral_text, rules.writtenExams),
                 exams
                     .filter { it.part != null }
@@ -163,15 +182,21 @@ fun abiInfoSections(
                     (
                         if (rules.sportExam) {
                             ""
-                        } else if (rules.id == "SN") {
+                        } else if (rules.id in listOf("SN", "BY", "RP")) {
                             " " + stringResource(Res.string.abitur_info_sport_only_advanced)
                         } else {
                             " " + stringResource(Res.string.abitur_info_sport_never)
                         }
                     ) +
+                    (if (rules.religionExam) "" else " " + stringResource(Res.string.abitur_info_religion_never)) +
                     (
                         rules.p3Groups?.let { groups ->
-                            " " + stringResource(Res.string.abitur_info_third_exam_groups, groups.map { stringResource(it.label) }.joinToString())
+                            " " +
+                                if (rules.p3OnlyPhysics) {
+                                    stringResource(Res.string.abitur_info_third_exam_physics)
+                                } else {
+                                    stringResource(Res.string.abitur_info_third_exam_groups, groups.map { stringResource(it.label) }.joinToString())
+                                }
                         } ?: ""
                     ),
                 stringResource(Res.string.abitur_additional_exam) to stringResource(Res.string.abitur_info_additional_exam_text),
@@ -179,14 +204,20 @@ fun abiInfoSections(
                     stringResource(Res.string.abitur_info_scoring_factor, 300 / (exams.size * 15)) + " " +
                     (
                         if (rules.goodExamsLk > 0) {
-                            pluralStringResource(Res.plurals.abitur_info_scoring_good_exams_advanced, rules.goodExamsLk, rules.minGoodExams, rules.goodExamsLk)
+                            pluralStringResource(Res.plurals.abitur_info_scoring_good_exams_advanced, rules.goodExamsLk, rules.minGoodExams(exams.size), rules.goodExamsLk)
                         } else {
-                            stringResource(Res.string.abitur_info_scoring_good_exams, rules.minGoodExams)
+                            stringResource(Res.string.abitur_info_scoring_good_exams, rules.minGoodExams(exams.size))
                         }
                     ) + " " + stringResource(Res.string.abitur_zero_exam),
-                if (rules.examCount == 5) {
+                if (rules.examCount == 5 && rules.bellPaperShare != null) {
                     stringResource(Res.string.abitur_bell) to
-                        stringResource(if (rules.bellWrittenDouble) Res.string.abitur_info_bell_paper_doubled else Res.string.abitur_info_bell_colloquium_doubled)
+                        stringResource(
+                            when {
+                                rules.bellPaperShare > 0.5f -> Res.string.abitur_info_bell_paper_doubled
+                                rules.bellPaperShare < 0.5f -> Res.string.abitur_info_bell_colloquium_doubled
+                                else -> Res.string.abitur_info_bell_equal
+                            },
+                        )
                 } else {
                     null
                 },
@@ -194,9 +225,9 @@ fun abiInfoSections(
         }
 
         else -> {
-            listOf(
+            listOfNotNull(
                 stringResource(Res.string.abitur_info_needed_average) to stringResource(Res.string.abitur_info_needed_average_text),
-                stringResource(Res.string.abitur_info_secured) to stringResource(Res.string.abitur_info_secured_text),
+                (stringResource(Res.string.abitur_info_secured) to stringResource(Res.string.abitur_info_secured_text)).takeIf { !rules.zeroInAnyCourse },
                 stringResource(Res.string.abitur_info_unreachable) to stringResource(Res.string.abitur_info_unreachable_text),
             )
         }

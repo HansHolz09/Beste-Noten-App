@@ -290,7 +290,7 @@ private fun AbiturDialogs(
         text = stringResource(Res.string.abitur_plan_dialog_text),
     )
 
-    val isBell = config.bell && examIndex == 4 && abiturViewModel.examPart < 2
+    val isBell = rules.usesBell(config) && examIndex == 4 && abiturViewModel.examPart < 2
     val examPart = abiturViewModel.examPart
     val exam = result.exams.getOrNull(examIndex)
     AbiPointsDialog(
@@ -357,8 +357,8 @@ private fun AbiturDialogs(
     )
 
     val otherExamSubjects =
-        (rules.lkCount until rules.examCount)
-            .filter { it != examIndex && !(config.bell && it == 4) }
+        (rules.lkCount until rules.examSubjectCount(config))
+            .filter { it != examIndex }
             .mapNotNull { index -> config.examSubjects[index]?.let { index to it } }
             .toMap()
     val groupsWithout = (subjects.filter { it.isLk } + otherExamSubjects.values.mapNotNull { id -> subjects.find { it.id == id } }).map { it.group }
@@ -368,8 +368,8 @@ private fun AbiturDialogs(
             .filter { !it.isLk }
             .map { subject ->
                 val usedAt = otherExamSubjects.entries.find { it.value == subject.id }?.key
-                val allowedAsP3 = examIndex != 2 || rules.p3Groups?.contains(subject.group) != false
-                val allowed = rules.sportExam || subject.group != SubjectGroup.SPORT
+                val allowedAsP3 = examIndex != 2 || rules.allowsThirdExam(subject)
+                val allowed = rules.allowsExam(subject)
                 val fulfills = abiExamChecks(rules, groupsWithout + subject.group).filter { it.second && it.first in openChecks }.map { it.first }
                 subject to
                     ListDialogOption(

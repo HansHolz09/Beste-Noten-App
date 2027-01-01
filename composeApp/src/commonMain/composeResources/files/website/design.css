@@ -146,6 +146,11 @@ html:not(#bna) .nav-pills {
     --bs-nav-pills-link-active-color: rgb(var(--bna-on-primary));
 }
 
+html:not(#bna) .pagination {
+    --bs-pagination-active-bg: rgb(var(--bna-primary));
+    --bs-pagination-active-border-color: rgb(var(--bna-primary));
+}
+
 html:not(#bna) .sidebar .nav-link[aria-current=page] {
     background-color: rgb(var(--bna-secondary-container));
     color: rgb(var(--bna-on-secondary-container));
@@ -178,15 +183,12 @@ html:not(#bna) .markdown-editor-wrapper:focus-within {
 }
 
 html:not(#bna) .multiselect__option--highlight,
-html:not(#bna) .multiselect__option--highlight::after,
-html:not(#bna) .multiselect__option--selected.multiselect__option--highlight,
-html:not(#bna) .multiselect__option--selected.multiselect__option--highlight::after {
+html:not(#bna) .multiselect__option--highlight::after {
     background: rgb(var(--bna-primary)) !important;
     color: rgb(var(--bna-on-primary)) !important;
 }
 
-html:not(#bna) .multiselect__option--highlight *,
-html:not(#bna) .multiselect__option--selected.multiselect__option--highlight * {
+html:not(#bna) .multiselect__option--highlight * {
     color: inherit;
 }
 
@@ -335,7 +337,7 @@ html:not(#bna) .btn-check:checked + .btn-primary,
 html:not(#bna) .bg-primary,
 html:not(#bna) .bg-primary .text-white,
 html:not(#bna) .text-bg-primary,
-html:not(#bna) .badge.bg-primary,
+html:not(#bna) .text-bg-primary .b-avatar-text,
 html:not(#bna) .nav-pills .nav-link.active,
 html:not(#bna) .page-item.active .page-link,
 html:not(#bna) .list-group-item.active,
@@ -349,13 +351,17 @@ html:not(#bna) .bubble-btn.active * {
 }
 
 html:not(#bna) .text-bg-secondary,
+html:not(#bna) .text-bg-secondary .b-avatar-text,
 html:not(#bna) .badge.bg-secondary,
+html:not(#bna) .bg-secondary.text-white,
 html:not(#bna) .bg-secondary .text-white {
     color: rgb(var(--bna-on-secondary)) !important;
 }
 
 html:not(#bna) .text-bg-danger,
+html:not(#bna) .text-bg-danger .b-avatar-text,
 html:not(#bna) .badge.bg-danger,
+html:not(#bna) .bg-danger.text-white,
 html:not(#bna) .bg-danger .text-white {
     color: rgb(var(--bna-on-error)) !important;
 }

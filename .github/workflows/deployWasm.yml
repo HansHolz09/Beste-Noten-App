@@ -14,6 +14,9 @@ env:
 jobs:
   wasm:
     runs-on: ubuntu-latest
+    env:
+      GOOGLE_CLIENT_ID_WEB: ${{ secrets.GOOGLE_CLIENT_ID_WEB }}
+      GOOGLE_CLIENT_SECRET_WEB: ${{ secrets.GOOGLE_CLIENT_SECRET_WEB }}
     steps:
       - uses: actions/checkout@v7
 

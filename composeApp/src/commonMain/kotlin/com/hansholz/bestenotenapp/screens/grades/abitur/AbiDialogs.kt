@@ -87,7 +87,9 @@ fun AbiLeistungskursDialog(
     onDismissRequest: () -> Unit,
     isLoading: Boolean = false,
 ) {
-    var selection by remember(visible, initialSelection, isLoading) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
+    val openingCounter = remember { intArrayOf(0) }
+    val opening = remember(visible) { if (visible) ++openingCounter[0] else openingCounter[0] }
+    var selection by remember(opening, initialSelection, lkCount, isLoading) { mutableStateOf(initialSelection.filter { id -> subjects.any { it.id == id } }.take(lkCount)) }
     ListDialog(
         visible = visible,
         title = stringResource(Res.string.abitur_advanced_courses),
@@ -129,7 +131,9 @@ fun AbiPointsDialog(
         icon = { Icon(icon, null) },
         title = { Text(title, Modifier.widthIn(max = 248.dp), textAlign = TextAlign.Center) },
         text = {
+            val scrollState = rememberScrollState()
             Column(
+                modifier = Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

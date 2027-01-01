@@ -9,6 +9,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_check_core_subjects
 import bestenotenapp.composeapp.generated.resources.abitur_check_exam_subject
 import bestenotenapp.composeapp.generated.resources.abitur_requirement
 import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one
+import bestenotenapp.composeapp.generated.resources.abitur_warning_block_one_parts
 import bestenotenapp.composeapp.generated.resources.abitur_warning_block_two
 import bestenotenapp.composeapp.generated.resources.abitur_warning_choose_advanced_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_exam_subject_not_allowed
@@ -21,6 +22,7 @@ import bestenotenapp.composeapp.generated.resources.abitur_warning_subject_missi
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_few_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_advanced_courses
+import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_basic_courses
 import bestenotenapp.composeapp.generated.resources.abitur_warning_too_many_low_courses
 import bestenotenapp.composeapp.generated.resources.abitur_zero_course
 import bestenotenapp.composeapp.generated.resources.abitur_zero_exam
@@ -88,12 +90,11 @@ fun calculateAbi(
             } else {
                 config.examSubjects[i]?.takeIf { id ->
                     val subject = subjectById[id] ?: return@takeIf false
-                    !(config.bell && i == 4) && !subject.isLk && (rules.sportExam || subject.group != SubjectGroup.SPORT) &&
-                        (i != 2 || rules.p3Groups?.contains(subject.group) != false)
+                    i < rules.examSubjectCount(config) && !subject.isLk && rules.allowsExam(subject) && (i != 2 || rules.allowsThirdExam(subject))
                 }
             }
         }.let { ids -> ids.mapIndexed { i, id -> id?.takeIf { ids.indexOf(it) == i } } }
-    val activeExams = if (rules.fifthOptional && examSubjectIds.getOrNull(4) == null && !config.bell) 4 else rules.examCount
+    val activeExams = if (rules.fifthOptional && examSubjectIds.getOrNull(4) == null && !rules.usesBell(config)) 4 else rules.examCount
     val mandatory = courses.filter { it.first.id in examSubjectIds }.map { courseKey(it.first.id, it.second) }.toSet()
 
     fun evaluate(doubled: Set<Int>): Pair<Set<String>, Int> {
@@ -135,7 +136,7 @@ fun calculateAbi(
 
     val bestLks =
         lks
-            .sortedByDescending { lk -> lk.courses.sumOf { it?.points?.toDouble() ?: 0.0 } }
+            .sortedByDescending { lk -> courses.filter { it.first.id == lk.id }.sumOf { it.third.toDouble() } }
             .take(rules.doubledLks)
             .map { it.id }
             .toSet()
@@ -149,7 +150,7 @@ fun calculateAbi(
         List(activeExams) { i ->
             val subjectId = examSubjectIds[i]
             val subject = subjectId?.let(subjectById::get)
-            val isBell = config.bell && i == 4
+            val isBell = rules.usesBell(config) && i == 4
             val isWritten = isBell || i < rules.writtenExams
             val part = subject?.takeIf { isWritten && !isBell }?.let { rules.examPart(it, i < rules.lkCount) }
             val enteredWritten = if (isBell) config.bellWritten else subjectId?.let(config.examPoints::get)
@@ -182,7 +183,7 @@ fun calculateAbi(
                 when {
                     examPoints == null -> estimate
                     second == null -> examPoints
-                    isBell && !rules.bellWrittenDouble -> (2f * second + examPoints) / 3f
+                    isBell && rules.bellPaperShare != null -> examPoints * rules.bellPaperShare + second * (1 - rules.bellPaperShare)
                     else -> (2f * examPoints + second) / 3f
                 }
             AbiExam(
@@ -196,12 +197,15 @@ fun calculateAbi(
             )
         }
     val blockII = exams.sumOf { it.result }
+    val goodExams = exams.count { it.result >= 5 * factor }
+    val minGoodExams = rules.minGoodExams(activeExams)
+    val hasGoodLkExams = exams.take(rules.lkCount).count { it.result >= 5 * factor } >= rules.goodExamsLk
     val examChecks = abiExamChecks(rules, examSubjectIds.mapNotNull { id -> id?.let(subjectById::get)?.group })
 
     val warnings =
         buildList {
             if (lks.size < rules.lkCount) add(localizedText(Res.string.abitur_warning_choose_advanced_courses, rules.lkCount))
-            if ((rules.lkCount until activeExams).any { examSubjectIds[it] == null && !(config.bell && it == 4) }) {
+            if ((rules.lkCount until activeExams).any { examSubjectIds[it] == null && !(rules.usesBell(config) && it == 4) }) {
                 add(localizedText(Res.string.abitur_warning_exam_subjects_missing))
             }
             if (included.size > rules.courses) add(localizedText(Res.string.abitur_warning_too_many_courses, rules.courses))
@@ -215,8 +219,15 @@ fun calculateAbi(
                     add(localizedText(Res.string.abitur_warning_too_many_low_advanced_courses, max))
                 }
             }
+            rules.maxUnderGk?.let { max ->
+                if (under.count { subjectById[it.substringBefore("|").toInt()]?.isLk == false } > max) {
+                    add(localizedText(Res.string.abitur_warning_too_many_low_basic_courses, max))
+                }
+            }
             if ((if (rules.zeroInAnyCourse) points.keys else included).any { points.getValue(it).roundPoints() == 0 }) add(localizedText(Res.string.abitur_zero_course))
             if (blockI < 200) add(localizedText(Res.string.abitur_warning_block_one))
+            val includedByLevel = included.groupBy({ subjectById[it.substringBefore("|").toInt()]?.isLk }, { points.getValue(it) })
+            if (rules.averageOfFive && includedByLevel.values.any { it.average() < 5 }) add(localizedText(Res.string.abitur_warning_block_one_parts))
             rules.requirements.forEach { requirement ->
                 val fulfilled =
                     included
@@ -235,15 +246,12 @@ fun calculateAbi(
                 }
             }
             if (blockII < 100) add(localizedText(Res.string.abitur_warning_block_two))
-            val goodExams = exams.filter { it.points.roundPoints() >= 5 }
-            if (goodExams.size < rules.minGoodExams) add(localizedText(Res.string.abitur_warning_good_exams, rules.minGoodExams))
-            if (goodExams.count { exam -> exam.subjectId?.let(subjectById::get)?.isLk == true } < rules.goodExamsLk) {
-                add(localizedText(Res.string.abitur_warning_good_advanced_exams, rules.goodExamsLk))
-            }
+            if (goodExams < minGoodExams) add(localizedText(Res.string.abitur_warning_good_exams, minGoodExams))
+            if (!hasGoodLkExams) add(localizedText(Res.string.abitur_warning_good_advanced_exams, rules.goodExamsLk))
             if (exams.any { !it.estimated && it.points.roundPoints() == 0 }) add(localizedText(Res.string.abitur_zero_exam))
-            (rules.lkCount until rules.examCount).forEach { i ->
+            (rules.lkCount until rules.examSubjectCount(config)).forEach { i ->
                 val subject = config.examSubjects[i]?.let(subjectById::get)
-                if (subject != null && examSubjectIds[i] == null && !(config.bell && i == 4)) {
+                if (subject != null && examSubjectIds[i] == null) {
                     add(localizedText(Res.string.abitur_warning_exam_subject_not_allowed, subject.name, i + 1))
                 }
             }
@@ -252,7 +260,7 @@ fun calculateAbi(
                     .filter { subject -> subject.courses.any { it != null } && included.none { it.substringBefore("|").toInt() == subject.id } }
                     .forEach { add(localizedText(Res.string.abitur_warning_subject_missing, it.name)) }
             }
-            if ((0 until activeExams).none { examSubjectIds[it] == null && !(config.bell && it == 4) } && examChecks.any { !it.second }) {
+            if ((0 until activeExams).none { examSubjectIds[it] == null && !(rules.usesBell(config) && it == 4) } && examChecks.any { !it.second }) {
                 add(localizedText(Res.string.abitur_warning_exam_subjects_invalid))
             }
         }
@@ -266,6 +274,7 @@ fun calculateAbi(
         exams = exams,
         examChecks = examChecks,
         warnings = warnings,
+        hasGoodExams = goodExams >= minGoodExams && hasGoodLkExams,
     )
 }
 
@@ -296,7 +305,7 @@ suspend fun evaluateAbi(
                         val results = (0..15).map { calculateAbi(rules, subjects, config, it) }
                         val minimum = if (rules.zeroInAnyCourse || result.exams.any { it.estimated }) 1 else 0
                         listOf(10, 15, 20, 25, 30).map { tenths ->
-                            tenths to (minimum..15).firstOrNull { results[it].blockI >= 200 && results[it].blockII >= 100 && results[it].total >= abiThreshold(tenths) }
+                            tenths to (minimum..15).firstOrNull { results[it].tenths != null && results[it].total >= abiThreshold(tenths) && results[it].hasGoodExams }
                         }
                     } else {
                         emptyList()

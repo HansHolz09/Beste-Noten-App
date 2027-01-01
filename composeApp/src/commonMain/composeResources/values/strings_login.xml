@@ -18,7 +18,7 @@
 
     <string name="login_direct">Direkte Anmeldung</string>
     <string name="login_more_options">Weitere Optionen</string>
-    <string name="login_access_token">Private-Access-Token</string>
+    <string name="login_access_token">Personal-Access-Token</string>
     <string name="login_paste_from_clipboard">Aus Zwischenablage einfügen</string>
     <string name="login_or">oder</string>
     <string name="login_with_beste_schule">Login über beste.schule</string>

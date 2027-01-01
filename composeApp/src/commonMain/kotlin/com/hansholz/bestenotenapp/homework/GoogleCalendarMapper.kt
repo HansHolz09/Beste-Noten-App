@@ -24,13 +24,13 @@ fun HomeworkEntry.toGoogleCalendarEvent(): GoogleCalendarEvent {
         if (dueDateTime == null) {
             GoogleCalendarEventDateTime(date = dueDate.toString())
         } else {
-            GoogleCalendarEventDateTime(dateTime = dueDateTime.toString(), timeZone = timeZone.id)
+            GoogleCalendarEventDateTime(dateTime = LocalDateTime.Formats.ISO.format(dueDateTime), timeZone = timeZone.id)
         }
     val end =
         if (dueDateTime == null) {
             GoogleCalendarEventDateTime(date = dueDate.plus(DatePeriod(days = 1)).toString())
         } else {
-            GoogleCalendarEventDateTime(dateTime = dueDateTime.plusOneHour(timeZone).toString(), timeZone = timeZone.id)
+            GoogleCalendarEventDateTime(dateTime = LocalDateTime.Formats.ISO.format(dueDateTime.plusOneHour(timeZone)), timeZone = timeZone.id)
         }
     return GoogleCalendarEvent(
         summary = eventSummary(),

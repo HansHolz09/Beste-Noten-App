@@ -22,6 +22,7 @@ actual suspend fun CaptureController.captureAsyncAndSaveOrShare(fileName: String
             FileKit.openFileSaver(
                 suggestedName = fileName,
                 defaultExtension = "jpeg",
+                dialogSettings = defaultFileKitDialogSettings(),
             )
         file?.write(bytes = imageBytes)
     }

@@ -128,7 +128,7 @@ fun mainViewController(nativeBridge: NativeComponentBridge? = null): UIViewContr
                     NativeTimePicker(hour, minute, onTimeChanged, modifier)
                 },
                 LocalHideNativeDateTimePickers provides { hideVisibleNativeDateTimePickers() },
-                LocalPrewarmNativeDateTimePickers provides { prewarmNativeDateTimePickers() },
+                LocalPrewarmNativeDateTimePickers provides ::prewarmNativeDateTimePickers,
                 LocalNativePrimaryTabRow provides
                     nativeBridge?.let { bridge ->
                         { labels, selected, onSelected, enabled, modifier, visibilityScope ->

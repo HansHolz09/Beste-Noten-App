@@ -42,19 +42,25 @@ suspend fun loadAbiData(viewModel: ViewModel) =
 
 fun abiYear(
     viewModel: ViewModel,
-    qStartGrade: Int,
+    qStart: Int,
 ): Int {
     val year = sekTwoYears(viewModel).lastOrNull() ?: return 0
     val fromYear = parseDateOrNull(year.from)?.year ?: return 0
-    return fromYear + (gradeNumber(viewModel, year)?.let { qStartGrade + 2 - it } ?: 2)
+    return fromYear + (gradeNumber(viewModel, year)?.let { qStart + 2 - it } ?: 2)
 }
 
 fun currentAbiRuleSet(
     viewModel: ViewModel,
     config: AbiConfig,
 ): AbiRuleSet {
-    val id = config.ruleSetId ?: defaultAbiRuleSetId(viewModel.user.value?.school)
-    return abiRuleSet(id, abiYear(viewModel, abiRuleSet(id, 0).qStartGrade))
+    val school = viewModel.user.value?.school
+    val id = config.ruleSetId ?: defaultAbiRuleSetId(school)
+    val rules = abiRuleSet(id, 0)
+    val hasThirteenYears =
+        rules.thirteenYearTypes.isNotEmpty() &&
+            (config.thirteenYears ?: rules.thirteenYearTypes.any { school?.type.orEmpty().contains(it, ignoreCase = true) })
+    val qStartGrade = if (hasThirteenYears) 12 else rules.qStartGrade
+    return abiRuleSet(id, abiYear(viewModel, qStartGrade + rules.qStartHalf)).copy(qStartGrade = qStartGrade)
 }
 
 fun detectLeistungskurse(
@@ -109,12 +115,18 @@ fun buildAbiSubjects(
     val years = sekTwoYears(viewModel).sortedBy { it.from }
     val qYears =
         if (years.any { gradeNumber(viewModel, it) != null }) {
-            val first = years.lastOrNull { gradeNumber(viewModel, it) == rules.qStartGrade }
-            listOf(first, years.lastOrNull { gradeNumber(viewModel, it) == rules.qStartGrade + 1 && (first == null || it.from > first.from) })
+            (0..1 + rules.qStartHalf)
+                .runningFold<Int, Year?>(null) { previous, offset ->
+                    years.lastOrNull { gradeNumber(viewModel, it) == rules.qStartGrade + offset && (previous == null || it.from > previous.from) }
+                }.drop(1)
         } else {
-            years.takeLast(2)
+            years.takeLast(2 + rules.qStartHalf)
         }
-    val slots = List(4) { slot -> qYears.getOrNull(slot / 2)?.let { halfYearsByYear[it.id]?.getOrNull(slot % 2) } }
+    val slots =
+        List(4) { slot ->
+            val half = slot + rules.qStartHalf
+            qYears.getOrNull(half / 2)?.let { halfYearsByYear[it.id]?.getOrNull(half % 2) }
+        }
     val today =
         Clock.System
             .now()

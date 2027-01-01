@@ -113,6 +113,7 @@ fun GreetingContext.calendarGreetings(
             3,
             "january" to flag(month == 1 && day < 15),
             "february" to flag(month == 2),
+            "beforeLent" to flag(today.daysUntil(easter) >= 47),
             "march" to flag(month == 3),
             "april" to flag(month == 4),
             "may" to flag(month == 5),

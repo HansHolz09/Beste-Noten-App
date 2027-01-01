@@ -64,11 +64,7 @@ data class SimpleTime(
 
     fun plusMinutes(minutes: Long): SimpleTime = fromTotalMinutes(toTotalMinutes() + minutes)
 
-    fun minusMinutes(minutes: Long): SimpleTime = plusMinutes(-minutes)
-
     operator fun plus(minutes: Int): SimpleTime = plusMinutes(minutes.toLong())
-
-    operator fun minus(minutes: Int): SimpleTime = minusMinutes(minutes.toLong())
 }
 
 @Composable

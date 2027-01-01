@@ -24,13 +24,11 @@ fun EnhancedAnimated(
     preset: AnimationPreset,
     durationMillis: Int = 1000,
     enabled: Boolean = true,
-    repeat: Boolean = false,
-    animateOnEnter: Boolean = true,
     state: AnimatedState = rememberAnimatedState(),
     content: @Composable (isAnimated: Boolean) -> Unit,
 ) {
     if (LocalAnimationsEnabled.current.value && enabled) {
-        if (preset is ZoomIn && !repeat && animateOnEnter) {
+        if (preset is ZoomIn) {
             ZoomInAnimated(
                 modifier = modifier,
                 durationMillis = durationMillis,
@@ -43,8 +41,6 @@ fun EnhancedAnimated(
                 preset = preset,
                 durationMillis = durationMillis,
                 enabled = enabled,
-                repeat = repeat,
-                animateOnEnter = animateOnEnter,
                 state = state,
             ) {
                 content(true)

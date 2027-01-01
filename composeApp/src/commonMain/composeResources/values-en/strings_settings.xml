@@ -13,6 +13,7 @@
 
     <string name="settings_menu">Menu</string>
     <string name="settings_disabled_in_system_settings">Turned off in system settings</string>
+    <string name="settings_open_system_settings">Open system settings</string>
 
     <string name="settings_dark_mode">Dark mode</string>
     <string name="settings_dark_mode_system">Match system</string>
@@ -83,6 +84,7 @@
     <string name="settings_show_abitur_calculator">Show Abitur calculator</string>
     <string name="settings_abitur_rule_set">Rule set</string>
     <string name="settings_abitur_rule_set_automatic">%1$s (automatic)</string>
+    <string name="settings_abitur_thirteen_years">Abitur after 13 years</string>
     <string name="settings_abitur_advanced_courses">Advanced courses</string>
     <string name="settings_abitur_advanced_courses_none">Not set</string>
     <string name="settings_abitur_round_semesters">Round semester points</string>

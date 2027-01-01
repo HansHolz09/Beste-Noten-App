@@ -304,7 +304,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -363,7 +363,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -893,7 +893,7 @@ jobs:
             echo "compose.desktop.mac.notarization.apiIssuer=$NOTARY_ISSUER_ID"
           } >> "$GRADLE_HOME/gradle.properties"
 
-      - name: Build DMG (Apple Silicon)
+      - name: Build DMG (Intel)
         run: |
           set -e
           if [ "$SIGN_MACOS" = "true" ]; then

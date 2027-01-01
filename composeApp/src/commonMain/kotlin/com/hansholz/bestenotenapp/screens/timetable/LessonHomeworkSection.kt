@@ -14,11 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.homework_add_entry
 import bestenotenapp.composeapp.generated.resources.homework_entries
@@ -53,7 +53,6 @@ fun LessonHomeworkSection(
     sourceLessons: List<JournalLesson> = listOf(lesson),
     selectedDay: LocalDate,
 ) {
-    val scope = rememberCoroutineScope()
     val vibrator = rememberEnhancedVibrator()
     val editorVisible = remember { mutableStateOf(false) }
     val editedHomework = remember { mutableStateOf<HomeworkEntry?>(null) }
@@ -117,7 +116,7 @@ fun LessonHomeworkSection(
                     EnhancedIconButton(
                         enabled = busyEntryId.value == null,
                         onClick = {
-                            scope.launch {
+                            viewModel.viewModelScope.launch {
                                 busyEntryId.value = entry.localId
                                 try {
                                     viewModel.markHomeworkDone(entry.localId, entry.status != HomeworkStatus.DONE)

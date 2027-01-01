@@ -23,9 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Block
 import com.hansholz.bestenotenapp.api.models.Level
@@ -57,9 +57,10 @@ fun GradeValueBox(
                 text = it,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.Center),
-                color = Color.Black,
-                fontSize = 20.sp,
+                color = if (quality != null) Color.Black else colorScheme.onErrorContainer,
+                fontSize = with(LocalDensity.current) { 20.dp.toSp() },
                 fontFamily = FontFamilies.Sniglet,
+                lineHeight = with(LocalDensity.current) { 24.dp.toSp() },
             )
         } ?: Icon(
             imageVector = MaterialSymbols.Rounded.Block,

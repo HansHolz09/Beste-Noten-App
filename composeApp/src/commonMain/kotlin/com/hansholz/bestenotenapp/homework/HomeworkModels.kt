@@ -108,6 +108,7 @@ data class SyncOutboxItem(
     val localId: String,
     val operation: SyncOperation,
     val createdAt: Instant,
+    // Unused, but older app versions cannot read the stored homework without it
     val retryCount: Int,
 )
 
@@ -127,8 +128,6 @@ enum class SyncState {
 fun newHomeworkId(): String = "hw-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000, 999_999)}"
 
 fun newOutboxId(): String = "outbox-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000, 999_999)}"
-
-fun HomeworkEntry.hasManualOrigin(): Boolean = source == HomeworkSource.USER && status != HomeworkStatus.DELETED
 
 fun HomeworkEntry.stableSyncHash(): String =
     listOf(

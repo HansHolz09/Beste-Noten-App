@@ -58,6 +58,7 @@ import bestenotenapp.composeapp.generated.resources.settings_abitur_reset
 import bestenotenapp.composeapp.generated.resources.settings_abitur_round_semesters
 import bestenotenapp.composeapp.generated.resources.settings_abitur_rule_set
 import bestenotenapp.composeapp.generated.resources.settings_abitur_rule_set_automatic
+import bestenotenapp.composeapp.generated.resources.settings_abitur_thirteen_years
 import bestenotenapp.composeapp.generated.resources.settings_animations
 import bestenotenapp.composeapp.generated.resources.settings_background_graphics
 import bestenotenapp.composeapp.generated.resources.settings_biometrics_reason
@@ -115,6 +116,7 @@ import bestenotenapp.composeapp.generated.resources.settings_notifications_show_
 import bestenotenapp.composeapp.generated.resources.settings_notifications_wifi_only
 import bestenotenapp.composeapp.generated.resources.settings_offline_data_size
 import bestenotenapp.composeapp.generated.resources.settings_offline_data_size_loading
+import bestenotenapp.composeapp.generated.resources.settings_open_system_settings
 import bestenotenapp.composeapp.generated.resources.settings_privacy_policy
 import bestenotenapp.composeapp.generated.resources.settings_rate_app
 import bestenotenapp.composeapp.generated.resources.settings_reminder_info_mobile
@@ -174,6 +176,7 @@ import com.composables.icons.materialsymbols.rounded.Calculate
 import com.composables.icons.materialsymbols.rounded.Category
 import com.composables.icons.materialsymbols.rounded.Checklist
 import com.composables.icons.materialsymbols.rounded.Dark_mode
+import com.composables.icons.materialsymbols.rounded.Date_range
 import com.composables.icons.materialsymbols.rounded.Delete
 import com.composables.icons.materialsymbols.rounded.Delete_sweep
 import com.composables.icons.materialsymbols.rounded.Density_small
@@ -712,6 +715,7 @@ fun Settings(
                         subtitle = disabledInSystemSettingsLabel.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
                         icon = MaterialSymbols.Rounded.Edit_notifications,
                         onIconClick = GradeNotifications::openSystemSettings.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
+                        iconContentDescription = Res.string.settings_open_system_settings.takeIf { timetableNotificationsEnabled && !timetableNotificationChannelEnabled },
                         position = PreferencePosition.Middle,
                     )
                     item {
@@ -868,7 +872,7 @@ fun Settings(
                     showGreetings = it
                     put("showGreetings", it)
 
-                    scope.launch {
+                    viewModel.viewModelScope.launch {
                         if (it) viewModel.loadIntervals()
                     }
                 },
@@ -882,7 +886,7 @@ fun Settings(
                     showNewestGrades = it
                     put("showNewestGrades", it)
 
-                    scope.launch {
+                    viewModel.viewModelScope.launch {
                         if (it) viewModel.loadGradeCollections()
                     }
                 },
@@ -928,7 +932,7 @@ fun Settings(
                     showCurrentLesson = it
                     put("showCurrentLesson", it)
 
-                    scope.launch {
+                    viewModel.viewModelScope.launch {
                         if (it && viewModel.currentJournalDay.value == null) {
                             viewModel.getJournalWeek()
                         }
@@ -956,7 +960,7 @@ fun Settings(
                         showYearProgress = it
                         put("showYearProgress", it)
 
-                        scope.launch {
+                        viewModel.viewModelScope.launch {
                             if (it) viewModel.loadIntervals()
                         }
                     },
@@ -1059,12 +1063,13 @@ fun Settings(
                     icon = MaterialSymbols.Rounded.School,
                     position = PreferencePosition.Top,
                 )
+                val abiRules = currentAbiRuleSet(viewModel, abiConfig)
                 item {
                     PreferenceItem(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         title = stringResource(Res.string.settings_abitur_rule_set),
                         subtitle =
-                            currentAbiRuleSet(viewModel, abiConfig).name.resolve().let {
+                            abiRules.name.resolve().let {
                                 if (abiConfig.ruleSetId == null) stringResource(Res.string.settings_abitur_rule_set_automatic, it) else it
                             },
                         icon = MaterialSymbols.Rounded.Gavel,
@@ -1073,6 +1078,19 @@ fun Settings(
                             settingsViewModel.showAbiRuleSetDialog = true
                             vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                         },
+                        position = PreferencePosition.Middle,
+                    )
+                }
+                if (abiRules.thirteenYearTypes.isNotEmpty()) {
+                    settingsToggleItem(
+                        checked = abiRules.qStartGrade == 12,
+                        onCheckedChange = {
+                            abiConfig = abiConfig.copy(thirteenYears = it, planned = emptyMap(), included = emptySet(), excluded = emptySet())
+                            if (!viewModel.isDemoAccount.value) put("abiConfig_${viewModel.studentId.value}", abiConfig)
+                        },
+                        text = Res.string.settings_abitur_thirteen_years,
+                        icon = MaterialSymbols.Rounded.Date_range,
+                        enabled = abiturEnabled,
                         position = PreferencePosition.Middle,
                     )
                 }
@@ -1162,7 +1180,7 @@ fun Settings(
                         showAbsences = it
                         put("showAbsences", it)
 
-                        scope.launch {
+                        viewModel.viewModelScope.launch {
                             if (it && viewModel.absences.isEmpty()) {
                                 viewModel.loadYears()
                                 viewModel.years.lastOrNull()?.let { year -> viewModel.loadAbsences(year.id.toString()) }
@@ -1499,6 +1517,10 @@ fun Settings(
                                 put("timetableNotificationsDetailLimit", appSettings.timetableNotificationsDetailLimit)
                                 putSecure("requireBiometricAuthentification", appSettings.requireBiometricAuthentification)
                                 put("homeCardOrder", appSettings.homeCardOrder)
+                                if (showGreetings || showYearProgress) viewModel.viewModelScope.launch { viewModel.loadIntervals() }
+                                if (showNewestGrades) viewModel.viewModelScope.launch { viewModel.loadGradeCollections() }
+                                if (showCurrentLesson && viewModel.currentJournalDay.value == null) viewModel.viewModelScope.launch { viewModel.getJournalWeek() }
+                                if (abiturEnabled && showAbiturCard && hasSecondaryTwo(viewModel)) viewModel.viewModelScope.launch { loadAbiData(viewModel) }
                                 scope.launch {
                                     if ((notificationsEnabled || timetableNotificationsEnabled) && GradeNotifications.isSupported && !GradeNotifications.requestPermission()) {
                                         notificationsEnabled = false

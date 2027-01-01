@@ -28,15 +28,6 @@ interface HomeworkRepository {
         sourceDate: LocalDate,
     ): List<HomeworkEntry>
 
-    suspend fun getOpenHomework(): List<HomeworkEntry>
-
-    suspend fun hasUserDayNotes(date: LocalDate): Boolean
-
-    suspend fun hasHomeworkForLesson(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ): Boolean
-
     suspend fun createHomework(entry: HomeworkEntry)
 
     suspend fun updateHomework(entry: HomeworkEntry)
@@ -58,7 +49,6 @@ interface HomeworkSyncSettings {
     var googleCalendarResolved: Boolean
     var nextSyncToken: String?
     var syncSchemaVersion: Int
-    var lastSuccessfulSyncAt: Instant?
     var lastSyncError: String?
 }
 
@@ -67,28 +57,10 @@ internal interface LocalHomeworkDataSource {
 
     suspend fun getHomeworkForDate(date: LocalDate): List<HomeworkEntry>
 
-    suspend fun getHomeworkForSubject(subjectId: String): List<HomeworkEntry>
-
     suspend fun getHomeworkForLesson(
         timetableTimeLessonId: String,
         sourceDate: LocalDate,
     ): List<HomeworkEntry>
-
-    suspend fun getOpenHomework(): List<HomeworkEntry>
-
-    suspend fun getDayNotes(date: LocalDate): List<HomeworkEntry>
-
-    suspend fun getLessonNotes(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ): List<HomeworkEntry>
-
-    suspend fun hasUserDayNotes(date: LocalDate): Boolean
-
-    suspend fun hasHomeworkForLesson(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ): Boolean
 
     suspend fun getAllHomework(): List<HomeworkEntry>
 
@@ -109,8 +81,6 @@ internal interface LocalHomeworkDataSource {
 
     suspend fun getSyncMapping(localId: String): CalendarSyncMapping?
 
-    suspend fun getSyncMappings(): List<CalendarSyncMapping>
-
     suspend fun upsertSyncMapping(mapping: CalendarSyncMapping)
 
     suspend fun deleteSyncMapping(localId: String)
@@ -124,8 +94,6 @@ internal interface LocalHomeworkDataSource {
     suspend fun getOutboxItems(): List<SyncOutboxItem>
 
     suspend fun deleteOutboxItem(id: String)
-
-    suspend fun incrementOutboxRetry(id: String)
 }
 
 class KSafeHomeworkSyncSettings(
@@ -155,13 +123,6 @@ class KSafeHomeworkSyncSettings(
         get() = kSafeProvider(kSafe) { get("homeworkGoogleSyncSchemaVersion", 1) }
         set(value) = kSafeProvider(kSafe) { put("homeworkGoogleSyncSchemaVersion", value) }
 
-    override var lastSuccessfulSyncAt: Instant?
-        get() =
-            kSafeProvider(kSafe) { get("homeworkLastSuccessfulSyncAt", "") }
-                .takeIf(String::isNotBlank)
-                ?.let(Instant::parse)
-        set(value) = kSafeProvider(kSafe) { put("homeworkLastSuccessfulSyncAt", value?.toString().orEmpty()) }
-
     override var lastSyncError: String?
         get() = kSafeProvider(kSafe) { get("homeworkLastSyncError", "") }.takeIf(String::isNotBlank)
         set(value) = kSafeProvider(kSafe) { put("homeworkLastSyncError", value.orEmpty()) }
@@ -185,15 +146,6 @@ class KSafeHomeworkRepository(
         timetableTimeLessonId: String,
         sourceDate: LocalDate,
     ) = local.getHomeworkForLesson(timetableTimeLessonId, sourceDate)
-
-    override suspend fun getOpenHomework() = local.getOpenHomework()
-
-    override suspend fun hasUserDayNotes(date: LocalDate) = local.hasUserDayNotes(date)
-
-    override suspend fun hasHomeworkForLesson(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ) = local.hasHomeworkForLesson(timetableTimeLessonId, sourceDate)
 
     override suspend fun createHomework(entry: HomeworkEntry) {
         local.insert(entry.copy(studentId = studentId()))
@@ -259,7 +211,6 @@ private class HomeworkSyncManager(
             enqueueUnsynced(calendarId, id)
             push(calendarId, id)
             settings.syncSchemaVersion = HOMEWORK_SYNC_SCHEMA_VERSION
-            settings.lastSuccessfulSyncAt = Clock.System.now()
             settings.lastSyncError = null
         } catch (e: InvalidGoogleCalendarSyncTokenException) {
             if (settings.nextSyncToken != null) {
@@ -338,7 +289,6 @@ private class HomeworkSyncManager(
                     }
                 }
             } catch (e: Exception) {
-                local.incrementOutboxRetry(item.id)
                 local.getSyncMapping(item.localId)?.let {
                     local.upsertSyncMapping(it.copy(syncState = SyncState.ERROR))
                 }
@@ -416,8 +366,6 @@ internal class KSafeHomeworkDataSource(
 
     override suspend fun getHomeworkForDate(date: LocalDate) = studentEntries().filter { it.dueDate == date && it.status != HomeworkStatus.DELETED }
 
-    override suspend fun getHomeworkForSubject(subjectId: String) = studentEntries().filter { it.subjectId == subjectId && it.status != HomeworkStatus.DELETED }
-
     override suspend fun getHomeworkForLesson(
         timetableTimeLessonId: String,
         sourceDate: LocalDate,
@@ -426,22 +374,6 @@ internal class KSafeHomeworkDataSource(
             it.sourceDate == sourceDate &&
             it.status != HomeworkStatus.DELETED
     }
-
-    override suspend fun getOpenHomework() = studentEntries().filter { it.status == HomeworkStatus.OPEN }
-
-    override suspend fun getDayNotes(date: LocalDate) = getHomeworkForDate(date).filter { it.hasManualOrigin() }
-
-    override suspend fun getLessonNotes(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ) = getHomeworkForLesson(timetableTimeLessonId, sourceDate).filter { it.hasManualOrigin() }
-
-    override suspend fun hasUserDayNotes(date: LocalDate) = getDayNotes(date).isNotEmpty()
-
-    override suspend fun hasHomeworkForLesson(
-        timetableTimeLessonId: String,
-        sourceDate: LocalDate,
-    ) = getLessonNotes(timetableTimeLessonId, sourceDate).isNotEmpty()
 
     override suspend fun getAllHomework() = read().entries
 
@@ -479,8 +411,6 @@ internal class KSafeHomeworkDataSource(
 
     override suspend fun getSyncMapping(localId: String) = read().mappings.firstOrNull { it.localId == localId }
 
-    override suspend fun getSyncMappings() = read().mappings
-
     override suspend fun upsertSyncMapping(mapping: CalendarSyncMapping) =
         change {
             copy(mappings = mappings.filterNot { it.localId == mapping.localId } + mapping)
@@ -515,11 +445,6 @@ internal class KSafeHomeworkDataSource(
     override suspend fun deleteOutboxItem(id: String) =
         change {
             copy(outbox = outbox.filterNot { it.id == id })
-        }
-
-    override suspend fun incrementOutboxRetry(id: String) =
-        change {
-            copy(outbox = outbox.map { if (it.id == id) it.copy(retryCount = it.retryCount + 1) else it })
         }
 
     private suspend fun read(): HomeworkStore =

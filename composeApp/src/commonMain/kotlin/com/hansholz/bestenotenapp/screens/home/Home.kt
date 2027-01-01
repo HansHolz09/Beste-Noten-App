@@ -238,7 +238,6 @@ import com.hansholz.bestenotenapp.main.ViewModel
 import com.hansholz.bestenotenapp.navigation.Fragment
 import com.hansholz.bestenotenapp.notifications.TimetableNotificationEngine
 import com.hansholz.bestenotenapp.reviews.ReviewAfterDismiss
-import com.hansholz.bestenotenapp.screens.grades.abitur.abiTenths
 import com.hansholz.bestenotenapp.screens.grades.abitur.evaluateAbi
 import com.hansholz.bestenotenapp.screens.grades.abitur.formatTenths
 import com.hansholz.bestenotenapp.screens.grades.abitur.hasSecondaryTwo
@@ -833,7 +832,7 @@ fun Home(
                                         }
                                         EnhancedAnimatedVisibility(masonryState.draggedKey == null) {
                                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                                EnhancedAnimatedContent(abiTotal?.let(::abiTenths), contentAlignment = Alignment.Center) { tenths ->
+                                                EnhancedAnimatedContent(homeViewModel.abi?.result?.tenths, contentAlignment = Alignment.Center) { tenths ->
                                                     Text(
                                                         text = tenths?.let { formatTenths(it, formats) } ?: "-",
                                                         fontFamily = FontFamilies.Sniglet,
@@ -954,11 +953,14 @@ fun Home(
                                                                     it
                                                                 }
                                                             }
-                                                        if (!currentJournalDay
-                                                                ?.lessons
-                                                                .isNullOrEmpty()
+                                                        if (currentJournalDay != null &&
+                                                            (
+                                                                !currentJournalDay.lessons.isNullOrEmpty() ||
+                                                                    homework.isNotEmpty() ||
+                                                                    (showNotes && currentJournalDay.notes.orEmpty().any { it.description != null })
+                                                            )
                                                         ) {
-                                                            val lessons = currentJournalDay.lessons
+                                                            val lessons = currentJournalDay.lessons.orEmpty()
                                                             val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
                                                             LaunchedEffect(currentJournalDay, lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
                                                                 if (!lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
@@ -993,7 +995,7 @@ fun Home(
                                                                                             JetLimeEventDefaults.eventStyle(
                                                                                                 position = position,
                                                                                                 pointAnimation =
-                                                                                                    if (currentTime in entry.from..entry.to) {
+                                                                                                    if (animationsEnabled && currentTime in entry.from..entry.to) {
                                                                                                         JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
                                                                                                     } else {
                                                                                                         null
@@ -1034,8 +1036,8 @@ fun Home(
                                                                                         JetLimeEventDefaults.eventStyle(
                                                                                             position = position,
                                                                                             pointAnimation =
-                                                                                                if (currentTime in
-                                                                                                    lessonTimeStart..lessonTimeEnd
+                                                                                                if (animationsEnabled &&
+                                                                                                    currentTime in lessonTimeStart..lessonTimeEnd
                                                                                                 ) {
                                                                                                     JetLimeEventDefaults.pointAnimation(targetValue = 1.4f)
                                                                                                 } else {

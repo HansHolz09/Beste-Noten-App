@@ -37,7 +37,8 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState.takeIf { isProcessInitialized })
+        isProcessInitialized = true
         alignAppLanguage()
         configureEnhancedVibrator(applicationContext)
         GradeNotifications.initialize(this)
@@ -106,6 +107,8 @@ class MainActivity : FragmentActivity() {
     }
 
     private companion object {
+        var isProcessInitialized = false
+
         const val SHORTCUT_ROUTE = "shortcut_route"
         const val SHORTCUT_DATE = "shortcut_date"
         const val SHORTCUT_NOTIFICATION = "shortcut_notification"

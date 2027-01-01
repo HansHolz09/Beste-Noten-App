@@ -47,7 +47,7 @@ class GradeAverageCalculator {
                 else -> otherWeight
             }.coerceIn(0, MAX_WEIGHT)
 
-        fun categoryFor(typeName: String): Int = typeCategoryOverrides[typeName] ?: if (examTypes.contains(typeName.trim().uppercase())) CATEGORY_EXAM else CATEGORY_OTHER
+        fun categoryFor(typeName: String): Int = typeCategoryOverrides[typeName.trim()] ?: if (examTypes.contains(typeName.trim().uppercase())) CATEGORY_EXAM else CATEGORY_OTHER
 
         fun withCategoryWeight(
             categoryId: Int,
@@ -154,7 +154,7 @@ class GradeAverageCalculator {
         if (weightsSum == 0) {
             return SubjectAverageResult(
                 average = null,
-                hasError = true,
+                hasError = weighting.examWeight + weighting.otherWeight == 0,
                 weightsSum = weightsSum,
                 ignoreWeightingValidation = ignoreWeightingValidation,
                 secondaryStage = secondaryStage,

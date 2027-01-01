@@ -1,9 +1,12 @@
 package com.hansholz.bestenotenapp.components
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.action_got_it
@@ -33,6 +36,9 @@ fun InfoDialog(
         },
         icon = { Icon(MaterialSymbols.Rounded.Info, null) },
         title = { Text(title) },
-        text = { Text(message) },
+        text = {
+            val scrollState = rememberScrollState()
+            Text(message, Modifier.scrollableEdgeFade(scrollState).verticalScroll(scrollState))
+        },
     )
 }

@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bestenotenapp.composeapp.generated.resources.Res
@@ -102,11 +105,16 @@ fun ListDialog(
                                             EnhancedCheckbox(
                                                 checked = index in selected,
                                                 onCheckedChange = { onSelect(index) },
-                                                modifier = Modifier.size(24.dp),
+                                                modifier = Modifier.size(24.dp).semantics { contentDescription = option.title },
                                                 enabled = option.enabled,
                                             )
                                         } else {
-                                            RadioButton(selected = index in selected, onClick = null, enabled = option.enabled)
+                                            RadioButton(
+                                                selected = index in selected,
+                                                onClick = null,
+                                                modifier = Modifier.semantics { this.selected = index in selected },
+                                                enabled = option.enabled,
+                                            )
                                         }
                                     },
                                     backgroundColor = colorScheme.surfaceContainerLow,

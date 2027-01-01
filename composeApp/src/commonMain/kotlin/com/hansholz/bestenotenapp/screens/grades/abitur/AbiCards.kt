@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -61,6 +62,9 @@ import bestenotenapp.composeapp.generated.resources.abitur_bell_paper
 import bestenotenapp.composeapp.generated.resources.abitur_best_grade_reached
 import bestenotenapp.composeapp.generated.resources.abitur_block_one_courses
 import bestenotenapp.composeapp.generated.resources.abitur_block_two_exams
+import bestenotenapp.composeapp.generated.resources.abitur_check_fulfilled
+import bestenotenapp.composeapp.generated.resources.abitur_check_not_fulfilled
+import bestenotenapp.composeapp.generated.resources.abitur_check_open
 import bestenotenapp.composeapp.generated.resources.abitur_choose_optional_subject
 import bestenotenapp.composeapp.generated.resources.abitur_choose_subject
 import bestenotenapp.composeapp.generated.resources.abitur_courses
@@ -159,7 +163,7 @@ fun AbiSummaryCard(
     modifier: Modifier = Modifier,
 ) {
     val formats = LocalFormats.current
-    val tenths = abiTenths(result.total)
+    val tenths = result.tenths
     val total by animateIntAsState(result.total)
     AbiCard(stringResource(Res.string.abitur_forecast), MaterialSymbols.Rounded.Workspace_premium, modifier, onInfo) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -176,7 +180,9 @@ fun AbiSummaryCard(
                 text =
                     when {
                         tenths == null -> {
-                            (300 - result.total).let { pluralStringResource(Res.plurals.abitur_points_to_pass, it, it) }
+                            ((200 - result.blockI).coerceAtLeast(0) + (100 - result.blockII).coerceAtLeast(0)).let {
+                                pluralStringResource(Res.plurals.abitur_points_to_pass, it, it)
+                            }
                         }
 
                         tenths > 10 -> {
@@ -272,8 +278,9 @@ fun AbiCoursesCard(
                     val key = courseKey(subject.id, slot)
                     val included = key in result.included
                     val mandatory = key in result.mandatory
+                    val text = course?.points?.let { formatAbiPoints(it) } ?: "-"
                     AbiCell(
-                        text = course?.points?.let { formatAbiPoints(it) } ?: "-",
+                        text = text,
                         included = included,
                         mandatory = mandatory,
                         estimated = course?.source == PointSource.ESTIMATED,
@@ -285,6 +292,7 @@ fun AbiCoursesCard(
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { if (course != null) onCourseClick(key) else onPlan(key) }
                                 .semantics {
+                                    contentDescription = "${subject.name}, Q${slot + 1}: $text"
                                     onLongClick(planPoints) {
                                         onPlan(key)
                                         true
@@ -341,10 +349,10 @@ fun AbiExamsCard(
         repeat(rules.examCount) { index ->
             val currentExam = result.exams.getOrNull(index)
             if (currentExam != null && index < lastExams.size) lastExams[index] = currentExam
-            val isOptional = currentExam == null && index == result.exams.size
+            val isOptional = currentExam == null && index == result.exams.size && !rules.fifthOnlyBell
             EnhancedAnimatedVisibility(currentExam != null) {
                 val exam = currentExam ?: lastExams.getOrNull(index) ?: return@EnhancedAnimatedVisibility
-                val isBell = config.bell && index == 4
+                val isBell = rules.usesBell(config) && index == 4
                 val examResult by animateIntAsState(exam.result)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -431,7 +439,7 @@ fun AbiExamsCard(
                 }
             }
         }
-        if (rules.examCount == 5) {
+        if (rules.examCount == 5 && rules.bellPaperShare != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.abitur_bell_instead_of_fifth), Modifier.weight(1f))
                 EnhancedSwitch(
@@ -458,7 +466,7 @@ fun AbiExamsCard(
                 ) { state ->
                     Icon(
                         imageVector = listOf(MaterialSymbols.Rounded.Check_circle, MaterialSymbols.Rounded.Cancel, MaterialSymbols.Rounded.Radio_button_unchecked)[state],
-                        contentDescription = null,
+                        contentDescription = stringResource(listOf(Res.string.abitur_check_fulfilled, Res.string.abitur_check_not_fulfilled, Res.string.abitur_check_open)[state]),
                         modifier = Modifier.size(20.dp),
                         tint = listOf(colorScheme.primary, colorScheme.error, colorScheme.onSurfaceVariant)[state],
                     )

@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bestenotenapp.composeapp.generated.resources.Res
 import bestenotenapp.composeapp.generated.resources.action_log_out
@@ -39,7 +39,6 @@ fun Biometry(
     onNavigateToScreen: (Screen) -> Unit,
 ) {
     val biometryViewModel = viewModel { BiometryViewModel() }
-    val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val showGreetings = LocalShowGreetings.current
 
@@ -70,9 +69,8 @@ fun Biometry(
                         }
                         EnhancedButton(
                             onClick = {
-                                scope.launch {
-                                    viewModel.logout { uriHandler.openUri("https://beste.schule/me/passport") }
-                                    onNavigateToScreen(Screen.Login)
+                                viewModel.viewModelScope.launch {
+                                    viewModel.logout({ onNavigateToScreen(Screen.Login) }) { uriHandler.openUri("https://beste.schule/me/passport") }
                                 }
                             },
                             modifier = Modifier.sizeIn(maxWidth = 300.dp).fillMaxWidth().padding(10.dp),

@@ -108,8 +108,6 @@ play-app-update = { module = "com.google.android.play:app-update-ktx", version.r
 play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 platformtools-darkmodedetector = { module = "io.github.kdroidfilter:platformtools.darkmodedetector", version.ref = "platformtools" }
 jetlime = { module = "io.github.pushpalroy:jetlime", version.ref = "jetlime" }
-material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
-material3-adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 navigation-event = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationEvent" }
 navigation-event-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "navigationEvent" }

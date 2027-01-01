@@ -34,6 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hintText
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -67,6 +70,8 @@ import com.hansholz.bestenotenapp.components.enhanced.EnhancedIconButton
 import com.hansholz.bestenotenapp.components.enhanced.EnhancedOutlinedButton
 import com.hansholz.bestenotenapp.components.preferenceShape
 import com.hansholz.bestenotenapp.components.scrollableEdgeFade
+import com.hansholz.bestenotenapp.main.Platform
+import com.hansholz.bestenotenapp.main.getPlatform
 import com.hansholz.bestenotenapp.utils.LocalFormats
 import com.hansholz.bestenotenapp.utils.resolve
 import org.jetbrains.compose.resources.stringResource
@@ -255,7 +260,7 @@ private fun WeightControlRow(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Remove,
-                    contentDescription = stringResource(Res.string.grades_weighting_decrease),
+                    contentDescription = "$label: ${stringResource(Res.string.grades_weighting_decrease)}",
                 )
             }
             EnhancedBasicTextField(
@@ -269,7 +274,11 @@ private fun WeightControlRow(
                             replace(0, length, number)
                         }
                     },
-                modifier = Modifier.width(60.dp),
+                modifier =
+                    Modifier.width(60.dp).semantics {
+                        // TalkBack reads a content description instead of the typed text
+                        if (getPlatform() == Platform.ANDROID) hintText = label else contentDescription = label
+                    },
                 textStyle =
                     typography.bodyLarge.copy(
                         textAlign = TextAlign.Center,
@@ -291,7 +300,7 @@ private fun WeightControlRow(
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Add,
-                    contentDescription = stringResource(Res.string.grades_weighting_increase),
+                    contentDescription = "$label: ${stringResource(Res.string.grades_weighting_increase)}",
                 )
             }
         }

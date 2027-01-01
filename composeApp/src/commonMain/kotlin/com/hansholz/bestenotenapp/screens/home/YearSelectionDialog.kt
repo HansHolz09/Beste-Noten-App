@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import bestenotenapp.composeapp.generated.resources.Res
@@ -108,7 +110,7 @@ fun YearSelectionDialog(
                                             homeViewModel.refreshStats(viewModel)
                                         }
                                     },
-                                    trailingContent = { RadioButton(selected = selected, onClick = null) },
+                                    trailingContent = { RadioButton(selected = selected, onClick = null, modifier = Modifier.semantics { this.selected = selected }) },
                                     backgroundColor = colorScheme.surfaceContainerLow,
                                 )
                             }

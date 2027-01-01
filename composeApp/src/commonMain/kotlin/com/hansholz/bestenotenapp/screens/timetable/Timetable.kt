@@ -216,15 +216,7 @@ fun Timetable(
         val layoutDirection = LocalLayoutDirection.current
         val hideNativeDateTimePickers = LocalHideNativeDateTimePickers.current
         val prewarmNativeDateTimePickers = LocalPrewarmNativeDateTimePickers.current
-        var lastInput by remember { mutableStateOf(TimeSource.Monotonic.markNow()) }
-        LaunchedEffect(Unit) {
-            delay(2.seconds)
-            repeat(3) {
-                while (lastInput.elapsedNow() < 1.5.seconds) delay(500.milliseconds)
-                prewarmNativeDateTimePickers()
-                delay(1.seconds)
-            }
-        }
+        var lastActivity by remember { mutableStateOf(TimeSource.Monotonic.markNow()) }
         val nativeComponentsEnabled by LocalNativeComponentsEnabled.current
         val hazeContentColor = enhancedHazeContentColor(colorScheme.onPrimaryContainer)
 
@@ -273,7 +265,7 @@ fun Timetable(
                     awaitPointerEventScope {
                         while (true) {
                             awaitPointerEvent(PointerEventPass.Initial)
-                            lastInput = TimeSource.Monotonic.markNow()
+                            lastActivity = TimeSource.Monotonic.markNow()
                         }
                     }
                 },
@@ -298,18 +290,37 @@ fun Timetable(
 
                 val lessonPopupShown = remember { mutableStateOf(false) }
                 val pagerState = rememberEnhancedPagerState(Int.MAX_VALUE, Int.MAX_VALUE / 2)
+                var isCurrentWeekLoading by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    repeat(3) { index ->
+                        do {
+                            delay(500.milliseconds)
+                            if (isCurrentWeekLoading || lessonPopupShown.value || timetableViewModel.contentBlurred ||
+                                pagerState.isScrollInProgress || animatedVisibilityScope.transition.isRunning
+                            ) {
+                                lastActivity = TimeSource.Monotonic.markNow()
+                            }
+                        } while (lastActivity.elapsedNow() < if (index == 0) 1.5.seconds else 10.seconds)
+                        prewarmNativeDateTimePickers(index == 0)
+                    }
+                }
                 UpdateOnNewDay {
+                    lessonPopupShown.value = false
+                    viewModel.journalWeeks.clear()
                     timetableViewModel.startPageDate = currentSchoolDay()
                     pagerState.scrollToPage(Int.MAX_VALUE / 2)
+                    listOf(0, -1, 1).forEach { offset ->
+                        scope.launch { viewModel.getJournalWeek(timetableViewModel.startPageDate.plus(offset, DateTimeUnit.WEEK)) }
+                    }
                 }
                 val pendingTimetableDate by AppShortcuts.pendingTimetableDate
                 LaunchedEffect(pendingTimetableDate) {
                     val date = pendingTimetableDate ?: return@LaunchedEffect
-                    AppShortcuts.pendingTimetableDate.value = null
                     val startDate = timetableViewModel.startPageDate
                     val startMonday = startDate.minus(startDate.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
                     val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
                     pagerState.scrollToPage(Int.MAX_VALUE / 2 + startMonday.daysUntil(monday) / 7)
+                    AppShortcuts.pendingTimetableDate.value = null
                 }
                 val contentBlurRadius = animateDpAsState(if (timetableViewModel.contentBlurred) 10.dp else 0.dp)
                 var refreshTick by retain { mutableStateOf(0) }
@@ -362,7 +373,7 @@ fun Timetable(
                     }
 
                     LaunchedEffect(weekDate, showAbsences, showOnlyRelevantData) {
-                        snapshotFlow { viewModel.years.isEmpty() }.first { !it }
+                        timetableViewModel.yearsJob.join()
                         val loadedWeek = loadWeek()
                         if (!isCurrentPage) {
                             withTimeoutOrNull(if (currentPage > pagerState.currentPage) 150.milliseconds else 300.milliseconds) {
@@ -378,7 +389,7 @@ fun Timetable(
                     }
                     LaunchedEffect(weekDate, showAbsences, isCurrentPage) {
                         if (!showAbsences || !isCurrentPage || viewModel.isDemoAccount.value) return@LaunchedEffect
-                        snapshotFlow { viewModel.years.isEmpty() }.first { !it }
+                        timetableViewModel.yearsJob.join()
                         viewModel.getJournalWeek(weekDate, getAbsences = true)
                     }
                     val cachedWeek = viewModel.journalWeeks.firstOrNull { it.first == weekDate.weekNr }?.second
@@ -409,6 +420,9 @@ fun Timetable(
                                 refreshTick = 0
                             }
                         }
+                    }
+                    LaunchedEffect(isCurrentPage, isLoading, isRefreshLoading) {
+                        if (isCurrentPage && !captureOnly) isCurrentWeekLoading = isLoading || isRefreshLoading
                     }
                     LaunchedEffect(week, isCurrentPage, isScreenExiting, lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
                         val displayedWeek = week ?: return@LaunchedEffect
@@ -532,15 +546,22 @@ fun Timetable(
                     }
                 }
 
+                var isPagerShown by remember { mutableStateOf(animatedVisibilityScope.transition.currentState != EnterExitState.PreEnter) }
+                LaunchedEffect(Unit) {
+                    withFrameNanos {}
+                    isPagerShown = true
+                }
                 EnhancedContentBlur(
                     blurRadius = contentBlurRadius,
                     modifier = Modifier.hazeSource(viewModel.hazeBackgroundState, key = currentHazeSourceKey()).hazeSourceTopFade(),
                 ) {
-                    HorizontalPager(
-                        state = pagerState,
-                        beyondViewportPageCount = 1,
-                        userScrollEnabled = timetableViewModel.userScrollEnabled && !lessonPopupShown.value,
-                    ) { pageContent(it) }
+                    if (isPagerShown) {
+                        HorizontalPager(
+                            state = pagerState,
+                            beyondViewportPageCount = if (animatedVisibilityScope.transition.currentState == EnterExitState.PreEnter) 0 else 1,
+                            userScrollEnabled = timetableViewModel.userScrollEnabled && !lessonPopupShown.value,
+                        ) { pageContent(it) }
+                    }
                 }
                 topAppBarBackground(innerPadding.calculateTopPadding())
 
@@ -914,7 +935,6 @@ fun Timetable(
                                                         if (timetableViewModel.toolbarState == 0) timetableViewModel.userScrollEnabled = true
                                                     }
                                                 },
-                                                enabled = datePickerState.selectedDateMillis != null,
                                             ) {
                                                 Text(stringResource(Res.string.action_cancel))
                                             }

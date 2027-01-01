@@ -70,6 +70,7 @@ internal actual object GradeNotificationNotifier {
                         .setSmallIcon(R.drawable.logo_monochrome)
                         .setContentTitle(payload.title)
                         .setContentText(payload.body)
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(payload.body))
                         .setContentIntent(context.notificationContentIntent(Fragment.Grades.route, GRADE_CHANNEL_ID.hashCode()))
                         .setAutoCancel(true)
                         .build(),

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -117,7 +119,8 @@ fun StatsDialog(
                     viewModel.lessonStudentCount.value == null ||
                     viewModel.lessonStudentBySlot.isEmpty() ||
                     viewModel.currentDayStudentCount.value == null ||
-                    viewModel.currentLessonStudentCount.value == null
+                    viewModel.currentLessonStudentCount.value == null ||
+                    viewModel.currentLessonStudentBySlot.isEmpty()
             )
         ) {
             homeViewModel.isStatsDialogLoading = true
@@ -147,7 +150,7 @@ fun StatsDialog(
                 }
             }
         }
-        homeViewModel.isStatsDialogLoading = false
+        if (homeViewModel.isStatsDialogShown) homeViewModel.isStatsDialogLoading = false
     }
 
     EnhancedAlertDialog(
@@ -289,7 +292,7 @@ fun StatsDialog(
                                                     stringResource(Res.string.home_stats_interval, name, from, to)
                                                 }
                                             withStyle(ParagraphStyle()) { append(text) }
-                                            if (daysRemaining != null && daysRemaining > 1) {
+                                            if (daysRemaining != null && daysRemaining > 0) {
                                                 val daysLeft = pluralStringResource(Res.plurals.home_stats_days_left, daysRemaining, daysRemaining)
                                                 withStyle(arrowStyle) { append("➜ $daysLeft") }
                                             }
@@ -450,6 +453,7 @@ fun StatsDialog(
 @Composable
 fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
     val formats = LocalFormats.current
+    val firstLesson = lessonStudentBySlot.mapNotNull { it.lessonNr?.toIntOrNull() }.minOrNull()?.coerceAtMost(1) ?: 1
     val lastLesson = lessonStudentBySlot.mapNotNull { it.lessonNr?.toIntOrNull() }.maxOrNull() ?: 0
     Row {
         lessonStudentBySlot.groupBy { it.weekday }.forEach { day ->
@@ -467,7 +471,7 @@ fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
                     fontWeight = FontWeight.Bold,
                 )
                 val lessonsByNumber = day.value.associateBy { it.lessonNr?.toIntOrNull() }
-                for (lessonNumber in 1..lastLesson) {
+                for (lessonNumber in firstLesson..lastLesson) {
                     val lesson = lessonsByNumber[lessonNumber]
                     if (lesson == null) {
                         Spacer(Modifier.height(40.dp))
@@ -478,7 +482,7 @@ fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
                             lesson.presentCount?.let { (1f - it.toFloat() / count).coerceIn(0f, 1f) }
                         } ?: 0f
                     OutlinedCard(
-                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 5.dp),
                         colors =
                             CardDefaults.outlinedCardColors(
                                 containerColor =
@@ -492,8 +496,15 @@ fun LessonsBySlotView(lessonStudentBySlot: List<JournalLessonStudentBySlot>) {
                     ) {
                         Text(
                             text = "${lesson.presentCount}/${lesson.count}",
-                            modifier = Modifier.padding(5.dp).height(20.dp).align(Alignment.CenterHorizontally),
-                            fontSize = 12.sp,
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 2.dp, vertical = 5.dp)
+                                    .height(20.dp)
+                                    .wrapContentHeight()
+                                    .align(Alignment.CenterHorizontally),
+                            autoSize = TextAutoSize.StepBased(5.sp, 12.sp),
+                            lineHeight = 1.em,
+                            softWrap = false,
                             maxLines = 1,
                         )
                     }

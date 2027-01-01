@@ -510,9 +510,6 @@ fun BasicEnhancedAlertDialog(
             PredictiveBackHandler(enabled = visible) { progress ->
                 try {
                     progress.collect { event ->
-                        if (event.progress <= 0.05f) {
-                            scale = 1f
-                        }
                         scale = (1f - event.progress * 1.5f).coerceAtLeast(0.75f)
                     }
                     onDismissRequest()

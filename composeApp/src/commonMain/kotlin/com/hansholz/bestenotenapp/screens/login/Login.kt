@@ -226,8 +226,9 @@ fun Login(
         }
     }
 
-    suspend fun runLogin(handleToken: suspend () -> Unit): Boolean =
-        viewModel.login(
+    suspend fun runLogin(handleToken: suspend () -> Unit): Boolean {
+        if (loginViewModel.isLoading) return false
+        return viewModel.login(
             stayLoggedIn = stayLoggedIn,
             isLoading = { loginViewModel.isLoading = it },
             applySettings = { timetableBlockViewEnabled = it },
@@ -239,6 +240,7 @@ fun Login(
             },
             handleToken = handleToken,
         )
+    }
 
     suspend fun completeNativeLogin(credential: ManagedPersonalAccessToken) {
         val success = runLogin { viewModel.acceptManagedPat(credential) }
@@ -283,6 +285,12 @@ fun Login(
 
     @Suppress("DEPRECATION")
     BackHandler(enabled = otherOptions && !loginViewModel.isLoading && getPlatform() != Platform.WEB) { otherOptions = false }
+
+    @Suppress("DEPRECATION")
+    BackHandler(enabled = loginViewModel.twoFactorRequired && !loginViewModel.isSubmitting) {
+        loginViewModel.resetPasswordLogin()
+        code.clearText()
+    }
 
     TopAppBarScaffold(
         title = stringResource(Res.string.login_title),

@@ -17,7 +17,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 </p>
 
 ## Funktionen
-- Direkte Anmeldung mit Benutzername/E-Mail und Passwort inklusive Zwei-Faktor-Authentifizierung sowie alternative Anmeldung über Private-Access-Token oder den Browser
+- Direkte Anmeldung mit Benutzername/E-Mail und Passwort inklusive Zwei-Faktor-Authentifizierung sowie alternative Anmeldung über Personal-Access-Token oder den Browser
 - Demo-Account zum Ausprobieren der App
 - Startseite mit frei anordenbaren Karten für Tagesübersicht, aktuelle Noten und Jahresfortschritt sowie Begrüßungen passend zu Noten und Stundenplan
 - Einfache Notenübersicht mit Möglichkeit zum Ansehen der Noten-Historien, konfigurierbarer Durchschnittsberechnung und Gesamtschnitt
@@ -146,16 +146,16 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 
 ## Genutzte Bibliotheken und Plugins
 - [Ktor Client](https://github.com/ktorio/ktor) - Apache 2.0 - Zugriff auf die API von beste.schule
-- [Kotlin Multiplatform OIDC](https://github.com/kalinjul/kotlin-multiplatform-oidc) - Apache 2.0 - OpenID Connect Unterstützung für Authentifizierung über beste.schule
+- [Kotlin Multiplatform OIDC](https://github.com/kalinjul/kotlin-multiplatform-oidc) - Apache 2.0 - OpenID-Connect-Unterstützung für Authentifizierung über beste.schule
 - [KSafe](https://github.com/ioannisa/KSafe) - Apache 2.0 - Speichern von Einstellungen und Anmeldedaten
 - [KoalaPlot Core](https://github.com/koalaplot/koalaplot-core) - MIT - Diagramm-Bibliothek
 - [Jetlime](https://github.com/pushpalroy/Jetlime) - MIT - Timeline-Komponenten für Schulstunden-Übersicht
-- [Haze](https://github.com/chrisbanes/haze) - Apache 2.0 - Hintergrund Unschärfe-Effekte
+- [Haze](https://github.com/chrisbanes/haze) - Apache 2.0 - Hintergrund-Unschärfe-Effekte
 - [ColorPicker Compose](https://github.com/skydoves/colorpicker-compose) - Apache 2.0 - Farbauswahl im Dialog für Eintragstypen
 - [MaterialKolor](https://github.com/jordond/MaterialKolor) - MIT - Animierte Farb-Übergänge
-- [Platform-Tools](https://github.com/kdroidFilter/Platform-Tools) - MIT - Reaktives Erkennen von Hell/Dunkel-Modus
+- [Platform-Tools](https://github.com/kdroidFilter/Platform-Tools) - MIT - Reaktives Erkennen von Hell-/Dunkel-Modus
 - [animate-compose](https://github.com/NomanR/animate-compose) - Apache 2.0 - Animations-Komponenten
-- [ConfettiKit](https://github.com/vinceglb/confettikit) - MIT - Confetti-Animationen (Easter-Eggs)
+- [ConfettiKit](https://github.com/vinceglb/confettikit) - MIT - Konfetti-Animationen (Easter-Eggs)
 - [Compose Sonner](https://github.com/dokar3/compose-sonner) - Apache 2.0 - Toast-Komponente
 - [AboutLibraries](https://github.com/mikepenz/AboutLibraries) - Apache 2.0 - Komponente zum Anzeigen der genutzten Bibliotheken
 - [multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) - Apache 2.0 - Anzeigen von Markdown-Texten für In-App-Updater
@@ -164,7 +164,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
 - [multihaptic](https://github.com/xfqwdsj/multihaptic) - MIT - Vielseitig anpassbares haptisches Feedback
 - [Advanced MenuBar for Compose Desktop](https://github.com/HansHolz09/Advanced-MenuBar) - Apache 2.0 - Deutsche macOS Menubar mit mehr Optionen
 - [Nucleus](https://github.com/NucleusFramework/Nucleus) - MIT - Erzeugen optimierter Tao-Fenster und App-Installer, Ermitteln der Systemfarben sowie WebView auf den Desktop-Zielen
-- [Oracle GraalVM](https://www.oracle.com/de/developer/graalvm-developers/) - [GFTC](https://www.oracle.com/downloads/licenses/graal-free-license.html) - Kompilieren der Desktop Apps in nativen Code
+- [Oracle GraalVM](https://www.oracle.com/de/developer/graalvm-developers/) - [GFTC](https://www.oracle.com/downloads/licenses/graal-free-license.html) - Kompilieren der Desktop-Apps in nativen Code
 - [Ktlint Gradle](https://github.com/JLLeitschuh/ktlint-gradle) - MIT - Wrapper-Plugin für [ktlint](https://github.com/pinterest/ktlint)
 - [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) - Apache 2.0 - Automatisches Erzeugen von BuildConfig-Klasse für App-Version
 
@@ -178,7 +178,7 @@ Dieser plattformübergreifende Client für beste.schule macht den Schulalltag ü
     - Run Desktop App / `./gradlew run`
     - Run Web App / `./gradlew wasmJsBrowserDevelopmentRun`
     - Run Android App
-    - Package Release as DMG / `./gradlew packageReleaseDmg` / `./gradlew packageGraalvmDmg` (Nur unter macOS)
-    - Package Release as EXE / `./gradlew packageReleaseNsis` / `./gradlew packageGraalvmNsis` (Nur unter Windows)
-    - Package Release as DEB / `./gradlew packageReleaseDeb` / `./gradlew packageGraalvmDeb` (Nur unter Linux)
+    - Package Release as DMG / `./gradlew packageReleaseDmg` / `./gradlew packageGraalvmDmg` (nur unter macOS)
+    - Package Release as EXE / `./gradlew packageReleaseNsis` / `./gradlew packageGraalvmNsis` (nur unter Windows)
+    - Package Release as DEB / `./gradlew packageReleaseDeb` / `./gradlew packageGraalvmDeb` (nur unter Linux)
     - Package Web App / `./gradlew wasmJsBrowserDistribution`

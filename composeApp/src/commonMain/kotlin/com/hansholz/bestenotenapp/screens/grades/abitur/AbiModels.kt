@@ -21,6 +21,7 @@ data class AbiConfig(
     val subjectGroups: Map<Int, SubjectGroup> = emptyMap(),
     val setupDone: Boolean = false,
     val introSeen: Boolean = false,
+    val thirteenYears: Boolean? = null,
 )
 
 enum class PointSource {
@@ -62,6 +63,8 @@ data class AbiResult(
     val exams: List<AbiExam>,
     val examChecks: List<Pair<LocalizedText, Boolean>>,
     val warnings: List<LocalizedText>,
+    val hasGoodExams: Boolean,
 ) {
     val total = blockI + blockII
+    val tenths = if (blockI >= 200 && blockII >= 100) abiTenths(total) else null
 }

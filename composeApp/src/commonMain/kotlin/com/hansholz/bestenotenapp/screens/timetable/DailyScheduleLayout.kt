@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
@@ -46,6 +48,8 @@ import bestenotenapp.composeapp.generated.resources.lesson_number
 import bestenotenapp.composeapp.generated.resources.timetable_lesson_entry
 import bestenotenapp.composeapp.generated.resources.timetable_lesson_entry_done
 import bestenotenapp.composeapp.generated.resources.timetable_lesson_numbers
+import bestenotenapp.composeapp.generated.resources.timetable_status_absent
+import bestenotenapp.composeapp.generated.resources.timetable_status_canceled
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Text_snippet
 import com.hansholz.bestenotenapp.api.models.Absence
@@ -78,27 +82,12 @@ internal fun DailyScheduleLayout(
     val preparedLessons =
         remember(lessonBlocks) {
             lessonBlocks
-                .mapIndexed { index, block ->
-                    val lesson = block.lesson
-                    val fallbackStart = SimpleTime.parse("07:30").plus(50 * index)
-                    val normalized =
-                        if (lesson.time?.from == null || lesson.time.to == null) {
-                            lesson.copy(
-                                time =
-                                    lesson.time?.copy(
-                                        from = fallbackStart.toString(),
-                                        to = fallbackStart.plus(45).toString(),
-                                    ),
-                            )
-                        } else {
-                            lesson
-                        }
-
+                .map { block ->
                     PreparedLesson(
                         block = block,
-                        lesson = normalized,
-                        start = SimpleTime.parse(normalized.time?.from ?: "00:00"),
-                        end = SimpleTime.parse(normalized.time?.to ?: "00:00"),
+                        lesson = block.lesson,
+                        start = SimpleTime.parse(block.lesson.time?.from ?: "00:00"),
+                        end = SimpleTime.parse(block.lesson.time?.to ?: "00:00"),
                     )
                 }
         }
@@ -150,6 +139,11 @@ internal fun DailyScheduleLayout(
                         val hasHomework = prepared.block.stableKey in homeworkBlockKeys && !captureOnly
                         val isAbsent = index in absentLessonIndices
                         val isSelected = selectedLesson == lesson
+                        val lessonState =
+                            listOfNotNull(
+                                if (lesson.status == "canceled") stringResource(Res.string.timetable_status_canceled) else null,
+                                if (isAbsent) stringResource(Res.string.timetable_status_absent) else null,
+                            ).joinToString()
                         val card = @Composable { cardModifier: Modifier ->
                             val cardShape = RoundedCornerShape(18.dp)
                             Box(
@@ -181,7 +175,8 @@ internal fun DailyScheduleLayout(
                                                         ?: if (!isDark) Color(38, 63, 168) else Color(222, 233, 252)
                                                 },
                                             shape = cardShape,
-                                        ).clickable { onLessonPopupOpened(prepared.block.copy(lesson = lesson)) },
+                                        ).semantics { if (lessonState.isNotEmpty()) stateDescription = lessonState }
+                                        .clickable { onLessonPopupOpened(prepared.block) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (hasHomework) {
@@ -236,7 +231,7 @@ internal fun DailyScheduleLayout(
                                 ) { measurables, textConstraints ->
                                     val rotate =
                                         textConstraints.maxHeight >= textConstraints.maxWidth * 1.35f &&
-                                            textConstraints.maxWidth + 14.dp.roundToPx() <= 100 &&
+                                            textConstraints.maxWidth + 14.dp.roundToPx() <= 38.dp.roundToPx() &&
                                             lesson.subject?.localId != null
                                     val childConstraints =
                                         if (rotate) {

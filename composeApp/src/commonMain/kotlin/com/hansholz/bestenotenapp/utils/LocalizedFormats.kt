@@ -9,7 +9,6 @@ import bestenotenapp.composeapp.generated.resources.date_format
 import bestenotenapp.composeapp.generated.resources.date_format_short
 import bestenotenapp.composeapp.generated.resources.date_unknown
 import bestenotenapp.composeapp.generated.resources.decimal_separator
-import bestenotenapp.composeapp.generated.resources.language_tag
 import bestenotenapp.composeapp.generated.resources.months_short
 import bestenotenapp.composeapp.generated.resources.weekdays
 import bestenotenapp.composeapp.generated.resources.weekdays_short
@@ -24,7 +23,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Immutable
 data class LocalizedFormats(
-    val languageTag: String,
     private val dateFormat: String,
     private val shortDateFormat: String,
     private val unknownDate: String,
@@ -56,7 +54,6 @@ val LocalFormats = staticCompositionLocalOf<LocalizedFormats> { error("No Locali
 
 @Composable
 fun rememberLocalizedFormats(): LocalizedFormats {
-    val languageTag = stringResource(Res.string.language_tag)
     val dateFormat = stringResource(Res.string.date_format)
     val shortDateFormat = stringResource(Res.string.date_format_short)
     val unknownDate = stringResource(Res.string.date_unknown)
@@ -64,14 +61,13 @@ fun rememberLocalizedFormats(): LocalizedFormats {
     val months = stringArrayResource(Res.array.months_short)
     val weekdays = stringArrayResource(Res.array.weekdays)
     val shortWeekdays = stringArrayResource(Res.array.weekdays_short)
-    return remember(languageTag, dateFormat, shortDateFormat, unknownDate, decimalSeparator, months, weekdays, shortWeekdays) {
-        LocalizedFormats(languageTag, dateFormat, shortDateFormat, unknownDate, decimalSeparator, months, weekdays, shortWeekdays)
+    return remember(dateFormat, shortDateFormat, unknownDate, decimalSeparator, months, weekdays, shortWeekdays) {
+        LocalizedFormats(dateFormat, shortDateFormat, unknownDate, decimalSeparator, months, weekdays, shortWeekdays)
     }
 }
 
 suspend fun loadLocalizedFormats() =
     LocalizedFormats(
-        languageTag = getString(Res.string.language_tag),
         dateFormat = getString(Res.string.date_format),
         shortDateFormat = getString(Res.string.date_format_short),
         unknownDate = getString(Res.string.date_unknown),

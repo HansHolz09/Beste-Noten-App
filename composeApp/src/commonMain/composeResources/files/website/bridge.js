@@ -173,6 +173,7 @@
     });
     if (rule.media.mediaText !== pinned) rule.media.mediaText = pinned;
   }
+  var adaptedRules = new WeakSet();
   var adaptRules = safe('rules', function () {
     Array.prototype.forEach.call(document.styleSheets, function (sheet) {
       var rules;
@@ -181,7 +182,9 @@
         Array.prototype.forEach.call(list, function (rule) {
           adaptScheme(rule);
           if (rule.cssRules) walk(rule.cssRules);
-          if (rule.style && rule.style.cssText.indexOf('safe-area-inset-bottom') >= 0) {
+          if (!rule.style || adaptedRules.has(rule)) return;
+          adaptedRules.add(rule);
+          if (rule.style.cssText.indexOf('safe-area-inset-bottom') >= 0) {
             rule.style.cssText = rule.style.cssText.replace(/env\(\s*safe-area-inset-bottom\s*(,[^)]*)?\)/g, 'var(--bna-inset-bottom, 0px)');
           }
         });
@@ -234,7 +237,7 @@
     }
   }
   var hideUnusable = safe('menus', function () {
-    if (probing) return;
+    if (probing || !tweaksEnabled()) return;
     markUnusable(document.body || document.documentElement);
     document.querySelectorAll('#menu-dropdown').forEach(function (menu) {
       var list = menu.querySelector('.dropdown-menu');
@@ -320,7 +323,8 @@
 
   var health = safe('health', function () {
     var app = document.getElementById('app');
-    if (!app || !app.children.length) return 'empty';
+    if (!app) return 'ok';
+    if (!app.children.length) return 'empty';
     if ((app.innerText || '').trim().length < 20) return 'no visible text';
     var visible = [[0.5, 0.5], [0.5, 0.3], [0.3, 0.5]].some(function (point) {
       return document.elementsFromPoint(innerWidth * point[0], innerHeight * point[1]).some(function (element) {

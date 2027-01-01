@@ -28,6 +28,8 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import bestenotenapp.composeapp.generated.resources.Res
@@ -109,7 +111,9 @@ fun ExportConfigDialog(
                         settingsViewModel.showExportConfigDialog = false
                     }
                 },
-                enabled = appSettings || gradeWeights || homeworkTypes || (abiConfig && showAbiConfig) || gradeYears.isNotEmpty(),
+                enabled =
+                    !settingsViewModel.isExporting &&
+                        (appSettings || gradeWeights || homeworkTypes || (abiConfig && showAbiConfig) || gradeYears.isNotEmpty()),
             ) {
                 Text(stringResource(Res.string.action_save))
             }
@@ -140,58 +144,78 @@ fun ExportConfigDialog(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         item {
+                            val title = stringResource(Res.string.settings_export_app_settings)
                             PreferenceItem(
-                                title = stringResource(Res.string.settings_export_app_settings),
+                                title = title,
                                 position = PreferencePosition.Top,
                                 onClick = {
                                     appSettings = !appSettings
                                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                 },
                                 trailingContent = {
-                                    EnhancedCheckbox(checked = appSettings, onCheckedChange = { appSettings = it }, modifier = Modifier.size(24.dp))
+                                    EnhancedCheckbox(
+                                        checked = appSettings,
+                                        onCheckedChange = { appSettings = it },
+                                        modifier = Modifier.size(24.dp).semantics { contentDescription = title },
+                                    )
                                 },
                                 backgroundColor = colorScheme.surfaceContainerLow,
                             )
                         }
                         item {
+                            val title = stringResource(Res.string.settings_export_grade_weightings)
                             PreferenceItem(
-                                title = stringResource(Res.string.settings_export_grade_weightings),
+                                title = title,
                                 position = PreferencePosition.Middle,
                                 onClick = {
                                     gradeWeights = !gradeWeights
                                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                 },
                                 trailingContent = {
-                                    EnhancedCheckbox(checked = gradeWeights, onCheckedChange = { gradeWeights = it }, modifier = Modifier.size(24.dp))
+                                    EnhancedCheckbox(
+                                        checked = gradeWeights,
+                                        onCheckedChange = { gradeWeights = it },
+                                        modifier = Modifier.size(24.dp).semantics { contentDescription = title },
+                                    )
                                 },
                                 backgroundColor = colorScheme.surfaceContainerLow,
                             )
                         }
                         item {
+                            val title = stringResource(Res.string.settings_export_entry_types)
                             PreferenceItem(
-                                title = stringResource(Res.string.settings_export_entry_types),
+                                title = title,
                                 position = if (showAbiConfig) PreferencePosition.Middle else PreferencePosition.Bottom,
                                 onClick = {
                                     homeworkTypes = !homeworkTypes
                                     vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                 },
                                 trailingContent = {
-                                    EnhancedCheckbox(checked = homeworkTypes, onCheckedChange = { homeworkTypes = it }, modifier = Modifier.size(24.dp))
+                                    EnhancedCheckbox(
+                                        checked = homeworkTypes,
+                                        onCheckedChange = { homeworkTypes = it },
+                                        modifier = Modifier.size(24.dp).semantics { contentDescription = title },
+                                    )
                                 },
                                 backgroundColor = colorScheme.surfaceContainerLow,
                             )
                         }
                         if (showAbiConfig) {
                             item {
+                                val title = stringResource(Res.string.settings_export_abitur_calculator)
                                 PreferenceItem(
-                                    title = stringResource(Res.string.settings_export_abitur_calculator),
+                                    title = title,
                                     position = PreferencePosition.Bottom,
                                     onClick = {
                                         abiConfig = !abiConfig
                                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                     },
                                     trailingContent = {
-                                        EnhancedCheckbox(checked = abiConfig, onCheckedChange = { abiConfig = it }, modifier = Modifier.size(24.dp))
+                                        EnhancedCheckbox(
+                                            checked = abiConfig,
+                                            onCheckedChange = { abiConfig = it },
+                                            modifier = Modifier.size(24.dp).semantics { contentDescription = title },
+                                        )
                                     },
                                     backgroundColor = colorScheme.surfaceContainerLow,
                                 )
@@ -223,8 +247,9 @@ fun ExportConfigDialog(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     viewModel.years.forEachIndexed { index, year ->
+                                        val title = "${year.name} (${formateDate(year.from)} - ${formateDate(year.to)})"
                                         PreferenceItem(
-                                            title = "${year.name} (${formateDate(year.from)} - ${formateDate(year.to)})",
+                                            title = title,
                                             position =
                                                 when {
                                                     viewModel.years.size == 1 -> PreferencePosition.Single
@@ -240,7 +265,7 @@ fun ExportConfigDialog(
                                                 EnhancedCheckbox(
                                                     checked = gradeYears.contains(year),
                                                     onCheckedChange = { if (it) gradeYears.add(year) else gradeYears.remove(year) },
-                                                    modifier = Modifier.size(24.dp),
+                                                    modifier = Modifier.size(24.dp).semantics { contentDescription = title },
                                                 )
                                             },
                                             backgroundColor = colorScheme.surfaceContainerLow,

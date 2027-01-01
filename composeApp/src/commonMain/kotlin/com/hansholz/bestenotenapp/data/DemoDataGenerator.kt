@@ -25,12 +25,10 @@ import com.hansholz.bestenotenapp.api.models.Subject
 import com.hansholz.bestenotenapp.api.models.Teacher
 import com.hansholz.bestenotenapp.api.models.TimeTable
 import com.hansholz.bestenotenapp.api.models.TimeTableLesson
-import com.hansholz.bestenotenapp.api.models.TimeTableTime
 import com.hansholz.bestenotenapp.api.models.TimeTableTimeLesson
 import com.hansholz.bestenotenapp.api.models.User
 import com.hansholz.bestenotenapp.api.models.Year
 import com.hansholz.bestenotenapp.utils.weekNr
-import com.hansholz.bestenotenapp.utils.weekOfYear
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -455,7 +453,6 @@ object DemoDataGenerator {
                 id = 4321,
                 forename = firstNames.random(),
                 name = lastNames.random(),
-                isAdult = 0,
             )
 
         for (i in 0 until numYears) {
@@ -470,7 +467,6 @@ object DemoDataGenerator {
                     name = "${from.year}/${from.year + 1}",
                     from = from.toString(),
                     to = to.toString(),
-                    intervals = null,
                 )
             years.add(year)
             noSchoolDates += generateNoSchoolDatesForYear(year) - currentWeek.toSet()
@@ -510,13 +506,12 @@ object DemoDataGenerator {
                 if (isSecondaryTwoYear) {
                     groupsByYear[year.id] =
                         listOf(Group(id = year.id * 100, name = "${grade}e - Tutorenkurs", meta = 1, yearId = year.id)) +
-                        gradeSubjects.mapIndexed { index, [name, local] ->
+                        gradeSubjects.mapIndexed { index, [_, local] ->
                             Group(
                                 id = year.id * 100 + index + 1,
                                 name = "$grade${if (local in leistungskurse) local else local.lowercase()}1",
                                 meta = 0,
                                 yearId = year.id,
-                                subjects = listOf(subjectMap.getValue(name)),
                             )
                         }
                     val halfYearDays = halfYears.map { interval -> schoolDays.filter { it.toString() in interval.from..interval.to } }.filter { it.isNotEmpty() }
@@ -561,7 +556,7 @@ object DemoDataGenerator {
                 val interval = halfYears.first { gradeDate <= LocalDate.parse(it.to) }
                 val points = (subjectLevels.getValue(subject.name!!) + Random.nextInt(-options.variation, options.variation + 1)).coerceIn(0, 15)
                 val gradeValue = if (isSecondaryTwoYear) points.toString() else ((17 - points) / 3f).roundToInt().coerceIn(1, 6).toString()
-                val conductor = Conductor(teacher!!.id!!, teacher.localId, teacher.forename, teacher.name)
+                val conductor = Conductor(teacher!!.id!!, teacher.forename, teacher.name)
                 val gradHistory = mutableListOf(History(0, "grade", 0, "Created", conductorType = "teacher", conductor = conductor))
                 if (Random.nextInt(15) == 0) {
                     val previousValue =
@@ -585,7 +580,6 @@ object DemoDataGenerator {
                         subjectId = subject.id!!,
                         teacherId = teacher.id,
                         subject = subject,
-                        teacher = teacher,
                         interval = interval,
                         grades =
                             if (Random.nextInt(5) != 0) {
@@ -628,7 +622,6 @@ object DemoDataGenerator {
         val timeTable =
             TimeTable(
                 id = "0",
-                name = "name",
                 validFrom = "?",
                 validTo = "?",
                 weeks = null,
@@ -642,21 +635,21 @@ object DemoDataGenerator {
                         weekPlan,
                         options.grade,
                     ).days?.flatMapIndexed { index, day ->
-                        day.lessons.orEmpty().map { TimeTableLesson(0, index + 1, it.nr, it.subject, null, it.teachers, it.rooms) }
+                        day.lessons.orEmpty().map { TimeTableLesson(index + 1, it.nr, it.subject, null, it.teachers, it.rooms) }
                     },
             )
 
         val intervalsByYear = years.associate { year -> year.id to generateIntervalsForYear(year) }
-        val absencesByYear = years.associate { year -> year.id to generateAbsencesForYear(year, student, subjects, weekPlan, schoolDaysByYear.getValue(year.id), now) }
+        val absencesByYear = years.associate { year -> year.id to generateAbsencesForYear(year, subjects, weekPlan, schoolDaysByYear.getValue(year.id), now) }
 
         val dayStudentCountsByYear = mutableMapOf<Int, JournalDayStudentCount>()
         val lessonStudentCountsByYear = mutableMapOf<Int, JournalLessonStudentCount>()
         val lessonStudentBySlotByYear = mutableMapOf<Int, List<JournalLessonStudentBySlot>>()
         years.forEachIndexed { index, year ->
             val attendanceData = generateAttendanceData(schoolDaysByYear.getValue(year.id).size, weekPlan.sumOf { it.size }, isCurrentYear = index == years.lastIndex)
-            dayStudentCountsByYear[year.id] = attendanceData.toDayStudentCount(student)
-            lessonStudentCountsByYear[year.id] = attendanceData.toLessonStudentCount(student)
-            lessonStudentBySlotByYear[year.id] = generateLessonStudentBySlot(student, weekPlan, attendanceData)
+            dayStudentCountsByYear[year.id] = attendanceData.toDayStudentCount()
+            lessonStudentCountsByYear[year.id] = attendanceData.toLessonStudentCount()
+            lessonStudentBySlotByYear[year.id] = generateLessonStudentBySlot(weekPlan, attendanceData)
         }
 
         val totalDayStudentCount =
@@ -666,8 +659,6 @@ object DemoDataGenerator {
                 notPresentCount = dayStudentCountsByYear.values.sumOf { it.notPresentCount ?: 0 },
                 notPresentWithAbsenceCount = dayStudentCountsByYear.values.sumOf { it.notPresentWithAbsenceCount ?: 0 },
                 notPresentWithoutAbsenceCount = dayStudentCountsByYear.values.sumOf { it.notPresentWithoutAbsenceCount ?: 0 },
-                studentId = student.id,
-                student = student,
             )
         val totalLessonStudentCount =
             JournalLessonStudentCount(
@@ -678,8 +669,6 @@ object DemoDataGenerator {
                 tooEarlySum = lessonStudentCountsByYear.values.sumOf { it.tooEarlySum ?: 0 },
                 missingHomeworkSum = lessonStudentCountsByYear.values.sumOf { it.missingHomeworkSum ?: 0 },
                 missingEquipmentSum = lessonStudentCountsByYear.values.sumOf { it.missingEquipmentSum ?: 0 },
-                studentId = student.id,
-                student = student,
             )
         val totalLessonStudentBySlot =
             lessonStudentBySlotByYear.values
@@ -687,7 +676,6 @@ object DemoDataGenerator {
                 .groupBy { it.weekday to it.lessonNr }
                 .map { [slot, entries] ->
                     JournalLessonStudentBySlot(
-                        studentId = student.id,
                         weekday = slot.first,
                         lessonNr = slot.second,
                         count = entries.sumOf { it.count ?: 0 },
@@ -711,32 +699,11 @@ object DemoDataGenerator {
                             timeType = if (isSecondaryTwoYear) "Sek 2" else "Sek 1",
                             bestGrade = if (isSecondaryTwoYear) 15 else 1,
                             worstGrade = if (isSecondaryTwoYear) 0 else 6,
-                            intervals = intervalsByYear[year.id],
                         )
                 }.toMap()
-        val schoolTimes =
-            TimeTableTime(
-                id = 1,
-                name = "Zeitplan",
-                type = if (isSecondaryTwoUser) "Sek 2" else "Sek 1",
-                validFrom = years.last().from,
-                validTo = years.last().to,
-                default = 1,
-                lessons =
-                    timeSlots.mapIndexed { index, slot ->
-                        TimeTableTimeLesson(
-                            id = "time-${index + 1}",
-                            nr = (index + 1).toString(),
-                            from = slot.first,
-                            to = slot.second,
-                        )
-                    },
-            )
-        val level = levelsByYear.getValue(years.last().id).copy(times = listOf(schoolTimes))
+        val level = levelsByYear.getValue(years.last().id)
         val school =
             School(
-                id = 0,
-                customer = true,
                 name = "Demonstrationsschule",
                 email = "schule@beispiel.de",
                 type = if (options.vocational) "Berufliches Gymnasium" else "Gymnasium",
@@ -745,7 +712,6 @@ object DemoDataGenerator {
                 postalCode = "01234",
                 city = "Musterstadt",
                 state = options.state,
-                times = listOf(schoolTimes),
             )
         val user =
             User(
@@ -759,7 +725,6 @@ object DemoDataGenerator {
                 guardians =
                     listOf(
                         Guardian(
-                            id = 2345,
                             forename = adultFirstNames.random(),
                             name = student.name ?: "",
                         ),
@@ -772,7 +737,7 @@ object DemoDataGenerator {
             gradeCollections = gradeCollections,
             timeTable = timeTable,
             level = level,
-            levelsByYear = levelsByYear + (years.last().id to level),
+            levelsByYear = levelsByYear,
             school = school,
             user = user,
             weekPlan = weekPlan,
@@ -919,18 +884,14 @@ object DemoDataGenerator {
                 }
             days.add(
                 JournalDay(
-                    id = "day-$dayIndex",
                     date = dayDate.toString(),
                     lessons = lessons.takeUnless { dayDate.toString() in noSchoolDates }.orEmpty(),
                     notes = dayNotes.takeUnless { dayDate.toString() in noSchoolDates }.orEmpty(),
                 ),
             )
         }
-        val weekId = monday.weekNr
         return JournalWeek(
-            id = weekId,
-            calendarYear = monday.year,
-            nr = monday.weekOfYear,
+            id = monday.weekNr,
             days = days,
         )
     }
@@ -1014,18 +975,16 @@ object DemoDataGenerator {
         )
     }
 
-    private fun DemoAttendanceData.toDayStudentCount(student: Student): JournalDayStudentCount =
+    private fun DemoAttendanceData.toDayStudentCount(): JournalDayStudentCount =
         JournalDayStudentCount(
             count = schoolDays,
             lessonsCount = lessonCount.toString(),
             notPresentCount = notPresentDaysWithAbsence + notPresentDaysWithoutAbsence,
             notPresentWithAbsenceCount = notPresentDaysWithAbsence,
             notPresentWithoutAbsenceCount = notPresentDaysWithoutAbsence,
-            studentId = student.id,
-            student = student,
         )
 
-    private fun DemoAttendanceData.toLessonStudentCount(student: Student): JournalLessonStudentCount =
+    private fun DemoAttendanceData.toLessonStudentCount(): JournalLessonStudentCount =
         JournalLessonStudentCount(
             count = lessonCount,
             notPresentCount = notPresentLessonsWithAbsence + notPresentLessonsWithoutAbsence,
@@ -1034,12 +993,9 @@ object DemoDataGenerator {
             tooEarlySum = tooEarlySum,
             missingHomeworkSum = missingHomeworkSum,
             missingEquipmentSum = missingEquipmentSum,
-            studentId = student.id,
-            student = student,
         )
 
     private fun generateLessonStudentBySlot(
-        student: Student,
         weekPlan: List<List<Subject>>,
         attendanceData: DemoAttendanceData,
     ): List<JournalLessonStudentBySlot> {
@@ -1057,7 +1013,6 @@ object DemoDataGenerator {
                         (notPresentCount * attendanceData.notPresentLessonsWithAbsence.toFloat() / totalMissing).toInt()
                     }
                 JournalLessonStudentBySlot(
-                    studentId = student.id,
                     weekday = weekday + 1,
                     lessonNr = (lessonIndex + 1).toString(),
                     count = count,
@@ -1072,7 +1027,6 @@ object DemoDataGenerator {
 
     private fun generateAbsencesForYear(
         year: Year,
-        student: Student,
         subjects: List<Subject>,
         weekPlan: List<List<Subject>>,
         schoolDays: List<LocalDate>,
@@ -1161,14 +1115,6 @@ object DemoDataGenerator {
                     }
                 }
 
-            val absenceType =
-                AbsenceType(
-                    id = 0,
-                    name = typeName,
-                    default = 0,
-                    editableAs = "absence",
-                )
-
             val recordedDate = startDate.minus(Random.nextInt(0, 3), DateTimeUnit.DAY)
             val recordedAt = "$recordedDate ${listOf("07:10:00", "07:25:00", "08:05:00", "12:15:00").random()}"
             val confirmed = Random.nextInt(100) < 82
@@ -1185,9 +1131,8 @@ object DemoDataGenerator {
                     from = from,
                     to = to,
                     recordedAt = recordedAt,
-                    type = absenceType,
+                    type = AbsenceType(name = typeName),
                     teacher = teacher,
-                    student = student,
                     verificationRecordedAt = verificationRecordedAt,
                 ),
             )
@@ -1222,9 +1167,8 @@ object DemoDataGenerator {
                     from = "$referenceDate 00:00:00",
                     to = "$fullDayTo 23:59:59",
                     recordedAt = "${referenceDate.minus(1, DateTimeUnit.DAY)} 07:20:00",
-                    type = AbsenceType(id = 1, name = "Krank", default = 0, editableAs = "absence"),
+                    type = AbsenceType(name = "Krank"),
                     teacher = teacher,
-                    student = student,
                     verificationRecordedAt = "$referenceDate 08:00:00",
                 ),
             )
@@ -1278,9 +1222,8 @@ object DemoDataGenerator {
                         from = "$date $fromTime",
                         to = "$date $toTime",
                         recordedAt = "$date 07:25:00",
-                        type = AbsenceType(id = 2, name = "Schulveranstaltung", default = 0, editableAs = "absence"),
+                        type = AbsenceType(name = "Schulveranstaltung"),
                         teacher = teacher,
-                        student = student,
                     ),
                 )
             }

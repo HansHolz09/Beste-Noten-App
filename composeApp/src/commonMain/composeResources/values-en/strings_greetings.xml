@@ -95,7 +95,7 @@
         <item>That's it for today, {name}.</item>
         <item>So, how was your day?</item>
         <item>Day done, {name}.</item>
-        <item>Have a cosy evening, {name}.</item>
+        <item>Have a cozy evening, {name}.</item>
         <item>Buonasera, {name}.</item>
         <item>Feet up, {name}.</item>
         <item>So, what was good today?</item>
@@ -322,7 +322,7 @@
         <item>Monday has its good sides too. One of them is break.</item>
         <item>Sunday. Who will you see first tomorrow?</item>
         <item>Sunday. Boredom is explicitly allowed today.</item>
-        <item>Sunday. Domingo in Spanish, pyjamas in practice.</item>
+        <item>Sunday. Domingo in Spanish, pajamas in practice.</item>
         <item>{hoursLeft} hours until Monday. Easily enough for a film.</item>
         <item>{morning}Sunday morning. The wrong day to be in a hurry.</item>
         <item>{evening}Sunday evening. Curious about the new week yet?</item>
@@ -345,7 +345,7 @@
         <item>{january}New calendar, and nearly all the pages are still empty.</item>
         <item>{january}January. {year} is still young, there's plenty to come.</item>
         <item>{february}February. If it's going to snow, now would be good.</item>
-        <item>{february}February. Team carnival or team hibernation?</item>
+        <item>{february}{beforeLent}February. Team carnival or team hibernation?</item>
         <item>{february}February. Spring starts next month.</item>
         <item>{march}March. Your jacket is too thin in the morning and too warm by noon.</item>
         <item>{march}March. Breaks outside are starting to be fun again.</item>
@@ -379,7 +379,7 @@
         <item>{december}December. Who's bringing in biscuits this year?</item>
         <item>{december}December. Dark early, but fairy lights everywhere.</item>
         <item>{summer}Summer. If there have to be lessons, then preferably outside.</item>
-        <item>{summer}Summer. Which ice cream flavour wins this year?</item>
+        <item>{summer}Summer. Which ice cream flavor wins this year?</item>
     </string-array>
 
     <string-array name="greeting_dates">
@@ -390,7 +390,7 @@
         <item>{piDay}It's Pi Day. All very well rounded.</item>
         <item>{summerTime}The clocks went forward. There's an hour missing, and from a Sunday too.</item>
         <item>{aprilFools}April 1. Best to read everything twice today.</item>
-        <item>{labourDay}Labour Day. Celebrated, of course, by taking the day off.</item>
+        <item>{labourDay}May Day. Celebrated, of course, by taking the day off.</item>
         <item>{starWars}May 4. May the Force be with you.</item>
         <item>{unity}Day of German Unity. One thing unites us all: it's a day off.</item>
         <item>{winterTime}25 hours of Sunday. Thank you, winter time.</item>
@@ -427,7 +427,7 @@
         <item>{teachersDay}It's World Teachers' Day. A thank you never hurts.</item>
         <item>{teachersDay}World Teachers' Day. Whose lessons are the most fun?</item>
         <item>{halloween}October 31. Pumpkin with a face, or rather as soup?</item>
-        <item>{reformation}October 31, 1517: Luther sends out his theses. Hence the day off.</item>
+        <item>{reformation}October 31, 1517: Luther sends out his theses. Hence the public holiday.</item>
         <item>{wallDay}November 9. On this day in 1989, the Berlin Wall fell.</item>
         <item>{wallDay}The Berlin Wall fell on November 9, 1989. Who can tell you about it?</item>
         <item>{carnival}November 11, 11:11: that's when carnival season begins.</item>
@@ -435,7 +435,7 @@
         <item>{nicholas}December 6. Boots are having their big day.</item>
         <item>{shortestDay}Shortest day of the year. It'll soon stay light for longer again.</item>
         <item>{christmasEve}Christmas Eve. Potato salad, goose or something else entirely?</item>
-        <item>{christmasDay}Merry Christmas. Pyjamas can stay on longer today.</item>
+        <item>{christmasDay}Merry Christmas. Pajamas can stay on longer today.</item>
         <item>{christmasDay}Christmas Day. Yesterday's leftovers count as a feast.</item>
         <item>{secondChristmasDay}Second day of Christmas. Because one wasn't enough.</item>
         <item>{secondChristmasDay}December 26. Any biscuits left?</item>
@@ -729,7 +729,7 @@
         <item>{politics} today. Nobody got to vote on that.</item>
         <item>{politics} today. Everyone has a voice.</item>
         <item>Double {politicsDouble}. Speaking time has been extended.</item>
-        <item>Last lesson: {politicsLast}. There's a majority in favour of going home.</item>
+        <item>Last lesson: {politicsLast}. There's a majority in favor of going home.</item>
         <item>{art} today. That adds some color to the day.</item>
         <item>{art} today. Stains count as technique there.</item>
         <item>{art} today. You get the picture.</item>
@@ -776,7 +776,7 @@
         <item>First lesson is canceled. {canceledStart} is just a time of day today.</item>
         <item>{lastCanceled}The last lesson is canceled. Trimmed at the right end.</item>
         <item>{split} twice today, with a gap in between. So nobody notices.</item>
-        <item>{afterLunch} straight after the lunch break. Someone has a sense of humour.</item>
+        <item>{afterLunch} straight after the lunch break. Someone has a sense of humor.</item>
         <item>{lessons} lessons, {rooms} rooms. That almost counts as PE.</item>
         <item>Room {onlyRoom} all day. Almost worth putting up a name plate.</item>
         <item>{manyLessons} lessons, from {start} to {end}. One of everything, please.</item>
@@ -1646,7 +1646,7 @@
         <item>{isTop}It's {weekday}, the day that brings you the most grades.</item>
         <item>Your best day for grades is {best}: average {bestAverage}.</item>
         <item>{fewest}s are when you get the fewest grades.</item>
-        <item>{bestMonday}In defence of Mondays: that's when you get your best grades.</item>
+        <item>{bestMonday}In defense of Mondays: that's when you get your best grades.</item>
         <item>Number one day for grades: {top}, with {topCount} so far.</item>
         <item>{best} beats {weak}: {bestAverage} to {weakAverage}.</item>
         <item>{isTop}{topCount} of your grades came on a {weekday} like today.</item>
@@ -1744,7 +1744,7 @@
         <item>{afterNewYear}Happy New Year. The school year is still the old one.</item>
         <item>{lessons} lessons this school year. Just as well they weren't back to back.</item>
         <item>How many school days left? {daysLeft}. Weekends are thrown in for free.</item>
-        <item>{percent}% of the school year. It's downhill from here, no pedalling needed.</item>
+        <item>{percent}% of the school year. It's downhill from here, no pedaling needed.</item>
         <item>{startPercent}% of the school year is done. Plenty more where that came from.</item>
         <item>{newHalf}Second half of the school year. No need to change ends.</item>
         <item>{newYear}First week of school. Let's see what this year has in store.</item>
@@ -1759,7 +1759,7 @@
 
     <string-array name="greeting_dry_abi">
         <item>Your Abi is at {grade}. There are worse numbers.</item>
-        <item>{points} Abi points. On a driving licence, that would be a problem.</item>
+        <item>{points} Abi points. On a driver's license, that would be a problem.</item>
         <item>{esc} Abi points. That's usually enough to win Eurovision too.</item>
         <item>{noExam}Abi at {grade}, with not a single exam entered yet.</item>
         <item>You need 300 points to pass the Abi. The rest of your {points} is a bonus.</item>
@@ -1845,7 +1845,7 @@
         <item>{astronomy} today. Sunsets on Mars are blue.</item>
         <item>Today: {astronomy}. A day on Jupiter lasts less than ten hours.</item>
         <item>A single year on Pluto lasts about 248 Earth years. {astronomy} today.</item>
-        <item>{astronomy} today. The Moon drifts almost four centimetres further away every year.</item>
+        <item>{astronomy} today. The Moon drifts almost four centimeters further away every year.</item>
         <item>{religion} today. The Bible never actually says there were three kings.</item>
         <item>Today: {religion}. The Bible never says Adam and Eve's fruit was an apple.</item>
         <item>A year with 13 months? The Jewish calendar has them. {religion} today.</item>
@@ -1869,7 +1869,7 @@
         <item>Today: {math}. A 1 with 100 zeros is a googol. That's where Google got its name.</item>
         <item>{sport} today. The Olympics used to award medals for painting too.</item>
         <item>Yellow and red cards were inspired by traffic lights. {sport} today.</item>
-        <item>Today: {physics}. The Eiffel Tower grows a few centimetres in summer.</item>
+        <item>Today: {physics}. The Eiffel Tower grows a few centimeters in summer.</item>
         <item>{physics} today. On the Moon, a hammer and a feather fall equally fast.</item>
         <item>{chemistry} today. Helium was discovered on the Sun first, and only later on Earth.</item>
         <item>Who discovered phosphorus? An alchemist, in urine. {chemistry} today.</item>
@@ -1877,7 +1877,7 @@
         <item>{history} today. Nintendo and the Eiffel Tower both date from 1889.</item>
         <item>The ancient Romans already had underfloor heating. {history} today.</item>
         <item>{geography} today. Australia is wider than the Moon.</item>
-        <item>Today: {geography}. Russia and the USA are only about 4 kilometres apart.</item>
+        <item>Today: {geography}. Russia and the USA are only about 4 kilometers apart.</item>
         <item>Denmark's highest hill? Shorter than Dresden's TV tower. {geography} today.</item>
         <item>{english} today. “OK” was a joke in 1839, short for “oll korrect”.</item>
         <item>Today: {english}. What Germans call a “Beamer” is a projector.</item>
@@ -1889,7 +1889,7 @@
         <item>There's a whole French novel without the letter e. {french} today.</item>
         <item>{art} today. Greek marble statues used to be brightly painted.</item>
         <item>Michelangelo painted the Sistine Chapel ceiling standing up. {art} today.</item>
-        <item>{music} today. Bach is travelling through space aboard the Voyager probes.</item>
+        <item>{music} today. Bach is traveling through space aboard the Voyager probes.</item>
         <item>There are over 200 strings inside a piano. {music} today.</item>
         <item>{computer} today. The first computer mouse was made of wood.</item>
         <item>The first webcam filmed a coffee machine. {computer} today.</item>
@@ -2125,7 +2125,7 @@
         <item>Your lessons this school year: as long as {movies} films.</item>
         <item>{lessons} lessons, or {matches} football matches without stoppage time.</item>
         <item>Your lessons this school year: about {workWeeks} working weeks of 40 hours.</item>
-        <item>In your lesson time, you could have walked {kilometers} kilometres.</item>
+        <item>In your lesson time, you could have walked {kilometers} kilometers.</item>
         <item>{moreThanMoon}Lesson time this school year: {hours} hours. Apollo 11 got to the Moon in just 76.</item>
         <item>All eight Harry Potter films fit into your lesson time {potter} times.</item>
         <item>{songs} three-minute songs would have fitted into your lessons.</item>
@@ -2151,7 +2151,7 @@
         <item>{hours} hours of lessons this school year. Hardly any phone battery lasts that long.</item>
         <item>{minutes} minutes of lessons. Surely a few exciting ones among them.</item>
         <item>A playlist as long as your lessons would have about {songs} songs.</item>
-        <item>Hiking instead of lessons? That would be {kilometers} kilometres by now.</item>
+        <item>Hiking instead of lessons? That would be {kilometers} kilometers by now.</item>
         <item>{moreThanMoon}In your lesson time, Apollo 11 would have reached the Moon already.</item>
     </string-array>
 
