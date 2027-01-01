@@ -73,8 +73,10 @@ import com.hansholz.bestenotenapp.security.kSafeProvider
 import com.hansholz.bestenotenapp.theme.LocalBlurEnabled
 import com.hansholz.bestenotenapp.theme.LocalThemeIsDark
 import com.hansholz.bestenotenapp.utils.localizedText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
@@ -115,7 +117,7 @@ fun Website(
     var backgroundImage by remember { mutableStateOf<ImageBitmap?>(null) }
     var backgroundDone by remember { mutableStateOf(false) }
 
-    val assets by produceState<BesteSchuleWebAssets?>(null) { value = loadBesteSchuleWebAssets(designEnabled) }
+    val assets by produceState<BesteSchuleWebAssets?>(null) { value = withContext(Dispatchers.Default) { loadBesteSchuleWebAssets(designEnabled) } }
 
     val transition = animatedVisibilityScope.transition
     val settled = transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible

@@ -40,7 +40,7 @@ fun TwoToneLinearWavyProgressIndicator(
                             this@outer.drawContent()
                         }
                     },
-            waveSpeed = waveSpeed,
+            waveSpeed = 0.dp,
         )
 
         LinearWavyProgressIndicator(
@@ -55,7 +55,7 @@ fun TwoToneLinearWavyProgressIndicator(
                             this@outer.drawContent()
                         }
                     },
-            waveSpeed = waveSpeed,
+            waveSpeed = 0.dp,
         )
 
         LinearWavyProgressIndicator(

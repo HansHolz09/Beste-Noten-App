@@ -336,7 +336,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun Settings(
     viewModel: ViewModel,
-    onNavigateToLogin: () -> Unit,
+    onNavigateToLogin: suspend () -> Unit,
 ) = kSafeProviderCompose(viewModel.kSafe) {
     val settingsViewModel = viewModel { SettingsViewModel() }
 
@@ -1612,10 +1612,11 @@ fun Settings(
                     title = stringResource(Res.string.action_log_out),
                     icon = MaterialSymbols.Rounded.Logout,
                     onClick = {
+                        if (settingsViewModel.logoutInProgress) return@PreferenceItem
+                        settingsViewModel.logoutInProgress = true
                         hideNativeInterop()
-                        scope.launch {
-                            viewModel.logout { uriHandler.openUri("https://beste.schule/me/passport") }
-                            onNavigateToLogin()
+                        viewModel.viewModelScope.launch {
+                            viewModel.logout(onNavigateToLogin) { uriHandler.openUri("https://beste.schule/me/passport") }
                         }
                         vibrator.enhancedVibrate(EnhancedVibrations.CLICK)
                     },

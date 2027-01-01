@@ -22,7 +22,7 @@ import com.hansholz.bestenotenapp.screens.website.Website
 fun FragmentNavigation(
     viewModel: ViewModel,
     navController: NavHostController,
-    onNavigateToLogin: () -> Unit,
+    onNavigateToLogin: suspend () -> Unit,
 ) {
     SharedTransitionLayout {
         NavHost(

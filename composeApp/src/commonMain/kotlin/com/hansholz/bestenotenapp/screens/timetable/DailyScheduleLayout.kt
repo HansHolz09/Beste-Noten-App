@@ -104,8 +104,8 @@ internal fun DailyScheduleLayout(
         }
 
     val parsedAbsences =
-        remember(absences) {
-            absences.mapNotNull { absence ->
+        remember(absences, date) {
+            absences.filter { date.toString() in it.from.take(10)..it.to.take(10) }.mapNotNull { absence ->
                 runCatching {
                     ParsedAbsence(
                         fromDate = LocalDate.parse(absence.from.take(10)),
@@ -126,12 +126,10 @@ internal fun DailyScheduleLayout(
                     .mapIndexedNotNull { index, prepared ->
                         index.takeIf {
                             parsedAbsences.any { absence ->
-                                absence.fromDate <= date &&
-                                    absence.toDate >= date &&
-                                    prepared.block.sourceLessons.any {
-                                        (absence.fromDate < date || absence.fromTime <= SimpleTime.parse(it.time?.from ?: "00:00")) &&
-                                            (absence.toDate > date || absence.toTime >= SimpleTime.parse(it.time?.to ?: "00:00"))
-                                    }
+                                prepared.block.sourceLessons.any {
+                                    (absence.fromDate < date || absence.fromTime <= SimpleTime.parse(it.time?.from ?: "00:00")) &&
+                                        (absence.toDate > date || absence.toTime >= SimpleTime.parse(it.time?.to ?: "00:00"))
+                                }
                             }
                         }
                     }.toSet()

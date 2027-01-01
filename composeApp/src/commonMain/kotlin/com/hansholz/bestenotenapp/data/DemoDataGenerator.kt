@@ -448,7 +448,7 @@ object DemoDataGenerator {
         val leistungskurse = listOf(listOf("DE", "MA").random(), listOf("EN", "PH", "GE").random())
         val teacherNames = adultFirstNames.shuffled() zip teacherLastNames.shuffled()
         val currentWeek = now.plus(2, DateTimeUnit.DAY).let { day -> List(7) { day.plus(it + 1 - day.dayOfWeek.isoDayNumber, DateTimeUnit.DAY).toString() } }
-        val noSchoolDates = mutableListOf<String>()
+        val noSchoolDates = mutableSetOf<String>()
         val schoolDaysByYear = mutableMapOf<Int, List<LocalDate>>()
         val student =
             Student(
@@ -519,21 +519,19 @@ object DemoDataGenerator {
                                 subjects = listOf(subjectMap.getValue(name)),
                             )
                         }
+                    val halfYearDays = halfYears.map { interval -> schoolDays.filter { it.toString() in interval.from..interval.to } }.filter { it.isNotEmpty() }
                     gradeSubjects.flatMap { [name, local] ->
-                        halfYears
-                            .map { interval -> schoolDays.filter { it.toString() in interval.from..interval.to } }
-                            .filter { it.isNotEmpty() }
-                            .flatMap { days ->
-                                List(1 + listOf(0..1, 2..3, 4..6)[options.gradeAmount].random()) { index ->
-                                    val type =
-                                        when {
-                                            local == "SPO" -> "Sonstige"
-                                            index == 0 -> "Klausur"
-                                            else -> listOf("Leistungskontrolle", "Mündlich", "Sonstige").random()
-                                        }
-                                    Triple(subjectMap.getValue(name), days.random(), type)
-                                }
+                        halfYearDays.flatMap { days ->
+                            List(1 + listOf(0..1, 2..3, 4..6)[options.gradeAmount].random()) { index ->
+                                val type =
+                                    when {
+                                        local == "SPO" -> "Sonstige"
+                                        index == 0 -> "Klausur"
+                                        else -> listOf("Leistungskontrolle", "Mündlich", "Sonstige").random()
+                                    }
+                                Triple(subjectMap.getValue(name), days.random(), type)
                             }
+                        }
                     }
                 } else {
                     List(listOf(15..30, 30..100, 100..150)[options.gradeAmount].random()) {
@@ -634,7 +632,7 @@ object DemoDataGenerator {
                 validFrom = "?",
                 validTo = "?",
                 weeks = null,
-                noSchoolDates = noSchoolDates,
+                noSchoolDates = noSchoolDates.toList(),
                 lessons =
                     generateJournalWeek(
                         Clock.System
@@ -795,7 +793,7 @@ object DemoDataGenerator {
         date: LocalDate,
         weekPlan: List<List<Subject>>,
         grade: Int,
-        noSchoolDates: List<String> = emptyList(),
+        noSchoolDates: Collection<String> = emptyList(),
     ): JournalWeek {
         val monday = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
         val now = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())

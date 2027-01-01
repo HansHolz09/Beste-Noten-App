@@ -262,6 +262,10 @@ fun HomeworkEditorDialog(
     onSave: suspend (HomeworkEntry) -> Unit,
     onDelete: (suspend (HomeworkEntry) -> Unit)? = null,
 ) = kSafeProviderCompose {
+    var isUsed by remember { mutableStateOf(false) }
+    if (visible.value) isUsed = true
+    if (!isUsed) return@kSafeProviderCompose
+
     val scope = rememberCoroutineScope()
     val vibrator = rememberEnhancedVibrator()
     val keyboardController = LocalSoftwareKeyboardController.current

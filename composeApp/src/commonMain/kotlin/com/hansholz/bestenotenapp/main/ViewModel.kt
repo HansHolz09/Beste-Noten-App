@@ -181,7 +181,7 @@ class ViewModel : ViewModel() {
     val isBesteSchuleNotReachable = mutableStateOf(false)
     val isUsingOfflineCache = mutableStateOf(false)
     val isBesteSchuleDown = mutableStateOf(false)
-    private val api = BesteSchuleApi(httpClient, authToken, studentId, besteSchuleAuth::getValidAccessToken)
+    private val api = BesteSchuleApi(httpClient, authToken, studentId) { withContext(Dispatchers.Main) { besteSchuleAuth.getValidAccessToken() } }
     val homeworkSyncSettings = KSafeHomeworkSyncSettings(kSafe)
     val homeworkRevision = mutableIntStateOf(0)
     private val googleAuthProvider = KSafeGoogleAuthProvider(kSafe, httpClient)
@@ -555,7 +555,7 @@ class ViewModel : ViewModel() {
         val generation = dataGeneration
         val optional = currentCoroutineContext()[OptionalRequest] != null
         return try {
-            val result = withTimeout(10.seconds) { request() }
+            val result = withTimeout(10.seconds) { withContext(Dispatchers.Default) { request() } }
             if (generation != dataGeneration) return null
             if (result != null) runIgnoringErrors { writeBesteSchuleCache(key, result) }
             if (generation != dataGeneration) return null
@@ -847,7 +847,10 @@ class ViewModel : ViewModel() {
         allGradeCollectionsLoaded.value = false
     }
 
-    suspend fun logout(openTokenManagement: () -> Unit) {
+    suspend fun logout(
+        onNavigateToLogin: suspend () -> Unit = {},
+        openTokenManagement: () -> Unit,
+    ) {
         val managedPat = besteSchuleAuth.managedPatSession()
         val revoked =
             managedPat?.let {
@@ -857,14 +860,13 @@ class ViewModel : ViewModel() {
                     false
                 }
             }
-        studentId.value = null
         kSafe.deleteDirect("studentId")
-        if (readOnlyToken.value) {
-            readOnlyToken.value = false
-            kSafe.deleteDirect("readOnlyToken")
-        }
-        deviceSync.discardConflict()
+        if (readOnlyToken.value) kSafe.deleteDirect("readOnlyToken")
         besteSchuleAuth.clear()
+        onNavigateToLogin()
+        studentId.value = null
+        readOnlyToken.value = false
+        deviceSync.discardConflict()
         isDemoAccount.value = false
         GradeNotifications.onLogout()
         onCleared()
@@ -1397,10 +1399,12 @@ class ViewModel : ViewModel() {
                 } catch (e: Exception) {
                     if (e !is ClientRequestException || e.response.status != HttpStatusCode.Forbidden) throw e
                     e.printStackTrace()
-                    deviceSync.setAutomaticValue("showAbsences", false)
-                    showAbsences.value = false
-                    kSafeProvider(kSafe) { put("showAbsences", false) }
-                    absences.clear()
+                    withContext(Dispatchers.Main) {
+                        deviceSync.setAutomaticValue("showAbsences", false)
+                        showAbsences.value = false
+                        kSafeProvider(kSafe) { put("showAbsences", false) }
+                        absences.clear()
+                    }
                     emptyList()
                 }
             }

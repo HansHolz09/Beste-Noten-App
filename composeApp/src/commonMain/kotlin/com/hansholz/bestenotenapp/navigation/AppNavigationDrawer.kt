@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 fun AppNavigationDrawer(
     viewModel: ViewModel,
     onNavHostReady: suspend (NavController) -> Unit = {},
-    onNavigateToLogin: () -> Unit,
+    onNavigateToLogin: suspend () -> Unit,
     onDestinationChanged: (String) -> Unit = {},
     onCanNavigateBackChanged: (Boolean) -> Unit = {},
 ) {

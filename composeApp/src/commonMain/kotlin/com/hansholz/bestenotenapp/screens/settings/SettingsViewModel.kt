@@ -68,6 +68,7 @@ class SettingsViewModel : ViewModel() {
     var isExporting by mutableStateOf(false)
     var homeworkSyncInProgress by mutableStateOf(false)
     var deviceSyncInProgress by mutableStateOf(false)
+    var logoutInProgress by mutableStateOf(false)
     var cacheClearInProgress by mutableStateOf(false)
 
     suspend fun exportAsJson(

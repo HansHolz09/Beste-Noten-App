@@ -177,9 +177,10 @@ fun AbiturPage(
                                     subjects = subjects,
                                     result = result,
                                     onCourseClick = { key ->
+                                        val currentResult = abiturViewModel.evaluation?.result ?: return@AbiCoursesCard
                                         vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
                                         when (key) {
-                                            in result.mandatory -> {
+                                            in currentResult.mandatory -> {
                                                 viewModel.toaster.show(Toast(message = localizedText(Res.string.abitur_exam_courses_required), type = ToastType.Info))
                                             }
 
@@ -191,7 +192,7 @@ fun AbiturPage(
                                                 update(abiConfig.copy(excluded = abiConfig.excluded - key))
                                             }
 
-                                            in result.included -> {
+                                            in currentResult.included -> {
                                                 update(abiConfig.copy(excluded = abiConfig.excluded + key))
                                             }
 

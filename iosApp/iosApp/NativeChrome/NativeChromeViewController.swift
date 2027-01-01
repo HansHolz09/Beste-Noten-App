@@ -464,6 +464,8 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
         displaysOpenedGrades = route == "grades"
         if displaysMainContent || displaysOpenedGrades {
             updateNavigationTitle(displaysOpenedGrades ? AppSection.grades.title : selectedSection.title)
+        } else if !UIAccessibility.isReduceMotionEnabled {
+            hasRefreshedSidebarPresentation = true
         }
         scheduleChromeUpdate()
     }
@@ -694,15 +696,23 @@ final class NativeChromeViewController: UIViewController, UISplitViewControllerD
             contentNavigationController.setNavigationBarHidden(!visible, animated: animated)
         }
 
-        let displayMode: UISplitViewController.DisplayMode = sidebarVisible && !isSidebarCollapsed ? .oneBesideSecondary : .secondaryOnly
-        if splitController.preferredDisplayMode != displayMode {
-            splitController.preferredDisplayMode = displayMode
-            splitController.view.setNeedsLayout()
-        }
-        let primaryController = sidebarVisible ? sidebarController : nil
+        let primaryController = usesSidebar ? sidebarController : nil
         if splitController.viewController(for: .primary) !== primaryController {
             splitController.setViewController(primaryController, for: .primary)
             splitController.view.setNeedsLayout()
+        }
+        let displayMode: UISplitViewController.DisplayMode = sidebarVisible && !isSidebarCollapsed ? .oneBesideSecondary : .secondaryOnly
+        if splitController.preferredDisplayMode != displayMode {
+            splitController.preferredDisplayMode = displayMode
+            if animated, usesSidebar, hasRefreshedSidebarPresentation, !UIAccessibility.isReduceMotionEnabled {
+                if displayMode == .secondaryOnly {
+                    splitController.hide(.primary)
+                } else {
+                    splitController.show(.primary)
+                }
+            } else {
+                splitController.view.setNeedsLayout()
+            }
         }
         let leftBarButtonItem = sidebarVisible
             ? sidebarToggleItem

@@ -13,7 +13,7 @@ enum MetalWarmup {
         #endif
         guard let url = Bundle.main.url(forResource: "MetalShaders", withExtension: "zlib") else { return }
 
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1) {
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
             let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             let marker = cache.appendingPathComponent("MetalWarmup")
             let version = Bundle.main.bundlePath + ProcessInfo.processInfo.operatingSystemVersionString
@@ -24,9 +24,11 @@ enum MetalWarmup {
 
             let options = MTLCompileOptions()
             options.languageVersion = .version2_3
-            for pipeline in shaders.pipelines {
-                autoreleasepool {
-                    try? pipeline.prepare(on: device, options: options)
+            DispatchQueue.concurrentPerform(iterations: 2) { worker in
+                for index in stride(from: worker, to: shaders.pipelines.count, by: 2) {
+                    autoreleasepool {
+                        try? shaders.pipelines[index].prepare(on: device, sources: shaders.sources, options: options)
+                    }
                 }
             }
             for source in shaders.sources {
@@ -47,48 +49,60 @@ private struct Shaders: Decodable {
 
 private struct Pipeline: Decodable {
     struct Layout: Decodable {
-        struct Attribute: Decodable {
-            let index, offset: Int
-            let format: UInt
-        }
-
         let index, stride: Int
-        let instance: Bool
-        let attributes: [Attribute]
+        let step: UInt
     }
 
-    let vertex, fragment: String
-    let multisample, mask: Bool
-    let layouts: [Layout]
+    struct Attribute: Decodable {
+        let index, buffer, offset: Int
+        let format: UInt
+    }
 
-    func prepare(on device: MTLDevice, options: MTLCompileOptions) throws {
+    struct Color: Decodable {
+        let format, operation, source, destination, mask: UInt
+        let blending: Bool
+    }
+
+    let vertex: Int
+    let fragment: Int?
+    let samples: Int
+    let depth, stencil: UInt
+    let layouts: [Layout]
+    let attributes: [Attribute]
+    let color: Color
+
+    func prepare(on device: MTLDevice, sources: [String], options: MTLCompileOptions) throws {
         let descriptor = MTLRenderPipelineDescriptor()
         let vertices = MTLVertexDescriptor()
         for layout in layouts {
             let buffer = vertices.layouts[layout.index]!
             buffer.stride = layout.stride
-            buffer.stepFunction = layout.instance ? .perInstance : .perVertex
-            for attribute in layout.attributes {
-                guard let format = MTLVertexFormat(rawValue: attribute.format) else { return }
-                let input = vertices.attributes[attribute.index]!
-                input.bufferIndex = layout.index
-                input.offset = attribute.offset
-                input.format = format
-            }
+            buffer.stepFunction = MTLVertexStepFunction(rawValue: layout.step)!
+        }
+        for attribute in attributes {
+            let input = vertices.attributes[attribute.index]!
+            input.bufferIndex = attribute.buffer
+            input.offset = attribute.offset
+            input.format = MTLVertexFormat(rawValue: attribute.format)!
         }
         descriptor.vertexDescriptor = vertices
-        descriptor.rasterSampleCount = multisample ? 4 : 1
-        descriptor.depthAttachmentPixelFormat = multisample ? .depth32Float_stencil8 : .depth16Unorm
-        descriptor.stencilAttachmentPixelFormat = multisample ? .depth32Float_stencil8 : .invalid
-        let color = descriptor.colorAttachments[0]!
-        color.pixelFormat = .bgra8Unorm
-        color.isBlendingEnabled = true
-        color.sourceRGBBlendFactor = mask ? .zero : .one
-        color.sourceAlphaBlendFactor = color.sourceRGBBlendFactor
-        color.destinationRGBBlendFactor = mask ? .sourceAlpha : .oneMinusSourceAlpha
-        color.destinationAlphaBlendFactor = color.destinationRGBBlendFactor
-        descriptor.vertexFunction = try device.makeLibrary(source: vertex, options: options).makeFunction(name: "vertexMain")
-        descriptor.fragmentFunction = try device.makeLibrary(source: fragment, options: options).makeFunction(name: "fragmentMain")
+        descriptor.rasterSampleCount = samples
+        descriptor.depthAttachmentPixelFormat = MTLPixelFormat(rawValue: depth)!
+        descriptor.stencilAttachmentPixelFormat = MTLPixelFormat(rawValue: stencil)!
+        let attachment = descriptor.colorAttachments[0]!
+        attachment.pixelFormat = MTLPixelFormat(rawValue: color.format)!
+        attachment.isBlendingEnabled = color.blending
+        attachment.rgbBlendOperation = MTLBlendOperation(rawValue: color.operation)!
+        attachment.alphaBlendOperation = attachment.rgbBlendOperation
+        attachment.sourceRGBBlendFactor = MTLBlendFactor(rawValue: color.source)!
+        attachment.sourceAlphaBlendFactor = attachment.sourceRGBBlendFactor
+        attachment.destinationRGBBlendFactor = MTLBlendFactor(rawValue: color.destination)!
+        attachment.destinationAlphaBlendFactor = attachment.destinationRGBBlendFactor
+        attachment.writeMask = MTLColorWriteMask(rawValue: color.mask)
+        descriptor.vertexFunction = try device.makeLibrary(source: sources[vertex], options: options).makeFunction(name: "vertexMain")
+        if let fragment {
+            descriptor.fragmentFunction = try device.makeLibrary(source: sources[fragment], options: options).makeFunction(name: "fragmentMain")
+        }
         _ = try device.makeRenderPipelineState(descriptor: descriptor)
     }
 }

@@ -15,13 +15,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +85,7 @@ internal fun LoginWelcome(
     var skipSpeed by remember { mutableStateOf<Float?>(null) }
     var returnOrigin by remember { mutableStateOf<Offset?>(null) }
     var motionElapsed by remember { mutableFloatStateOf(0f) }
-    var headerCenter by remember { mutableStateOf<Offset?>(null) }
+    var headerCenter by remember { mutableStateOf(Offset.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     val welcomeText = stringResource(Res.string.login_welcome)
@@ -201,23 +202,32 @@ internal fun LoginWelcome(
         }
     }
 
-    val returning = returnElapsed
-    val formAlpha =
-        when {
-            returning != null -> 1f - smoothProgress(returning, 0f, 0.35f)
-            completed -> 1f
-            else -> smoothProgress(elapsed, FORM_REVEAL_START, 0.65f)
+    val formAlpha by remember {
+        derivedStateOf {
+            val returning = returnElapsed
+            when {
+                returning != null -> 1f - smoothProgress(returning, 0f, 0.35f)
+                completed -> 1f
+                else -> smoothProgress(elapsed, FORM_REVEAL_START, 0.65f)
+            }
         }
-    SideEffect { onChromeAlpha(formAlpha) }
+    }
+    LaunchedEffect(Unit) {
+        snapshotFlow { formAlpha }.collect { onChromeAlpha(it) }
+    }
     DisposableEffect(Unit) {
         onDispose { onChromeAlpha(1f) }
     }
-    val dock =
-        when {
-            returning != null -> 1f - smoothProgress(returning, 0.22f, 0.75f)
-            completed -> 1f
-            else -> smoothProgress(elapsed, DOCK_START, 0.85f)
+    val dock by remember {
+        derivedStateOf {
+            val returning = returnElapsed
+            when {
+                returning != null -> 1f - smoothProgress(returning, 0.22f, 0.75f)
+                completed -> 1f
+                else -> smoothProgress(elapsed, DOCK_START, 0.85f)
+            }
         }
+    }
     val formModifier =
         Modifier
             .focusProperties { canFocus = completed }
@@ -245,94 +255,94 @@ internal fun LoginWelcome(
             formModifier,
             completed,
         )
-        val target = headerCenter?.minus(origin)
-        if (target != null) {
-            Canvas(
-                Modifier
-                    .fillMaxSize()
-                    .clearAndSetSemantics {},
-            ) {
-                val time = elapsed
-                val destination = if (returning != null) returnOrigin ?: target else target
-                val heroCenter = Offset(mix(center.x, destination.x, dock), mix(center.y, destination.y, dock))
-                val radius = 100.dp.toPx()
-                val orbitTime = (time - MORPH_START).coerceAtLeast(0f)
-                val orbitDegrees =
-                    if (!animationsEnabled) {
-                        0f
-                    } else {
-                        -36f *
-                            (
-                                if (orbitTime < 1f) {
-                                    orbitTime * orbitTime / 2f
-                                } else {
-                                    orbitTime - 0.5f
-                                }
-                            )
-                    }
-                val arcLength = radius * (315f * PI.toFloat() / 180f)
-                val startDistance = ((arcLength - textWidth) / 2f).coerceAtLeast(0f)
-                var distance = 0f
-                glyphs.forEachIndexed { index, glyph ->
-                    val width = glyph.size.width.toFloat()
-                    val flight = flights[index]
-                    val arrival = smoothProgress(time, 0.12f + flight.delay, flight.duration)
-                    val morph = if (completed || returning != null) 1f else smoothProgress(time, MORPH_START + index * 0.008f, 1.05f)
-                    val sentencePosition = heroCenter + Offset(0f, 100.dp.toPx()) + sentencePositions[index]
-                    val angle = 110f + (startDistance + distance + width / 2f) / radius * 180f / PI.toFloat() + orbitDegrees
-                    val radians = angle * PI.toFloat() / 180f
-                    val ring = heroCenter + Offset(cos(radians) * radius, sin(radians) * radius)
-                    val travel =
-                        if (flight.outsideScreen) {
-                            size.width + size.height + textWidth
-                        } else {
-                            (0.18f + flight.distance * 0.22f) * min(size.width, size.height)
-                        }
-                    val scatter = Offset(cos(flight.direction), sin(flight.direction)) * travel * (1f - arrival)
-                    val position = Offset(mix(sentencePosition.x, ring.x, morph), mix(sentencePosition.y, ring.y, morph)) + scatter
-                    val alpha = if (completed || flight.outsideScreen) 1f else progress(time, 0.12f + flight.delay, flight.duration * 0.65f)
-                    withTransform({
-                        translate(position.x, position.y)
-                        rotate(mix(flight.rotation * (1f - arrival), angle + 90f, morph), pivot = Offset.Zero)
-                    }) {
-                        val textAlpha = if (returning != null) 1f - smoothProgress(returning, 0f, 0.35f) else 1f
-                        drawText(glyph, topLeft = Offset(-width / 2f, -glyph.size.height / 2f), alpha = alpha * textAlpha)
-                    }
-                    distance += width
-                }
-            }
-            Image(
-                painter = painterResource(Res.drawable.logo),
-                contentDescription = null,
-                modifier =
-                    Modifier
-                        .size(150.dp)
-                        .graphicsLayer {
-                            val destination = if (returning != null) returnOrigin ?: target else target
-                            val viewportCenter = Offset(viewportSize.width / 2f, viewportSize.height / 2f)
-                            translationX = mix(0f, destination.x - viewportCenter.x, dock)
-                            translationY = mix(0f, destination.y - viewportCenter.y, dock)
-                            if (animationsEnabled) {
-                                val breath = sin(motionElapsed * 2f)
-                                scaleX = 1f + breath * 0.012f
-                                scaleY = scaleX
-                                rotationZ = sin(motionElapsed * 1.5f) * 1.5f
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .clearAndSetSemantics {},
+        ) {
+            val time = elapsed
+            val returning = returnElapsed
+            val target = headerCenter - origin
+            val destination = if (returning != null) returnOrigin ?: target else target
+            val heroCenter = Offset(mix(center.x, destination.x, dock), mix(center.y, destination.y, dock))
+            val radius = 100.dp.toPx()
+            val orbitTime = (time - MORPH_START).coerceAtLeast(0f)
+            val orbitDegrees =
+                if (!animationsEnabled) {
+                    0f
+                } else {
+                    -36f *
+                        (
+                            if (orbitTime < 1f) {
+                                orbitTime * orbitTime / 2f
+                            } else {
+                                orbitTime - 0.5f
                             }
-                        }.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            enabled = completed && animationsEnabled,
-                            onClickLabel = stringResource(Res.string.login_welcome_replay),
-                        ) {
-                            vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
-                            focusManager.clearFocus(force = true)
-                            keyboard?.hide()
-                            returnOrigin = target
-                            returnElapsed = 0f
-                            completed = false
-                        },
-            )
+                        )
+                }
+            val arcLength = radius * (315f * PI.toFloat() / 180f)
+            val startDistance = ((arcLength - textWidth) / 2f).coerceAtLeast(0f)
+            var distance = 0f
+            glyphs.forEachIndexed { index, glyph ->
+                val width = glyph.size.width.toFloat()
+                val flight = flights[index]
+                val arrival = smoothProgress(time, 0.12f + flight.delay, flight.duration)
+                val morph = if (completed || returning != null) 1f else smoothProgress(time, MORPH_START + index * 0.008f, 1.05f)
+                val sentencePosition = heroCenter + Offset(0f, 100.dp.toPx()) + sentencePositions[index]
+                val angle = 110f + (startDistance + distance + width / 2f) / radius * 180f / PI.toFloat() + orbitDegrees
+                val radians = angle * PI.toFloat() / 180f
+                val ring = heroCenter + Offset(cos(radians) * radius, sin(radians) * radius)
+                val travel =
+                    if (flight.outsideScreen) {
+                        size.width + size.height + textWidth
+                    } else {
+                        (0.18f + flight.distance * 0.22f) * min(size.width, size.height)
+                    }
+                val scatter = Offset(cos(flight.direction), sin(flight.direction)) * travel * (1f - arrival)
+                val position = Offset(mix(sentencePosition.x, ring.x, morph), mix(sentencePosition.y, ring.y, morph)) + scatter
+                val alpha = if (completed || flight.outsideScreen) 1f else progress(time, 0.12f + flight.delay, flight.duration * 0.65f)
+                withTransform({
+                    translate(position.x, position.y)
+                    rotate(mix(flight.rotation * (1f - arrival), angle + 90f, morph), pivot = Offset.Zero)
+                }) {
+                    val textAlpha = if (returning != null) 1f - smoothProgress(returning, 0f, 0.35f) else 1f
+                    drawText(glyph, topLeft = Offset(-width / 2f, -glyph.size.height / 2f), alpha = alpha * textAlpha)
+                }
+                distance += width
+            }
         }
+        Image(
+            painter = painterResource(Res.drawable.logo),
+            contentDescription = null,
+            modifier =
+                Modifier
+                    .size(150.dp)
+                    .graphicsLayer {
+                        val target = headerCenter - origin
+                        val destination = if (returnElapsed != null) returnOrigin ?: target else target
+                        val viewportCenter = Offset(viewportSize.width / 2f, viewportSize.height / 2f)
+                        translationX = mix(0f, destination.x - viewportCenter.x, dock)
+                        translationY = mix(0f, destination.y - viewportCenter.y, dock)
+                        if (animationsEnabled) {
+                            val breath = sin(motionElapsed * 2f)
+                            scaleX = 1f + breath * 0.012f
+                            scaleY = scaleX
+                            rotationZ = sin(motionElapsed * 1.5f) * 1.5f
+                        }
+                    }.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = completed && animationsEnabled,
+                        onClickLabel = stringResource(Res.string.login_welcome_replay),
+                    ) {
+                        vibrator.enhancedVibrateN(EnhancedVibrations.CLICK)
+                        focusManager.clearFocus(force = true)
+                        keyboard?.hide()
+                        returnOrigin = headerCenter - origin
+                        returnElapsed = 0f
+                        completed = false
+                    },
+        )
         if (!completed) {
             Box(
                 Modifier

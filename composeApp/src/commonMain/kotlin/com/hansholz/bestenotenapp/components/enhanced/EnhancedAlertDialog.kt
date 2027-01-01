@@ -219,6 +219,7 @@ fun BasicEnhancedAlertDialog(
     val dialogId = remember { nextEnhancedDialogId++ }
 
     var visibleAnimated by remember { mutableStateOf(false) }
+    if (!visible && !visibleAnimated) return
 
     var scale by remember {
         mutableFloatStateOf(1f)

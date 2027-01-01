@@ -270,10 +270,12 @@ fun AbiCoursesCard(
                 }
                 subject.courses.forEachIndexed { slot, course ->
                     val key = courseKey(subject.id, slot)
+                    val included = key in result.included
+                    val mandatory = key in result.mandatory
                     AbiCell(
                         text = course?.points?.let { formatAbiPoints(it) } ?: "-",
-                        included = key in result.included,
-                        mandatory = key in result.mandatory,
+                        included = included,
+                        mandatory = mandatory,
                         estimated = course?.source == PointSource.ESTIMATED,
                         planned = course?.source == PointSource.PLANNED,
                         doubled = subject.id in result.doubled && slot < rules.lkDoubledSlots,
@@ -289,8 +291,8 @@ fun AbiCoursesCard(
                                     }
                                     stateDescription =
                                         listOfNotNull(
-                                            if (key in result.included) includedState else notIncludedState,
-                                            mandatoryState.takeIf { key in result.mandatory },
+                                            if (included) includedState else notIncludedState,
+                                            mandatoryState.takeIf { mandatory },
                                             estimatedState.takeIf { course?.source == PointSource.ESTIMATED },
                                             plannedState.takeIf { course?.source == PointSource.PLANNED },
                                         ).joinToString()
