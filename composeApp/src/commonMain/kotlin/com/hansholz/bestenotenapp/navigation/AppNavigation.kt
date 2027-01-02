@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -137,17 +136,14 @@ fun AppNavigation(
             }
 
             composable(route = Screen.Main.route) {
-                val activeStudent = viewModel.studentId.value
-                if (activeStudent != null) {
-                    key(activeStudent) {
-                        AppNavigationDrawer(
-                            viewModel = viewModel,
-                            onNavHostReady = onNavHostReady,
-                            onDestinationChanged = onFragmentDestinationChanged,
-                            onCanNavigateBackChanged = onCanNavigateBackChanged,
-                            onNavigateToLogin = { scope.launch { replaceRoot(Screen.Login) }.join() },
-                        )
-                    }
+                if (viewModel.studentId.value != null) {
+                    AppNavigationDrawer(
+                        viewModel = viewModel,
+                        onNavHostReady = onNavHostReady,
+                        onDestinationChanged = onFragmentDestinationChanged,
+                        onCanNavigateBackChanged = onCanNavigateBackChanged,
+                        onNavigateToLogin = { scope.launch { replaceRoot(Screen.Login) }.join() },
+                    )
                 }
             }
 

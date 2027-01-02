@@ -61,6 +61,7 @@ import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
@@ -83,6 +85,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewModelScope
@@ -284,10 +287,13 @@ fun Home(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     closingCard: String?,
+    viewModelStoreOwner: ViewModelStoreOwner,
+    contentAlpha: () -> Float,
     onNavigateToScreen: (Fragment) -> Unit,
+    onSwitchStudent: (String) -> Unit,
 ) {
     with(sharedTransitionScope) {
-        val homeViewModel = viewModel { HomeViewModel(viewModel) }
+        val homeViewModel = viewModel(viewModelStoreOwner) { HomeViewModel(viewModel) }
 
         val students =
             viewModel.user.value
@@ -336,14 +342,14 @@ fun Home(
         val roundHalfYears = abiturEnabled && abiConfig.roundHalfYears
         val homeCardOrder by LocalHomeCardOrder.current
         val homeworkRevision = viewModel.homeworkRevision.intValue
-        var homework by remember { mutableStateOf(emptyList<HomeworkEntry>()) }
+        var homework by remember(homeViewModel) { mutableStateOf(emptyList<HomeworkEntry>()) }
 
         val timetableYearIds by remember { derivedStateOf { homeViewModel.timetableYearIds(viewModel) } }
-        LaunchedEffect(showOnlyRelevantData, showGreetings, timetableYearIds) {
+        LaunchedEffect(homeViewModel, showOnlyRelevantData, showGreetings, timetableYearIds) {
             if (showOnlyRelevantData || showGreetings) viewModel.loadStudentGroups(timetableYearIds)
         }
 
-        LaunchedEffect(viewModel.currentJournalDay.value?.date, homeworkEnabled, homeworkRevision) {
+        LaunchedEffect(homeViewModel, viewModel.currentJournalDay.value?.date, homeworkEnabled, homeworkRevision) {
             homework =
                 if (homeworkEnabled) {
                     viewModel.currentJournalDay.value
@@ -370,7 +376,7 @@ fun Home(
         }
 
         if (abiturEnabled && (showAbiturCard || homeViewModel.isAbiturLoaded) && hasSecondaryTwo(viewModel)) {
-            LaunchedEffect(homeViewModel.isAbiturLoading, abiConfig, gradeWeightings) {
+            LaunchedEffect(homeViewModel, homeViewModel.isAbiturLoading, abiConfig, gradeWeightings) {
                 if (homeViewModel.isAbiturLoading) return@LaunchedEffect
                 snapshotFlow { viewModel.gradeCollections.toList() to viewModel.years.toList() }.collectLatest {
                     homeViewModel.abi = evaluateAbi(viewModel, abiConfig, gradeWeightings, withTargets = showGreetings)
@@ -381,7 +387,7 @@ fun Home(
         var greetingClicks by remember { mutableIntStateOf(0) }
         if (showGreetings) {
             val time by rememberCurrentSimpleTime()
-            LaunchedEffect(time, formats, gradeWeightings, roundHalfYears, showOnlyRelevantData, homeworkEnabled, homeworkRevision) {
+            LaunchedEffect(homeViewModel, time, formats, gradeWeightings, roundHalfYears, showOnlyRelevantData, homeworkEnabled, homeworkRevision) {
                 snapshotFlow {
                     listOf(
                         viewModel.user.value,
@@ -402,17 +408,19 @@ fun Home(
             }
         }
 
-        UpdateOnNewDay {
-            homeViewModel.refreshGrades(viewModel)
-            homeViewModel.refreshTimetable(viewModel)
-            homeViewModel.refreshStats(viewModel)
-            if (!homeViewModel.isStatsDialogShown) {
-                viewModel.dayStudentCount.value = null
-                viewModel.lessonStudentCount.value = null
-                viewModel.lessonStudentBySlot.clear()
-                viewModel.currentDayStudentCount.value = null
-                viewModel.currentLessonStudentCount.value = null
-                viewModel.currentLessonStudentBySlot.clear()
+        key(homeViewModel) {
+            UpdateOnNewDay {
+                homeViewModel.refreshGrades(viewModel)
+                homeViewModel.refreshTimetable(viewModel)
+                homeViewModel.refreshStats(viewModel)
+                if (!homeViewModel.isStatsDialogShown) {
+                    viewModel.dayStudentCount.value = null
+                    viewModel.lessonStudentCount.value = null
+                    viewModel.lessonStudentBySlot.clear()
+                    viewModel.currentDayStudentCount.value = null
+                    viewModel.currentLessonStudentCount.value = null
+                    viewModel.currentLessonStudentBySlot.clear()
+                }
             }
         }
 
@@ -453,9 +461,9 @@ fun Home(
             sideMenuExpanded = viewModel.mediumExpandedDrawerState.value.isOpen,
             hazeState = viewModel.hazeBackgroundState1,
         ) { innerPadding, topAppBarBackground ->
-            val masonryScrollState = rememberScrollState()
-            val masonryState = remember { homeViewModel.masonryState.also { it.deferItems(closingCard) } }
-            LaunchedEffect(Unit) { masonryState.composePendingItems((listOfNotNull(closingCard) + homeCardOrder).distinct()) }
+            val masonryScrollState = key(homeViewModel) { rememberScrollState() }
+            val masonryState = remember(homeViewModel) { homeViewModel.masonryState.also { it.deferItems(closingCard) } }
+            LaunchedEffect(masonryState) { masonryState.composePendingItems((listOfNotNull(closingCard) + homeCardOrder).distinct()) }
             val isLoading = homeViewModel.isGradesLoading || homeViewModel.isTimetableLoading || homeViewModel.isStatsLoading || homeViewModel.isAbiturLoading
             LaunchedEffect(masonryState, isLoading) {
                 if (!isLoading) {
@@ -495,6 +503,7 @@ fun Home(
                             .fillMaxWidth()
                             .hazeSource(viewModel.hazeBackgroundState1)
                             .hazeSourceTopFade()
+                            .graphicsLayer { alpha = contentAlpha() }
                             .verticalScroll(masonryScrollState)
                             .padding(masonryContentPadding),
                 ) {
@@ -1657,10 +1666,12 @@ fun Home(
             topAppBarBackground(innerPadding.calculateTopPadding())
         }
 
-        StatsDialog(viewModel, homeViewModel)
-        TimesDialog(viewModel, homeViewModel)
-        AccountSchoolDialog(viewModel, homeViewModel)
-        if (viewModel.canWrite) YearSelectionDialog(viewModel, homeViewModel)
+        key(homeViewModel) {
+            StatsDialog(viewModel, homeViewModel)
+            TimesDialog(viewModel, homeViewModel)
+            AccountSchoolDialog(viewModel, homeViewModel)
+            if (viewModel.canWrite) YearSelectionDialog(viewModel, homeViewModel)
+        }
         if (students.size > 1) {
             ChooseStudentDialog(
                 visible = showStudentDialog,
@@ -1669,7 +1680,7 @@ fun Home(
                 onDismissRequest = { showStudentDialog = false },
             ) {
                 showStudentDialog = false
-                viewModel.viewModelScope.launch { viewModel.switchStudent(it) }
+                if (it != viewModel.studentId.value) onSwitchStudent(it)
             }
         }
     }

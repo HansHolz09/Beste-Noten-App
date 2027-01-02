@@ -10,6 +10,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,7 @@ fun StableAdaptiveMasonry(
         }
     }
     Layout(
-        content = content,
+        content = { key(state) { content() } },
         modifier = modifier,
     ) { unsortedMeasurables, constraints ->
         val keyOrder = order()
