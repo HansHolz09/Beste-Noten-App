@@ -571,7 +571,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.11
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.12
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -861,7 +861,7 @@ jobs:
       - name: Setup macOS signing certificate
         id: signing
         if: ${{ env.SIGN_MACOS == 'true' }}
-        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.11
+        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.12
         with:
           certificate-base64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           certificate-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -1014,7 +1014,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.11
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.12
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -1024,7 +1024,7 @@ jobs:
       - name: Setup macOS signing certificate
         id: signing
         if: ${{ env.SIGN_MACOS == 'true' }}
-        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.11
+        uses: NucleusFramework/Nucleus/.github/actions/setup-macos-signing@v3.0.12
         with:
           certificate-base64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           certificate-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -1176,7 +1176,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.11
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.12
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
@@ -1348,7 +1348,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.11
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.12
         with:
           graalvm: 'true'
           graalvm-distribution: 'oracle'
